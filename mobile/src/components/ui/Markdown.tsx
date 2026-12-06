@@ -9,6 +9,15 @@ import { Check, Copy } from 'lucide-react-native';
 import { memo, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type TextStyle } from 'react-native';
 import { latexToText, parseMarkdown, type Block, type Inline } from '@learnivo/shared';
+
+/** Formulas come from AI replies and other students' notes: never let one break the screen. */
+function mathText(tex: string): string {
+  try {
+    return latexToText(tex);
+  } catch {
+    return tex;
+  }
+}
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius, space, type } from '@/theme/tokens';
 import { T } from './core';
@@ -74,9 +83,9 @@ function BlockView({ block, onCitePress }: { block: Block; onCitePress?: (page: 
       return <CodeBlock lang={block.lang} code={block.text} />;
     case 'math':
       return (
-        <View style={[styles.math, { backgroundColor: c.secondarySoft }]} accessibilityLabel={`Formula: ${latexToText(block.text)}`}>
+        <View style={[styles.math, { backgroundColor: c.secondarySoft }]} accessibilityLabel={`Formula: ${mathText(block.text)}`}>
           <Text selectable style={[type.body, { color: c.text, fontFamily: fonts.bodyMedium, fontSize: 17, textAlign: 'center' }]}>
-            {latexToText(block.text)}
+            {mathText(block.text)}
           </Text>
         </View>
       );
@@ -128,7 +137,7 @@ function Inlines({ nodes, onCitePress, style }: { nodes: Inline[]; onCitePress?:
           case 'math':
             return (
               <Text key={i} style={{ fontFamily: fonts.bodyMedium, color: c.secondary }}>
-                {latexToText(n.text)}
+                {mathText(n.text)}
               </Text>
             );
           case 'link':

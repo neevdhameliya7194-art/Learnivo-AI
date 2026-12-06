@@ -132,6 +132,27 @@ describe('latex to text', () => {
     expect(latexToText(String.raw`\begin{foo} x`)).toBe(String.raw`\begin{foo} x`);
     expect(latexToText(String.raw`\unknowncmd{x}`)).toContain(String.raw`\unknowncmd`);
   });
+
+  it('arrows survive: \\left and \\right are only removed as whole commands', () => {
+    expect(latexToText(String.raw`a \rightarrow b \leftarrow c \leftrightarrow d`)).toBe('a → b ← c ↔ d');
+    expect(latexToText(String.raw`A \rightleftharpoons B`)).toBe('A ⇌ B');
+    expect(latexToText(String.raw`\left( x \right)`)).toBe('( x )');
+  });
+
+  it('never hangs or crashes on malformed or hostile input', () => {
+    // Review finding 2026-12-07: an unclosed \sqrt[ restarted the parser forever.
+    expect(latexToText(String.raw`y + \sqrt[n x`)).toMatch(/^y \+ √.*n x$/);
+    expect(latexToText(String.raw`\frac{a`)).toBe('a/()');
+    expect(latexToText('\\')).toBe('\\');
+    expect(latexToText('x^')).toBe('x'); // a dangling ^ has nothing to raise
+    expect(latexToText('{{{')).toBe('');
+    const deep = 'x^{'.repeat(15_000);
+    const t0 = Date.now();
+    expect(() => latexToText(deep)).not.toThrow();
+    expect(() => latexToText('\\frac{'.repeat(5_000))).not.toThrow();
+    expect(() => latexToText('\\sqrt['.repeat(5_000))).not.toThrow();
+    expect(Date.now() - t0).toBeLessThan(2_000);
+  });
 });
 
 describe('AI output validation', () => {

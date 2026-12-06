@@ -84,6 +84,10 @@ try {
   check('B shares a note with the group', r.status === 201 && itemB?.author_id === B.id, String(r.status));
   check('A (owner) sees it', (await rows(A.token, `group_items?group_id=eq.${g.id}`)).some((i) => i.id === itemB.id));
   check('C (outsider) does not', (await rows(C.token, `group_items?id=eq.${itemB.id}`)).length === 0);
+  r = await rest(B.token, 'group_items', { method: 'POST', body: JSON.stringify({ group_id: g.id, kind: 'note', title: 'Pinned?', payload: { body: 'x' }, created_at: '2099-01-01T00:00:00Z' }) });
+  const pinned = (await j(r))[0];
+  check('a shared item cannot be pinned to the top with a future date', r.status === 201 && new Date(pinned?.created_at).getFullYear() < 2099, pinned?.created_at);
+  await rest(B.token, `group_items?id=eq.${pinned?.id}`, { method: 'DELETE' });
   r = await rest(B.token, 'group_items', { method: 'POST', body: JSON.stringify({ group_id: g.id, author_id: A.id, kind: 'note', title: 'fake', payload: {} }) });
   check('B cannot post pretending to be A', r.status === 403 || r.status === 401, String(r.status));
   r = await rest(A.token, `group_items?id=eq.${itemB.id}`, { method: 'PATCH', body: JSON.stringify({ title: 'changed by A' }) });
@@ -105,6 +109,9 @@ try {
   check('a member cannot resolve reports', !r.ok, String(r.status));
   r = await rpc(A.token, 'resolve_group_report', { p_report: rep.id });
   check('the owner resolves it', r.ok && (await rows(A.token, `group_reports?id=eq.${rep.id}`))[0]?.status === 'resolved', String(r.status));
+  r = await rest(A.token, `group_items?id=eq.${itemA.id}`, { method: 'DELETE' });
+  const keptReport = (await rows(A.token, `group_reports?id=eq.${rep.id}`))[0];
+  check('removing a reported item keeps the report as a record', (await j(r)).length === 1 && keptReport?.item_id === null && keptReport?.reason === 'Wrong answers in Q3');
 
   // Moderation
   r = await rest(A.token, `group_items?id=eq.${itemB.id}`, { method: 'DELETE' });
@@ -122,6 +129,16 @@ try {
   check('the new code works for C', (await j(await rpc(C.token, 'join_study_group', { p_code: code2, p_display_name: 'Chitra' }))) === g.id);
   r = await rest(A.token, `group_members?group_id=eq.${g.id}&user_id=eq.${C.id}`, { method: 'DELETE' });
   check('the owner removes C, and C loses access', (await j(r)).length === 1 && (await rows(C.token, `study_groups?id=eq.${g.id}`)).length === 0);
+  r = await rpc(C.token, 'join_study_group', { p_code: code2, p_display_name: 'Chitra' });
+  check('C cannot rejoin with the code after being removed', !r.ok && JSON.stringify(await j(r)).includes('removed_from_group'), String(r.status));
+  const bans = await rows(A.token, `group_bans?group_id=eq.${g.id}`);
+  check('the owner sees the removal under the name C used', bans.length === 1 && bans[0].user_id === C.id && bans[0].display_name === 'Chitra');
+  r = await rest(C.token, `group_bans?group_id=eq.${g.id}`, { method: 'DELETE' });
+  check('C can neither see nor lift their own removal', (await rows(C.token, 'group_bans')).length === 0 && (await j(r)).length === 0);
+  r = await rest(B.token, 'group_bans', { method: 'POST', body: JSON.stringify({ group_id: g.id, user_id: A.id }) });
+  check('members cannot record removals themselves', r.status === 403 || r.status === 401, String(r.status));
+  r = await rest(A.token, `group_bans?group_id=eq.${g.id}&user_id=eq.${C.id}`, { method: 'DELETE' });
+  check('the owner allows C back, and C can rejoin', (await j(r)).length === 1 && (await j(await rpc(C.token, 'join_study_group', { p_code: code2, p_display_name: 'Chitra' }))) === g.id);
 
   // Items cannot be moved into another group by editing
   const g2 = await j(await rpc(B.token, 'create_study_group', { p_name: 'B group', p_description: '', p_display_name: 'Bala' }));
@@ -139,6 +156,8 @@ try {
   // Leaving
   r = await rest(B.token, `group_members?group_id=eq.${g.id}&user_id=eq.${B.id}`, { method: 'DELETE' });
   check('B leaves and no longer sees the group', (await j(r)).length === 1 && (await rows(B.token, `study_groups?id=eq.${g.id}`)).length === 0);
+  const bLeft = await fetch(`${URL_}/rest/v1/group_bans?user_id=eq.${B.id}&select=group_id`, { headers: admin });
+  check('leaving by yourself is not recorded as a removal', (await j(bLeft)).length === 0);
 
   // Guessing codes is limited
   let locked = false;
@@ -153,6 +172,9 @@ try {
   check('the owner deletes the group', (await j(r)).length === 1);
   const left = await fetch(`${URL_}/rest/v1/group_items?group_id=eq.${g.id}&select=id`, { headers: admin });
   check('its shared items are gone too', (await j(left)).length === 0);
+  const leftMembers = await fetch(`${URL_}/rest/v1/group_members?group_id=eq.${g.id}&select=user_id`, { headers: admin });
+  const leftBans = await fetch(`${URL_}/rest/v1/group_bans?group_id=eq.${g.id}&select=user_id`, { headers: admin });
+  check('deleting a group that still has members works and records no removals', (await j(leftMembers)).length === 0 && (await j(leftBans)).length === 0);
 } catch (e) {
   check(`unexpected error: ${e.message}`, false);
 } finally {

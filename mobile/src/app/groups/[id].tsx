@@ -8,6 +8,7 @@ import { confirm, toast } from '@/components/ui/feedback';
 import { Markdown } from '@/components/ui/Markdown';
 import { byUpdatedDesc, useCollection } from '@/hooks/useCollection';
 import {
+  allowBack,
   copyToLibrary,
   deleteGroup,
   leaveGroup,
@@ -44,6 +45,8 @@ export default function GroupScreen() {
 
   useEffect(() => {
     let alive = true;
+    // Opening another group: don't keep showing the previous one while it loads.
+    setD((prev) => (prev && prev.group.id !== String(id) ? undefined : prev));
     loadGroup(String(id))
       .then((r) => alive && (setD(r), setError(null)))
       .catch((e: unknown) => alive && setError(e instanceof Error ? e.message : 'Could not load the group'));
@@ -287,7 +290,7 @@ export default function GroupScreen() {
                   <Chip
                     label="Remove"
                     onPress={async () => {
-                      if (await confirm(`Remove ${m.display_name}?`, 'They lose access to the group. What they shared stays until you remove it.', 'Remove', true)) void attempt(() => removeMember(d.group.id, m.user_id), 'Member removed');
+                      if (await confirm(`Remove ${m.display_name}?`, 'They lose access and cannot rejoin with the code unless you allow them back. What they shared stays until you remove it.', 'Remove', true)) void attempt(() => removeMember(d.group.id, m.user_id), 'Member removed');
                     }}
                     testID="group-remove-member"
                   />
@@ -297,6 +300,24 @@ export default function GroupScreen() {
           })}
         </Stack>
       </Card>
+
+      {owner && d.bans.length ? (
+        <>
+          <SectionHeader title={`Removed (${d.bans.length})`} />
+          <Card>
+            <Stack gap={space.sm}>
+              {d.bans.map((b) => (
+                <Row key={b.user_id} gap={space.sm} wrap style={{ justifyContent: 'space-between' }}>
+                  <T variant="small" style={{ flex: 1 }}>
+                    {b.display_name || 'A former member'} · removed {relativeTime(b.banned_at)}
+                  </T>
+                  <Chip label="Allow back" onPress={() => void attempt(() => allowBack(d.group.id, b.user_id), 'They can join again with the code')} testID="group-allow-back" />
+                </Row>
+              ))}
+            </Stack>
+          </Card>
+        </>
+      ) : null}
 
       <Stack gap={space.sm} style={{ marginTop: space.lg }}>
         {owner ? (

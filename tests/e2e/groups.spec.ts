@@ -129,6 +129,22 @@ test.describe('study groups between two students', () => {
     await b.reload();
     await expect(b.getByText('Group not found')).toBeVisible();
 
+    // B cannot come straight back with the code; A sees the removal and can allow B back.
+    await b.goto('/groups');
+    await b.getByTestId('groups-display-name').fill('Ravi');
+    await b.getByTestId('groups-code').fill(code);
+    await b.getByTestId('groups-join').click();
+    await expect(b.getByTestId('groups-error')).toContainText('The owner removed you');
+    await a.reload();
+    await expect(a.getByText('Removed (1)')).toBeVisible();
+    await a.getByTestId('group-allow-back').click();
+    await expect(a.getByText('They can join again with the code')).toBeVisible();
+    await expect(a.getByText('Removed (1)')).toHaveCount(0);
+    await b.getByTestId('groups-join').click();
+    await expect(b.getByText('Shared by Asha').last()).toBeVisible();
+    await a.reload();
+    await expect(a.getByText('Members (2)')).toBeVisible();
+
     // A deletes the group.
     await a.getByTestId('group-delete').click();
     const del = a.getByRole('button', { name: 'Delete', exact: true });
