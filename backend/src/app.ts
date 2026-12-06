@@ -17,6 +17,7 @@ import {
   AiFlashcardsSchema,
   AiMindMapSchema,
   AiNotesSchema,
+  AiPresentationSchema,
   AiQuizSchema,
   AiResearchSynthesisSchema,
   AiRubricFeedbackSchema,
@@ -27,6 +28,7 @@ import {
   extractJson,
   GenerateRequestSchema,
   LIMITS,
+  PresentationRequestSchema,
   ResearchSearchRequestSchema,
   type ResearchSearchResponse,
   ResearchSynthesisRequestSchema,
@@ -40,7 +42,7 @@ import { requireAuth, type AppVars } from './middleware/auth';
 import { eligibleCandidates, loadProviders, type Candidate, type TaskKind } from './ai/providers';
 import { completeWithFallback, NoProviderError, streamWithFallback } from './ai/router';
 import type { LlmMessage } from './ai/client';
-import { buildAssignmentMessages, buildChatMessages, buildCodeMessages, buildGenerateMessages, buildResearchMessages, buildWrittenMarkMessages } from './prompts';
+import { buildAssignmentMessages, buildChatMessages, buildCodeMessages, buildGenerateMessages, buildPresentationMessages, buildResearchMessages, buildWrittenMarkMessages } from './prompts';
 import { limitsFor, nextResetIso, quotaDay, quotaStore } from './quota';
 import { extractPdfPages } from './documents';
 import { researchLimit, researchQuota, searchScholarly } from './research';
@@ -384,6 +386,23 @@ app.post('/api/ai/research', requireAuth, jsonLimit, async (c) => {
     messages: buildResearchMessages(req),
     maxTokens: 2500,
     privateSource: false, // published abstracts and a study question, not a private document
+  });
+});
+
+/** Presentation draft: titles, bullets and speaker notes the student edits; the .pptx is built on the device. */
+app.post('/api/ai/presentation', requireAuth, jsonLimit, async (c) => {
+  const body = await parseBody(c, PresentationRequestSchema);
+  if (!body.ok) return body.res;
+  const req = body.data;
+  return structured(c, {
+    requestId: req.requestId,
+    route: 'presentation',
+    schema: AiPresentationSchema,
+    // Close to the requested size: a deck with far fewer slides than asked is retried.
+    accept: (d) => d.slides.length >= Math.max(3, req.slideCount - 2),
+    messages: buildPresentationMessages(req),
+    maxTokens: 3500,
+    privateSource: !!req.sourceText,
   });
 });
 

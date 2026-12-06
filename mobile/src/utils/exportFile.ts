@@ -29,7 +29,31 @@ export async function exportTextFile(fileName: string, content: string, mimeType
   const file = new File(Paths.cache, fileName);
   if (file.exists) file.delete();
   file.create();
-  file.write(content);
+  file.writeSync(content);
+  if (!(await Sharing.isAvailableAsync())) throw new Error('Sharing is not available on this device.');
+  await Sharing.shareAsync(file.uri, { mimeType, dialogTitle: fileName });
+}
+
+/** Save binary data (for example a .pptx) the same way as exportTextFile. */
+export async function exportBinaryFile(fileName: string, bytes: Uint8Array, mimeType: string): Promise<void> {
+  if (Platform.OS === 'web') {
+    const blob = new Blob([bytes as BlobPart], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    return;
+  }
+  const { File, Paths } = await import('expo-file-system');
+  const Sharing = await import('expo-sharing');
+  const file = new File(Paths.cache, fileName);
+  if (file.exists) file.delete();
+  file.create();
+  file.writeSync(bytes);
   if (!(await Sharing.isAvailableAsync())) throw new Error('Sharing is not available on this device.');
   await Sharing.shareAsync(file.uri, { mimeType, dialogTitle: fileName });
 }

@@ -362,6 +362,16 @@ Published with the owner's approval to https://learnivo.neevora.workers.dev with
 | `npm run test:supabase -- https://learnivo-api.neevora.workers.dev` | PASS 27/27 (new: A can save research; B cannot read it) |
 | Live website | All tools lists Research with citations and Engineering visual lab as available; `/lab/graphs` renders at desktop width; no console errors |
 
+## 3n. Presentation maker (2026-12-07)
+
+| Check | Result |
+|---|---|
+| `packages/shared` unit tests (`test/presentation.test.ts`, 13): deck from notes (sections → slides, long sections split, code blocks skipped, long points cut at a word), AI schema (links, empty slides, > 6 points, < 3 slides refused), request bounds, readability warnings, Markdown export with notes, PPTX package (every part present, content types first, every relationship target exists, text XML-escaped, notes kept, theme colours, forbidden XML characters removed) | PASS (shared total 140/140) |
+| Backend tests (`test/presentation.test.ts`, 4): validated deck returned and the student note sent inside untrusted markers, retry on a link or a too-short deck then honest 502 `invalid_ai_output`, bad requests → 400 without AI calls, no provider key → error without calls | PASS (backend total 53/53) |
+| App tests (`mobile/test/presentation.test.ts`, 6): deck from a note with no AI survives restart, empty note refused, AI request (slide count clamped, note as source, labelled with provider), honest offline message, move/insert/remove never loses slides or goes below one, export builds a real .pptx without empty points and gives XP once a day | PASS (app total 66/66) |
+| Browser (`tests/e2e/slides.spec.ts`): from the sample note → edit title and notes → add a slide → light theme → reload keeps edits → download is a real .pptx containing the edits, notes and light colours; AI draft from a topic (recorded reply) labelled "AI · Test AI" with only topic and slide count sent; axe light and dark | PASS 2/2, 0 accessibility findings |
+| File validity | A generated deck opened in Microsoft PowerPoint (COM, read-only) and every slide exported to PNG correctly (dark theme, escaped `&` and `<>`, notes present); python-pptx 1.0.2 read slides and notes |
+
 ## 4. Security checks
 
 | Check | Result |

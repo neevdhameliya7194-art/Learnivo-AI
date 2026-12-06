@@ -17,3 +17,4 @@ export * from './mindmap';
 export * from './assignment';
 export * from './visuallab';
 export * from './research';
+export * from './presentation';
