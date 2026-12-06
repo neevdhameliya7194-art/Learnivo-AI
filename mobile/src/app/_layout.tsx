@@ -12,7 +12,7 @@ import { ToastHost } from '@/components/ui/feedback';
 import { T } from '@/components/ui/core';
 import { initAuth, useAuth } from '@/services/auth';
 import { setupPwa } from '@/services/pwa';
-import { syncNow } from '@/services/sync';
+import { startAutoSync, syncNow } from '@/services/sync';
 import { flushNow, useDb } from '@/stores/db';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 import { palettes } from '@/theme/tokens';
@@ -40,16 +40,23 @@ export default function RootLayout() {
     return () => sub.remove();
   }, []);
 
-  // Sync shortly after sign-in and when connectivity returns (web).
+  // Sync after sign-in, a few seconds after local changes, once a minute while visible,
+  // and when connectivity returns (web).
   const session = useAuth((s) => s.session);
   useEffect(() => {
     if (!ready || !session) return;
     void syncNow().catch(() => undefined);
-    if (Platform.OS === 'web' && typeof window !== 'undefined') {
-      const on = () => void syncNow().catch(() => undefined);
-      window.addEventListener('online', on);
-      return () => window.removeEventListener('online', on);
-    }
+    const isWeb = Platform.OS === 'web' && typeof window !== 'undefined';
+    const stopAuto = startAutoSync({
+      isVisible: () => (isWeb ? document.visibilityState === 'visible' : AppState.currentState === 'active'),
+    });
+    if (!isWeb) return stopAuto;
+    const on = () => void syncNow().catch(() => undefined);
+    window.addEventListener('online', on);
+    return () => {
+      stopAuto();
+      window.removeEventListener('online', on);
+    };
   }, [ready, session]);
 
   const loaded = (fontsLoaded || !!fontError) && ready;

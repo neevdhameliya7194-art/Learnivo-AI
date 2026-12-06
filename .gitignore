@@ -45,3 +45,8 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 local editor settings
+
+# Supabase local secrets and CLI state
+supabase/.db-password
+supabase/.temp/
+supabase/.branches/

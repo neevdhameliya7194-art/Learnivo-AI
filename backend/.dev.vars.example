@@ -3,7 +3,7 @@
 
 # Local development: allow the app's demo mode to call the API without an account
 ALLOW_GUEST=true
-ALLOWED_ORIGINS=http://localhost:8081,http://127.0.0.1:8081
+ALLOWED_ORIGINS=http://localhost:*,http://127.0.0.1:*
 
 # --- AI providers (free tiers). Add one at a time. ---
 # Groq (recommended first; no data retention by default): https://console.groq.com/keys
@@ -22,5 +22,7 @@ GEMINI_MODELS=
 
 # --- Supabase (optional; enables real accounts + durable quotas) ---
 SUPABASE_URL=
+# Settings → API Keys → a secret key (sb_secret_...). Never put this in mobile/.env.
 SUPABASE_SERVICE_ROLE_KEY=
+# Leave empty unless the project still uses the legacy JWT secret.
 SUPABASE_JWT_SECRET=

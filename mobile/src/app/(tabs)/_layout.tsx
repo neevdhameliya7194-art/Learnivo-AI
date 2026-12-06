@@ -73,6 +73,7 @@ function TabButton({ icon: Icon, label, wide, isFocused, ...props }: TabTriggerS
       accessibilityRole="tab"
       accessibilityLabel={label}
       accessibilityState={{ selected: !!isFocused }}
+      aria-selected={!!isFocused}
       style={({ hovered }: { pressed: boolean; hovered?: boolean }) => [wide ? styles.sideItem : styles.tabItem, wide && isFocused && { backgroundColor: c.accentSoft }, wide && hovered && !isFocused && { backgroundColor: c.cardAlt }]}>
       <View style={[!wide && isFocused && { backgroundColor: c.accentSoft }, !wide && styles.iconPill]}>
         <Icon size={wide ? 20 : 22} color={color} strokeWidth={isFocused ? 2.4 : 2} />

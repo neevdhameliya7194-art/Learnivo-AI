@@ -1,5 +1,5 @@
 import { live, getState } from '@/stores/db';
-import { syncNow, resetSyncState } from '@/services/sync';
+import { syncNow, resetSyncState, hasFreshOps } from '@/services/sync';
 import { loadDemoData, clearDemoData, hasDemoData } from '@/data/demo';
 import { FakeRemote, freshStore, restart } from './helpers';
 
@@ -134,5 +134,16 @@ describe('sync engine', () => {
     await remote.push([{ collection: 'xp', id: x.id, payload: x, version: 1, deleted: false }]);
     await syncNow(remote);
     expect(live(getState().data.xp).map((e) => e.id)).toContain(x.id);
+  });
+});
+
+describe('auto sync trigger', () => {
+  it('fires for new local changes but not for ops waiting on retry backoff', () => {
+    const s = getState();
+    s.create('notes', { title: 'Auto', body: 'x', origin: 'manual' });
+    expect(hasFreshOps(getState().outbox)).toBe(true);
+    const retrying = getState().outbox.map((o) => ({ ...o, attempts: 2 }));
+    expect(hasFreshOps(retrying)).toBe(false);
+    expect(hasFreshOps([])).toBe(false);
   });
 });

@@ -1,0 +1,101 @@
+// Live test of the configured Supabase project: row-level security (student A vs B),
+// quota-function lockdown, XP de-duplication, API token checks and account deletion.
+// Creates two throwaway confirmed users (*@example.test) and always deletes them.
+// Needs mobile/.env and backend/.dev.vars filled in and the API running (npm run dev).
+// Usage: npm run test:supabase   (or: node scripts/test-supabase-live.mjs http://127.0.0.1:8788)
+// Prints no keys, tokens or passwords.
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+const read = (f, k) => (fs.readFileSync(f, 'utf8').match(new RegExp(`^${k}=(.*)$`, 'm')) || [])[1]?.trim();
+const URL_ = read('backend/.dev.vars', 'SUPABASE_URL');
+const SEC = read('backend/.dev.vars', 'SUPABASE_SERVICE_ROLE_KEY');
+const PUB = read('mobile/.env', 'EXPO_PUBLIC_SUPABASE_ANON_KEY');
+async function findApi() {
+  if (process.argv[2]) return process.argv[2];
+  for (let p = 8787; p <= 8797; p++) {
+    const base = `http://127.0.0.1:${p}`;
+    try {
+      const r = await fetch(`${base}/api/health`, { signal: AbortSignal.timeout(1500) });
+      const h = await r.json();
+      if (h && h.ok && h.version) return base;
+    } catch {
+      // nothing on this port (or not the Learnivo API); try the next one
+    }
+  }
+  throw new Error('Learnivo API not found on ports 8787-8797. Start it with: npm run dev');
+}
+if (!URL_ || !SEC || !PUB) { console.log('Supabase is not configured in backend/.dev.vars and mobile/.env'); process.exit(1); }
+const API = await findApi();
+console.log('API:', API);
+const results = [];
+const check = (name, ok, extra = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${extra ? '  (' + extra + ')' : ''}`); };
+const j = async (r) => { const t = await r.text(); try { return JSON.parse(t); } catch { return t; } };
+const admin = { apikey: SEC, 'Content-Type': 'application/json' };
+const pw = crypto.randomBytes(18).toString('base64url');
+const tag = Date.now();
+async function mkUser(n) {
+  const email = `learnivo-test-${n}-${tag}@example.test`;
+  const r = await fetch(`${URL_}/auth/v1/admin/users`, { method: 'POST', headers: admin, body: JSON.stringify({ email, password: pw, email_confirm: true }) });
+  const u = await j(r); if (!r.ok) throw new Error('create user ' + r.status + ' ' + JSON.stringify(u).slice(0, 200));
+  const s = await fetch(`${URL_}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: PUB, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: pw }) });
+  const sj = await j(s); if (!s.ok) throw new Error('sign in ' + s.status);
+  return { id: u.id, token: sj.access_token };
+}
+const rest = (tok, path, init = {}) => fetch(`${URL_}/rest/v1/${path}`, { ...init, headers: { apikey: PUB, Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json', Prefer: 'return=representation', ...(init.headers || {}) } });
+let A, B;
+try {
+  A = await mkUser('a'); B = await mkUser('b');
+  check('two test users created and signed in with the publishable key', !!A.token && !!B.token);
+  // profiles row auto-created
+  const pa = await j(await rest(A.token, 'profiles?select=id'));
+  check('A sees exactly their own profile', Array.isArray(pa) && pa.length === 1 && pa[0].id === A.id);
+  // A writes a note
+  let r = await rest(A.token, 'sync_records', { method: 'POST', body: JSON.stringify({ collection: 'notes', id: 'n-test', payload: { title: 'A secret note' } }) });
+  check('A can save a note', r.status === 201, String(r.status));
+  // B reads
+  const rb = await j(await rest(B.token, 'sync_records?select=*'));
+  check('B cannot read A\'s notes', Array.isArray(rb) && rb.length === 0, JSON.stringify(rb).slice(0, 80));
+  const pb = await j(await rest(B.token, `profiles?select=id&id=eq.${A.id}`));
+  check('B cannot read A\'s profile', Array.isArray(pb) && pb.length === 0);
+  // B updates A's row
+  r = await rest(B.token, `sync_records?user_id=eq.${A.id}&id=eq.n-test`, { method: 'PATCH', body: JSON.stringify({ payload: { title: 'hacked' } }) });
+  const upd = await j(r);
+  check('B cannot change A\'s note', Array.isArray(upd) && upd.length === 0, String(r.status));
+  // B inserts as A
+  r = await rest(B.token, 'sync_records', { method: 'POST', body: JSON.stringify({ user_id: A.id, collection: 'notes', id: 'forged', payload: {} }) });
+  check('B cannot write a record into A\'s account', r.status === 403 || r.status === 401, String(r.status));
+  // B deletes
+  r = await rest(B.token, `sync_records?user_id=eq.${A.id}`, { method: 'DELETE' });
+  const ra = await j(await rest(A.token, 'sync_records?select=payload'));
+  check('A\'s note is untouched', ra.length === 1 && ra[0].payload.title === 'A secret note');
+  // anonymous (no user)
+  const anon = await j(await fetch(`${URL_}/rest/v1/sync_records?select=*`, { headers: { apikey: PUB } }));
+  check('no-login request sees nothing', Array.isArray(anon) && anon.length === 0);
+  // quota RPC not callable by users
+  r = await rest(A.token, 'rpc/ai_usage_today', { method: 'POST', body: JSON.stringify({ p_user_key: `u:${A.id}`, p_day: new Date().toISOString().slice(0, 10) }) });
+  const rpcErr = await j(r);
+  check('students cannot call the quota functions', (r.status === 401 || r.status === 403) && rpcErr?.code === '42501', String(r.status));
+  r = await rest(A.token, 'ai_usage?select=*');
+  const au = await j(r); check('students cannot read quota tables', !Array.isArray(au) || au.length === 0, String(r.status));
+  // XP dedupe
+  await rest(A.token, 'sync_records', { method: 'POST', body: JSON.stringify({ collection: 'xp', id: 'x1', payload: { eventKey: 'quiz:q1' } }) });
+  r = await rest(A.token, 'sync_records', { method: 'POST', body: JSON.stringify({ collection: 'xp', id: 'x2', payload: { eventKey: 'quiz:q1' } }) });
+  check('same XP event from a second device is rejected', r.status === 409, String(r.status));
+  // Backend API
+  r = await fetch(`${API}/api/usage`, { headers: { Authorization: `Bearer ${A.token}` } });
+  const us = await j(r); check('API accepts a real sign-in token (JWKS)', r.ok, `${r.status} ${JSON.stringify(us).slice(0, 120)}`);
+  r = await fetch(`${API}/api/usage`, { headers: { Authorization: `Bearer ${A.token.slice(0, -4)}abcd` } });
+  check('API rejects a tampered token', r.status === 401, String(r.status));
+  r = await fetch(`${API}/api/account/delete`, { method: 'POST', headers: { Authorization: `Bearer ${B.token}`, 'Content-Type': 'application/json' }, body: '{}' });
+  check('account deletion via API succeeds', r.ok, `${r.status} ${JSON.stringify(await j(r)).slice(0, 120)}`);
+  r = await fetch(`${URL_}/auth/v1/admin/users/${B.id}`, { headers: admin });
+  check('deleted user is gone from Supabase', r.status === 404, String(r.status));
+  if (r.status === 404) B = null;
+} catch (e) { console.log('ERROR', e.message); results.push(false); }
+finally {
+  for (const u of [A, B]) if (u) await fetch(`${URL_}/auth/v1/admin/users/${u.id}`, { method: 'DELETE', headers: admin });
+  const left = await j(await fetch(`${URL_}/auth/v1/admin/users?per_page=50`, { headers: admin }));
+  console.log('test users left:', (left.users || []).filter((u) => u.email?.includes('learnivo-test-')).length);
+  console.log(results.every(Boolean) ? 'ALL PASSED' : 'SOME FAILED', `${results.filter(Boolean).length}/${results.length}`);
+  process.exitCode = results.every(Boolean) ? 0 : 1;
+}

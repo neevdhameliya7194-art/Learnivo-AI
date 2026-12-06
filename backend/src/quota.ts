@@ -7,7 +7,7 @@
  *   `refund_ai_quota` SQL functions (supabase/migrations), used when configured.
  */
 import type { Env } from './env';
-import { intVar } from './env';
+import { intVar, supabaseServiceHeaders } from './env';
 
 export interface QuotaDecision {
   allowed: boolean;
@@ -58,7 +58,7 @@ export class SupabaseQuotaStore implements QuotaStore {
   private async rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
     const res = await fetch(`${this.url}/rest/v1/rpc/${fn}`, {
       method: 'POST',
-      headers: { apikey: this.serviceKey, Authorization: `Bearer ${this.serviceKey}`, 'Content-Type': 'application/json' },
+      headers: { ...supabaseServiceHeaders(this.serviceKey), 'Content-Type': 'application/json' },
       body: JSON.stringify(args),
     });
     if (!res.ok) throw new Error(`quota rpc ${fn} failed: ${res.status}`);

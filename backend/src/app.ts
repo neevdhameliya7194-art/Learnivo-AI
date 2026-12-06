@@ -25,7 +25,7 @@ import {
   type UsageStatus,
 } from '@learnivo/shared';
 import type { Env } from './env';
-import { intVar } from './env';
+import { intVar, supabaseServiceHeaders } from './env';
 import { apiError, logEvent } from './http';
 import { requireAuth, type AppVars } from './middleware/auth';
 import { eligibleCandidates, loadProviders, type Candidate, type TaskKind } from './ai/providers';
@@ -39,7 +39,18 @@ type AppEnv = { Bindings: Env; Variables: AppVars };
 type Ctx = Context<AppEnv>;
 
 export const VERSION = '0.1.0';
-const DEV_ORIGINS = ['http://localhost:8081', 'http://localhost:19006', 'http://127.0.0.1:8081'];
+const DEV_ORIGINS = ['http://localhost:*', 'http://127.0.0.1:*'];
+
+/**
+ * Exact origins, plus `http://localhost:*` / `http://127.0.0.1:*` entries for local development,
+ * which match any port on that loopback host only (Expo moves to 8082+ when 8081 is busy).
+ * Wildcards are refused for any other host, so production lists stay exact.
+ */
+export function originAllowed(origin: string, list: string[]): boolean {
+  if (list.includes(origin)) return true;
+  const m = /^(http:\/\/(?:localhost|127\.0\.0\.1)):\d{1,5}$/.exec(origin);
+  return !!m && list.includes(`${m[1]}:*`);
+}
 
 export const app = new Hono<AppEnv>();
 
@@ -54,7 +65,7 @@ app.use('*', async (c, next) => {
   const allowed = (c.env.ALLOWED_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   const list = allowed.length ? allowed : DEV_ORIGINS;
   return cors({
-    origin: (origin) => (list.includes(origin) ? origin : null),
+    origin: (origin) => (originAllowed(origin, list) ? origin : null),
     allowHeaders: ['Content-Type', 'Authorization', 'X-Guest-Id', 'X-Request-Id'],
     allowMethods: ['GET', 'POST', 'OPTIONS'],
     exposeHeaders: ['X-Request-Id', 'Retry-After'],
@@ -281,7 +292,7 @@ app.post('/api/account/delete', requireAuth, async (c) => {
   if (!url || !key) return apiError(c, 503, 'account_service_unavailable', 'Account deletion is not configured on this server. Please contact support.');
   const res = await fetch(`${url}/auth/v1/admin/users/${encodeURIComponent(user.userId)}`, {
     method: 'DELETE',
-    headers: { apikey: key, Authorization: `Bearer ${key}` },
+    headers: supabaseServiceHeaders(key),
   });
   if (!res.ok && res.status !== 404) {
     logEvent({ level: 'error', requestId: c.get('requestId'), route: 'account_delete', status: res.status });

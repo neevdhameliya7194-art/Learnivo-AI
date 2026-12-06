@@ -362,7 +362,9 @@ export function Segmented<V extends string>({ options, value, onChange }: { opti
           <Pressable
             key={o.value}
             accessibilityRole="tab"
+            accessibilityLabel={o.label}
             accessibilityState={{ selected: sel }}
+            aria-selected={sel}
             onPress={() => {
               haptic();
               onChange(o.value);
