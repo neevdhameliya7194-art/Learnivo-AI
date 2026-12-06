@@ -15,6 +15,25 @@ async function currentPrompt(page: Page) {
   return ANSWERS.find(([re]) => re.test(subtitle))!;
 }
 
+/** Number of answered questions in the saved mock exam, read from the app's local database. */
+async function savedAnswers(page: Page) {
+  return page.evaluate(
+    () =>
+      new Promise<number>((resolve, reject) => {
+        const req = indexedDB.open('learnivo');
+        req.onerror = () => reject(req.error);
+        req.onsuccess = () => {
+          const all = req.result.transaction('records').objectStore('records').getAll();
+          all.onsuccess = () => {
+            const row = (all.result as { collection: string; data: string }[]).find((r) => r.collection === 'mocks');
+            const answers: (number | null)[] = row ? (JSON.parse(row.data) as { answers: (number | null)[] }).answers : [];
+            resolve(answers.filter((x) => x !== null).length);
+          };
+        };
+      }),
+  );
+}
+
 async function startSampleMock(page: Page) {
   await onboard(page);
   await waitForSample(page);
@@ -84,6 +103,8 @@ test('mock exam submits itself when time runs out, even if the app was closed', 
   await startSampleMock(page);
   const [, right] = await currentPrompt(page);
   await page.getByRole('radio', { name: new RegExp(`: ${right}$`) }).click();
+  // The answer is written to the device within ~120 ms; wait for that, as a student would.
+  await expect.poll(() => savedAnswers(page)).toBe(1);
   // Leave the exam, let the time run out, come back.
   await page.goto('/');
   await page.clock.fastForward('10:30');

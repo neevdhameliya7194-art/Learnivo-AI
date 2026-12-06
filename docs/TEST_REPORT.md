@@ -417,8 +417,20 @@ Published with the owner's approval to https://learnivo.neevora.workers.dev with
 | App tests (`mobile/test/groups.test.ts`, 8): switched off by default; sharing needs an account; note/quiz/deck payloads built from the library pass the schema and carry no review history; deleted records refused; copied note credited and kept after restart; copied quiz gets unique ids and copied deck fresh schedules; malformed content refused without saving; database errors shown in plain language | PASS (app total 93/93) |
 | Browser (`tests/e2e/groups.spec.ts`): normal build → `/groups` says "Coming soon" and the tools hub lists it as Planned · V2.0. Build with `EXPO_PUBLIC_GROUPS=1` + `E2E_GROUPS=1`: two throwaway students (sessions placed in the browser, no typed passwords) → A creates a group and shares a sample note; B's wrong code refused in plain language, right code (typed in lower case) joins; B copies the note (credited) and reports it; A sees the report with the reason and closes it, removes B; B then gets "Group not found"; A deletes the group. Test users deleted afterwards (0 left) | PASS (both builds) |
 | `npm run check` (fresh route types) | exit 0: shared 172, backend 65, app 93 |
-| Not done | axe accessibility scan of the group screens; real-phone test; load/abuse testing beyond the database limits |
+| Accessibility (added to the browser test, groups build) | axe WCAG 2.2 AA + 44 px targets on 5 group screens (owner with share picker, list with error, member with report form, owner with report to review, empty list): 0 findings (light mode only) |
+| Not done | dark-mode scan of the group screens; real-phone test; load/abuse testing beyond the database limits |
 | APK rebuilt 2026-12-07 00:39 (`npm run build:apk`, 70.6 MB, `com.learnivo.ai` 0.1.0; permissions include CAMERA, RECORD_AUDIO, POST_NOTIFICATIONS, no location) | Installed over the previous build on emulator `LearnivoTest`: existing data kept; DSA practice list opens ("0 of 24 solved"); `/groups` shows "Coming soon" (switched off). Camera and microphone on a real phone not yet tried |
+
+## 3s. Lost-onboarding save bug on the web (found and fixed 2026-12-07)
+
+A full browser run failed in two places (mock-exam auto-submit and the assignment guide). Investigation: the assignment test showed the **welcome screen** on the planner, minutes after onboarding. Cause: profile changes were saved 150 ms later, and when the page was left the save was asked for in time but the web storage waited for `open()` before starting its IndexedDB transaction, too late during unload. A student who finished onboarding (or changed a setting) and left or reloaded at once could lose it. Fix: web writes start their transaction synchronously once the database is open (`mobile/src/storage/backend.web.ts`), and profile/settings are saved immediately (`mobile/src/stores/db.ts`). The mock-exam test also raced the 120 ms answer save; it now waits until the answer is stored, as a student would.
+
+| Check | Result |
+|---|---|
+| New `tests/e2e/persistence.spec.ts` (onboard, go to a tab at once, reload) ×8 | **Old code: 4 of 8 failed. Fixed code: 8 of 8 passed** |
+| `tests/e2e/assignment.spec.ts` ×5 | Before: 3 of 5 runs failed. After: 10/10 tests passed |
+| `tests/e2e/mock.spec.ts` ×3 | 9/9 passed |
+| App unit tests | 93/93 |
 
 ## 4. Security checks
 

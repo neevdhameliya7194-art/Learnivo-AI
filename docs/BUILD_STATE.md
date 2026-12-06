@@ -58,7 +58,7 @@
 | Command | Result (2026-12-05) |
 |---|---|
 | `npm run check` | ✅ exit 0. Typecheck 0 errors, lint 0 problems. Tests: shared 73, backend 34, mobile 40 = **147 passing** (2026-12-06) |
-| `npm run test:e2e` | ✅ 15 browser tests pass (3 for mock exams, 3 for mind maps) against the production build in installed Chrome: PWA installability, offline use, cache contents, axe WCAG 2.2 AA (light/dark/desktop), 44 px targets, 320 px reflow, keyboard focus (2026-12-06) |
+| `npm run test:e2e` | ✅ 30 pass, 1 skipped (groups-only build) on 2026-12-07 01:06 after the save fix (TEST_REPORT §3s). Earlier: 15 browser tests pass (3 for mock exams, 3 for mind maps) against the production build in installed Chrome: PWA installability, offline use, cache contents, axe WCAG 2.2 AA (light/dark/desktop), 44 px targets, 320 px reflow, keyboard focus (2026-12-06) |
 | `npm run test:api-live -- <url>` | ✅ 9/9 against https://learnivo-api.neevora.workers.dev (2026-12-06): chat, quiz, usage de-dup, PDF 1 and 40 pages, 415 for non-PDF |
 | `npm run build:apk` | ✅ BUILD SUCCESSFUL, `build/learnivo-ai-0.1.0.apk` 66 MB, installed and tested on the emulator (2026-12-06). Builds from `C:lv` because of the Windows path limit (ADR-019) |
 | `npm run export:web` | ✅ `mobile/dist` (13 MB) with manifest, sw.js and icons |
@@ -81,6 +81,7 @@
 - XP is device-authoritative (ADR-008). Fine without leaderboards.
 - Math renders as readable text/Unicode, not typeset LaTeX.
 - Android reminders are inexact alarms: Android may deliver them up to ~45 min late (TEST_REPORT §3h).
+- Fixed 2026-12-07: on the web, finishing onboarding or changing a setting and leaving the page at once could lose it (TEST_REPORT §3s).
 - Fixed 2026-12-07 (published): guests now see "Sign in for AI" instead of "AI online"; segmented labels wrap to two lines instead of truncating; switch off-track uses the slate colour.
 - Web has no background reminders (browser limitation). Native uses local notifications.
 - Documents are not synced across devices (by design for now, ADR-007).

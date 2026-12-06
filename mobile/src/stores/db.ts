@@ -282,14 +282,18 @@ export const useDb = create<DbState>()((set, get) => {
       for (const r of records) queuePut(col, r);
     },
 
+    // Profile and settings change rarely (onboarding, theme, toggles), so they are saved at once:
+    // a student who finishes onboarding and immediately reloads must not see onboarding again.
     setProfile: (patch) => {
       set((s) => ({ profile: { ...s.profile, ...patch } }));
       persistMeta(get);
+      void writeMetaNow();
     },
 
     setSettings: (patch) => {
       set((s) => ({ settings: { ...s.settings, ...patch } }));
       persistMeta(get);
+      void writeMetaNow();
     },
 
     setOutbox: (ops) => {
