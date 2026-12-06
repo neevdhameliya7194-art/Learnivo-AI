@@ -22,6 +22,8 @@ export class FakeRemote implements SyncRemote {
   rows = new Map<string, Row>();
   clock = 1;
   failNextPush = false;
+  /** Collections the fake server refuses, like a database rule that doesn't know them yet. */
+  rejectCollections = new Set<string>();
   constructor(private userId = 'user-a') {}
 
   private stamp() {
@@ -42,6 +44,8 @@ export class FakeRemote implements SyncRemote {
       this.failNextPush = false;
       throw new Error('network down');
     }
+    const refused = rows.find((r) => this.rejectCollections.has(r.collection));
+    if (refused) throw new Error(`violates check constraint: ${refused.collection}`);
     const duplicateIds: string[] = [];
     for (const r of rows) {
       const key = `${this.userId}/${r.collection}/${r.id}`;

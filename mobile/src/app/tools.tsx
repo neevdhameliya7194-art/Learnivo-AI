@@ -21,6 +21,7 @@ import {
   Presentation,
   Search,
   Sparkles,
+  Timer,
   Users,
   type LucideIcon,
 } from 'lucide-react-native';
@@ -45,7 +46,8 @@ const AVAILABLE: Tool[] = [
   { name: 'Chat with a PDF', desc: 'Import a textbook chapter, get answers with page citations', icon: FileText, href: '/import', keywords: 'pdf textbook document upload' },
   { name: 'Study pack', desc: 'One source → notes, quiz and flashcards', icon: Sparkles, href: '/create', keywords: 'generate notes quiz cards' },
   { name: 'Smart notes', desc: 'Structured summary, key concepts, formulas, examples', icon: NotebookPen, href: { pathname: '/create', params: { kinds: 'notes' } }, keywords: 'summary' },
-  { name: 'Quiz generator', desc: 'MCQs with explanations, scored on your device', icon: ListChecks, href: { pathname: '/create', params: { kinds: 'quiz' } }, keywords: 'mcq test mock' },
+  { name: 'Quiz generator', desc: 'MCQs with explanations, scored on your device', icon: ListChecks, href: { pathname: '/create', params: { kinds: 'quiz' } }, keywords: 'mcq test' },
+  { name: 'Timed mock exam', desc: 'Exam conditions from your quizzes: timer, negative marking, topic breakdown', icon: Timer, href: '/mock', keywords: 'mock test exam timed gate negative marking' },
   { name: 'Flashcards', desc: 'Spaced repetition that schedules your reviews', icon: Layers, href: '/review', keywords: 'srs anki review' },
   { name: 'Code mentor', desc: 'Explain, debug, complexity, test cases, hints', icon: Code2, href: '/code', keywords: 'programming debug dsa' },
   { name: 'Planner', desc: 'Tasks and deadlines fitted to your daily time', icon: CalendarCheck, href: '/planner', keywords: 'schedule todo reminder' },
@@ -58,7 +60,7 @@ const AVAILABLE: Tool[] = [
 const PLANNED: Tool[] = [
   { name: 'Image doubt scanner', desc: 'Photo of a question → readable question and solution', icon: Camera, release: 'V1.1' },
   { name: 'Mind maps', desc: 'Interactive concept maps with an accessible outline', icon: GitFork, release: 'V1.1' },
-  { name: 'Timed mock tests', desc: 'Exam-style timing and written-answer rubrics', icon: FileQuestion, release: 'V1.1' },
+  { name: 'Written-answer practice', desc: 'Long answers marked against a rubric', icon: FileQuestion, release: 'V1.1' },
   { name: 'Assignment guide', desc: 'Outline, research plan and rubric feedback on your draft', icon: NotebookPen, release: 'V1.1' },
   { name: 'Voice tutor', desc: 'Push-to-talk questions with spoken answers', icon: Mic, release: 'V1.2' },
   { name: 'Lecture to notes', desc: 'Consent-aware lecture audio → timestamped notes', icon: AudioLines, release: 'V1.2' },

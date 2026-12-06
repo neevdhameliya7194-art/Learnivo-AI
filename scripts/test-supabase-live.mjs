@@ -81,6 +81,13 @@ try {
   await rest(A.token, 'sync_records', { method: 'POST', body: JSON.stringify({ collection: 'xp', id: 'x1', payload: { eventKey: 'quiz:q1' } }) });
   r = await rest(A.token, 'sync_records', { method: 'POST', body: JSON.stringify({ collection: 'xp', id: 'x2', payload: { eventKey: 'quiz:q1' } }) });
   check('same XP event from a second device is rejected', r.status === 409, String(r.status));
+  // Timed mock exams (migration 20261206120000_mock_exams.sql)
+  r = await rest(A.token, 'sync_records', { method: 'POST', body: JSON.stringify({ collection: 'mocks', id: 'm-test', payload: { title: 'OS mock exam', status: 'submitted' } }) });
+  check('A can save a mock exam', r.status === 201, String(r.status));
+  const mb = await j(await rest(B.token, 'sync_records?select=id&collection=eq.mocks'));
+  check('B cannot read A\'s mock exam', Array.isArray(mb) && mb.length === 0, JSON.stringify(mb).slice(0, 80));
+  r = await rest(A.token, 'sync_records', { method: 'POST', body: JSON.stringify({ collection: 'not-a-type', id: 'bad', payload: {} }) });
+  check('unknown record types are still refused', r.status === 400, String(r.status));
   // Backend API
   r = await fetch(`${API}/api/usage`, { headers: { Authorization: `Bearer ${A.token}` } });
   const us = await j(r); check('API accepts a real sign-in token (JWKS)', r.ok, `${r.status} ${JSON.stringify(us).slice(0, 120)}`);

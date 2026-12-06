@@ -112,6 +112,22 @@ describe('sync engine', () => {
     expect(getState().outbox).toHaveLength(0);
   });
 
+  it('a record type the server refuses does not hold back the others', async () => {
+    const remote = new FakeRemote();
+    remote.rejectCollections.add('mocks');
+    getState().create('tasks', { title: 'Lab record', estMinutes: 30, priority: 2, done: false, kind: 'task' });
+    getState().create('mocks', { title: 'Mock', quizIds: [], questions: [], minutes: 10, negative: 0, startedAt: '2026-12-06T10:00:00Z', endsAt: '2026-12-06T10:10:00Z', answers: [], flagged: [], status: 'active' });
+    const r = await syncNow(remote);
+    expect(r.pushed).toBe(1);
+    expect(r.failed).toBe(1);
+    expect([...remote.rows.values()].map((x) => x.collection)).toEqual(['tasks']);
+    // Only the refused record waits in the outbox; it goes through once the server accepts it.
+    expect(getState().outbox.map((o) => o.collection)).toEqual(['mocks']);
+    remote.rejectCollections.clear();
+    getState().setOutbox(getState().outbox.map((o) => ({ ...o, nextAttemptAt: new Date(0).toISOString() })));
+    expect((await syncNow(remote)).pushed).toBe(1);
+  });
+
   it('keeps both versions when a note was edited on two devices (conflict copy)', async () => {
     const remote = new FakeRemote();
     const n = getState().create('notes', { title: 'Deadlocks', body: 'v1', origin: 'manual' });

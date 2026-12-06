@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { AlertTriangle, CalendarPlus, LifeBuoy, Plus, Save, Trash2, X } from 'lucide-react-native';
+import { AlertTriangle, CalendarPlus, LifeBuoy, Plus, Save, Timer, Trash2, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { addDaysToKey, isValidDateKey, planExam, type ExamTopicInput } from '@learnivo/shared';
@@ -176,6 +176,7 @@ export default function ExamRescue() {
           <Row wrap>
             <Button title="Edit" size="sm" variant="secondary" onPress={() => setDraft({ ...viewing, dailyMinutes: String(viewing.dailyMinutes) })} />
             <Button title="Add to planner" icon={CalendarPlus} size="sm" onPress={() => addToPlanner(viewing)} disabled={!result?.days.length} />
+            <Button title="Timed mock" icon={Timer} size="sm" variant="secondary" onPress={() => router.push('/mock')} />
             <Button title="All plans" size="sm" variant="ghost" onPress={() => setViewId(null)} />
             <Button
               title="Delete"
