@@ -344,6 +344,24 @@ Published with the owner's approval to https://learnivo.neevora.workers.dev with
 
 **Not covered:** physical phones and screen readers (TalkBack/VoiceOver).
 
+## 3m. Research with citations (2026-12-07)
+
+| Check | Result |
+|---|---|
+| `packages/shared` unit tests (`test/research.test.ts`, 14) on recorded real Crossref/OpenAlex responses: normalising both formats, abstract rebuilt from OpenAlex's inverted index, merge by DOI keeping richer fields and fuller author names, published-date fallback, only http(s) links survive, DOI normalising, JATS stripping, IEEE/APA formatting with missing fields left out, AI label reconciliation (invented labels dropped, unsupported points → inference), links/DOIs in AI text refused, query building | PASS (shared total 127/127) |
+| Backend tests (`test/research.test.ts`, 9): merged search with only the search words sent (no mailto, guest id or email in outgoing requests), one index failing, both failing → 502 + refund, retries not double-counted, separate allowance → 429 `research_limit`, not using AI quota, bad queries → 400 without calls; reading guide prompt marks sources as untrusted, invented labels / no grounded point → 502, duplicate labels and > 8 sources → 400 | PASS (backend total 49/49) |
+| App tests (`mobile/test/research.test.ts`, 8): question → search words, chosen sources survive new searches, 8-source limit, honest offline message, labels mapped back with invented citation removed, XP once a day, IEEE order / APA alphabetical, note export, restart keeps research | PASS (app total 60/60) |
+| Browser (`tests/e2e/research.spec.ts`, API answered from the recorded fixtures): find → choose two → reading guide shows 1 "From the sources" and 2 "AI inference" with the removed-citation notice → IEEE and APA references → save to notes → list after reload; offline search shows the internet message; axe light and dark | PASS 2/2, 0 accessibility findings |
+| Live through a temporary local API (Crossref + OpenAlex + Groq) | Search: 10 real works from both indexes in 2.6 s. Guide (`openai/gpt-oss-120b`, 2.4 s): 4 points each matching its cited abstract, 2 points correctly labelled inference, 4 sensible gaps, 4 next searches |
+
+**Published 2026-12-07 (owner's overnight go-ahead):** migration `20261207200000_research.sql` applied (dry run first: only that file); API redeployed (version ef1153ed…); website redeployed.
+
+| Live check | Result |
+|---|---|
+| `npm run test:api-live -- https://learnivo-api.neevora.workers.dev` | PASS 13/13 (new: research search 10 sources in 3.1 s; reading guide cites only given sources, no links, 1.7 s). **OpenAlex did not answer from Cloudflare** (keyless shared budget per network address); Crossref carried the search and the app reports it. Fix: optional free `OPENALEX_API_KEY` secret (owner) |
+| `npm run test:supabase -- https://learnivo-api.neevora.workers.dev` | PASS 27/27 (new: A can save research; B cannot read it) |
+| Live website | All tools lists Research with citations and Engineering visual lab as available; `/lab/graphs` renders at desktop width; no console errors |
+
 ## 4. Security checks
 
 | Check | Result |
