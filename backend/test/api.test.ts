@@ -330,6 +330,89 @@ describe('structured generation', () => {
   });
 });
 
+describe('assignment guide and written answers', () => {
+  const completion = (content: string) => json({ choices: [{ message: { content } }], usage: { prompt_tokens: 10, completion_tokens: 20 } });
+  const rubric = [
+    { id: 'c1', name: 'Analysis', maxMarks: 10 },
+    { id: 'c2', name: 'References', maxMarks: 5 },
+  ];
+  const base = { title: 'Paging vs segmentation', brief: 'Compare paging and segmentation for memory management, with examples.' };
+  const plan = {
+    outline: [
+      { heading: 'Introduction', purpose: 'Set context', points: ['What problem does memory management solve?'], words: 200 },
+      { heading: 'Comparison', purpose: 'Compare both', points: ['How does each handle fragmentation?'], words: 800 },
+    ],
+    researchQuestions: ['Why do modern systems combine both?'],
+    searchTerms: ['paging vs segmentation'],
+    sourceTypes: ['an operating systems textbook chapter'],
+    pitfalls: ['Confusing internal and external fragmentation'],
+  };
+  const draft = 'Paging divides memory into fixed-size frames, so there is no external fragmentation. Segmentation uses variable sized segments that match the logical structure of a program.';
+
+  it('returns a validated plan and tells the AI not to write the assignment or cite sources', async () => {
+    fetchMock.mockResolvedValueOnce(completion(JSON.stringify(plan)));
+    const res = await post('/api/ai/assignment', { action: 'plan', requestId: rid(), ...base, rubric, wordTarget: 1000 }, env({ GROQ_API_KEY: 'g' }));
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { data: typeof plan }).data.outline).toHaveLength(2);
+    const sent = JSON.parse(String(fetchMock.mock.calls[0]![1]!.body)) as { messages: { content: string }[] };
+    expect(sent.messages[0]!.content).toMatch(/Never write any part of the assignment/);
+    expect(sent.messages[0]!.content).toMatch(/Never name specific books, papers/);
+    expect(sent.messages.at(-1)!.content).toContain('<untrusted_source>');
+  });
+
+  it('rejects plans that contain links or DOIs', async () => {
+    const withLink = { ...plan, sourceTypes: ['See https://example.com/paper.pdf'] };
+    fetchMock.mockResolvedValue(completion(JSON.stringify(withLink)));
+    const res = await post('/api/ai/assignment', { action: 'plan', requestId: rid(), ...base }, env({ GROQ_API_KEY: 'g' }));
+    expect(res.status).toBe(502);
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe('invalid_ai_output');
+  });
+
+  it('accepts feedback only when every criterion is marked within its maximum', async () => {
+    const good = { criteria: [{ id: 'c1', marks: 6, comment: 'Clear contrast.', nextStep: 'Add a worked example.' }, { id: 'c2', marks: 0, comment: 'No sources cited.', nextStep: 'Cite a textbook.' }], strengths: ['Clear'], improvements: ['Cite sources'] };
+    fetchMock.mockResolvedValueOnce(completion(JSON.stringify(good)));
+    const ok = await post('/api/ai/assignment', { action: 'feedback', requestId: rid(), ...base, rubric, draft }, env({ GROQ_API_KEY: 'g' }));
+    expect(ok.status).toBe(200);
+
+    const missing = { ...good, criteria: [good.criteria[0]] };
+    const overMax = { ...good, criteria: [{ ...good.criteria[0], marks: 12 }, good.criteria[1]] };
+    const unknown = { ...good, criteria: [...good.criteria, { id: 'c9', marks: 1, comment: 'Extra', nextStep: 'None' }] };
+    for (const bad of [missing, overMax, unknown]) {
+      fetchMock.mockReset();
+      fetchMock.mockResolvedValue(completion(JSON.stringify(bad)));
+      const res = await post('/api/ai/assignment', { action: 'feedback', requestId: rid(), ...base, rubric, draft }, env({ GROQ_API_KEY: 'g' }));
+      expect(res.status).toBe(502);
+    }
+  });
+
+  it('validates assignment requests (feedback needs a draft and a rubric)', async () => {
+    const e = env({ GROQ_API_KEY: 'g' });
+    expect((await post('/api/ai/assignment', { action: 'feedback', requestId: rid(), ...base, rubric }, e)).status).toBe(400);
+    expect((await post('/api/ai/assignment', { action: 'feedback', requestId: rid(), ...base, rubric: [], draft }, e)).status).toBe(400);
+    expect((await post('/api/ai/assignment', { action: 'write_it_for_me', requestId: rid(), ...base }, e)).status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('marks a written answer and rejects points marked above their maximum', async () => {
+    const marked = { points: [{ point: 'Mutual exclusion', maxMarks: 1, marks: 1, status: 'full' }, { point: 'Circular wait', maxMarks: 1, marks: 0, status: 'missing' }], feedback: 'Good start; mention circular wait.' };
+    fetchMock.mockResolvedValueOnce(completion(JSON.stringify(marked)));
+    const body = { requestId: rid(), question: 'State the conditions for deadlock.', maxMarks: 2, keyPoints: ['Mutual exclusion', 'Circular wait'], answer: 'Mutual exclusion means one process at a time.' };
+    const ok = await post('/api/ai/written', body, env({ GROQ_API_KEY: 'g' }));
+    expect(ok.status).toBe(200);
+    const sent = JSON.parse(String(fetchMock.mock.calls[0]![1]!.body)) as { messages: { content: string }[] };
+    expect(sent.messages.at(-1)!.content).toContain('- Circular wait');
+
+    fetchMock.mockReset();
+    fetchMock.mockResolvedValue(completion(JSON.stringify({ ...marked, points: [{ ...marked.points[0], marks: 3 }] })));
+    expect((await post('/api/ai/written', { ...body, requestId: rid() }, env({ GROQ_API_KEY: 'g' }))).status).toBe(502);
+  });
+
+  it('reports whether guests may use AI in health', async () => {
+    expect(await (await app.request('/api/health', {}, env({ ALLOW_GUEST: 'false' }))).json()).toMatchObject({ guestsAllowed: false });
+    expect(await (await app.request('/api/health', {}, env())).json()).toMatchObject({ guestsAllowed: true });
+  });
+});
+
 // ---- PDF extraction with a real (generated) PDF ----
 function makePdf(pages: string[]): Uint8Array {
   const objs: string[] = [];

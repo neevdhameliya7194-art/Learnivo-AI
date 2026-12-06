@@ -13,16 +13,21 @@ import { secureHeaders } from 'hono/secure-headers';
 import { streamSSE } from 'hono/streaming';
 import type { ZodType } from 'zod';
 import {
+  AiAssignmentPlanSchema,
   AiFlashcardsSchema,
   AiMindMapSchema,
   AiNotesSchema,
   AiQuizSchema,
+  AiRubricFeedbackSchema,
+  AiWrittenMarkSchema,
+  AssignmentRequestSchema,
   ChatRequestSchema,
   CodeRequestSchema,
   extractJson,
   GenerateRequestSchema,
   LIMITS,
   type UsageStatus,
+  WrittenMarkRequestSchema,
 } from '@learnivo/shared';
 import type { Env } from './env';
 import { intVar, supabaseServiceHeaders } from './env';
@@ -31,7 +36,7 @@ import { requireAuth, type AppVars } from './middleware/auth';
 import { eligibleCandidates, loadProviders, type Candidate, type TaskKind } from './ai/providers';
 import { completeWithFallback, NoProviderError, streamWithFallback } from './ai/router';
 import type { LlmMessage } from './ai/client';
-import { buildChatMessages, buildCodeMessages, buildGenerateMessages } from './prompts';
+import { buildAssignmentMessages, buildChatMessages, buildCodeMessages, buildGenerateMessages, buildWrittenMarkMessages } from './prompts';
 import { limitsFor, nextResetIso, quotaDay, quotaStore } from './quota';
 import { extractPdfPages } from './documents';
 
@@ -81,7 +86,8 @@ app.notFound((c) => apiError(c, 404, 'not_found', 'Unknown endpoint.'));
 
 app.get('/api/health', (c) => {
   const providers = loadProviders(c.env);
-  return c.json({ ok: true, version: VERSION, time: new Date().toISOString(), aiConfigured: providers.some((p) => p.enabled) });
+  // guestsAllowed lets the app say "sign in to use AI" instead of "AI online" to guests.
+  return c.json({ ok: true, version: VERSION, time: new Date().toISOString(), aiConfigured: providers.some((p) => p.enabled), guestsAllowed: c.env.ALLOW_GUEST === 'true' });
 });
 
 app.get('/api/usage', requireAuth, async (c) => {
@@ -258,6 +264,76 @@ app.post('/api/ai/generate', requireAuth, jsonLimit, (c) => handleGenerate(c));
 for (const kind of ['notes', 'quiz', 'flashcards', 'mindmap'] as const) {
   app.post(`/api/ai/${kind}`, requireAuth, jsonLimit, (c) => handleGenerate(c, kind));
 }
+
+/**
+ * One validated JSON answer from the AI (same pipeline as /generate): gate and quota,
+ * fallback only on transient errors or output that fails `accept`, refund on failure.
+ */
+async function structured<T>(c: Ctx, o: { requestId: string; route: string; schema: ZodType<T>; accept?: (data: T) => boolean; messages: LlmMessage[]; maxTokens: number }) {
+  const g = await gate(c, o.requestId, 'json', 'general', true); // student drafts and answers are private
+  if (!g.ok) return g.res;
+  const check = (text: string) => {
+    const r = o.schema.safeParse(extractJson(text));
+    return r.success && (!o.accept || o.accept(r.data));
+  };
+  try {
+    const { result, candidate, attempts } = await completeWithFallback(g.candidates, o.messages, {
+      maxTokens: o.maxTokens,
+      json: true,
+      timeoutMs: intVar(c.env.PROVIDER_TIMEOUT_MS, 30_000) + 15_000,
+      signal: c.req.raw.signal,
+      validate: check,
+      temperature: 0.2,
+    });
+    const data = o.schema.parse(extractJson(result.text));
+    logEvent({ level: 'info', requestId: o.requestId, route: o.route, provider: candidate.provider.id, model: candidate.model, attempts: attempts.length, promptTokens: result.promptTokens, completionTokens: result.completionTokens });
+    return c.json({ data, meta: { provider: candidate.provider.name, model: candidate.model, requestId: o.requestId, remainingToday: g.remaining } });
+  } catch (e) {
+    await refund(c, o.requestId);
+    if (e instanceof NoProviderError && e.attempts.some((a) => a.status === 422)) {
+      return apiError(c, 502, 'invalid_ai_output', 'The AI returned content that failed our quality checks, so we discarded it. Please try again.');
+    }
+    return providerFailure(c, e);
+  }
+}
+
+const assignmentLimit = bodyLimit({ maxSize: 128 * 1024, onError: (c) => apiError(c, 413, 'payload_too_large', 'Request is too large.') });
+
+/** Assignment guide: a plan (outline + research plan) or marking-scheme feedback on a draft. Never writes the assignment. */
+app.post('/api/ai/assignment', requireAuth, assignmentLimit, async (c) => {
+  const body = await parseBody(c, AssignmentRequestSchema);
+  if (!body.ok) return body.res;
+  const req = body.data;
+  if (req.action === 'plan') {
+    return structured(c, { requestId: req.requestId, route: 'assignment_plan', schema: AiAssignmentPlanSchema, messages: buildAssignmentMessages(req), maxTokens: 2500 });
+  }
+  const ids = new Set(req.rubric.map((r) => r.id));
+  const max = new Map(req.rubric.map((r) => [r.id, r.maxMarks]));
+  return structured(c, {
+    requestId: req.requestId,
+    route: 'assignment_feedback',
+    schema: AiRubricFeedbackSchema,
+    // Every criterion must be marked, with no unknown ids and no marks above the maximum.
+    accept: (d) => d.criteria.every((x) => ids.has(x.id) && x.marks <= (max.get(x.id) ?? 0)) && ids.size === new Set(d.criteria.map((x) => x.id)).size,
+    messages: buildAssignmentMessages(req),
+    maxTokens: 3000,
+  });
+});
+
+/** Written-answer practice: mark one answer against key points (or examiner-style points). */
+app.post('/api/ai/written', requireAuth, jsonLimit, async (c) => {
+  const body = await parseBody(c, WrittenMarkRequestSchema);
+  if (!body.ok) return body.res;
+  const req = body.data;
+  return structured(c, {
+    requestId: req.requestId,
+    route: 'written_mark',
+    schema: AiWrittenMarkSchema,
+    accept: (d) => d.points.every((p) => p.marks <= p.maxMarks),
+    messages: buildWrittenMarkMessages(req),
+    maxTokens: 2000,
+  });
+});
 
 app.post(
   '/api/documents/extract',

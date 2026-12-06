@@ -8,6 +8,7 @@
 |---|---|---|
 | Notes, cards, quizzes, tasks, progress, XP, memory entries, chats | On the device (IndexedDB on web, SQLite on phones) | Only if the student signs in: synced to their private Supabase rows, protected by row-level security |
 | Imported documents and their text | On the device only (never synced) | A PDF is sent **once** to the Learnivo API to read its text. The server does not store it |
+| Assignment briefs, drafts and written answers | On the device; synced like notes when signed in | Sent to **one** AI provider only when the student taps "Make a plan", "Get feedback" or "Mark my answer" |
 | AI questions | — | Sent to **one** AI provider per request, together with recent chat, selected passages and memory entries (only if Memory is on) |
 | Account | Supabase Auth (email, or Google/Apple identity) | — |
 | Usage counters | Supabase (count per user per day) | Kept for quota only. `purge_old_ai_usage()` removes old rows |

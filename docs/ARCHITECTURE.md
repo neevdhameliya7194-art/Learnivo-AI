@@ -36,12 +36,14 @@ All routes return JSON errors of the form `{ error: { code, message }, requestId
 
 | Method & path | Auth | Purpose |
 |---|---|---|
-| `GET /api/health` | none | `{ ok, version, time, aiConfigured }` |
+| `GET /api/health` | none | `{ ok, version, time, aiConfigured, guestsAllowed }` (the app shows "Sign in for AI" to guests when `guestsAllowed` is false) |
 | `GET /api/usage` | user/guest | Today's AI allowance and provider list with privacy notes |
 | `POST /api/ai/chat` | user/guest | Tutor chat (streamed text). Body: mode, messages, optional passages and memory |
 | `POST /api/ai/code` | user/guest | Code mentor (streamed). Code is never executed |
 | `POST /api/ai/generate` | user/guest | `kind`: notes, quiz, flashcards or mindmap. Output must pass the zod schema. Invalid output counts as a failure, so the next eligible provider is tried; if none succeed the response is `502 invalid_ai_output` |
 | `POST /api/ai/notes` · `/quiz` · `/flashcards` · `/mindmap` | user/guest | Aliases of generate |
+| `POST /api/ai/assignment` | user/guest | `action: "plan"` (brief, optional marking scheme and word limit → outline, research plan) or `"feedback"` (brief, marking scheme, draft ≤24,000 chars → marks and comments per criterion). Feedback is accepted only if every criterion is marked within its maximum; plans with links or DOIs are rejected. Never writes assignment text |
+| `POST /api/ai/written` | user/guest | Marks one written answer (question, marks, optional marking points). Points marked above their maximum are rejected; the app rescales and totals the marks itself |
 | `POST /api/documents/extract` | user/guest | PDF (≤10 MB) → per-page text, scanned flag. Nothing is stored |
 | `POST /api/account/delete` | signed-in user | Deletes the Supabase auth user. Cascades to all their rows |
 

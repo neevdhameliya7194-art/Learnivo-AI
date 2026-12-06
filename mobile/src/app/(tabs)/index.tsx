@@ -20,7 +20,7 @@ import { Pressable, StyleSheet, TextInput, View, useWindowDimensions } from 'rea
 import { addDaysToKey, computeAllMastery, levelProgress, recommendNext, totalXp } from '@learnivo/shared';
 import { LogoMark } from '@/components/Logo';
 import { Badge, Card, EmptyState, ProgressBar, Row, Screen, SectionHeader, Stack, T, SrOnly } from '@/components/ui/core';
-import { AI_STATUS_LABEL, useAiStatus } from '@/hooks/useAiStatus';
+import { AI_STATUS_LABEL, AI_STATUS_SHORT, useAiStatus } from '@/hooks/useAiStatus';
 import { byUpdatedDesc, useCollection } from '@/hooks/useCollection';
 import { currentMissions, dueCards, streak, todayKey } from '@/services/learning';
 import { useDb } from '@/stores/db';
@@ -97,8 +97,8 @@ export default function Home() {
             </T>
           </View>
         </Row>
-        <Pressable accessibilityRole="button" accessibilityLabel={`${status === 'online' ? 'AI online' : status === 'checking' ? 'Checking AI' : 'Offline mode'}: ${AI_STATUS_LABEL[status]}. Open AI details`} onPress={() => router.push('/privacy')} style={{ minHeight: 44, minWidth: 44, justifyContent: 'center' }}>
-          <Badge label={status === 'online' ? 'AI online' : status === 'checking' ? '…' : 'Offline mode'} tone={status === 'online' ? 'accent' : 'muted'} />
+        <Pressable accessibilityRole="button" accessibilityLabel={`${status === 'checking' ? 'Checking AI' : AI_STATUS_SHORT[status]}: ${AI_STATUS_LABEL[status]}. ${status === 'sign_in' ? 'Open account to sign in' : 'Open AI details'}`} onPress={() => router.push(status === 'sign_in' ? '/account' : '/privacy')} style={{ minHeight: 44, minWidth: 44, justifyContent: 'center' }}>
+          <Badge label={AI_STATUS_SHORT[status]} tone={status === 'online' ? 'accent' : 'muted'} />
         </Pressable>
       </Row>
 

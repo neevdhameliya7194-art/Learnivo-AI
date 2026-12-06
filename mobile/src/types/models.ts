@@ -1,4 +1,4 @@
-import type { EvidenceEvent, ExamTopicInput, MindNode, MockQuestion, QuizQuestion, Rating, SrsState, TutorMode, XpEvent as SharedXpEvent } from '@learnivo/shared';
+import type { EvidenceEvent, ExamTopicInput, MindNode, MockQuestion, OutlineSection, QuizQuestion, Rating, RubricCriterion, RubricFeedback, SrsState, TutorMode, WrittenMark, XpEvent as SharedXpEvent } from '@learnivo/shared';
 
 /** Fields every stored record has. `demo` marks clearly-labelled sample content. */
 export interface Base {
@@ -130,6 +130,44 @@ export interface MindMapRec extends Base {
   sourceDocId?: string | null;
 }
 
+/**
+ * Assignment guide: brief and marking scheme → plan → the student's own draft → feedback.
+ * The app never writes the assignment; the draft is only ever typed or pasted by the student.
+ */
+export interface AssignmentRec extends Base {
+  title: string;
+  subjectId?: string | null;
+  brief: string;
+  rubric: RubricCriterion[];
+  /** 'general' when the student had no marking scheme and the default rubric is used. */
+  rubricSource: 'given' | 'general';
+  wordTarget?: number | null;
+  /** YYYY-MM-DD */
+  due?: string | null;
+  /** Planner task created for the deadline, if any. */
+  taskId?: string | null;
+  outline: OutlineSection[];
+  plan?: { researchQuestions: string[]; searchTerms: string[]; sourceTypes: string[]; pitfalls: string[] } | null;
+  planOrigin?: 'ai' | 'offline' | null;
+  planProvider?: string | null;
+  draft: string;
+  /** Self-check list ticked by the student (item key → done). */
+  checklist: Record<string, boolean>;
+  feedback?: (RubricFeedback & { provider: string; at: string; draftHash: string }) | null;
+}
+
+/** One written-answer practice question, marked by AI or (offline) by key-point coverage. */
+export interface WrittenPractice extends Base {
+  question: string;
+  maxMarks: number;
+  /** The student's marking points (from a marking scheme or textbook); optional. */
+  keyPoints: string[];
+  subjectId?: string | null;
+  answer: string;
+  attempts: number;
+  result?: (WrittenMark & { provider?: string | null; at: string }) | null;
+}
+
 export interface StudyTask extends Base {
   title: string;
   subjectId?: string | null;
@@ -144,7 +182,7 @@ export interface StudyTask extends Base {
 }
 
 export interface StudySession extends Base {
-  kind: 'tutor' | 'review' | 'quiz' | 'notes' | 'task' | 'code' | 'document' | 'mock';
+  kind: 'tutor' | 'review' | 'quiz' | 'notes' | 'task' | 'code' | 'document' | 'mock' | 'assignment' | 'written';
   minutes: number;
   at: string;
   day: string;
@@ -215,12 +253,14 @@ export interface Models {
   exams: ExamPlan;
   mocks: MockExam;
   mindmaps: MindMapRec;
+  assignments: AssignmentRec;
+  written: WrittenPractice;
 }
 
 export type CollectionName = keyof Models;
 
 export const COLLECTIONS: CollectionName[] = [
-  'subjects', 'topics', 'notes', 'documents', 'chunks', 'decks', 'cards', 'reviews', 'quizzes', 'attempts', 'tasks', 'sessions', 'evidence', 'memory', 'xp', 'conversations', 'messages', 'exams', 'mocks', 'mindmaps',
+  'subjects', 'topics', 'notes', 'documents', 'chunks', 'decks', 'cards', 'reviews', 'quizzes', 'attempts', 'tasks', 'sessions', 'evidence', 'memory', 'xp', 'conversations', 'messages', 'exams', 'mocks', 'mindmaps', 'assignments', 'written',
 ];
 
 /** Append-only collections: synced as union-by-id, never edited. */

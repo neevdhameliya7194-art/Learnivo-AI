@@ -68,6 +68,45 @@ export const CodeRequestSchema = z.object({
 });
 export type CodeRequest = z.infer<typeof CodeRequestSchema>;
 
+// ---------- Assignment guide and written answers ----------
+
+export const ASSIGNMENT_LIMITS = { briefChars: 6_000, draftChars: 24_000, answerChars: 12_000, questionChars: 2_000 } as const;
+
+export const RubricCriterionSchema = z.object({
+  id: z.string().min(1).max(20),
+  name: z.string().min(1).max(120),
+  maxMarks: z.number().positive().max(100),
+  description: z.string().max(300).optional(),
+});
+
+const AssignmentBase = {
+  requestId: z.string().min(8).max(64),
+  title: z.string().min(2).max(200),
+  brief: z.string().min(10).max(ASSIGNMENT_LIMITS.briefChars),
+  wordTarget: z.number().int().min(100).max(20_000).optional(),
+  academic: z.object({ branch: z.string().max(80).optional(), year: z.string().max(20).optional() }).optional(),
+};
+
+export const AssignmentRequestSchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('plan'), ...AssignmentBase, rubric: z.array(RubricCriterionSchema).max(12).optional() }),
+  z.object({
+    action: z.literal('feedback'),
+    ...AssignmentBase,
+    rubric: z.array(RubricCriterionSchema).min(1).max(12),
+    draft: z.string().min(50).max(ASSIGNMENT_LIMITS.draftChars),
+  }),
+]);
+export type AssignmentRequest = z.infer<typeof AssignmentRequestSchema>;
+
+export const WrittenMarkRequestSchema = z.object({
+  requestId: z.string().min(8).max(64),
+  question: z.string().min(5).max(ASSIGNMENT_LIMITS.questionChars),
+  maxMarks: z.number().positive().max(50),
+  keyPoints: z.array(z.string().min(2).max(300)).max(15).optional(),
+  answer: z.string().min(1).max(ASSIGNMENT_LIMITS.answerChars),
+});
+export type WrittenMarkRequest = z.infer<typeof WrittenMarkRequestSchema>;
+
 // ---------- AI output validators ----------
 
 const distinct = (arr: string[]) => new Set(arr.map((s) => s.trim().toLowerCase())).size === arr.length;
@@ -123,6 +162,68 @@ export const AiMindMapSchema = z
     return m.edges.every((e) => ids.has(e.from) && ids.has(e.to) && e.from !== e.to);
   }, { message: 'Edges reference unknown nodes' });
 export type AiMindMap = z.infer<typeof AiMindMapSchema>;
+
+/** URLs, DOIs and "www." are refused in AI plans: the student must find real sources. */
+const NO_LINKS = /https?:\/\/|www\.|doi\.org|\b10\.\d{4,9}\//i;
+const noLinks = (arr: string[]) => arr.every((s) => !NO_LINKS.test(s));
+
+export const AiAssignmentPlanSchema = z
+  .object({
+    outline: z
+      .array(
+        z.object({
+          heading: z.string().min(2).max(120),
+          purpose: z.string().min(3).max(400),
+          points: z.array(z.string().min(2).max(300)).min(1).max(6),
+          words: z.number().int().min(0).max(20_000).optional(),
+        }),
+      )
+      .min(2)
+      .max(12),
+    researchQuestions: z.array(z.string().min(5).max(300)).min(1).max(8),
+    searchTerms: z.array(z.string().min(2).max(80)).max(10).default([]),
+    sourceTypes: z.array(z.string().min(2).max(160)).max(8).default([]),
+    pitfalls: z.array(z.string().min(3).max(300)).max(6).default([]),
+  })
+  .refine((p) => noLinks([...p.outline.flatMap((o) => [o.heading, o.purpose, ...o.points]), ...p.researchQuestions, ...p.searchTerms, ...p.sourceTypes, ...p.pitfalls]), {
+    message: 'Plans must not contain links or DOIs',
+  });
+export type AiAssignmentPlan = z.infer<typeof AiAssignmentPlanSchema>;
+
+export const AiRubricFeedbackSchema = z.object({
+  criteria: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(20),
+        marks: z.number().min(0).max(100),
+        evidence: z.string().max(400).optional(),
+        comment: z.string().min(3).max(800),
+        nextStep: z.string().min(3).max(500),
+      }),
+    )
+    .min(1)
+    .max(12),
+  strengths: z.array(z.string().min(3).max(400)).max(5).default([]),
+  improvements: z.array(z.string().min(3).max(400)).max(6).default([]),
+});
+export type AiRubricFeedback = z.infer<typeof AiRubricFeedbackSchema>;
+
+export const AiWrittenMarkSchema = z.object({
+  points: z
+    .array(
+      z.object({
+        point: z.string().min(2).max(300),
+        maxMarks: z.number().positive().max(50),
+        marks: z.number().min(0).max(50),
+        status: z.enum(['full', 'partial', 'missing']),
+        comment: z.string().max(500).optional(),
+      }),
+    )
+    .min(1)
+    .max(15),
+  feedback: z.string().min(3).max(1500),
+});
+export type AiWrittenMark = z.infer<typeof AiWrittenMarkSchema>;
 
 /**
  * Extract the first JSON object from model text (handles ```json fences and
