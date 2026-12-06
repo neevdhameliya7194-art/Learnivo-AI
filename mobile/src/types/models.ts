@@ -1,4 +1,4 @@
-import type { CheckedPoint, CitationStyle, EvidenceEvent, ExamTopicInput, MindNode, MockQuestion, OutlineSection, QuizQuestion, Rating, ResearchSource, RubricCriterion, RubricFeedback, SrsState, TutorMode, WrittenMark, XpEvent as SharedXpEvent } from '@learnivo/shared';
+import type { CheckedPoint, CitationStyle, DeckSlide, DeckTheme, EvidenceEvent, ExamTopicInput, MindNode, MockQuestion, OutlineSection, QuizQuestion, Rating, ResearchSource, RubricCriterion, RubricFeedback, SrsState, TutorMode, WrittenMark, XpEvent as SharedXpEvent } from '@learnivo/shared';
 
 /** Fields every stored record has. `demo` marks clearly-labelled sample content. */
 export interface Base {
@@ -193,6 +193,18 @@ export interface ResearchRec extends Base {
   } | null;
 }
 
+/** An editable slide deck; the .pptx file is built on the device from this data. */
+export interface PresentationRec extends Base {
+  title: string;
+  subtitle: string;
+  theme: DeckTheme;
+  slides: DeckSlide[];
+  subjectId?: string | null;
+  origin: Origin;
+  provider?: string | null;
+  sourceNoteId?: string | null;
+}
+
 export interface StudyTask extends Base {
   title: string;
   subjectId?: string | null;
@@ -207,7 +219,7 @@ export interface StudyTask extends Base {
 }
 
 export interface StudySession extends Base {
-  kind: 'tutor' | 'review' | 'quiz' | 'notes' | 'task' | 'code' | 'document' | 'mock' | 'assignment' | 'written' | 'research';
+  kind: 'tutor' | 'review' | 'quiz' | 'notes' | 'task' | 'code' | 'document' | 'mock' | 'assignment' | 'written' | 'research' | 'slides';
   minutes: number;
   at: string;
   day: string;
@@ -281,12 +293,13 @@ export interface Models {
   assignments: AssignmentRec;
   written: WrittenPractice;
   research: ResearchRec;
+  presentations: PresentationRec;
 }
 
 export type CollectionName = keyof Models;
 
 export const COLLECTIONS: CollectionName[] = [
-  'subjects', 'topics', 'notes', 'documents', 'chunks', 'decks', 'cards', 'reviews', 'quizzes', 'attempts', 'tasks', 'sessions', 'evidence', 'memory', 'xp', 'conversations', 'messages', 'exams', 'mocks', 'mindmaps', 'assignments', 'written', 'research',
+  'subjects', 'topics', 'notes', 'documents', 'chunks', 'decks', 'cards', 'reviews', 'quizzes', 'attempts', 'tasks', 'sessions', 'evidence', 'memory', 'xp', 'conversations', 'messages', 'exams', 'mocks', 'mindmaps', 'assignments', 'written', 'research', 'presentations',
 ];
 
 /** Append-only collections: synced as union-by-id, never edited. */
