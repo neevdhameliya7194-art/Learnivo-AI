@@ -103,6 +103,7 @@ This runs type-checking, linting and all automated tests. It should end without 
 | Problem | Fix |
 |---|---|
 | `Address already in use` / port **8787** busy | Another program is using that port. In one terminal, start the API on another port: `npx --workspace backend wrangler dev --local --port 8788`. Put `EXPO_PUBLIC_API_URL=http://localhost:8788` in `mobile/.env`, then run `npm run web` in a second terminal. |
+| `The Workers runtime crashed unexpectedly` (often after the laptop sleeps) | Nothing to do. `npm run dev` restarts the API automatically within about 30 seconds and the web app keeps running. If it says automatic restarts are paused, press Ctrl+C and run `npm run dev` again. |
 | Port 8081 busy | Close the other Expo window, or run `npm run web -- --port 8082`. |
 | Home says "Offline mode" | Normal when no AI key is set or the API isn't running. Offline tools still work. |
 | `npm install` very slow or `EPERM` errors | OneDrive is syncing `node_modules`. See the OneDrive tip in section 2. |

@@ -29,6 +29,7 @@ Total: **102 automated tests passing.** All use fixtures or mocks. No test calls
 |---|---|---|
 | Production web export | `npm run export:web` | **Success.** `mobile/dist` is 13 MB and includes `index.html`, `manifest.webmanifest`, `sw.js` and PWA icons |
 | Local API | `npm run dev` | **Success.** Port 8787 was taken by another program, so the script chose 8788 automatically. `GET /api/health` → `{"ok":true,"aiConfigured":false}`. The web app called the API on 8788 (usage/health → 200) |
+| API crash recovery (2026-12-06) | `npm run dev`, then forced failures | **Pass.** (1) Killing the Workers runtime reproduced "The Workers runtime crashed unexpectedly". The watchdog restarted the API and `/api/health` answered again; the web app stayed at HTTP 200 throughout. (2) Killing the whole API process tree: restarted on port 8788 within seconds. No orphan wrangler/workerd processes afterwards. Load test of 440 mixed valid/malformed requests: all answered with correct 2xx/4xx/5xx codes, no crash |
 | Android APK | — | **Not run.** Needs an Expo account (EAS) or the Android SDK |
 | iOS build | — | **Not run.** Needs a paid Apple membership and EAS/macOS |
 
