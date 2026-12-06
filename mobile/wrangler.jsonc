@@ -1,0 +1,13 @@
+// Website / installable PWA on Cloudflare (static files only, no server code).
+// Deployed by `npm run deploy:web` (scripts/deploy-web.mjs). The API is a separate Worker
+// ("learnivo-api", backend/wrangler.jsonc).
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "learnivo",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // Unknown paths (e.g. /mindmap/abc opened directly) load the app, which routes them.
+    "not_found_handling": "single-page-application"
+  }
+}

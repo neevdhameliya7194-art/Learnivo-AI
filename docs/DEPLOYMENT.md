@@ -119,6 +119,23 @@ npx --workspace backend wrangler rollback
 
 ## 4. Website and installable PWA (free iPhone option)
 
+**Live since 2026-12-06:** https://learnivo.neevora.workers.dev (Cloudflare, free plan; static files only).
+
+To publish a new version after changes:
+
+```powershell
+npm run deploy:web
+```
+
+`scripts/deploy-web.mjs` builds the site against the published API (`LEARNIVO_API_URL` in `mobile/.env`), adds `mobile/dist/_headers` (security headers and a Content Security Policy that only allows this site, the API and the Supabase project), then runs `wrangler deploy` with `mobile/wrangler.jsonc` (Worker `learnivo`, static assets, single-page-app fallback so links like `/mindmap/…` open the app). Cloudflare now hosts Pages-style sites as Workers static assets; static file requests are free and unlimited.
+
+The website address must also be allowed in two places (already done for the address above):
+
+- the API's `ALLOWED_ORIGINS` in `backend/wrangler.jsonc`, then `npx wrangler deploy` in `backend/`;
+- Supabase sign-in addresses: `site_url` and `additional_redirect_urls` in `supabase/config.jsonc`, then `npx supabase config push` (it shows the changes and asks first).
+
+To test the production build on this PC without publishing:
+
 ```powershell
 npm run export:web
 ```
@@ -127,17 +144,11 @@ npm run export:web
 npm run preview:web
 ```
 
-The preview runs at http://localhost:4173. The output folder `mobile/dist` is a static site and needs **HTTPS**, which service workers require. Free options: Cloudflare Pages, Netlify or Vercel hobby tiers. With Cloudflare Pages (`wrangler login` already done):
-
-```powershell
-npx wrangler pages deploy mobile/dist --project-name learnivo
-```
-
-Configure it as a single-page app so unknown paths serve `index.html`. Cloudflare Pages does this automatically when there is no `404.html`.
+(http://localhost:4173, uses the local API.)
 
 On iPhone, open the site in Safari, then **Share → Add to Home Screen**. On Android Chrome, use **Install app**.
 
-**Rollback:** in the Pages dashboard, pick a previous deployment and click **Rollback**.
+**Rollback:** `npx wrangler deployments list --name learnivo`, then `npx wrangler rollback <version-id> --name learnivo` (or in the Cloudflare dashboard: Workers → learnivo → Deployments).
 
 ## 5. Android APK
 

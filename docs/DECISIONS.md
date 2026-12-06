@@ -90,6 +90,11 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Decision:** `npm run build:apk` (scripts/build-apk.mjs) mirrors the source to `C:lv` with robocopy (excluding `.git`, `node_modules`, build output and local secrets), runs `npm ci` when the lockfile changes, `expo prebuild` and `gradlew assembleRelease`, then copies the APK to `build/`. The config plugin `mobile/plugins/withShortCmakePaths.js` passes `-DCMAKE_OBJECT_PATH_MAX=250` to the app's CMake build so CMake hashes over-long object folder names (a limit of 200 was too tight for the hashed name to fit). No system settings are changed. The native `android/` folder stays generated and git-ignored; Expo Go keeps working.
 - **Consequences:** the release APK is signed with the debug key (testing only). Builds use ~3 GB in `C:lv` plus the Gradle cache in the user profile.
 
+## ADR-020 · Website hosted as static files on Cloudflare Workers
+- **Context:** the web app is a static Expo export with a service worker. Current wrangler turns `pages project create` into a Workers deploy; Cloudflare now recommends Workers static assets for new sites.
+- **Decision:** a second Worker `learnivo` with only `assets` (`mobile/wrangler.jsonc`, `not_found_handling: single-page-application`), deployed by `npm run deploy:web`. The build points at the published API; `_headers` adds a strict CSP and security headers and is written after the service-worker build so it is never cached. Same Cloudflare account as the API, free plan, no server code.
+- **Consequences:** `npm run dev` still uses the local API. Changing the website address means updating the API's `ALLOWED_ORIGINS` and Supabase's redirect list.
+
 ## ADR-014 · Dev script supervises the local API (sleep/wake recovery)
 - **Context:** on 2026-12-05 the laptop went to sleep at 23:42 IST (Windows event 42), and the local Workers runtime (`workerd`) died: "The Workers runtime crashed unexpectedly". Wrangler did not recover by itself, and `npm run dev` then stopped. A 440-request load test (valid and malformed requests) did not crash the API, so the app code was not the cause.
 - **Decision:** `scripts/dev.mjs` now supervises the API:

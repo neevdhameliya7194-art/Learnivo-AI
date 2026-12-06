@@ -293,6 +293,22 @@ Deployed with the owner's approval to https://learnivo-api.neevora.workers.dev (
 
 **Minor:** for guests the header still says "AI online" (the API is up) although AI needs sign-in; the reply itself explains this.
 
+## 3j. Published website (2026-12-06)
+
+Published with the owner's approval to https://learnivo.neevora.workers.dev with `npm run deploy:web` (68 files). The API's allowed origins and Supabase's sign-in addresses were updated first (`config push` changed only `site_url` and `additional_redirect_urls`; email and Google settings untouched).
+
+| Check | Result |
+|---|---|
+| `/`, a deep link `/mindmap/abc`, `/sw.js`, `/manifest.webmanifest` | PASS: 200 each with the right content types |
+| Security headers | PASS: CSP (scripts only from the site; connections only to the site, the API and Supabase), X-Frame-Options DENY, HSTS, nosniff |
+| API CORS preflight from the website | PASS: 204 with the site's origin allowed |
+| Built-in browser: onboarding as guest → Home | PASS: "AI online", no console errors (no CSP violations) |
+| Guest asks the tutor | PASS: honest "Offline search · not AI … Sign in to use AI features" |
+| Service worker | PASS: active and controlling, 66 files cached, `_headers` not cached; manifest standalone with 192/512 icons |
+| Network switched off (Playwright + Chrome, `setOffline`) | PASS: `/`, `/study` and `/mindmap/abc` still open; 0 console errors |
+
+**Not covered:** sign-in on the live site (needs the owner's own account; the redirect address is allow-listed), installing it on a real phone.
+
 ## 4. Security checks
 
 | Check | Result |
