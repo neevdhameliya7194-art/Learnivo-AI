@@ -21,7 +21,7 @@ Command: `npm run check`. **Exit code 0.**
 | TypeScript | `tsc --noEmit` (all workspaces, strict) | **0 errors** | |
 | ESLint | `expo lint` (incl. React Compiler rules) | **0 problems** | |
 
-Total: **106 automated tests passing** (re-run 2026-12-06: shared 49, backend 31, mobile 26). All use fixtures or mocks. No test calls a real AI provider or a real Supabase project.
+Total: **109 automated tests passing** (re-run 2026-12-06: shared 49, backend 33, mobile 27). All use fixtures or mocks. The live Supabase checks are separate (`npm run test:supabase`, §3c).
 
 ## 2. Build checks
 
@@ -74,6 +74,55 @@ The owner's free Groq key was set in `backend/.dev.vars`. Requests went through 
 
 **Not live-tested:** Exam, Viva, Feynman and Revision modes individually; stop/retry against a live stream; OpenRouter and Gemini; quota exhaustion against real traffic; and answer quality on a reference set.
 
+## 3c. Live Supabase tests (2026-12-06)
+
+Project `learnivo` (ref `btktzrgnrurdhenktliz`, ap-south-1, free plan), created with the Supabase CLI 3.5.0 on the owner's approval. Migration applied with `supabase db push`. Auth site URL and redirect URLs set with `supabase config push` (diff afterwards: 0 differences).
+
+`npm run test:supabase` (scripts/test-supabase-live.mjs) creates two confirmed throwaway users, runs the checks below and deletes them (0 left afterwards):
+
+| Check | Result |
+|---|---|
+| Users sign in with the publishable key | PASS |
+| A sees only their own profile; B cannot read A's profile | PASS |
+| A saves a note; B cannot read, change, delete or forge records in A's account (insert as A → 403) | PASS |
+| Request without a login sees no rows | PASS |
+| Students cannot call the quota functions (42501 permission denied) or read quota tables; the server key can | PASS |
+| Second XP record with the same `eventKey` rejected (409) | PASS |
+| API accepts a real Supabase sign-in token (verified via JWKS) and rejects a tampered one (401) | PASS |
+| `POST /api/account/delete` deletes the auth user (then 404 from Supabase admin) | PASS |
+
+Result: **16/16 passed** against a freshly started API. Against an API started *before* the keys were added, the 3 API checks fail with 401 as expected (it has no Supabase settings until restarted).
+
+Found and fixed during setup:
+- New `sb_secret_…` keys are not JWTs and must be sent only in the `apikey` header (`supabaseServiceHeaders`, unit-tested).
+- `supabase projects api-keys` masks secret keys unless `--reveal` is passed; the masked value gives "Invalid API key".
+
+### In-app test, two browsers (2026-12-06, built-in browser, web app on port 8082)
+
+`localhost:8082` and `127.0.0.1:8082` were used as two devices (separate browser storage). Test account created confirmed via the admin API, then deleted.
+
+| Step | Result |
+|---|---|
+| Account screen shows Google + email sign-in when Supabase is configured | PASS |
+| Sign-up with a `.test` address | Rejected by Supabase ("Email address … is invalid"); the app shows the error clearly. Real sign-up with confirmation email not tested (needs a real inbox) |
+| Email sign-in in the app | PASS: "Signed in · Up to date" |
+| Onboarding subjects uploaded after sign-in | PASS (4 subjects in `sync_records`) |
+| New note uploads automatically, no button press | PASS within ~5 s (after the auto-sync fix below) |
+| Device 2 signs in and receives the note with its subject | PASS |
+| Edit on device 2 → version 2 on server → shown on device 1 without reload | PASS |
+| Sign out with "Remove my data" | PASS: note and session removed from that device; cloud copy kept |
+| Deleting the account removes all its cloud rows (cascade) | PASS (0 rows, 0 test users left) |
+| "Delete account" button in the app | **Not clicked**: the running API still had the old CORS list (it needs a restart); the same endpoint passed in `npm run test:supabase` |
+
+Fixed during this test:
+- **Sync only ran on sign-in, app refocus, reconnect or "Sync now"**, so edits made while the app stayed open waited. Added `startAutoSync`: uploads ~4 s after a new change and pulls once a minute while the app is visible; failed ops keep their backoff (no retry loop).
+- **CORS rejected the app when Expo moved to port 8082** (8081 busy). Local dev now allows `http://localhost:*` / `http://127.0.0.1:*`; wildcards only work for loopback hosts, so production lists stay exact (unit-tested).
+- **Segmented tabs (Sign in / Create account, tutor modes) had no accessible name or selected state on web.** Added `accessibilityLabel` and `aria-selected`; also on the bottom tab bar.
+
+Known: if an account is deleted on another device, a still-signed-in device keeps showing "Signed in" until its session token expires (up to 1 hour); its uploads then fail and are kept in the outbox.
+
+Not yet done: real email sign-up with a confirmation email, Google sign-in (no OAuth client yet), pgTAP tests (Docker not installed).
+
 ## 4. Security checks
 
 | Check | Result |
@@ -81,12 +130,12 @@ The owner's free Groq key was set in `backend/.dev.vars`. Requests went through 
 | Secret scan of `mobile/src`, `mobile/dist`, `backend/src` and `packages` for Groq, OpenRouter, Google and service-role key patterns | None found |
 | `.gitignore` covers `.env`, `.dev.vars`, keystores, native build folders and `.claude/settings.local.json` | Yes |
 | `npm audit --omit=dev` | 20 moderate, 0 high/critical. All in `glob`/`minimatch`, used by Expo's CLI/build tooling, not by app runtime code. `npm audit fix --force` would downgrade Expo, so it was not applied. Recheck on the next Expo update |
-| RLS pgTAP tests (`supabase/tests/rls_test.sql`, 10 tests: A/B isolation, no `user_id` change, no quota access) | **Written, not executed.** Needs Docker and the Supabase CLI |
+| RLS pgTAP tests (`supabase/tests/rls_test.sql`, 10 tests: A/B isolation, no `user_id` change, no quota access) | pgTAP file **not executed** (needs Docker). The same isolation rules were verified live against the real project with `npm run test:supabase` (§3c) |
 
 ## 5. Not yet verified (honest gaps)
 
-- **Live AI:** no provider key is configured, so real Groq/OpenRouter/Gemini replies, streaming and fallback against real services are unverified.
-- **Live auth and sync:** no Supabase project exists. Email/Google sign-in and real cross-device sync are untested; the sync engine is tested against a fake server.
+- **Live AI:** Groq verified (§3b). OpenRouter and Gemini are not configured, so their live paths are unverified.
+- **Live auth and sync:** database security, tokens and account deletion verified live (§3c). Signing in from the app UI and real two-device sync have not been clicked through yet. Google sign-in needs an OAuth client.
 - **Physical devices:** no Android or iPhone test (Expo Go or APK). This includes notifications, SecureStore, SQLite, camera and file pickers on device, and airplane mode.
 - **PWA:** install prompt and offline reload of the production build not yet tested in a browser.
 - **Accessibility:** roles and labels are present and tested in unit tests. A full screen-reader pass (TalkBack/VoiceOver) and a contrast audit are still to do.

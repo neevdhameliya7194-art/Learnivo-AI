@@ -1,6 +1,6 @@
 import { SignJWT } from 'jose';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { app } from '../src/app';
+import { app, originAllowed } from '../src/app';
 import type { Env } from '../src/env';
 import { eligibleCandidates, loadProviders } from '../src/ai/providers';
 import { MemoryQuotaStore } from '../src/quota';
@@ -142,6 +142,25 @@ describe('auth', () => {
       const res = await app.request('/api/account/delete', { method: 'POST', headers: { Authorization: `Bearer ${await token({ sub })}` } }, { ...authEnv(), SUPABASE_SERVICE_ROLE_KEY: 'service' });
       expect(res.status).toBe(200);
       expect(calls).toEqual([`${SUPA}/auth/v1/admin/users/${sub}`]);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('sends new sb_secret keys only in the apikey header (legacy JWT keys also as Bearer)', async () => {
+    const seen: Headers[] = [];
+    const spy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (_input, init) => {
+      seen.push(new Headers(init?.headers));
+      return new Response('{}', { status: 200 });
+    });
+    try {
+      const sub = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
+      for (const key of ['sb_secret_abc123', 'eyJlegacy.jwt.key']) {
+        await app.request('/api/account/delete', { method: 'POST', headers: { Authorization: `Bearer ${await token({ sub })}` } }, { ...authEnv(), SUPABASE_SERVICE_ROLE_KEY: key });
+      }
+      expect(seen[0]!.get('apikey')).toBe('sb_secret_abc123');
+      expect(seen[0]!.has('authorization')).toBe(false);
+      expect(seen[1]!.get('authorization')).toBe('Bearer eyJlegacy.jwt.key');
     } finally {
       spy.mockRestore();
     }
@@ -348,5 +367,19 @@ describe('PDF extraction', () => {
   it('rejects non-PDF content types', async () => {
     const res = await app.request('/api/documents/extract', { method: 'POST', headers: { 'Content-Type': 'image/png', 'X-Guest-Id': GUEST }, body: 'x' }, env());
     expect(res.status).toBe(415);
+  });
+});
+
+describe('CORS origins', () => {
+  it('allows any port on loopback only when a localhost wildcard is listed', () => {
+    const dev = ['http://localhost:*', 'http://127.0.0.1:*'];
+    expect(originAllowed('http://localhost:8082', dev)).toBe(true);
+    expect(originAllowed('http://127.0.0.1:19006', dev)).toBe(true);
+    expect(originAllowed('http://evil.com:8082', dev)).toBe(false);
+    expect(originAllowed('http://localhost.evil.com:8082', dev)).toBe(false);
+    expect(originAllowed('https://localhost:8082', dev)).toBe(false);
+    const prod = ['https://learnivo.example'];
+    expect(originAllowed('https://learnivo.example', prod)).toBe(true);
+    expect(originAllowed('http://localhost:8081', prod)).toBe(false);
   });
 });

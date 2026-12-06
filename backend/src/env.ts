@@ -30,3 +30,13 @@ export function intVar(v: string | undefined, fallback: number): number {
   const n = Number.parseInt(v ?? '', 10);
   return Number.isFinite(n) && n > 0 ? n : fallback;
 }
+
+/**
+ * Headers for server-to-Supabase calls with the secret key.
+ * New `sb_secret_...` keys are not JWTs and must only go in `apikey`
+ * (Supabase docs, API keys guide). Legacy `service_role` JWTs also need
+ * `Authorization: Bearer`.
+ */
+export function supabaseServiceHeaders(key: string): Record<string, string> {
+  return key.startsWith('sb_') ? { apikey: key } : { apikey: key, Authorization: `Bearer ${key}` };
+}

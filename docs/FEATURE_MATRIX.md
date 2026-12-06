@@ -10,7 +10,7 @@ Status key:
 
 Last updated: 2026-12-06.
 
-> **Live-tested with Groq on 2026-12-06** (owner's free key, local API): tutor chat (Quick, Guided, Deep), document Q&A with page citations, AI notes/quiz/flashcards and the code mentor. OpenRouter, Gemini and Supabase are not configured, so those paths are covered only by mocked tests.
+> **Live-tested with Groq on 2026-12-06** (owner's free key, local API): tutor chat (Quick, Guided, Deep), document Q&A with page citations, AI notes/quiz/flashcards and the code mentor. OpenRouter and Gemini are not configured, so those paths are covered only by mocked tests. **Supabase live-tested 2026-12-06** (database isolation, tokens, account deletion; see TEST_REPORT §3c).
 
 | # | Module | Release | Status | What works today | Not yet / limits |
 |---|---|---|---|---|---|
@@ -55,7 +55,7 @@ Last updated: 2026-12-06.
 | Android (Expo Go) | **Unverified**: no device test performed in this session |
 | iOS (Expo Go) | **Unverified**: no device test. Native build needs EAS/macOS |
 | Android APK / AAB | **Blocked**: EAS profiles ready. Needs an Expo account (free) or local Android SDK |
-| Email / Google sign-in, cloud sync | Code complete, sync engine unit-tested with a fake server. **Blocked** until a Supabase project is created |
+| Email / Google sign-in, cloud sync | **Live-tested** in the web app: email sign-in, automatic upload, two-browser sync of a note and its edit, sign-out wipe. Real sign-up confirmation email not tested. Google needs an OAuth client (owner) |
 | Sign in with Apple | **Blocked**: requires paid Apple Developer membership. Button appears on iOS only |
-| Account export and deletion | Local export/delete tested. Cloud delete endpoint unit-tested (mocked Supabase) |
-| RLS policies | Written with pgTAP tests. **Not executed** (needs Docker + Supabase CLI) |
+| Account export and deletion | Local export/delete tested. Cloud delete endpoint **live-tested** against Supabase |
+| RLS policies | **Live-tested** on the real project (`npm run test:supabase`, 16/16). pgTAP file not executed (needs Docker) |

@@ -20,7 +20,8 @@
     "check": "npm run typecheck && npm run lint && npm run test",
     "export:web": "npm run export:web --workspace mobile",
     "preview:web": "npm run preview:web --workspace mobile",
-    "doctor": "npm run doctor --workspace mobile"
+    "doctor": "npm run doctor --workspace mobile",
+    "test:supabase": "node scripts/test-supabase-live.mjs"
   },
   "engines": {
     "node": ">=20.19"

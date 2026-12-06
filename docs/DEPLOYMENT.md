@@ -1,6 +1,6 @@
 # Deployment guide
 
-> **Nothing here has been run yet.** Every step creates accounts or public resources, so each needs the owner's go-ahead. All services below have free tiers. **Never enter payment details.** If a page asks for a card, stop and ask. Free limits change, so check the linked pricing pages first.
+> **Status (2026-12-06):** step 1 (Groq) and step 2 (Supabase, project `learnivo`) are done locally. Steps 3–5 have not been run. Every step creates accounts or public resources, so each needs the owner's go-ahead. All services below have free tiers. **Never enter payment details.** If a page asks for a card, stop and ask. Free limits change, so check the linked pricing pages first.
 
 Recommended order:
 
@@ -42,15 +42,17 @@ Free plan: https://supabase.com/pricing. Free projects pause after a period of i
    - Email is on by default.
    - For **Google**: create an OAuth client in Google Cloud Console (https://console.cloud.google.com/apis/credentials). Use the callback URL Supabase shows, then paste the client ID and secret **into Supabase**, not into this project.
    - **Apple**: requires a paid Apple Developer membership. Skip it for now.
-5. Copy the values from **Project Settings → API**:
+5. Copy the values. The **Connect** button (top of the dashboard) shows the Project URL. Keys are under **Settings → API Keys**.
    - Into `mobile/.env`:
-     - `EXPO_PUBLIC_SUPABASE_URL` = Project URL
-     - `EXPO_PUBLIC_SUPABASE_ANON_KEY` = anon / publishable key (safe in the app)
+     - `EXPO_PUBLIC_SUPABASE_URL` = Project URL (`https://xxxx.supabase.co`)
+     - `EXPO_PUBLIC_SUPABASE_ANON_KEY` = the **publishable** key (`sb_publishable_…`). It is safe in the app because RLS protects every table.
    - Into `backend/.dev.vars` (secret, never in the app):
      - `SUPABASE_URL` = Project URL
-     - `SUPABASE_SERVICE_ROLE_KEY` = service_role / secret key
-     - `SUPABASE_JWT_SECRET` = only if the project still uses the legacy JWT secret. Otherwise leave it empty and keys are fetched from JWKS.
+     - `SUPABASE_SERVICE_ROLE_KEY` = a **secret** key (`sb_secret_…`). The legacy `service_role` key also works, but Supabase is deprecating legacy keys in early 2027.
+     - `SUPABASE_JWT_SECRET` = leave empty. Sign-in tokens are then verified with the project's public keys (JWKS). Only fill it in if your project still signs tokens with the legacy JWT secret.
+   With the CLI (after `supabase link`), the keys can be written straight into these files without showing them; use `npx supabase projects api-keys --reveal -o json`, because without `--reveal` the secret key is masked and won't work.
 6. Restart `npm run dev`. Profile → Account & sync now shows the sign-in options.
+7. Check it: `npm run test:supabase` creates two throwaway test users, checks that neither can see the other's data, checks sign-in tokens and account deletion, then deletes them.
 
 **RLS tests** need Docker Desktop and the Supabase CLI:
 

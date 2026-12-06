@@ -10,7 +10,7 @@
  *  - Failed pushes back off exponentially; the outbox survives restarts.
  */
 import { compactOutbox, dueOps, markFailed, mergeRecord, type OutboxOp } from '@learnivo/shared';
-import { getState, LOCAL_ONLY } from '@/stores/db';
+import { getState, LOCAL_ONLY, useDb } from '@/stores/db';
 import { APPEND_ONLY, COLLECTIONS, type Base, type CollectionName, type Models, type XpRecord } from '@/types/models';
 import { supabase } from './supabase';
 import { useAuth } from './auth';
@@ -204,4 +204,42 @@ async function runSync(remote: SyncRemote): Promise<SyncReport> {
   await saveBase();
   getState().setSettings({ lastSyncAt: new Date().toISOString() });
   return report;
+}
+
+/** Wait after the last local change before uploading, so a burst of edits becomes one sync. */
+export const AUTO_SYNC_DELAY_MS = 4000;
+/** While the app is open and visible, check for changes made on other devices this often. */
+export const AUTO_PULL_INTERVAL_MS = 60_000;
+
+/** True when the outbox holds an op that has not been tried yet (a new local change). */
+export function hasFreshOps(outbox: OutboxOp[]): boolean {
+  return outbox.some((op) => op.attempts === 0);
+}
+
+/**
+ * Keeps a signed-in device in sync while the app is open: uploads new local changes a few
+ * seconds after they happen and pulls other devices' changes once a minute while visible.
+ * Ops that already failed are left to their backoff schedule (no retry loop).
+ * Returns a cleanup function.
+ */
+export function startAutoSync(opts: { isVisible?: () => boolean } = {}): () => void {
+  const visible = opts.isVisible ?? (() => true);
+  const run = () => void syncNow().catch(() => undefined);
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const unsubscribe = useDb.subscribe((state, prev) => {
+    if (state.outbox === prev.outbox || !hasFreshOps(state.outbox)) return;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = null;
+      run();
+    }, AUTO_SYNC_DELAY_MS);
+  });
+  const interval = setInterval(() => {
+    if (visible()) run();
+  }, AUTO_PULL_INTERVAL_MS);
+  return () => {
+    unsubscribe();
+    clearInterval(interval);
+    if (timer) clearTimeout(timer);
+  };
 }
