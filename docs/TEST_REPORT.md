@@ -373,6 +373,16 @@ Published with the owner's approval to https://learnivo.neevora.workers.dev with
 | Live (published 2026-12-07: migration `20261207230000_presentations.sql` applied after a dry run showing only that file; API version 4d604fc0…; website redeployed) | `npm run test:api-live` PASS 14/14 (new: Groq `openai/gpt-oss-120b` drafted 6 slides in 2.3 s: What is a Deadlock? · Coffman Conditions · Resource Allocation Graph · Deadlock Detection Algorithms · Prevention & Avoidance · Summary; 1–6 points each, notes, no links). `npm run test:supabase` PASS 29/29 (new: A can save a presentation; B cannot read it). Live `/slides` page loads with the sample notes offered |
 | File validity | A generated deck opened in Microsoft PowerPoint (COM, read-only) and every slide exported to PNG correctly (dark theme, escaped `&` and `<>`, notes present); python-pptx 1.0.2 read slides and notes |
 
+## 3o. Image doubt scanner (2026-12-07)
+
+| Check | Result |
+|---|---|
+| Live probe (before building): generated photo of a two-resistor circuit question → Groq `qwen/qwen3.8-27b`, JSON mode | Question transcribed exactly; steps 6 Ω → 2 A → 4 V correct; 1.3 s, 1,110 prompt tokens |
+| `packages/shared` unit tests (`test/doubt.test.ts`, 8): base64 head/size decoding, JPEG/PNG/WebP signatures, mislabelled/unsupported/tiny/oversized/non-data-URL images refused, request bounds, schema defaults, hint mode may not reveal the answer or the whole solution, unreadable photo may not carry a solution, Markdown export with AI label | PASS (shared total 148/148) |
+| Backend tests (`test/doubt.test.ts`, 5): photo sent only to the Groq vision model with the student note inside untrusted markers; with only OpenRouter/Gemini configured → 503 `no_private_provider` and no call; hint reply giving the answer away is rejected and retried once; honest "can't read" accepted, made-up solution for an unreadable photo → 502; PDF disguised as PNG and URL → 415, 6 MB → 413, all before any AI call | PASS (backend total 58/58) |
+| App tests (`mobile/test/doubt.test.ts`, 5): one request with mode and trimmed note, only text stored (no base64) and kept after restart, in-memory photo cache max 3 and cleared, honest offline / no-private-provider messages with nothing saved, unreadable photo saved without a study session, note export with AI label, mark wrong, tutor follow-up | PASS (app total 71/71) |
+| Browser (`tests/e2e/scan.spec.ts`): choose the fixture photo through the real file picker → shrunk JPEG shown → hint (no answer shown) → full solution from the same in-memory photo → mark wrong → save to notes → both listed after reload and no image data in the browser database; offline message saves nothing; axe light and dark | PASS 2/2, 0 accessibility findings |
+
 ## 4. Security checks
 
 | Check | Result |

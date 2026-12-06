@@ -7,10 +7,10 @@
  * MUST end in ":free" — anything else is rejected at config time, so a paid
  * fallback is impossible.
  */
-import type { Env } from '../env';
+import type { Env } from "../env";
 
-export type ProviderId = 'groq' | 'gemini' | 'openrouter';
-export type ModelTier = 'fast' | 'general' | 'reasoning';
+export type ProviderId = "groq" | "gemini" | "openrouter";
+export type ModelTier = "fast" | "general" | "reasoning";
 
 export interface ProviderPolicy {
   /** Provider may use free-tier prompts to improve/train models */
@@ -29,87 +29,121 @@ export interface ProviderConfig {
   enabled: boolean;
   disabledReason?: string;
   models: Record<ModelTier, string>;
+  /** Model that accepts images, if this provider has an approved one. */
+  visionModel?: string;
   policy: ProviderPolicy;
   extraHeaders?: Record<string, string>;
 }
 
 const DEFAULT_MODELS: Record<ProviderId, Record<ModelTier, string>> = {
   // Groq retired its Llama 3.x models; checked against GET /openai/v1/models on 2026-12-06.
-  groq: { fast: 'openai/gpt-oss-20b', general: 'openai/gpt-oss-120b', reasoning: 'openai/gpt-oss-120b' },
-  gemini: { fast: 'gemini-3.5-flash-lite', general: 'gemini-3.5-flash-lite', reasoning: 'gemini-3.8-flash' },
-  openrouter: { fast: 'google/gemma-4-26b-a4b-it:free', general: 'google/gemma-4-31b-it:free', reasoning: 'nvidia/nemotron-3-ultra-550b-a55b:free' },
+  groq: {
+    fast: "openai/gpt-oss-20b",
+    general: "openai/gpt-oss-120b",
+    reasoning: "openai/gpt-oss-120b",
+  },
+  gemini: {
+    fast: "gemini-3.5-flash-lite",
+    general: "gemini-3.5-flash-lite",
+    reasoning: "gemini-3.8-flash",
+  },
+  openrouter: {
+    fast: "google/gemma-4-26b-a4b-it:free",
+    general: "google/gemma-4-31b-it:free",
+    reasoning: "nvidia/nemotron-3-ultra-550b-a55b:free",
+  },
 };
 
-export function parseModelOverrides(raw: string | undefined, base: Record<ModelTier, string>): Record<ModelTier, string> {
+export function parseModelOverrides(
+  raw: string | undefined,
+  base: Record<ModelTier, string>,
+): Record<ModelTier, string> {
   const out = { ...base };
   if (!raw) return out;
-  for (const part of raw.split(',')) {
-    const [k, v] = part.split('=').map((s) => s?.trim());
-    if (k && v && (k === 'fast' || k === 'general' || k === 'reasoning')) out[k] = v;
+  for (const part of raw.split(",")) {
+    const [k, v] = part.split("=").map((s) => s?.trim());
+    if (k && v && (k === "fast" || k === "general" || k === "reasoning"))
+      out[k] = v;
   }
   return out;
 }
 
 export function isFreeOpenRouterModel(id: string): boolean {
-  return id.endsWith(':free');
+  return id.endsWith(":free");
 }
 
 export function loadProviders(env: Env): ProviderConfig[] {
   const groq: ProviderConfig = {
-    id: 'groq',
-    name: 'Groq',
-    baseUrl: 'https://api.groq.com/openai/v1',
+    id: "groq",
+    name: "Groq",
+    baseUrl: "https://api.groq.com/openai/v1",
     apiKey: env.GROQ_API_KEY,
     enabled: !!env.GROQ_API_KEY,
     models: parseModelOverrides(env.GROQ_MODELS, DEFAULT_MODELS.groq),
+    // Image input (3 images, 20 MB per request); listed by GET /openai/v1/models and docs/vision on 2026-12-07.
+    visionModel: env.GROQ_VISION_MODEL?.trim() || "qwen/qwen3.8-27b",
     policy: {
       mayTrainOnData: false,
       privateDocsAllowed: true,
-      disclosure: 'Groq does not retain inference data by default; it may keep data up to 30 days for reliability/abuse checks.',
+      disclosure:
+        "Groq does not retain inference data by default; it may keep data up to 30 days for reliability/abuse checks.",
     },
   };
-  const openrouterModels = parseModelOverrides(env.OPENROUTER_MODELS, DEFAULT_MODELS.openrouter);
-  const paid = Object.values(openrouterModels).filter((m) => !isFreeOpenRouterModel(m));
+  const openrouterModels = parseModelOverrides(
+    env.OPENROUTER_MODELS,
+    DEFAULT_MODELS.openrouter,
+  );
+  const paid = Object.values(openrouterModels).filter(
+    (m) => !isFreeOpenRouterModel(m),
+  );
   const openrouter: ProviderConfig = {
-    id: 'openrouter',
-    name: 'OpenRouter (free models)',
-    baseUrl: 'https://openrouter.ai/api/v1',
+    id: "openrouter",
+    name: "OpenRouter (free models)",
+    baseUrl: "https://openrouter.ai/api/v1",
     apiKey: env.OPENROUTER_API_KEY,
     enabled: !!env.OPENROUTER_API_KEY && paid.length === 0,
-    disabledReason: paid.length ? `Rejected non-free model IDs: ${paid.join(', ')}` : undefined,
+    disabledReason: paid.length
+      ? `Rejected non-free model IDs: ${paid.join(", ")}`
+      : undefined,
     models: openrouterModels,
     policy: {
       mayTrainOnData: true,
       privateDocsAllowed: false,
-      disclosure: 'Free OpenRouter models are served by third parties that may log prompts. Private documents are never sent here.',
+      disclosure:
+        "Free OpenRouter models are served by third parties that may log prompts. Private documents are never sent here.",
     },
-    extraHeaders: { 'X-OpenRouter-Title': 'Learnivo AI' },
+    extraHeaders: { "X-OpenRouter-Title": "Learnivo AI" },
   };
-  const geminiAck = env.GEMINI_TERMS_ACK === 'true';
+  const geminiAck = env.GEMINI_TERMS_ACK === "true";
   const gemini: ProviderConfig = {
-    id: 'gemini',
-    name: 'Google Gemini (free tier)',
-    baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+    id: "gemini",
+    name: "Google Gemini (free tier)",
+    baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
     apiKey: env.GEMINI_API_KEY,
     enabled: !!env.GEMINI_API_KEY && geminiAck,
-    disabledReason: env.GEMINI_API_KEY && !geminiAck ? 'Set GEMINI_TERMS_ACK=true after reviewing the free-tier terms (18+ only, content may be used by Google).' : undefined,
+    disabledReason:
+      env.GEMINI_API_KEY && !geminiAck
+        ? "Set GEMINI_TERMS_ACK=true after reviewing the free-tier terms (18+ only, content may be used by Google)."
+        : undefined,
     models: parseModelOverrides(env.GEMINI_MODELS, DEFAULT_MODELS.gemini),
     policy: {
       mayTrainOnData: true,
       privateDocsAllowed: false,
-      disclosure: 'Gemini free tier: Google may use prompts to improve products and humans may review them. Do not share personal info.',
+      disclosure:
+        "Gemini free tier: Google may use prompts to improve products and humans may review them. Do not share personal info.",
     },
   };
   // Order = default preference (privacy-first).
   return [groq, openrouter, gemini];
 }
 
-export type TaskKind = 'chat' | 'reasoning' | 'json';
+export type TaskKind = "chat" | "reasoning" | "json" | "vision";
 
 export function tierFor(task: TaskKind, mode?: string): ModelTier {
-  if (task === 'reasoning' || mode === 'deep' || mode === 'coding') return 'reasoning';
-  if (mode === 'quick') return 'fast';
-  return 'general';
+  if (task === "reasoning" || mode === "deep" || mode === "coding")
+    return "reasoning";
+  if (mode === "quick") return "fast";
+  return "general";
 }
 
 export interface Candidate {
@@ -118,14 +152,40 @@ export interface Candidate {
 }
 
 /** Filter by configuration, privacy and budget; returns an ordered fallback list. */
-export function eligibleCandidates(providers: ProviderConfig[], opts: { task: TaskKind; mode?: string; privateSource?: boolean }): Candidate[] {
+export function eligibleCandidates(
+  providers: ProviderConfig[],
+  opts: { task: TaskKind; mode?: string; privateSource?: boolean },
+): Candidate[] {
+  if (opts.task === "vision") {
+    // Photos are always treated as private: only providers approved for private material.
+    return providers
+      .filter(
+        (p) =>
+          p.enabled && p.apiKey && p.visionModel && p.policy.privateDocsAllowed,
+      )
+      .flatMap((p) => {
+        // Few providers have an approved vision model, so allow one second try on the same one (bounded; same request id, counted once).
+        const c = { provider: p, model: p.visionModel! };
+        return [c, c];
+      });
+  }
   const tier = tierFor(opts.task, opts.mode);
   // Preferred tier first, then the provider's other configured models as backups
   // (a model can be rate-limited or retired independently of the others).
-  const order: ModelTier[] = [tier, ...(['general', 'reasoning', 'fast'] as const).filter((t) => t !== tier)];
+  const order: ModelTier[] = [
+    tier,
+    ...(["general", "reasoning", "fast"] as const).filter((t) => t !== tier),
+  ];
   return providers
     .filter((p) => p.enabled && p.apiKey)
     .filter((p) => !opts.privateSource || p.policy.privateDocsAllowed)
-    .flatMap((p) => [...new Set(order.map((t) => p.models[t]))].map((model) => ({ provider: p, model })))
-    .filter((c) => c.provider.id !== 'openrouter' || isFreeOpenRouterModel(c.model));
+    .flatMap((p) =>
+      [...new Set(order.map((t) => p.models[t]))].map((model) => ({
+        provider: p,
+        model,
+      })),
+    )
+    .filter(
+      (c) => c.provider.id !== "openrouter" || isFreeOpenRouterModel(c.model),
+    );
 }

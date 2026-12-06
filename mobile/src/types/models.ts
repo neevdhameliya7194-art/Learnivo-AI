@@ -1,4 +1,4 @@
-import type { CheckedPoint, CitationStyle, DeckSlide, DeckTheme, EvidenceEvent, ExamTopicInput, MindNode, MockQuestion, OutlineSection, QuizQuestion, Rating, ResearchSource, RubricCriterion, RubricFeedback, SrsState, TutorMode, WrittenMark, XpEvent as SharedXpEvent } from '@learnivo/shared';
+import type { CheckedPoint, CitationStyle, DeckSlide, DeckTheme, DoubtMode, EvidenceEvent, ExamTopicInput, MindNode, MockQuestion, OutlineSection, QuizQuestion, Rating, ResearchSource, RubricCriterion, RubricFeedback, SrsState, TutorMode, WrittenMark, XpEvent as SharedXpEvent } from '@learnivo/shared';
 
 /** Fields every stored record has. `demo` marks clearly-labelled sample content. */
 export interface Base {
@@ -205,6 +205,24 @@ export interface PresentationRec extends Base {
   sourceNoteId?: string | null;
 }
 
+/** A question read from a photo, with the AI solution or hint. The photo itself is not kept. */
+export interface DoubtRec extends Base {
+  mode: DoubtMode;
+  legible: boolean;
+  question: string;
+  topic: string;
+  steps: { title: string; text: string }[];
+  finalAnswer: string;
+  confidence: 'high' | 'medium' | 'low';
+  unclear: string[];
+  checks: string[];
+  note?: string | null;
+  subjectId?: string | null;
+  provider?: string | null;
+  /** Marked by the student when the reading or the solution was wrong. */
+  reportedWrong?: boolean;
+}
+
 export interface StudyTask extends Base {
   title: string;
   subjectId?: string | null;
@@ -219,7 +237,7 @@ export interface StudyTask extends Base {
 }
 
 export interface StudySession extends Base {
-  kind: 'tutor' | 'review' | 'quiz' | 'notes' | 'task' | 'code' | 'document' | 'mock' | 'assignment' | 'written' | 'research' | 'slides';
+  kind: 'tutor' | 'review' | 'quiz' | 'notes' | 'task' | 'code' | 'document' | 'mock' | 'assignment' | 'written' | 'research' | 'slides' | 'doubt';
   minutes: number;
   at: string;
   day: string;
@@ -294,12 +312,13 @@ export interface Models {
   written: WrittenPractice;
   research: ResearchRec;
   presentations: PresentationRec;
+  doubts: DoubtRec;
 }
 
 export type CollectionName = keyof Models;
 
 export const COLLECTIONS: CollectionName[] = [
-  'subjects', 'topics', 'notes', 'documents', 'chunks', 'decks', 'cards', 'reviews', 'quizzes', 'attempts', 'tasks', 'sessions', 'evidence', 'memory', 'xp', 'conversations', 'messages', 'exams', 'mocks', 'mindmaps', 'assignments', 'written', 'research', 'presentations',
+  'subjects', 'topics', 'notes', 'documents', 'chunks', 'decks', 'cards', 'reviews', 'quizzes', 'attempts', 'tasks', 'sessions', 'evidence', 'memory', 'xp', 'conversations', 'messages', 'exams', 'mocks', 'mindmaps', 'assignments', 'written', 'research', 'presentations', 'doubts',
 ];
 
 /** Append-only collections: synced as union-by-id, never edited. */

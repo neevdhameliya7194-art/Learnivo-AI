@@ -76,6 +76,14 @@
         }
       ],
       "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Learnivo sends a photo you choose to its AI service to read a study question. The photo is not kept.",
+          "cameraPermission": "Learnivo uses the camera only when you take a photo of a study question.",
+          "microphonePermission": false
+        }
+      ],
       "./plugins/withShortCmakePaths"
     ],
     "experiments": {

@@ -13,7 +13,12 @@ import { secureHeaders } from 'hono/secure-headers';
 import { streamSSE } from 'hono/streaming';
 import type { ZodType } from 'zod';
 import {
+  acceptDoubt,
   AiAssignmentPlanSchema,
+  AiDoubtSchema,
+  checkImageDataUrl,
+  DOUBT_LIMITS,
+  DoubtRequestSchema,
   AiFlashcardsSchema,
   AiMindMapSchema,
   AiNotesSchema,
@@ -42,7 +47,7 @@ import { requireAuth, type AppVars } from './middleware/auth';
 import { eligibleCandidates, loadProviders, type Candidate, type TaskKind } from './ai/providers';
 import { completeWithFallback, NoProviderError, streamWithFallback } from './ai/router';
 import type { LlmMessage } from './ai/client';
-import { buildAssignmentMessages, buildChatMessages, buildCodeMessages, buildGenerateMessages, buildPresentationMessages, buildResearchMessages, buildWrittenMarkMessages } from './prompts';
+import { buildAssignmentMessages, buildChatMessages, buildCodeMessages, buildDoubtMessages, buildGenerateMessages, buildPresentationMessages, buildResearchMessages, buildWrittenMarkMessages } from './prompts';
 import { limitsFor, nextResetIso, quotaDay, quotaStore } from './quota';
 import { extractPdfPages } from './documents';
 import { researchLimit, researchQuota, searchScholarly } from './research';
@@ -276,8 +281,8 @@ for (const kind of ['notes', 'quiz', 'flashcards', 'mindmap'] as const) {
  * One validated JSON answer from the AI (same pipeline as /generate): gate and quota,
  * fallback only on transient errors or output that fails `accept`, refund on failure.
  */
-async function structured<T>(c: Ctx, o: { requestId: string; route: string; schema: ZodType<T>; accept?: (data: T) => boolean; messages: LlmMessage[]; maxTokens: number; privateSource?: boolean }) {
-  const g = await gate(c, o.requestId, 'json', 'general', o.privateSource ?? true); // student drafts and answers are private
+async function structured<T>(c: Ctx, o: { requestId: string; route: string; schema: ZodType<T>; accept?: (data: T) => boolean; messages: LlmMessage[]; maxTokens: number; privateSource?: boolean; task?: TaskKind }) {
+  const g = await gate(c, o.requestId, o.task ?? 'json', 'general', o.privateSource ?? true); // student drafts and answers are private
   if (!g.ok) return g.res;
   const check = (text: string) => {
     const r = o.schema.safeParse(extractJson(text));
@@ -386,6 +391,30 @@ app.post('/api/ai/research', requireAuth, jsonLimit, async (c) => {
     messages: buildResearchMessages(req),
     maxTokens: 2500,
     privateSource: false, // published abstracts and a study question, not a private document
+  });
+});
+
+const doubtLimit = bodyLimit({ maxSize: Math.ceil((DOUBT_LIMITS.imageBytes * 4) / 3) + 8 * 1024, onError: (c) => apiError(c, 413, 'image_too_large', 'That photo is too large. Try again; the app shrinks photos before sending.') });
+
+/** Image doubt: a photo of a question → the question as text and a worked solution or one hint. The photo is not stored. */
+app.post('/api/ai/doubt', requireAuth, doubtLimit, async (c) => {
+  const body = await parseBody(c, DoubtRequestSchema);
+  if (!body.ok) return body.res;
+  const req = body.data;
+  const img = checkImageDataUrl(req.image);
+  if (!img.ok) {
+    if (img.reason === 'size') return apiError(c, 413, 'image_too_large', 'That photo is too large.');
+    return apiError(c, 415, 'unsupported_image', 'Please send a JPEG, PNG or WebP photo.');
+  }
+  return structured(c, {
+    requestId: req.requestId,
+    route: 'doubt',
+    schema: AiDoubtSchema,
+    accept: (d) => acceptDoubt(d, req.mode),
+    messages: buildDoubtMessages(req),
+    maxTokens: 3000,
+    privateSource: true,
+    task: 'vision',
   });
 });
 

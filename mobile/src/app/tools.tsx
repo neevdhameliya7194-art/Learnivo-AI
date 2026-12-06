@@ -52,6 +52,7 @@ const AVAILABLE: Tool[] = [
   { name: 'Assignment guide', desc: 'Plan from the brief and marking scheme, check your draft, get feedback per criterion', icon: NotebookPen, href: '/assignment', keywords: 'assignment essay report rubric marking scheme draft feedback outline' },
   { name: 'Written-answer practice', desc: 'Answer long exam questions and see which marking points you hit', icon: FileQuestion, href: '/written', keywords: 'written long answer descriptive theory exam rubric marks' },
   { name: 'Research with citations', desc: 'Real papers from Crossref and OpenAlex, an AI reading guide that cites them, IEEE/APA references', icon: Search, href: '/research', keywords: 'research papers citations references sources literature review ieee apa doi journal' },
+  { name: 'Image doubt scanner', desc: 'Photo of a question → the question as text, then a hint or a worked solution', icon: Camera, href: '/scan', keywords: 'photo camera image scan doubt picture question solve homework numerical ocr' },
   { name: 'Presentation maker', desc: 'Draft slides with speaker notes from a topic or your notes, edit them, download PowerPoint (.pptx)', icon: Presentation, href: '/slides', keywords: 'presentation slides ppt pptx powerpoint seminar deck speaker notes talk' },
   { name: 'Engineering visual lab', desc: 'Step through sorting, searching, graphs, trees, matrices, logic circuits and a neuron', icon: Binary, href: '/lab', keywords: 'visual lab simulation animation sorting bubble merge quick binary search bfs dfs graph tree bst matrix determinant logic gate adder perceptron neuron dsa' },
   { name: 'Flashcards', desc: 'Spaced repetition that schedules your reviews', icon: Layers, href: '/review', keywords: 'srs anki review' },
@@ -64,7 +65,6 @@ const AVAILABLE: Tool[] = [
 ];
 
 const PLANNED: Tool[] = [
-  { name: 'Image doubt scanner', desc: 'Photo of a question → readable question and solution', icon: Camera, release: 'V1.1' },
   { name: 'Voice tutor', desc: 'Push-to-talk questions with spoken answers', icon: Mic, release: 'V1.2' },
   { name: 'Lecture to notes', desc: 'Consent-aware lecture audio → timestamped notes', icon: AudioLines, release: 'V1.2' },
   { name: 'Study groups', desc: 'Private groups with shared notes and quizzes', icon: Users, release: 'V2.0' },

@@ -4,9 +4,12 @@
  */
 import type { Candidate } from './providers';
 
+export type LlmContentPart = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } };
+
 export interface LlmMessage {
   role: 'system' | 'user' | 'assistant';
-  content: string;
+  /** Plain text, or text and images for vision models. */
+  content: string | LlmContentPart[];
 }
 
 export class ProviderError extends Error {

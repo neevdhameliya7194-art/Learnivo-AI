@@ -8,6 +8,8 @@ export interface Env {
   GEMINI_TERMS_ACK?: string;
   /** Optional comma-separated overrides, e.g. "fast=llama-3.1-8b-instant,general=...,reasoning=..." */
   GROQ_MODELS?: string;
+  /** Vision model for the image doubt scanner (Groq; checked 2026-12-07). */
+  GROQ_VISION_MODEL?: string;
   OPENROUTER_MODELS?: string;
   GEMINI_MODELS?: string;
 
