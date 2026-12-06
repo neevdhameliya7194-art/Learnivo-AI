@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { wordCount } from '@learnivo/shared';
 import { Badge, Button, Card, EmptyState, Input, ProgressBar, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
 import { confirm, toast, xpToast } from '@/components/ui/feedback';
+import { VoiceInputButton } from '@/components/VoiceInput';
 import { useRecord } from '@/hooks/useCollection';
 import { ApiError } from '@/services/api';
 import { markWritten } from '@/services/assignment';
@@ -91,6 +92,12 @@ export default function WrittenAnswer() {
       />
       {!locked ? (
         <>
+          <Row gap={space.sm}>
+            <VoiceInputButton onText={(t) => setAnswer((prev) => (prev.trim() ? `${prev.trimEnd()} ${t}` : t))} />
+            <T variant="caption" tone="faint" style={{ flex: 1 }}>
+              Viva practice: tap the microphone and answer aloud. Your words are added to the answer for you to check.
+            </T>
+          </Row>
           <Button title="Mark my answer" icon={Send} onPress={mark} loading={busy} disabled={busy || !answer.trim()} testID="written-mark" />
           {busy ? <Button title="Cancel" icon={X} variant="ghost" size="sm" onPress={() => ctrl.current?.abort()} /> : null}
           <T variant="caption" tone="faint">

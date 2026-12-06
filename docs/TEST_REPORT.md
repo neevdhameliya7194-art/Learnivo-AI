@@ -397,6 +397,16 @@ Published with the owner's approval to https://learnivo.neevora.workers.dev with
 | Published 2026-12-07 (migration `20261208010000_audio.sql` applied after a dry run showing only that file; API redeployed; website redeployed) | `npm run test:api-live` PASS 19/19 (new: the 24 s lecture clip transcribed by Groq Whisper with 4 timed segments in about 0.9–2 s, 1,775 s of the 1,800 s daily allowance left; a PDF sent as audio refused with 415). `npm run test:supabase` PASS 33/33 (new: A can save a lecture transcript; B cannot read it) |
 | Found while publishing: two photo requests in a row (hint, then full solution) got 429 from Groq. Groq's headers show 8,000 tokens a minute for `qwen/qwen3.8-27b`, and it counts the requested `max_tokens` (3,000) plus the photo (about 1,560). Fixed: `max_tokens` 1,000 for a hint, 2,000 for a solution (replies use 300–700). Also fixed a false "quota refund failed" warning: `refund_ai_quota` returns no body and the reply parser expected JSON (the refund itself had gone through). New backend test `test/quota.test.ts` (2) | Backend 65/65; live 19/19 after redeploy (hint and solution back to back both pass) |
 
+## 3q. Placement prep (2026-12-07)
+
+| Check | Result |
+|---|---|
+| `packages/shared` (`test/aptitude.test.ts`, 7): 400 seeds × 13 topics give 4 distinct, finite, non-negative options with the answer present and varied positions; percentages, simple and compound interest, time and work, trains and averages recomputed from the question text; dice probabilities checked against all 36 outcomes; seeded repeatability; set bounds 1–30 | PASS |
+| `packages/shared` (`test/placement.test.ts`, 6): interview bank (every topic ≥ 5 questions, marks = points), DSA bank (every pattern, ≥ 3 hints, examples), **every worked DSA example re-computed by a reference solution** (a wrong index in the first draft, "engineering" → 6 instead of 7, was spotted in review and fixed; the test now guards it), roadmap dates/budget/coverage, product vs service weighting, warnings for too-short or too-thin plans | PASS (shared total 167/167) |
+| App tests (`mobile/test/placement.test.ts`, 7): aptitude set saved as an offline quiz and scored by the normal quiz path with evidence under "aptitude", kept after restart; interview question → written practice with its points, unmarked copy reused; hints capped; self-marked solve earns session XP once (not after reopening, never `coding_challenge`) with hinted evidence; mentor prompt asks for hints; roadmap tasks created once each | PASS (app total 85/85) |
+| Browser (`tests/e2e/placement.spec.ts`, all AI requests blocked): 5-question percentages set in the quiz player with worked explanations → listed with best score; OS deadlock question with points hidden, microphone present, offline key-point mark shown and listed as best 4/4; DSA hints one at a time, code mentor opened with the problem prefilled, solve → "1 of 24 solved, Solved with 2 hints"; roadmap 2 weeks warns, 4 weeks → 20 tasks added once, then "already in your planner", tasks visible in the planner; axe on hub, aptitude, interview, DSA list (light) and problem (dark), roadmap | PASS 1/1, 0 accessibility findings |
+| `npm run check` (fresh route types) | exit 0: shared 167, backend 65, app 85 |
+
 ## 4. Security checks
 
 | Check | Result |

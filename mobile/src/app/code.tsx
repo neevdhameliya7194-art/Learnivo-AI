@@ -1,5 +1,5 @@
 import { Code2, NotebookPen, Square } from 'lucide-react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { TextInput } from 'react-native';
 import { LIMITS } from '@learnivo/shared';
@@ -27,10 +27,11 @@ const ACTIONS: { value: Action; label: string }[] = [
 export default function CodeMentor() {
   const { c } = useTheme();
   const status = useAiStatus();
+  const params = useLocalSearchParams<{ question?: string; action?: string }>();
   const [lang, setLang] = useState('Python');
-  const [action, setAction] = useState<Action>('explain');
+  const [action, setAction] = useState<Action>(ACTIONS.find((a) => a.value === params.action)?.value ?? 'explain');
   const [code, setCode] = useState('');
-  const [question, setQuestion] = useState('');
+  const [question, setQuestion] = useState(typeof params.question === 'string' ? params.question.slice(0, 1000) : '');
   const [answer, setAnswer] = useState('');
   const [provider, setProvider] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);

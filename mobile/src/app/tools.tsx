@@ -57,6 +57,7 @@ const AVAILABLE: Tool[] = [
   { name: 'Image doubt scanner', desc: 'Photo of a question → the question as text, then a hint or a worked solution', icon: Camera, href: '/scan', keywords: 'photo camera image scan doubt picture question solve homework numerical ocr' },
   { name: 'Presentation maker', desc: 'Draft slides with speaker notes from a topic or your notes, edit them, download PowerPoint (.pptx)', icon: Presentation, href: '/slides', keywords: 'presentation slides ppt pptx powerpoint seminar deck speaker notes talk' },
   { name: 'Engineering visual lab', desc: 'Step through sorting, searching, graphs, trees, matrices, logic circuits and a neuron', icon: Binary, href: '/lab', keywords: 'visual lab simulation animation sorting bubble merge quick binary search bfs dfs graph tree bst matrix determinant logic gate adder perceptron neuron dsa' },
+  { name: 'Placement prep', desc: 'Aptitude sets, interview and viva practice, DSA problems with hints, and a week-by-week roadmap', icon: BriefcaseBusiness, href: '/placement', keywords: 'placement job interview campus recruitment aptitude quantitative dsa coding problems hr viva roadmap career resume company' },
   { name: 'Flashcards', desc: 'Spaced repetition that schedules your reviews', icon: Layers, href: '/review', keywords: 'srs anki review' },
   { name: 'Code mentor', desc: 'Explain, debug, complexity, test cases, hints', icon: Code2, href: '/code', keywords: 'programming debug dsa' },
   { name: 'Planner', desc: 'Tasks and deadlines fitted to your daily time', icon: CalendarCheck, href: '/planner', keywords: 'schedule todo reminder' },
@@ -68,7 +69,6 @@ const AVAILABLE: Tool[] = [
 
 const PLANNED: Tool[] = [
   { name: 'Study groups', desc: 'Private groups with shared notes and quizzes', icon: Users, release: 'V2.0' },
-  { name: 'Placement prep', desc: 'DSA practice, aptitude and interview simulations', icon: BriefcaseBusiness, release: 'V2.0' },
 ];
 
 function matches(t: Tool, q: string) {

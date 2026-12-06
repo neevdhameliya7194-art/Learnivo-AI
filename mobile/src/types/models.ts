@@ -224,6 +224,14 @@ export interface DoubtRec extends Base {
 }
 
 /** A lecture turned into text with timestamps. The audio itself is never kept. */
+/** Progress on one built-in DSA practice problem (self-marked; code is never run). */
+export interface DsaProgress extends Base {
+  problemId: string;
+  status: 'trying' | 'solved';
+  hintsShown: number;
+  solvedAt?: string | null;
+}
+
 export interface LectureRec extends Base {
   title: string;
   subjectId?: string | null;
@@ -253,7 +261,7 @@ export interface StudyTask extends Base {
 }
 
 export interface StudySession extends Base {
-  kind: 'tutor' | 'review' | 'quiz' | 'notes' | 'task' | 'code' | 'document' | 'mock' | 'assignment' | 'written' | 'research' | 'slides' | 'doubt' | 'lecture';
+  kind: 'tutor' | 'review' | 'quiz' | 'notes' | 'task' | 'code' | 'document' | 'mock' | 'assignment' | 'written' | 'research' | 'slides' | 'doubt' | 'lecture' | 'placement';
   minutes: number;
   at: string;
   day: string;
@@ -330,12 +338,13 @@ export interface Models {
   presentations: PresentationRec;
   doubts: DoubtRec;
   lectures: LectureRec;
+  dsa: DsaProgress;
 }
 
 export type CollectionName = keyof Models;
 
 export const COLLECTIONS: CollectionName[] = [
-  'subjects', 'topics', 'notes', 'documents', 'chunks', 'decks', 'cards', 'reviews', 'quizzes', 'attempts', 'tasks', 'sessions', 'evidence', 'memory', 'xp', 'conversations', 'messages', 'exams', 'mocks', 'mindmaps', 'assignments', 'written', 'research', 'presentations', 'doubts', 'lectures',
+  'subjects', 'topics', 'notes', 'documents', 'chunks', 'decks', 'cards', 'reviews', 'quizzes', 'attempts', 'tasks', 'sessions', 'evidence', 'memory', 'xp', 'conversations', 'messages', 'exams', 'mocks', 'mindmaps', 'assignments', 'written', 'research', 'presentations', 'doubts', 'lectures', 'dsa',
 ];
 
 /** Append-only collections: synced as union-by-id, never edited. */
