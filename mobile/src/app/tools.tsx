@@ -44,9 +44,10 @@ const AVAILABLE: Tool[] = [
   { name: 'AI Tutor', desc: 'Ask anything; quick, deep, exam, viva, Feynman and revision modes', icon: MessageSquare, href: '/tutor', keywords: 'chat ask doubt' },
   { name: 'Guided tutor', desc: 'One hint at a time — you do the thinking', icon: Sparkles, href: { pathname: '/tutor', params: { mode: 'guided' } }, keywords: 'hint socratic' },
   { name: 'Chat with a PDF', desc: 'Import a textbook chapter, get answers with page citations', icon: FileText, href: '/import', keywords: 'pdf textbook document upload' },
-  { name: 'Study pack', desc: 'One source → notes, quiz and flashcards', icon: Sparkles, href: '/create', keywords: 'generate notes quiz cards' },
+  { name: 'Study pack', desc: 'One source → notes, quiz, flashcards and mind map', icon: Sparkles, href: '/create', keywords: 'generate notes quiz cards' },
   { name: 'Smart notes', desc: 'Structured summary, key concepts, formulas, examples', icon: NotebookPen, href: { pathname: '/create', params: { kinds: 'notes' } }, keywords: 'summary' },
   { name: 'Quiz generator', desc: 'MCQs with explanations, scored on your device', icon: ListChecks, href: { pathname: '/create', params: { kinds: 'quiz' } }, keywords: 'mcq test' },
+  { name: 'Mind maps', desc: 'Branching concept maps you can zoom, edit and export, with a text outline', icon: GitFork, href: '/mindmap', keywords: 'mindmap concept map diagram outline' },
   { name: 'Timed mock exam', desc: 'Exam conditions from your quizzes: timer, negative marking, topic breakdown', icon: Timer, href: '/mock', keywords: 'mock test exam timed gate negative marking' },
   { name: 'Flashcards', desc: 'Spaced repetition that schedules your reviews', icon: Layers, href: '/review', keywords: 'srs anki review' },
   { name: 'Code mentor', desc: 'Explain, debug, complexity, test cases, hints', icon: Code2, href: '/code', keywords: 'programming debug dsa' },
@@ -59,7 +60,6 @@ const AVAILABLE: Tool[] = [
 
 const PLANNED: Tool[] = [
   { name: 'Image doubt scanner', desc: 'Photo of a question → readable question and solution', icon: Camera, release: 'V1.1' },
-  { name: 'Mind maps', desc: 'Interactive concept maps with an accessible outline', icon: GitFork, release: 'V1.1' },
   { name: 'Written-answer practice', desc: 'Long answers marked against a rubric', icon: FileQuestion, release: 'V1.1' },
   { name: 'Assignment guide', desc: 'Outline, research plan and rubric feedback on your draft', icon: NotebookPen, release: 'V1.1' },
   { name: 'Voice tutor', desc: 'Push-to-talk questions with spoken answers', icon: Mic, release: 'V1.2' },

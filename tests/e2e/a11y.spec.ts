@@ -30,6 +30,7 @@ async function screens(page: Page): Promise<string[]> {
     '/about',
     '/task',
     '/mock',
+    '/mindmap',
     ids.notes && `/note/${ids.notes}`,
     ids.decks && `/deck/${ids.decks}`,
     ids.quizzes && `/quiz/${ids.quizzes}`,

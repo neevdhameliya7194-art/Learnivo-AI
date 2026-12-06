@@ -114,7 +114,7 @@ export type AiNotes = z.infer<typeof AiNotesSchema>;
 export const AiMindMapSchema = z
   .object({
     title: z.string().min(1).max(200),
-    nodes: z.array(z.object({ id: z.string().min(1).max(40), label: z.string().min(1).max(120) })).min(1).max(60),
+    nodes: z.array(z.object({ id: z.string().min(1).max(40), label: z.string().min(1).max(120), note: z.string().max(300).optional() })).min(2).max(60),
     edges: z.array(z.object({ from: z.string(), to: z.string() })).max(120),
   })
   .refine((m) => new Set(m.nodes.map((n) => n.id)).size === m.nodes.length, { message: 'Duplicate node ids' })

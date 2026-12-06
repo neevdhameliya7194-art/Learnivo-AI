@@ -85,7 +85,9 @@ export default function Onboarding() {
             ].map((t) => (
               <Row key={t}>
                 <Check size={18} color={c.accent} />
-                <T tone="muted">{t}</T>
+                <T tone="muted" style={{ flex: 1 }}>
+                  {t}
+                </T>
               </Row>
             ))}
           </Stack>

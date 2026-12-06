@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { BookOpen, CheckCircle2, FileText, Layers, ListChecks, NotebookPen, Sparkles, Square, XCircle, type LucideIcon } from 'lucide-react-native';
+import { BookOpen, CheckCircle2, FileText, GitFork, Layers, ListChecks, NotebookPen, Sparkles, Square, XCircle, type LucideIcon } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { Badge, Button, Card, Chip, Input, Row, Screen, SectionHeader, Segmented, Stack, T } from '@/components/ui/core';
@@ -15,6 +15,7 @@ const KINDS: { kind: ArtifactKind; label: string; icon: LucideIcon; hint: string
   { kind: 'notes', label: 'Notes', icon: NotebookPen, hint: 'Summary, key concepts, formulas, examples' },
   { kind: 'quiz', label: 'Quiz', icon: ListChecks, hint: 'Multiple-choice with explanations' },
   { kind: 'flashcards', label: 'Flashcards', icon: Layers, hint: 'Spaced-repetition deck' },
+  { kind: 'mindmap', label: 'Mind map', icon: GitFork, hint: 'Branches of the topic you can expand, edit and export' },
 ];
 
 type SourceKind = 'topic' | 'document' | 'text';
@@ -36,7 +37,7 @@ export default function CreateScreen() {
   const [pages, setPages] = useState('');
   const [subjectId, setSubjectId] = useState<string | null>(note?.subjectId ?? null);
   const [kinds, setKinds] = useState<ArtifactKind[]>(() => {
-    const k = (params.kinds ?? '').split(',').filter((x): x is ArtifactKind => ['notes', 'quiz', 'flashcards'].includes(x));
+    const k = (params.kinds ?? '').split(',').filter((x): x is ArtifactKind => ['notes', 'quiz', 'flashcards', 'mindmap'].includes(x));
     return k.length ? k : ['notes', 'quiz', 'flashcards'];
   });
   const [count, setCount] = useState(8);
@@ -86,11 +87,12 @@ export default function CreateScreen() {
     if (!r.id) return;
     if (r.kind === 'notes') router.push(`/note/${r.id}`);
     else if (r.kind === 'quiz') router.push(`/quiz/${r.id}`);
+    else if (r.kind === 'mindmap') router.push(`/mindmap/${r.id}`);
     else router.push(`/deck/${r.id}`);
   };
 
   return (
-    <Screen title="Create study pack" subtitle="One source → notes, quiz and flashcards" back>
+    <Screen title="Create study pack" subtitle="One source → notes, quiz, flashcards and mind map" back>
       <View style={{ gap: space.xs, alignItems: 'flex-start' }}>
         <Badge label={AI_STATUS_LABEL[status]} tone={status === 'online' ? 'accent' : 'warning'} />
         {status !== 'online' ? (
@@ -159,7 +161,7 @@ export default function CreateScreen() {
             </Card>
           );
         })}
-        {kinds.some((k) => k !== 'notes') ? (
+        {kinds.some((k) => k === 'quiz' || k === 'flashcards') ? (
           <>
             <T variant="smallStrong">Number of questions / cards</T>
             <Row wrap>

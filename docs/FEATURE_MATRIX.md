@@ -26,7 +26,7 @@ Last updated: 2026-12-06.
 | 10 | Gamification, XP and streaks | MVP | Locally tested | Idempotent XP events with daily caps, levels (Beginner → Mastermind), flexible streak (one rest day a week), 3 daily missions, gentle toasts. No leaderboards. | XP is device-authoritative until a server XP ledger exists (see DECISIONS ADR-008). |
 | 11 | Personalized AI memory | MVP | Locally tested | Learnivo Brain: off by default, user-written entries only, per-entry on/off, edit, delete all. At most 10 entries are sent, and only when enabled. | — |
 | 12 | Image doubt scanner | V1.1 | Planned | Shown as "Planned · V1.1". | Needs a vision-capable free provider plus camera flow. |
-| 13 | Mind map generator | V1.1 | Planned | Backend schema and `/api/ai/mindmap` validation exist (valid node/edge IDs). No UI yet. | Pan/zoom UI and outline view. |
+| 13 | Mind map generator | V1.1 | **Live-tested (Groq)** · Offline | From a topic or document via the study pack (AI, validated node/edge IDs, converted to a tree), or instantly from any note with no AI (headings and lists become branches). Zoomable map that fits the screen, fold/unfold branches, add/rename/explain/reorder/delete ideas, text outline view with the same actions (screen-reader friendly), export as Markdown outline or SVG image. Saved offline. Live Groq map checked 2026-12-06 (21 ideas, valid tree). | Pinch-to-zoom on phones (buttons and scrolling for now). Cloud sync needs migration `20261206170000_mind_maps.sql` on the live database (pending owner approval). PNG export. |
 | 14 | AI assignment assistant | V1.1 | Planned | — | — |
 | 15 | AI voice tutor | V1.2 | Planned | — | — |
 | 16 | Lecture audio to notes | V1.2 | Planned | — | Needs a free transcription provider check. |

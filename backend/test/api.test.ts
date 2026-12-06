@@ -314,6 +314,20 @@ describe('structured generation', () => {
     const res = await post('/api/ai/generate', { requestId: rid(), kind: 'quiz', topic: 'Deadlocks' }, env({ GROQ_API_KEY: 'g', OPENROUTER_API_KEY: 'o' }));
     expect(res.status).toBe(200);
   });
+
+  it('returns a validated mind map and rejects one whose edges point at missing nodes', async () => {
+    const map = { title: 'Deadlocks', nodes: [{ id: 'root', label: 'Deadlocks' }, { id: 'c', label: 'Coffman conditions', note: 'All four must hold.' }], edges: [{ from: 'root', to: 'c' }] };
+    fetchMock.mockResolvedValueOnce(completion(JSON.stringify(map)));
+    const ok = await post('/api/ai/mindmap', { requestId: rid(), topic: 'Deadlocks' }, env({ GROQ_API_KEY: 'g' }));
+    expect(ok.status).toBe(200);
+    expect(((await ok.json()) as { data: typeof map }).data.nodes[1]!.note).toBe('All four must hold.');
+    const prompt = JSON.parse(String(fetchMock.mock.calls[0]![1]!.body)) as { messages: { content: string }[] };
+    expect(prompt.messages.at(-1)!.content).toMatch(/exactly one parent/);
+
+    fetchMock.mockResolvedValue(completion(JSON.stringify({ ...map, edges: [{ from: 'root', to: 'ghost' }] })));
+    const bad = await post('/api/ai/mindmap', { requestId: rid(), topic: 'Deadlocks' }, env({ GROQ_API_KEY: 'g' }));
+    expect(bad.status).toBe(502);
+  });
 });
 
 // ---- PDF extraction with a real (generated) PDF ----

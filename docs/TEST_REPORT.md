@@ -21,7 +21,7 @@ Command: `npm run check`. **Exit code 0.**
 | TypeScript | `tsc --noEmit` (all workspaces, strict) | **0 errors** | |
 | ESLint | `expo lint` (incl. React Compiler rules) | **0 problems** | |
 
-Total: **128 automated tests passing** (re-run 2026-12-06: shared 60, backend 33, mobile 35). All use fixtures or mocks. New with timed mock exams: 11 shared tests (pacing, seeded topic-balanced selection without duplicates, negative-marking scores, topic breakdown, clock format, XP rule) and 5 mobile tests (resume after restart, scoring and XP once, no XP for a mostly-skipped paper, submit at the deadline, a record type the server refuses does not block other sync). Browser tests of the production build are separate: `npm run test:e2e`, 12 passing (§3d, §3e). The live Supabase checks are separate (`npm run test:supabase`, §3c).
+Total: **147 automated tests passing** (re-run 2026-12-06: shared 73, backend 34, mobile 40). New with mind maps: 13 shared tests (AI graph → tree with reversed edges, cycles and stray nodes; title clean-up; notes → branches; offline text; node limit; add/edit/reorder/delete; validation; non-overlapping layout; folding; outline; escaped SVG; label wrapping and maths text), 1 backend test (valid map passes, map with a missing node is rejected) and 5 mobile tests (from a note with no AI, edits survive restart and queue for sync, unstructured note fails clearly, renaming the centre renames the map, AI map saved with provider, offline fallback and honest failure). All use fixtures or mocks. New with timed mock exams: 11 shared tests (pacing, seeded topic-balanced selection without duplicates, negative-marking scores, topic breakdown, clock format, XP rule) and 5 mobile tests (resume after restart, scoring and XP once, no XP for a mostly-skipped paper, submit at the deadline, a record type the server refuses does not block other sync). Browser tests of the production build are separate: `npm run test:e2e`, 15 passing (§3d, §3e, §3f). The live Supabase checks are separate (`npm run test:supabase`, §3c).
 
 ## 2. Build checks
 
@@ -196,6 +196,56 @@ Checked by eye at phone size (390 px): exam and results screens, no overlap or c
 
 **Live database (2026-12-06):** migration `20261206120000_mock_exams.sql` applied to project `learnivo` with the owner's approval (dry run first: only this migration pending). `npm run test:supabase` against a freshly started API: **19/19 PASS**. New checks: a student can save a mock exam (201), another student can't read it (empty), unknown record types are still refused (400). A first run against an old dev-server API failed the 3 API-token checks (401); the database checks all passed.
 
+## 3f. Mind maps (2026-12-06, `tests/e2e/mindmap.spec.ts`)
+
+Same setup as §3d (Playwright, installed Chrome, production build).
+
+| Check | Result |
+|---|---|
+| Make a map from the sample "Deadlocks" note: headings and the numbered list become branches, labelled "Offline extract (not AI)" | PASS |
+| Add a branch, rename it, add an explanation | PASS |
+| Fold a branch: its 4 children hide and a "+4" marker shows; the outline says "4 hidden ideas" and can expand it | PASS |
+| Outline rows say their level to screen readers ("Level 1: Deadlock detection") | PASS |
+| Reload keeps edits; deleting a branch with children asks first and removes them all | PASS |
+| Export: `Deadlocks-quick-notes.svg` is a valid SVG with the new idea and no script; Markdown outline contains the edited idea and note | PASS |
+| Phone width (390 px): map opens fitted, zoom in works, "Fit" brings every idea inside the map area | PASS |
+| Open and edit a map with no internet | PASS |
+| axe-core WCAG 2.2 AA: list, map (idea selected), outline in light and dark; `/mindmap` added to the 3-mode audit | PASS: 0 violations |
+
+**Fixed while testing:** the web build always reported a screen reader as running (react-native-web returns true), which opened every map on the outline; that default now applies on phones only. Maths in labels showed raw LaTeX ("O(\\log n)"); it is now readable text. A space was left where a page citation was removed.
+
+**Target size:** map boxes shrink with the zoom, so they are excluded from the 44 px check; the Outline view gives the same actions at full size (WCAG 2.5.8 equivalent-control exception). Boxes are 44 px tall at 100%.
+
+**Live AI (Groq, 2026-12-06):** `POST /api/ai/mindmap` "TCP congestion control" through a freshly started local API: Groq `openai/gpt-oss-120b` returned 21 ideas and 20 links that passed validation; the app's converter made a valid 3-level tree with nothing dropped (Basics, Congestion signals, Control algorithms, Fast recovery, TCP variants). The title came back as "… Mind Map", now trimmed.
+
+Checked by eye at 390 px: map, selected idea, outline and list screens. Touch scrolling and editing on an Android phone: see §3g. Not covered: the outline default with TalkBack/VoiceOver, and cloud sync of mind maps (needs the migration on the live database).
+
+## 3g. Android emulator (2026-12-06, Expo Go on Android 16)
+
+Setup: free Android SDK command-line tools in `C:UsersNeevdevandroid-sdk`, emulator 37.3.10, system image `android-36;google_apis;x86_64`, virtual Pixel 7 named `LearnivoTest` (Windows Hypervisor acceleration). The app ran in Expo Go (SDK 58) from a local Metro server; the API ran locally. `adb reverse` kept both on the computer only (nothing exposed on the network). Driven with adb taps and screenshots.
+
+| Check | Result |
+|---|---|
+| App loads in Expo Go, onboarding, tabs, "AI online" | PASS |
+| Mind map from the sample note: map draws, touch scrolling moves around it, "Fit" (50%) | PASS |
+| Select an idea, add a branch with the phone keyboard, fold a branch ("+4"), Outline view | PASS (after fix 1) |
+| Map is still there after the app is force-closed and reopened (SQLite) | PASS |
+| Export image (.svg) opens Android's share sheet ("Sharing image"); nothing was shared | PASS |
+| Mock exam: answer and flag kept; timer keeps counting while the app is in the background (9:42 → 9:04 after ~20 s away) | PASS |
+| Submit asks for confirmation in a native dialog ("4 unanswered, 1 marked for review…"); results show 1/5, topic breakdown, honest "no XP" rule | PASS (after fix 2) |
+| Screen-reader names read by Android (uiautomator): outline rows, map boxes, list cards | PASS (after fixes 3–4) |
+
+**Bugs found on the phone and fixed:**
+1. The keyboard covered text boxes (Android draws edge-to-edge). Every scrolling screen now moves its content above the keyboard.
+2. Bottom action bars (mock exam Previous/Next/Submit) sat under the gesture bar. They now keep clear of it.
+3. Outline rows were read in pieces ("Level 1: , Coffman conditions"). Each row now has one spoken name, e.g. "Level 1: Coffman conditions". Map boxes that fold say "Coffman conditions, 4 hidden ideas".
+4. Origin badges were read twice on cards ("Offline extract (not AI), Offline extract (not AI)"). Now read once, everywhere badges appear.
+5. The onboarding feature list ran off the screen edge. It now wraps.
+
+Fixes 3–4 first failed the web accessibility check (visible text split across lines did not match the spoken name). Labels now render as one text block with line breaks, so both pass: `npm run check` 147 tests, `npm run test:e2e` 15/15 after the fixes. One run had a single timing failure in "mock exam submits itself when time runs out"; it passed 6/6 when repeated, so it is treated as a timing flake under full-suite load.
+
+**Not covered here:** iPhone (needs a Mac or a real iPhone with Expo Go), TalkBack (not included in this emulator image; names were checked through Android's accessibility tree instead), auto-submit while the app is fully closed (needs a clock change), the notification permission prompt, the PDF picker, an installed APK (only Expo Go was used), and sign-in links opening the app.
+
 ## 4. Security checks
 
 | Check | Result |
@@ -209,7 +259,7 @@ Checked by eye at phone size (390 px): exam and results screens, no overlap or c
 
 - **Live AI:** Groq verified (§3b). OpenRouter and Gemini are not configured, so their live paths are unverified.
 - **Live auth and sync:** verified live in the web app (§3c): email and Google sign-in, confirmation and password-reset emails, two-browser sync, account deletion. Not yet tested inside Expo Go or an installed app, where email links open through `exp://` or `learnivo://`.
-- **Physical devices:** no Android or iPhone test (Expo Go or APK). This includes notifications, SecureStore, SQLite, camera and file pickers on device, and airplane mode.
+- **Devices:** Android 16 emulator in Expo Go tested (§3g: navigation, SQLite persistence, touch, keyboard, share sheet, background timer). No physical phone, no iPhone and no installed APK yet. Still untested on a device: notifications, SecureStore sign-in, camera and file pickers, airplane mode.
 - **PWA:** installability and offline use verified in desktop Chrome (§3d). Installing on a real Android phone or iPhone (Safari "Add to Home Screen") not yet tested.
 - **Accessibility:** automated WCAG audit, target sizes, reflow and keyboard focus pass (§3d). A hands-on TalkBack/VoiceOver pass on a phone is still to do.
 - **Performance:** no measurements yet (bundle size, startup time, large libraries).

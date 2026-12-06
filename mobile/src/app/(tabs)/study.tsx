@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { BookMarked, CloudOff, FileText, FolderPlus, Layers, ListChecks, NotebookPen, Plus, Search, Sparkles, Timer, Trash2 } from 'lucide-react-native';
+import { BookMarked, CloudOff, FileText, FolderPlus, GitFork, Layers, ListChecks, NotebookPen, Plus, Search, Sparkles, Timer, Trash2 } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { ScrollView, TextInput, View } from 'react-native';
 import { computeMastery, isDueOn } from '@learnivo/shared';
@@ -190,6 +190,7 @@ export default function Study() {
             <Button title="New note" icon={Plus} onPress={() => router.push('/note/new')} style={{ flex: 1 }} />
             <Button title="Generate" icon={Sparkles} variant="secondary" onPress={() => router.push('/create')} style={{ flex: 1 }} />
           </Row>
+          <Button title="Mind maps" icon={GitFork} variant="secondary" onPress={() => router.push('/mindmap')} testID="open-mindmaps" />
           {notes.filter((n) => (match(n.title) || match(n.body)) && bySubject(n.subjectId)).map((n) => (
             <Card key={n.id} onPress={() => router.push(`/note/${n.id}`)} label={`Open note ${n.title}`}>
               <Row>

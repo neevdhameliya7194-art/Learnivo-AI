@@ -1,4 +1,4 @@
-import type { EvidenceEvent, ExamTopicInput, MockQuestion, QuizQuestion, Rating, SrsState, TutorMode, XpEvent as SharedXpEvent } from '@learnivo/shared';
+import type { EvidenceEvent, ExamTopicInput, MindNode, MockQuestion, QuizQuestion, Rating, SrsState, TutorMode, XpEvent as SharedXpEvent } from '@learnivo/shared';
 
 /** Fields every stored record has. `demo` marks clearly-labelled sample content. */
 export interface Base {
@@ -117,6 +117,19 @@ export interface MockExam extends Base {
   result?: { correct: number; wrong: number; skipped: number; marks: number; percent: number } | null;
 }
 
+/** A mind map, stored as a tree (see packages/shared/src/mindmap.ts). */
+export interface MindMapRec extends Base {
+  title: string;
+  subjectId?: string | null;
+  topicName?: string | null;
+  nodes: MindNode[];
+  origin: Origin;
+  provider?: string | null;
+  /** Note or document it was made from, if any. */
+  sourceNoteId?: string | null;
+  sourceDocId?: string | null;
+}
+
 export interface StudyTask extends Base {
   title: string;
   subjectId?: string | null;
@@ -201,12 +214,13 @@ export interface Models {
   messages: Message;
   exams: ExamPlan;
   mocks: MockExam;
+  mindmaps: MindMapRec;
 }
 
 export type CollectionName = keyof Models;
 
 export const COLLECTIONS: CollectionName[] = [
-  'subjects', 'topics', 'notes', 'documents', 'chunks', 'decks', 'cards', 'reviews', 'quizzes', 'attempts', 'tasks', 'sessions', 'evidence', 'memory', 'xp', 'conversations', 'messages', 'exams', 'mocks',
+  'subjects', 'topics', 'notes', 'documents', 'chunks', 'decks', 'cards', 'reviews', 'quizzes', 'attempts', 'tasks', 'sessions', 'evidence', 'memory', 'xp', 'conversations', 'messages', 'exams', 'mocks', 'mindmaps',
 ];
 
 /** Append-only collections: synced as union-by-id, never edited. */

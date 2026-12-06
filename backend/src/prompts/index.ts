@@ -55,7 +55,7 @@ export function buildGenerateMessages(req: GenerateRequest): LlmMessage[] {
     quiz: `Create ${n} ${diff} multiple-choice questions on "${req.topic}". Return ONLY JSON: {"title": string, "questions": [{"prompt": string, "options": [4 distinct strings], "answerIndex": 0-3, "explanation": string, "difficulty": "easy"|"medium"|"hard"}]}. Exactly one option is correct.`,
     flashcards: `Create ${n} flashcards on "${req.topic}" for active recall. Return ONLY JSON: {"cards": [{"front": question or term, "back": concise answer}]}. Fronts must be distinct; no front equals its back.`,
     notes: `Write structured study notes on "${req.topic}". Return ONLY JSON: {"title": string, "summary": string (3-6 sentences), "keyConcepts": [{"term": string, "explanation": string}], "formulas": [{"name": string, "expression": LaTeX string, "meaning": string}], "examples": [string], "commonMistakes": [string]}.`,
-    mindmap: `Create a concept mind map for "${req.topic}" with 8-25 nodes. Return ONLY JSON: {"title": string, "nodes": [{"id": short id, "label": string}], "edges": [{"from": id, "to": id}]}. Every edge must reference existing node ids.`,
+    mindmap: `Create a study mind map for "${req.topic}" with 12-30 nodes in 2-4 levels: the topic at the centre, its main branches, then key ideas under each. Return ONLY JSON: {"title": string, "nodes": [{"id": short id, "label": 1-6 words, "note": optional one short sentence}], "edges": [{"from": parent id, "to": child id}]}. Use id "root" for the centre node. Every node except the root has exactly one parent, and every edge must reference existing node ids.`,
   };
   return [
     { role: 'system', content: `${BASE}\nYou output strict JSON only, with no Markdown fences or commentary.` },

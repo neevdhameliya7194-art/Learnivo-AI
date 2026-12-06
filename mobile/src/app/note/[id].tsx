@@ -1,6 +1,6 @@
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
-import { BookOpen, Copy, Download, Eye, Layers, ListChecks, Pencil, Save, Trash2 } from 'lucide-react-native';
+import { BookOpen, Copy, Download, Eye, GitFork, Layers, ListChecks, Pencil, Save, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { Badge, Button, Card, Chip, EmptyState, IconButton, Input, Row, Screen, Stack, T } from '@/components/ui/core';
@@ -8,6 +8,7 @@ import { confirm, toast } from '@/components/ui/feedback';
 import { Markdown } from '@/components/ui/Markdown';
 import { OriginBadge } from '@/components/OriginBadge';
 import { useCollection, useRecord } from '@/hooks/useCollection';
+import { mindMapFromNote } from '@/services/mindmap';
 import { getState } from '@/stores/db';
 import { space } from '@/theme/tokens';
 import { exportTextFile, safeFileName } from '@/utils/exportFile';
@@ -117,6 +118,20 @@ export default function NoteScreen() {
           <Row wrap>
             <Button title="Make quiz" icon={ListChecks} size="sm" variant="secondary" onPress={() => router.push({ pathname: '/create', params: { fromNote: note.id, kinds: 'quiz' } })} />
             <Button title="Make flashcards" icon={Layers} size="sm" variant="secondary" onPress={() => router.push({ pathname: '/create', params: { fromNote: note.id, kinds: 'flashcards' } })} />
+            <Button
+              title="Mind map"
+              icon={GitFork}
+              size="sm"
+              variant="secondary"
+              testID="note-mindmap"
+              onPress={() => {
+                try {
+                  router.push(`/mindmap/${mindMapFromNote(note.id).id}`);
+                } catch (e) {
+                  toast(e instanceof Error ? e.message : 'Could not make a mind map', 'error');
+                }
+              }}
+            />
           </Row>
           <View style={{ height: space.sm }} />
           <Row wrap>
