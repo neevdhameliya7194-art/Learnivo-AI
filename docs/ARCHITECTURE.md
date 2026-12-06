@@ -77,7 +77,7 @@ Input limits live in `packages/shared/src/schemas.ts` (`LIMITS`). Examples: mess
 - `ai_request_logs`: metadata-only logs.
 - Storage bucket `user-files`: private. Each user can access only their own folder.
 - Deleting an auth user cascades everything.
-- Study groups (`20261208030000_study_groups.sql`, switched off in the app until approved): `study_groups`, `group_members`, `group_items` (validated copies of notes/quizzes/decks, 200 per group), `group_reports`, `user_blocks`, `group_join_failures`. RLS via `is_group_member` / `is_group_owner`; RPCs `create_study_group`, `join_study_group`, `regenerate_group_invite`, `resolve_group_report`. The app calls these directly (`mobile/src/services/groups.ts`); no API route.
+- Study groups (`20261208030000_study_groups.sql`, switched off in the app until approved): `study_groups`, `group_members`, `group_items` (validated copies of notes/quizzes/decks, 200 per group), `group_reports`, `user_blocks`, `group_join_failures`, and `group_bans` (owner removals; `20261208040000_groups_moderation.sql`). RLS via `is_group_member` / `is_group_owner`; RPCs `create_study_group`, `join_study_group`, `regenerate_group_invite`, `resolve_group_report`. The app calls these directly (`mobile/src/services/groups.ts`); no API route.
 
 **Client collections (`mobile/src/types/models.ts`):**
 

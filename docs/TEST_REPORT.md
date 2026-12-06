@@ -449,6 +449,30 @@ Maths is shown as Unicode text (no WebView or TeX engine). A probe of 16 typical
 | APK rebuilt 2026-12-07 01:33 | installed over the earlier build on emulator `LearnivoTest`; starts with data kept |
 | Not done | true typesetting (stacked fractions, real matrices); a reader checking formulas on a phone |
 
+## 3u. Independent code review of tonight's changes (2026-12-07 ~01:45)
+
+A separate reviewer (no access to my conclusions) read the study-group code and migration, the web save fix and the maths converter. Findings and what was done:
+
+| # | Finding | Severity | Fix and evidence |
+|---|---|---|---|
+| 1 | `\sqrt[` without `]` restarted the maths parser forever (existed before tonight); one shared note or AI reply could freeze the app | High | Fixed; test with malformed inputs, all return in < 2 s |
+| 2 | Very deep nesting (`x^{` × 15,000) overflowed the stack | Medium | Nesting capped at 40 (deeper parts shown raw); the Markdown view also catches any maths error. Test passes |
+| 3 | `\left`/`\right` were removed from inside `\rightarrow`, `\leftarrow`, `\rightleftharpoons`: arrows showed as "arrow" | Medium | Whole-command match only; test |
+| 4 | "Remove item" from a report always showed an error (the report was deleted with the item) | Medium | Migration: reports keep `item_id = null`; live check "removing a reported item keeps the report as a record" |
+| 5 | A removed member could rejoin at once with the same code | Medium | Migration: `group_bans` + check in `join_study_group`; owner sees "Removed" and can allow back. 6 live checks + browser test |
+| 6 | A failed older save could be retried over a newer saved version (existed before tonight) | Medium | Per-record sequence numbers; retry only the newest. `mobile/test/save-queue.test.ts`: **old code fails, fixed passes** |
+| 7 | Unclosed `{` lost its last character | Low | Fixed; test |
+| 8 | Clients could set `created_at` to pin items to the top | Low | Server sets it; live check |
+| 9 | `resetAll` did not cancel a pending settings save of the old data | Low | Timers cancelled first |
+| 10 | Previous group shown while another loads | Low | Data is tied to the group id it was loaded for |
+
+| Check | Result |
+|---|---|
+| Migration `20261208040000_groups_moderation.sql` | dry run listed only this file; applied |
+| `npm run test:groups` (live) | **44/44** (new: pinning, kept report, no rejoin after removal, owner sees removal, removed student cannot see/lift it, members cannot record removals, allow back, leaving is not a removal, deleting a group with members) |
+| Browser `groups.spec.ts` (groups build) | PASS: removed student sees "The owner removed you", owner allows back, student rejoins |
+| `npm run check` | exit 0: shared 177, backend 65, app 97 |
+
 ## 4. Security checks
 
 | Check | Result |

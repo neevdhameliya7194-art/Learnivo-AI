@@ -79,6 +79,12 @@ const pendingPuts = new Map<string, StoredRow>();
 const pendingDeletes = new Map<string, { collection: string; id: string }>();
 let flushTimer: ReturnType<typeof setTimeout> | null = null;
 let flushing: Promise<void> = Promise.resolve();
+/**
+ * Sequence number of the newest queued change per record. A failed flush only puts a change back
+ * if it is still the newest one, so an older version can never be retried over newer work.
+ */
+const latestWrite = new Map<string, number>();
+let writeSeq = 0;
 
 function scheduleFlush() {
   if (flushTimer) return;
@@ -103,6 +109,9 @@ export function flushNow(): Promise<void> {
   const meta = writeMetaNow();
   const puts = [...pendingPuts.values()];
   const dels = [...pendingDeletes.values()];
+  const seqOf = new Map<string, number | undefined>();
+  for (const r of [...puts, ...dels]) seqOf.set(`${r.collection}/${r.id}`, latestWrite.get(`${r.collection}/${r.id}`));
+  const isNewest = (key: string) => latestWrite.get(key) === seqOf.get(key);
   pendingPuts.clear();
   pendingDeletes.clear();
   const failed = Promise.all([storage.putMany(puts), storage.deleteMany(dels)]).then(
@@ -110,10 +119,21 @@ export function flushNow(): Promise<void> {
     (e: unknown) => e ?? new Error('Local save failed'),
   );
   flushing = Promise.all([flushing, meta, failed]).then(([, , e]) => {
-    if (!e) return;
-    // Put changes back so a later flush retries; never drop student work silently.
-    for (const r of puts) if (!pendingPuts.has(`${r.collection}/${r.id}`) && !pendingDeletes.has(`${r.collection}/${r.id}`)) pendingPuts.set(`${r.collection}/${r.id}`, r);
-    for (const d of dels) if (!pendingPuts.has(`${d.collection}/${d.id}`) && !pendingDeletes.has(`${d.collection}/${d.id}`)) pendingDeletes.set(`${d.collection}/${d.id}`, d);
+    if (!e) {
+      // Saved: forget sequence numbers nobody has superseded (keeps the map small).
+      for (const key of seqOf.keys()) if (isNewest(key) && !pendingPuts.has(key) && !pendingDeletes.has(key)) latestWrite.delete(key);
+      return;
+    }
+    // Put changes back so a later flush retries; never drop student work silently, and never
+    // bring back an older version once a newer change exists (queued or already saved).
+    for (const r of puts) {
+      const key = `${r.collection}/${r.id}`;
+      if (isNewest(key) && !pendingPuts.has(key) && !pendingDeletes.has(key)) pendingPuts.set(key, r);
+    }
+    for (const d of dels) {
+      const key = `${d.collection}/${d.id}`;
+      if (isNewest(key) && !pendingPuts.has(key) && !pendingDeletes.has(key)) pendingDeletes.set(key, d);
+    }
     console.warn('Local save failed, will retry', e);
     scheduleFlush();
   });
@@ -123,6 +143,7 @@ export function flushNow(): Promise<void> {
 function queuePut(collection: string, record: Base) {
   const key = `${collection}/${record.id}`;
   pendingDeletes.delete(key);
+  latestWrite.set(key, ++writeSeq);
   pendingPuts.set(key, { collection, id: record.id, data: JSON.stringify(record) });
   scheduleFlush();
 }
@@ -130,6 +151,7 @@ function queuePut(collection: string, record: Base) {
 function queueDelete(collection: string, id: string) {
   const key = `${collection}/${id}`;
   pendingPuts.delete(key);
+  latestWrite.set(key, ++writeSeq);
   pendingDeletes.set(key, { collection, id });
   scheduleFlush();
 }
@@ -302,6 +324,13 @@ export const useDb = create<DbState>()((set, get) => {
     },
 
     resetAll: async () => {
+      // Cancel pending saves of the old data first, so none can land after the clear.
+      if (flushTimer) clearTimeout(flushTimer);
+      flushTimer = null;
+      if (metaTimer) clearTimeout(metaTimer);
+      metaTimer = null;
+      metaSource = null;
+      latestWrite.clear();
       pendingPuts.clear();
       pendingDeletes.clear();
       await flushing;

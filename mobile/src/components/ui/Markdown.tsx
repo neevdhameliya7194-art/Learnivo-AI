@@ -9,6 +9,9 @@ import { Check, Copy } from 'lucide-react-native';
 import { memo, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type TextStyle } from 'react-native';
 import { latexToText, parseMarkdown, type Block, type Inline } from '@learnivo/shared';
+import { useTheme } from '@/theme/ThemeProvider';
+import { fonts, radius, space, type } from '@/theme/tokens';
+import { T } from './core';
 
 /** Formulas come from AI replies and other students' notes: never let one break the screen. */
 function mathText(tex: string): string {
@@ -18,9 +21,6 @@ function mathText(tex: string): string {
     return tex;
   }
 }
-import { useTheme } from '@/theme/ThemeProvider';
-import { fonts, radius, space, type } from '@/theme/tokens';
-import { T } from './core';
 
 interface Props {
   source: string;
