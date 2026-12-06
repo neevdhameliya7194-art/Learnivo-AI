@@ -1,0 +1,16 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "learnivo-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "dev": { "port": 8787 },
+  "vars": {
+    "ALLOW_GUEST": "false",
+    "DAILY_USER_LIMIT": "40",
+    "DAILY_GUEST_LIMIT": "15",
+    "DAILY_GLOBAL_LIMIT": "800",
+    "PROVIDER_TIMEOUT_MS": "30000"
+  }
+}

@@ -1,0 +1,134 @@
+import { router, type Href } from 'expo-router';
+import {
+  AudioLines,
+  BarChart3,
+  Binary,
+  Brain,
+  BriefcaseBusiness,
+  CalendarCheck,
+  Camera,
+  Code2,
+  FileQuestion,
+  FileText,
+  GitFork,
+  Layers,
+  LifeBuoy,
+  Library,
+  ListChecks,
+  MessageSquare,
+  Mic,
+  NotebookPen,
+  Presentation,
+  Search,
+  Sparkles,
+  Users,
+  type LucideIcon,
+} from 'lucide-react-native';
+import { useState } from 'react';
+import { useWindowDimensions, View } from 'react-native';
+import { Badge, Card, Input, Row, Screen, SectionHeader, T } from '@/components/ui/core';
+import { useTheme } from '@/theme/ThemeProvider';
+import { space } from '@/theme/tokens';
+
+interface Tool {
+  name: string;
+  desc: string;
+  icon: LucideIcon;
+  href?: Href;
+  release?: string; // set for planned tools
+  keywords?: string;
+}
+
+const AVAILABLE: Tool[] = [
+  { name: 'AI Tutor', desc: 'Ask anything; quick, deep, exam, viva, Feynman and revision modes', icon: MessageSquare, href: '/tutor', keywords: 'chat ask doubt' },
+  { name: 'Guided tutor', desc: 'One hint at a time — you do the thinking', icon: Sparkles, href: { pathname: '/tutor', params: { mode: 'guided' } }, keywords: 'hint socratic' },
+  { name: 'Chat with a PDF', desc: 'Import a textbook chapter, get answers with page citations', icon: FileText, href: '/import', keywords: 'pdf textbook document upload' },
+  { name: 'Study pack', desc: 'One source → notes, quiz and flashcards', icon: Sparkles, href: '/create', keywords: 'generate notes quiz cards' },
+  { name: 'Smart notes', desc: 'Structured summary, key concepts, formulas, examples', icon: NotebookPen, href: { pathname: '/create', params: { kinds: 'notes' } }, keywords: 'summary' },
+  { name: 'Quiz generator', desc: 'MCQs with explanations, scored on your device', icon: ListChecks, href: { pathname: '/create', params: { kinds: 'quiz' } }, keywords: 'mcq test mock' },
+  { name: 'Flashcards', desc: 'Spaced repetition that schedules your reviews', icon: Layers, href: '/review', keywords: 'srs anki review' },
+  { name: 'Code mentor', desc: 'Explain, debug, complexity, test cases, hints', icon: Code2, href: '/code', keywords: 'programming debug dsa' },
+  { name: 'Planner', desc: 'Tasks and deadlines fitted to your daily time', icon: CalendarCheck, href: '/planner', keywords: 'schedule todo reminder' },
+  { name: 'Exam Rescue', desc: 'Realistic revision plan up to exam day', icon: LifeBuoy, href: '/exam', keywords: 'exam plan revision' },
+  { name: 'Knowledge DNA', desc: 'Topic mastery from your quiz and card evidence', icon: BarChart3, href: '/progress', keywords: 'analytics progress mastery' },
+  { name: 'Offline library', desc: 'Your notes, decks, quizzes and documents', icon: Library, href: '/study', keywords: 'offline saved' },
+  { name: 'Learnivo Brain', desc: 'Opt-in memory you can read, edit and delete', icon: Brain, href: '/memory', keywords: 'memory personal' },
+];
+
+const PLANNED: Tool[] = [
+  { name: 'Image doubt scanner', desc: 'Photo of a question → readable question and solution', icon: Camera, release: 'V1.1' },
+  { name: 'Mind maps', desc: 'Interactive concept maps with an accessible outline', icon: GitFork, release: 'V1.1' },
+  { name: 'Timed mock tests', desc: 'Exam-style timing and written-answer rubrics', icon: FileQuestion, release: 'V1.1' },
+  { name: 'Assignment guide', desc: 'Outline, research plan and rubric feedback on your draft', icon: NotebookPen, release: 'V1.1' },
+  { name: 'Voice tutor', desc: 'Push-to-talk questions with spoken answers', icon: Mic, release: 'V1.2' },
+  { name: 'Lecture to notes', desc: 'Consent-aware lecture audio → timestamped notes', icon: AudioLines, release: 'V1.2' },
+  { name: 'Research with citations', desc: 'Real sources with verified links', icon: Search, release: 'V1.2' },
+  { name: 'Presentation maker', desc: 'Editable slides exported as PPTX', icon: Presentation, release: 'V1.2' },
+  { name: 'Engineering visual lab', desc: 'Sorting, trees, graphs, matrices and circuits, animated', icon: Binary, release: 'V1.3' },
+  { name: 'Study groups', desc: 'Private groups with shared notes and quizzes', icon: Users, release: 'V2.0' },
+  { name: 'Placement prep', desc: 'DSA practice, aptitude and interview simulations', icon: BriefcaseBusiness, release: 'V2.0' },
+];
+
+function matches(t: Tool, q: string) {
+  const s = `${t.name} ${t.desc} ${t.keywords ?? ''}`.toLowerCase();
+  return q
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((w) => s.includes(w));
+}
+
+export default function Tools() {
+  const { c } = useTheme();
+  const { width } = useWindowDimensions();
+  const [q, setQ] = useState('');
+  const cols = width >= 1100 ? 3 : width >= 640 ? 2 : 1;
+  const avail = AVAILABLE.filter((t) => matches(t, q));
+  const planned = PLANNED.filter((t) => matches(t, q));
+
+  const grid = (list: Tool[]) => (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
+      {list.map((t) => (
+        <View key={t.name} style={{ width: cols === 1 ? '100%' : `${100 / cols - 2}%`, flexGrow: 1 }}>
+          <Card onPress={t.href ? () => router.push(t.href!) : undefined} label={t.href ? `Open ${t.name}` : `${t.name}, planned for ${t.release}`} style={[{ flex: 1 }, !t.href && { opacity: 0.7 }]}>
+            <Row style={{ alignItems: 'flex-start' }}>
+              <t.icon size={22} color={t.href ? c.accent : c.textFaint} />
+              <View style={{ flex: 1 }}>
+                <Row style={{ justifyContent: 'space-between' }}>
+                  <T variant="bodyStrong" style={{ flex: 1 }}>
+                    {t.name}
+                  </T>
+                  {t.release ? <Badge label={`Planned · ${t.release}`} tone="muted" /> : null}
+                </Row>
+                <T variant="small" tone="muted">
+                  {t.desc}
+                </T>
+              </View>
+            </Row>
+          </Card>
+        </View>
+      ))}
+    </View>
+  );
+
+  return (
+    <Screen title="All tools" subtitle="Everything Learnivo can do today — and what’s coming" back>
+      <Input value={q} onChangeText={setQ} placeholder="Search tools (e.g. pdf, quiz, code)" accessibilityLabel="Search tools" autoCapitalize="none" />
+      {avail.length ? grid(avail) : null}
+      {planned.length ? (
+        <>
+          <SectionHeader title="Planned" />
+          <T variant="small" tone="faint">
+            These are not available yet. They’ll appear here when they really work — no placeholders that pretend.
+          </T>
+          {grid(planned)}
+        </>
+      ) : null}
+      {!avail.length && !planned.length ? (
+        <T variant="small" tone="muted">
+          No tool matches “{q}”.
+        </T>
+      ) : null}
+    </Screen>
+  );
+}

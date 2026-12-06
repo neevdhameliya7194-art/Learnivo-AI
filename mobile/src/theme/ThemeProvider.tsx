@@ -1,0 +1,25 @@
+import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import { useColorScheme } from 'react-native';
+import { palettes, type Palette, type SchemeName } from './tokens';
+import { useDb } from '@/stores/db';
+
+interface ThemeValue {
+  scheme: SchemeName;
+  c: Palette;
+  reducedMotion: boolean;
+}
+
+const ThemeContext = createContext<ThemeValue>({ scheme: 'dark', c: palettes.dark, reducedMotion: false });
+
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const system = useColorScheme();
+  const pref = useDb((s) => s.settings.theme);
+  const reducedMotion = useDb((s) => s.settings.reducedMotion);
+  const scheme: SchemeName = pref === 'system' ? (system === 'light' ? 'light' : 'dark') : pref;
+  const value = useMemo(() => ({ scheme, c: palettes[scheme], reducedMotion }), [scheme, reducedMotion]);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
+
+export function useTheme(): ThemeValue {
+  return useContext(ThemeContext);
+}

@@ -1,0 +1,62 @@
+import { router } from 'expo-router';
+import { BookOpen, GraduationCap, Repeat, ShieldCheck, Sparkles, Target } from 'lucide-react-native';
+import { Card, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
+import { Logo } from '@/components/Logo';
+import { AI_STATUS_LABEL, useAiStatus } from '@/hooks/useAiStatus';
+import { useTheme } from '@/theme/ThemeProvider';
+import { space } from '@/theme/tokens';
+
+const LOOP = [
+  { icon: BookOpen, title: 'Learn', body: 'Ask the tutor or import your own chapter.' },
+  { icon: Sparkles, title: 'Understand', body: 'Guided hints, worked steps, page citations.' },
+  { icon: Target, title: 'Practise', body: 'Quizzes scored on your device, code mentor.' },
+  { icon: Repeat, title: 'Revise', body: 'Spaced-repetition flashcards and a realistic planner.' },
+  { icon: GraduationCap, title: 'Master', body: 'Knowledge DNA shows what’s solid and what’s next.' },
+];
+
+export default function About() {
+  const { c } = useTheme();
+  const status = useAiStatus();
+  return (
+    <Screen title="Help & about" back>
+      <Logo size={40} />
+      <T variant="body" tone="muted">
+        Learnivo AI is a free learning companion for engineering and IT students. Learn beyond limits.
+      </T>
+      <SectionHeader title="How it works" />
+      <Stack gap={space.sm}>
+        {LOOP.map((s) => (
+          <Card key={s.title}>
+            <Row>
+              <s.icon size={20} color={c.accent} />
+              <T variant="bodyStrong">{s.title}</T>
+            </Row>
+            <T variant="small" tone="muted">
+              {s.body}
+            </T>
+          </Card>
+        ))}
+      </Stack>
+      <SectionHeader title="Good to know" />
+      <Card>
+        <T variant="small">• AI status right now: {AI_STATUS_LABEL[status]}.</T>
+        <T variant="small">• AI can be wrong. Check important facts, formulas and code — answers are labelled with the service that produced them.</T>
+        <T variant="small">• Anything marked “Offline extract (not AI)” was built by simple on-device rules from your own text.</T>
+        <T variant="small">• Use Learnivo to learn, not to cheat: don’t use it during live or proctored exams, and write your assignments yourself.</T>
+        <T variant="small">• Free fair-use limits apply to AI requests. Everything else is unlimited and works offline.</T>
+      </Card>
+      <Card onPress={() => router.push('/privacy')} label="Open privacy and data">
+        <Row>
+          <ShieldCheck size={20} color={c.accent} />
+          <T variant="bodyStrong">Privacy, data & AI providers</T>
+        </Row>
+      </Card>
+      <T variant="caption" tone="faint">
+        Found a wrong answer or a bug? Save the answer as a note with what went wrong — feedback reporting inside the app is planned for the beta.
+      </T>
+      <T variant="caption" tone="faint">
+        Version 0.1.0 · Icons by Lucide (ISC) · Fonts: Inter and Space Grotesk (SIL OFL).
+      </T>
+    </Screen>
+  );
+}

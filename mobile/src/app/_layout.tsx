@@ -1,0 +1,95 @@
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
+import { SpaceGrotesk_600SemiBold, SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
+import { useFonts } from 'expo-font';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, AppState, Platform, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { ToastHost } from '@/components/ui/feedback';
+import { T } from '@/components/ui/core';
+import { initAuth, useAuth } from '@/services/auth';
+import { setupPwa } from '@/services/pwa';
+import { syncNow } from '@/services/sync';
+import { flushNow, useDb } from '@/stores/db';
+import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
+import { palettes } from '@/theme/tokens';
+
+void SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
+export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, SpaceGrotesk_600SemiBold, SpaceGrotesk_700Bold });
+  const ready = useDb((s) => s.ready);
+  const [dbError, setDbError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setupPwa();
+    useDb
+      .getState()
+      .hydrate()
+      .catch((e: unknown) => setDbError(e instanceof Error ? e.message : String(e)));
+    void initAuth().catch(() => undefined);
+    // Persist pending writes when the app goes to background.
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') void flushNow();
+      else if (useAuth.getState().session) void syncNow().catch(() => undefined);
+    });
+    if (Platform.OS === 'web' && typeof window !== 'undefined') window.addEventListener('beforeunload', () => void flushNow());
+    return () => sub.remove();
+  }, []);
+
+  // Sync shortly after sign-in and when connectivity returns (web).
+  const session = useAuth((s) => s.session);
+  useEffect(() => {
+    if (!ready || !session) return;
+    void syncNow().catch(() => undefined);
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      const on = () => void syncNow().catch(() => undefined);
+      window.addEventListener('online', on);
+      return () => window.removeEventListener('online', on);
+    }
+  }, [ready, session]);
+
+  const loaded = (fontsLoaded || !!fontError) && ready;
+  useEffect(() => {
+    if (loaded || dbError) void SplashScreen.hideAsync().catch(() => undefined);
+  }, [loaded, dbError]);
+
+  if (dbError) {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: palettes.dark.bg, padding: 24 }}>
+        <T variant="h2" style={{ color: palettes.dark.text }}>Couldn’t open your local library</T>
+        <T style={{ color: palettes.dark.textMuted, marginTop: 8, textAlign: 'center' }}>{dbError}. If you are in a private browser window, local storage may be blocked.</T>
+      </View>
+    );
+  }
+  if (!loaded) {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: palettes.dark.bg }}>
+        <ActivityIndicator color={palettes.dark.accent} accessibilityLabel="Loading Learnivo" />
+      </View>
+    );
+  }
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <ThemeProvider>
+          <Shell />
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}
+
+function Shell() {
+  const { c, scheme, reducedMotion } = useTheme();
+  return (
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: reducedMotion ? 'none' : 'default' }} />
+      <ToastHost />
+    </View>
+  );
+}

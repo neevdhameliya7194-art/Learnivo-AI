@@ -1,0 +1,403 @@
+import * as Haptics from 'expo-haptics';
+import { router } from 'expo-router';
+import { ChevronLeft, type LucideIcon } from 'lucide-react-native';
+import { type ReactNode } from 'react';
+import {
+  ActivityIndicator,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type StyleProp,
+  type TextInputProps,
+  type TextProps,
+  type TextStyle,
+  type ViewStyle,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTheme } from '@/theme/ThemeProvider';
+import { MAX_CONTENT_WIDTH, MIN_TOUCH, radius, space, type, type TypeVariant } from '@/theme/tokens';
+import { useDb } from '@/stores/db';
+
+export function haptic(kind: 'light' | 'success' | 'warning' = 'light') {
+  if (Platform.OS === 'web' || !useDb.getState().settings.haptics) return;
+  if (kind === 'light') void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+  else void Haptics.notificationAsync(kind === 'success' ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Warning);
+}
+
+type Tone = 'default' | 'muted' | 'faint' | 'accent' | 'secondary' | 'danger' | 'success' | 'warning' | 'onAccent';
+
+export function T({ variant = 'body', tone = 'default', style, ...rest }: TextProps & { variant?: TypeVariant; tone?: Tone }) {
+  const { c } = useTheme();
+  const color = {
+    default: c.text,
+    muted: c.textMuted,
+    faint: c.textFaint,
+    accent: c.accent,
+    secondary: c.secondary,
+    danger: c.danger,
+    success: c.success,
+    warning: c.warning,
+    onAccent: c.accentText,
+  }[tone];
+  return <Text maxFontSizeMultiplier={1.8} {...rest} style={[type[variant] as TextStyle, { color }, style]} />;
+}
+
+export function Screen({
+  title,
+  subtitle,
+  back,
+  right,
+  children,
+  scroll = true,
+  padded = true,
+  contentStyle,
+  footer,
+}: {
+  title?: string;
+  subtitle?: string;
+  back?: boolean;
+  right?: ReactNode;
+  children: ReactNode;
+  scroll?: boolean;
+  padded?: boolean;
+  contentStyle?: StyleProp<ViewStyle>;
+  footer?: ReactNode;
+}) {
+  const { c } = useTheme();
+  const header =
+    title || back ? (
+      <View style={styles.header}>
+        {back ? (
+          <IconButton icon={ChevronLeft} label="Go back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+        ) : null}
+        <View style={{ flex: 1, minWidth: 0 }}>
+          {title ? (
+            <T variant="h1" accessibilityRole="header" numberOfLines={2}>
+              {title}
+            </T>
+          ) : null}
+          {subtitle ? (
+            <T variant="small" tone="muted" numberOfLines={2}>
+              {subtitle}
+            </T>
+          ) : null}
+        </View>
+        {right}
+      </View>
+    ) : null;
+  const inner = (
+    <View style={[styles.inner, padded && { paddingHorizontal: space.lg }, contentStyle]}>
+      {header}
+      {children}
+    </View>
+  );
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'left', 'right']}>
+      {scroll ? (
+        <ScrollView contentContainerStyle={{ paddingBottom: 120 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+          {inner}
+        </ScrollView>
+      ) : (
+        <View style={{ flex: 1 }}>{inner}</View>
+      )}
+      {footer}
+    </SafeAreaView>
+  );
+}
+
+export function Card({ children, onPress, style, accent, label, testID, action }: { children: ReactNode; onPress?: () => void; style?: StyleProp<ViewStyle>; accent?: boolean; label?: string; testID?: string; action?: ReactNode }) {
+  const { c } = useTheme();
+  const base = [styles.card, { backgroundColor: c.card, borderColor: accent ? c.accent : c.border }, style];
+  if (!onPress) return <View style={base}>{children}</View>;
+  if (action) {
+    // A pressable card with its own button (e.g. delete): keep the two controls side by side,
+    // never nested — nested buttons are invalid on the web and confuse screen readers.
+    return (
+      <View style={[base, { padding: 0 }]}>
+        <Pressable
+          testID={testID}
+          accessibilityRole="button"
+          accessibilityLabel={label}
+          onPress={() => {
+            haptic();
+            onPress();
+          }}
+          style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [{ padding: space.lg, paddingRight: space.lg + MIN_TOUCH, gap: space.sm, borderRadius: radius.lg }, (pressed || hovered) && { backgroundColor: c.cardAlt }]}>
+          {children}
+        </Pressable>
+        <View style={{ position: 'absolute', top: space.sm, right: space.sm }}>{action}</View>
+      </View>
+    );
+  }
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={() => {
+        haptic();
+        onPress();
+      }}
+      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [base, (pressed || hovered) && { backgroundColor: c.cardAlt }, pressed && { transform: [{ scale: 0.99 }] }]}>
+      {children}
+    </Pressable>
+  );
+}
+
+export function Button({
+  title,
+  onPress,
+  variant = 'primary',
+  icon: Icon,
+  loading,
+  disabled,
+  size = 'md',
+  style,
+  accessibilityHint,
+  testID,
+}: {
+  title: string;
+  onPress: () => void;
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  icon?: LucideIcon;
+  loading?: boolean;
+  disabled?: boolean;
+  size?: 'sm' | 'md' | 'lg';
+  style?: StyleProp<ViewStyle>;
+  accessibilityHint?: string;
+  testID?: string;
+}) {
+  const { c } = useTheme();
+  const bg = { primary: c.accent, secondary: c.cardAlt, ghost: 'transparent', danger: c.dangerSoft }[variant];
+  const fg = { primary: c.accentText, secondary: c.text, ghost: c.accent, danger: c.danger }[variant];
+  const border = variant === 'secondary' ? c.border : variant === 'danger' ? c.danger : 'transparent';
+  const pad = size === 'sm' ? 12 : size === 'lg' ? 22 : 16;
+  const isDisabled = disabled || loading;
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={{ disabled: !!isDisabled, busy: !!loading }}
+      disabled={isDisabled}
+      onPress={() => {
+        haptic();
+        onPress();
+      }}
+      style={({ pressed }) => [
+        styles.button,
+        { backgroundColor: bg, borderColor: border, paddingHorizontal: pad, minHeight: size === 'sm' ? 40 : MIN_TOUCH },
+        pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
+        isDisabled && { opacity: 0.5 },
+        style,
+      ]}>
+      {loading ? <ActivityIndicator color={fg} size="small" /> : Icon ? <Icon size={18} color={fg} strokeWidth={2.2} /> : null}
+      <Text style={[type.bodyStrong, { color: fg }]} maxFontSizeMultiplier={1.5} numberOfLines={1}>
+        {title}
+      </Text>
+    </Pressable>
+  );
+}
+
+export function IconButton({ icon: Icon, label, onPress, tone = 'default', size = 22, disabled, testID }: { icon: LucideIcon; label: string; onPress: () => void; tone?: 'default' | 'accent' | 'danger' | 'muted'; size?: number; disabled?: boolean; testID?: string }) {
+  const { c } = useTheme();
+  const color = { default: c.text, accent: c.accent, danger: c.danger, muted: c.textMuted }[tone];
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      disabled={disabled}
+      hitSlop={6}
+      onPress={() => {
+        haptic();
+        onPress();
+      }}
+      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.iconButton, (pressed || hovered) && { backgroundColor: c.cardAlt }, disabled && { opacity: 0.4 }]}>
+      <Icon size={size} color={color} strokeWidth={2} />
+    </Pressable>
+  );
+}
+
+export function Chip({ label, selected, onPress, icon: Icon, testID }: { label: string; selected?: boolean; onPress?: () => void; icon?: LucideIcon; testID?: string }) {
+  const { c } = useTheme();
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole={onPress ? 'button' : 'text'}
+      accessibilityState={{ selected: !!selected }}
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.chip,
+        { backgroundColor: selected ? c.accentSoft : c.card, borderColor: selected ? c.accent : c.border },
+        pressed && { opacity: 0.8 },
+      ]}>
+      {Icon ? <Icon size={15} color={selected ? c.accent : c.textMuted} /> : null}
+      <T variant="smallStrong" tone={selected ? 'accent' : 'muted'}>
+        {label}
+      </T>
+    </Pressable>
+  );
+}
+
+export function Badge({ label, tone = 'accent' }: { label: string; tone?: 'accent' | 'secondary' | 'warning' | 'danger' | 'muted' }) {
+  const { c } = useTheme();
+  const map = {
+    accent: [c.accentSoft, c.accent],
+    secondary: [c.secondarySoft, c.secondary],
+    warning: [c.warningSoft, c.warning],
+    danger: [c.dangerSoft, c.danger],
+    muted: [c.cardAlt, c.textMuted],
+  } as const;
+  const [bg, fg] = map[tone];
+  return (
+    <View style={[styles.badge, { backgroundColor: bg }]} accessibilityLabel={label}>
+      <Text style={[type.caption, { color: fg }]} maxFontSizeMultiplier={1.4}>
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+export function Input({ label, hint, error, style, ...rest }: TextInputProps & { label?: string; hint?: string; error?: string | null }) {
+  const { c } = useTheme();
+  return (
+    <View style={{ gap: 6 }}>
+      {label ? <T variant="smallStrong">{label}</T> : null}
+      <TextInput
+        placeholderTextColor={c.textFaint}
+        accessibilityLabel={label ?? rest.placeholder}
+        maxFontSizeMultiplier={1.6}
+        {...rest}
+        style={[
+          styles.input,
+          type.body,
+          { color: c.text, backgroundColor: c.bgElevated, borderColor: error ? c.danger : c.border },
+          rest.multiline && { minHeight: 110, textAlignVertical: 'top', paddingTop: 12 },
+          style,
+        ]}
+      />
+      {error ? (
+        <T variant="small" tone="danger">
+          {error}
+        </T>
+      ) : hint ? (
+        <T variant="small" tone="faint">
+          {hint}
+        </T>
+      ) : null}
+    </View>
+  );
+}
+
+export function SectionHeader({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+  return (
+    <View style={styles.sectionHeader}>
+      <T variant="h2" accessibilityRole="header">
+        {title}
+      </T>
+      {action && onAction ? (
+        <Pressable accessibilityRole="button" onPress={onAction} hitSlop={10} style={{ minHeight: 32, justifyContent: 'center' }}>
+          <T variant="smallStrong" tone="accent">
+            {action}
+          </T>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+export function ProgressBar({ value, color, height = 8, label }: { value: number; color?: string; height?: number; label?: string }) {
+  const { c } = useTheme();
+  const pct = Math.max(0, Math.min(1, value));
+  return (
+    <View
+      accessibilityRole="progressbar"
+      accessibilityLabel={label}
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(pct * 100) }}
+      style={{ height, borderRadius: height, backgroundColor: c.cardAlt, overflow: 'hidden' }}>
+      <View style={{ width: `${pct * 100}%`, height, borderRadius: height, backgroundColor: color ?? c.accent }} />
+    </View>
+  );
+}
+
+export function EmptyState({ icon: Icon, title, body, action, onAction }: { icon: LucideIcon; title: string; body?: string; action?: string; onAction?: () => void }) {
+  const { c } = useTheme();
+  return (
+    <View style={[styles.empty, { borderColor: c.border }]}>
+      <View style={[styles.emptyIcon, { backgroundColor: c.accentSoft }]}>
+        <Icon size={26} color={c.accent} />
+      </View>
+      <T variant="h3" style={{ textAlign: 'center' }}>
+        {title}
+      </T>
+      {body ? (
+        <T variant="small" tone="muted" style={{ textAlign: 'center', maxWidth: 420 }}>
+          {body}
+        </T>
+      ) : null}
+      {action && onAction ? <Button title={action} onPress={onAction} size="sm" style={{ marginTop: space.sm }} /> : null}
+    </View>
+  );
+}
+
+export function Skeleton({ height = 16, width = '100%' as const, style }: { height?: number; width?: number | `${number}%`; style?: StyleProp<ViewStyle> }) {
+  const { c } = useTheme();
+  return <View accessibilityLabel="Loading" style={[{ height, width, borderRadius: radius.sm, backgroundColor: c.cardAlt }, style]} />;
+}
+
+export function Segmented<V extends string>({ options, value, onChange }: { options: { value: V; label: string }[]; value: V; onChange: (v: V) => void }) {
+  const { c } = useTheme();
+  return (
+    <View style={[styles.segmented, { backgroundColor: c.cardAlt }]} accessibilityRole="tablist">
+      {options.map((o) => {
+        const sel = o.value === value;
+        return (
+          <Pressable
+            key={o.value}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: sel }}
+            onPress={() => {
+              haptic();
+              onChange(o.value);
+            }}
+            style={[styles.segment, sel && { backgroundColor: c.card, borderColor: c.border }]}>
+            <T variant="smallStrong" tone={sel ? 'default' : 'muted'} numberOfLines={1}>
+              {o.label}
+            </T>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+export function Row({ children, gap = space.sm, style, wrap }: { children: ReactNode; gap?: number; style?: StyleProp<ViewStyle>; wrap?: boolean }) {
+  return <View style={[{ flexDirection: 'row', alignItems: 'center', gap }, wrap && { flexWrap: 'wrap' }, style]}>{children}</View>;
+}
+
+export function Stack({ children, gap = space.md, style }: { children: ReactNode; gap?: number; style?: StyleProp<ViewStyle> }) {
+  return <View style={[{ gap }, style]}>{children}</View>;
+}
+
+const styles = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingTop: space.lg, paddingBottom: space.lg },
+  inner: { width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center', gap: space.lg },
+  card: { borderRadius: radius.lg, borderWidth: 1, padding: space.lg, gap: space.sm },
+  button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, borderRadius: radius.md, borderWidth: 1 },
+  iconButton: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, alignItems: 'center', justifyContent: 'center' },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, minHeight: 40, borderRadius: radius.pill, borderWidth: 1 },
+  badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill, alignSelf: 'flex-start' },
+  input: { borderWidth: 1, borderRadius: radius.md, paddingHorizontal: 14, minHeight: MIN_TOUCH },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.sm },
+  empty: { alignItems: 'center', gap: space.sm, padding: space.xl, borderRadius: radius.lg, borderWidth: 1, borderStyle: 'dashed' },
+  emptyIcon: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', marginBottom: space.xs },
+  segmented: { flexDirection: 'row', borderRadius: radius.md, padding: 4, gap: 4 },
+  segment: { flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, borderWidth: 1, borderColor: 'transparent', paddingHorizontal: 8 },
+});

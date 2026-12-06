@@ -1,0 +1,167 @@
+# Deployment guide
+
+> **Nothing here has been run yet.** Every step creates accounts or public resources, so each needs the owner's go-ahead. All services below have free tiers. **Never enter payment details.** If a page asks for a card, stop and ask. Free limits change, so check the linked pricing pages first.
+
+Recommended order:
+
+1. AI key (local only)
+2. Supabase (accounts and sync)
+3. API on Cloudflare
+4. Website (PWA)
+5. Android APK
+
+## 1. AI key (local, no deployment)
+
+See [SETUP.md §5](SETUP.md#5-add-a-free-ai-key-optional). Groq first.
+
+## 2. Supabase: accounts and cloud sync
+
+Free plan: https://supabase.com/pricing. Free projects pause after a period of inactivity.
+
+1. Create a project at https://supabase.com/dashboard. Choose region **Mumbai (ap-south-1)** for Indian students. Save the database password in a password manager.
+2. Apply the database schema. The easiest way: open **SQL Editor**, paste the contents of `supabase/migrations/20261205000000_init.sql`, and click **Run**. The CLI alternative:
+
+   ```powershell
+   npx supabase login
+   ```
+
+   ```powershell
+   npx supabase link --project-ref YOUR_PROJECT_REF
+   ```
+
+   ```powershell
+   npx supabase db push
+   ```
+
+3. Under **Authentication → URL Configuration**, add these redirect URLs:
+   - `http://localhost:8081/auth/callback` (local web)
+   - `learnivo://auth/callback` (installed app)
+   - `exp://**` (Expo Go, development only)
+   - Your website URL + `/auth/callback` once it exists
+4. Under **Authentication → Providers**:
+   - Email is on by default.
+   - For **Google**: create an OAuth client in Google Cloud Console (https://console.cloud.google.com/apis/credentials). Use the callback URL Supabase shows, then paste the client ID and secret **into Supabase**, not into this project.
+   - **Apple**: requires a paid Apple Developer membership. Skip it for now.
+5. Copy the values from **Project Settings → API**:
+   - Into `mobile/.env`:
+     - `EXPO_PUBLIC_SUPABASE_URL` = Project URL
+     - `EXPO_PUBLIC_SUPABASE_ANON_KEY` = anon / publishable key (safe in the app)
+   - Into `backend/.dev.vars` (secret, never in the app):
+     - `SUPABASE_URL` = Project URL
+     - `SUPABASE_SERVICE_ROLE_KEY` = service_role / secret key
+     - `SUPABASE_JWT_SECRET` = only if the project still uses the legacy JWT secret. Otherwise leave it empty and keys are fetched from JWKS.
+6. Restart `npm run dev`. Profile → Account & sync now shows the sign-in options.
+
+**RLS tests** need Docker Desktop and the Supabase CLI:
+
+```powershell
+npx supabase start
+```
+
+```powershell
+npx supabase test db
+```
+
+## 3. API on Cloudflare Workers
+
+Free plan: https://developers.cloudflare.com/workers/platform/pricing/ (daily request limits apply).
+
+```powershell
+npx --workspace backend wrangler login
+```
+
+Store the secrets once each. Wrangler prompts for the value, so the key is never typed into a file or chat:
+
+```powershell
+npx --workspace backend wrangler secret put GROQ_API_KEY
+```
+
+```powershell
+npx --workspace backend wrangler secret put SUPABASE_URL
+```
+
+```powershell
+npx --workspace backend wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+```
+
+Optional secrets, the same way: `OPENROUTER_API_KEY`, `GEMINI_API_KEY` (plus a `GEMINI_TERMS_ACK` var only after the owner's decision), and `SUPABASE_JWT_SECRET`.
+
+Set `ALLOWED_ORIGINS` to the website's URL, using `vars` in `backend/wrangler.jsonc` or a secret. `ALLOW_GUEST` stays `"false"` in production.
+
+Deploy:
+
+```powershell
+npm run deploy --workspace backend
+```
+
+Wrangler prints the URL, e.g. `https://learnivo-api.<your-subdomain>.workers.dev`. Put it in `mobile/.env` as `EXPO_PUBLIC_API_URL`.
+
+**Rollback:** list versions, then roll back:
+
+```powershell
+npx --workspace backend wrangler deployments list
+```
+
+```powershell
+npx --workspace backend wrangler rollback
+```
+
+## 4. Website and installable PWA (free iPhone option)
+
+```powershell
+npm run export:web
+```
+
+```powershell
+npm run preview:web
+```
+
+The preview runs at http://localhost:4173. The output folder `mobile/dist` is a static site and needs **HTTPS**, which service workers require. Free options: Cloudflare Pages, Netlify or Vercel hobby tiers. With Cloudflare Pages (`wrangler login` already done):
+
+```powershell
+npx wrangler pages deploy mobile/dist --project-name learnivo
+```
+
+Configure it as a single-page app so unknown paths serve `index.html`. Cloudflare Pages does this automatically when there is no `404.html`.
+
+On iPhone, open the site in Safari, then **Share → Add to Home Screen**. On Android Chrome, use **Install app**.
+
+**Rollback:** in the Pages dashboard, pick a previous deployment and click **Rollback**.
+
+## 5. Android APK
+
+The app ID `com.learnivo.ai` is **provisional**. Finalise it before any store upload, because it can't be changed later.
+
+**Option A: EAS cloud build** (free Expo account, limited monthly builds; https://expo.dev/pricing):
+
+```powershell
+npx --workspace mobile eas-cli login
+```
+
+```powershell
+npx --workspace mobile eas-cli build --platform android --profile preview
+```
+
+`preview` produces an installable **APK**. `production` produces an **AAB** for the Play Store, which requires a one-time paid Play Console registration. That needs owner approval.
+
+**Option B: local build.** Install Android Studio and the SDK, then:
+
+```powershell
+npx --workspace mobile expo run:android --variant release
+```
+
+## 6. iOS
+
+- Expo Go on an iPhone works for development.
+- A standalone iOS build, TestFlight or the App Store needs an **Apple Developer Program membership (paid)** and EAS or macOS. Config is ready in `mobile/eas.json` and `app.json` (`bundleIdentifier: com.learnivo.ai`). **Blocked pending the owner's decision.**
+- The free alternative for iPhone users is the PWA (step 4).
+
+## Release checklist (before sharing publicly)
+
+- [ ] Owner approves the public launch and the app ID.
+- [ ] Privacy policy and terms reviewed (docs/PRIVACY.md), with a support email added.
+- [ ] RLS tests executed and passing.
+- [ ] `ALLOW_GUEST=false` and `ALLOWED_ORIGINS` set in production.
+- [ ] Provider free-tier terms re-checked and the Gemini decision recorded.
+- [ ] `npm run check` passes and the APK is installed and tested on a real phone.
+- [ ] Trademark and domain availability for "Learnivo" checked.

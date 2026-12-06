@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Learnivo AI mark: an "L" drawn as a rising learning path. Original artwork. -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M330 300 V690 Q330 760 400 760 H560 Q640 760 680 690 L760 520" stroke="#25E8C0" stroke-width="104"/>
+  </g>
+  <circle cx="330" cy="268" r="74" fill="#818CF8"/>
+  <circle cx="782" cy="466" r="86" fill="#25E8C0"/>
+  <circle cx="782" cy="466" r="34" fill="#0B1325"/>
+</svg>

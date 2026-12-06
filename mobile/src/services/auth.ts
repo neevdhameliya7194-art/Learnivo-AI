@@ -1,0 +1,105 @@
+/**
+ * Account flows (email, Google, Apple) via Supabase Auth. Everything is optional:
+ * without cloud configuration the app runs in local demo/offline mode.
+ */
+import type { Session } from '@supabase/supabase-js';
+import * as Linking from 'expo-linking';
+import * as WebBrowser from 'expo-web-browser';
+import { Platform } from 'react-native';
+import { create } from 'zustand';
+import { supabase } from './supabase';
+
+interface AuthState {
+  session: Session | null;
+  initialized: boolean;
+}
+
+export const useAuth = create<AuthState>(() => ({ session: null, initialized: false }));
+
+let started = false;
+export async function initAuth(): Promise<void> {
+  if (started) return;
+  started = true;
+  const sb = supabase();
+  if (!sb) {
+    useAuth.setState({ initialized: true });
+    return;
+  }
+  const { data } = await sb.auth.getSession();
+  useAuth.setState({ session: data.session, initialized: true });
+  sb.auth.onAuthStateChange((_event, session) => useAuth.setState({ session }));
+}
+
+export async function getAccessToken(): Promise<string | null> {
+  const sb = supabase();
+  if (!sb) return null;
+  const { data } = await sb.auth.getSession();
+  return data.session?.access_token ?? null;
+}
+
+function requireClient() {
+  const sb = supabase();
+  if (!sb) throw new Error('Cloud accounts are not configured for this build. You can keep using Learnivo in local mode.');
+  return sb;
+}
+
+export async function signUpWithEmail(email: string, password: string): Promise<{ needsConfirmation: boolean }> {
+  const sb = requireClient();
+  const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: redirectUrl() } });
+  if (error) throw new Error(error.message);
+  return { needsConfirmation: !data.session };
+}
+
+export async function signInWithEmail(email: string, password: string): Promise<void> {
+  const sb = requireClient();
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) throw new Error(error.message);
+}
+
+export async function sendPasswordReset(email: string): Promise<void> {
+  const sb = requireClient();
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: redirectUrl() });
+  if (error) throw new Error(error.message);
+}
+
+function redirectUrl(): string {
+  return Linking.createURL('auth/callback');
+}
+
+/** Google via Supabase OAuth (PKCE). Native uses an in-app browser auth session. */
+export async function signInWithGoogle(): Promise<void> {
+  const sb = requireClient();
+  const redirectTo = redirectUrl();
+  if (Platform.OS === 'web') {
+    const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
+    if (error) throw new Error(error.message);
+    return;
+  }
+  const { data, error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo, skipBrowserRedirect: true } });
+  if (error || !data.url) throw new Error(error?.message ?? 'Could not start Google sign-in.');
+  const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+  if (result.type !== 'success') return;
+  const code = new URL(result.url).searchParams.get('code');
+  if (!code) throw new Error('Google sign-in did not return a code.');
+  const { error: exErr } = await sb.auth.exchangeCodeForSession(code);
+  if (exErr) throw new Error(exErr.message);
+}
+
+/** Sign in with Apple (iOS only; needs Apple Developer membership + Supabase Apple provider). */
+export async function signInWithApple(): Promise<void> {
+  const sb = requireClient();
+  if (Platform.OS !== 'ios') throw new Error('Sign in with Apple is available on iPhone. Use Google or email here.');
+  const AppleAuthentication = await import('expo-apple-authentication');
+  const credential = await AppleAuthentication.signInAsync({
+    requestedScopes: [AppleAuthentication.AppleAuthenticationScope.FULL_NAME, AppleAuthentication.AppleAuthenticationScope.EMAIL],
+  });
+  if (!credential.identityToken) throw new Error('Apple did not return an identity token.');
+  const { error } = await sb.auth.signInWithIdToken({ provider: 'apple', token: credential.identityToken });
+  if (error) throw new Error(error.message);
+}
+
+export async function signOut(): Promise<void> {
+  const sb = supabase();
+  if (sb) await sb.auth.signOut();
+  useAuth.setState({ session: null });
+}

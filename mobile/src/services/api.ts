@@ -1,0 +1,138 @@
+/**
+ * Typed client for the Learnivo API (backend/). Uses expo/fetch, which supports
+ * streaming response bodies on Android, iOS and web.
+ */
+import { fetch as expoFetch } from 'expo/fetch';
+import type { ApiErrorBody, ChatRequest, CodeRequest, GenerateRequest, UsageStatus } from '@learnivo/shared';
+import { apiBaseUrl } from './config';
+import { getAccessToken } from './auth';
+import { useDb } from '@/stores/db';
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly code: string,
+    readonly status: number,
+    readonly retryAfterSeconds?: number,
+  ) {
+    super(message);
+  }
+  /** True when AI simply isn't reachable/configured — callers should use offline tools. */
+  get aiUnavailable(): boolean {
+    return ['ai_not_configured', 'network_error', 'no_provider', 'no_private_provider', 'providers_unavailable', 'providers_busy', 'unauthorized'].includes(this.code) || this.status === 429;
+  }
+}
+
+async function headers(extra: Record<string, string> = {}): Promise<Record<string, string>> {
+  const h: Record<string, string> = { ...extra };
+  const token = await getAccessToken();
+  if (token) h.Authorization = `Bearer ${token}`;
+  else h['X-Guest-Id'] = useDb.getState().settings.guestId;
+  return h;
+}
+
+async function toApiError(res: Response): Promise<ApiError> {
+  let body: Partial<ApiErrorBody> = {};
+  try {
+    body = (await res.json()) as ApiErrorBody;
+  } catch {
+    body = {};
+  }
+  return new ApiError(body.error?.message ?? `Request failed (${res.status})`, body.error?.code ?? 'http_error', res.status, body.error?.retryAfterSeconds);
+}
+
+function networkError(e: unknown): ApiError {
+  if (e instanceof ApiError) return e;
+  if (e instanceof Error && e.name === 'AbortError') return new ApiError('Cancelled', 'cancelled', 499);
+  return new ApiError('Can’t reach the Learnivo server. Check your connection (or start the local server).', 'network_error', 0);
+}
+
+async function request(path: string, init: { method?: string; body?: BodyInit; headers?: Record<string, string>; signal?: AbortSignal; timeoutMs?: number }): Promise<Response> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), init.timeoutMs ?? 60_000);
+  const onAbort = () => ctrl.abort();
+  init.signal?.addEventListener('abort', onAbort);
+  try {
+    const res = (await expoFetch(`${apiBaseUrl()}${path}`, {
+      method: init.method ?? 'GET',
+      headers: await headers(init.headers),
+      body: init.body as never,
+      signal: ctrl.signal,
+    })) as unknown as Response;
+    if (!res.ok) throw await toApiError(res);
+    return res;
+  } catch (e) {
+    if (init.signal?.aborted) throw new ApiError('Cancelled', 'cancelled', 499);
+    throw networkError(e);
+  } finally {
+    clearTimeout(timer);
+    init.signal?.removeEventListener('abort', onAbort);
+  }
+}
+
+export async function getHealth(): Promise<{ ok: boolean; aiConfigured: boolean; version: string }> {
+  const res = await request('/api/health', { timeoutMs: 4000 });
+  return (await res.json()) as { ok: boolean; aiConfigured: boolean; version: string };
+}
+
+export async function getUsage(): Promise<UsageStatus> {
+  const res = await request('/api/usage', { timeoutMs: 6000 });
+  return (await res.json()) as UsageStatus;
+}
+
+export async function postJson<T>(path: string, body: unknown, signal?: AbortSignal, timeoutMs = 90_000): Promise<T> {
+  const res = await request(path, { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' }, signal, timeoutMs });
+  return (await res.json()) as T;
+}
+
+export type StreamEvent =
+  | { type: 'meta'; provider: string; model: string; requestId: string; remainingToday?: number }
+  | { type: 'delta'; text: string }
+  | { type: 'done'; latencyMs?: number }
+  | { type: 'error'; code: string; message: string; partial?: boolean };
+
+/** POST and consume a Server-Sent Events stream of JSON events. */
+export async function streamPost(path: '/api/ai/chat' | '/api/ai/code', body: ChatRequest | CodeRequest, onEvent: (e: StreamEvent) => void, signal?: AbortSignal): Promise<void> {
+  const res = await request(path, { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' }, signal, timeoutMs: 180_000 });
+  const reader = res.body?.getReader();
+  if (!reader) throw new ApiError('Streaming is not supported here.', 'no_stream', 0);
+  const decoder = new TextDecoder();
+  let buffer = '';
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let idx: number;
+      while ((idx = buffer.indexOf('\n')) >= 0) {
+        const line = buffer.slice(0, idx).trim();
+        buffer = buffer.slice(idx + 1);
+        if (!line.startsWith('data:')) continue;
+        let event: StreamEvent;
+        try {
+          event = JSON.parse(line.slice(5).trim()) as StreamEvent;
+        } catch {
+          continue; // ignore keep-alives / malformed lines
+        }
+        onEvent(event); // errors thrown by the handler must propagate
+      }
+    }
+  } catch (e) {
+    if (signal?.aborted) throw new ApiError('Cancelled', 'cancelled', 499);
+    if (e instanceof ApiError) throw e;
+    throw networkError(e);
+  }
+}
+
+export async function generate<T>(req: GenerateRequest, signal?: AbortSignal): Promise<{ kind: string; data: T; meta: { provider: string; model: string; remainingToday?: number } }> {
+  return postJson('/api/ai/generate', req, signal);
+}
+
+export async function extractPdf(bytes: Uint8Array): Promise<{ pageCount: number; pages: { page: number; text: string }[]; scanned: boolean; totalChars: number }> {
+  const res = await request('/api/documents/extract', { method: 'POST', body: bytes as unknown as BodyInit, headers: { 'Content-Type': 'application/pdf' }, timeoutMs: 120_000 });
+  return (await res.json()) as { pageCount: number; pages: { page: number; text: string }[]; scanned: boolean; totalChars: number };
+}
+
+export async function deleteCloudAccount(): Promise<void> {
+  await request('/api/account/delete', { method: 'POST', timeoutMs: 20_000 });
+}
