@@ -444,6 +444,9 @@ Maths is shown as Unicode text (no WebView or TeX engine). A probe of 16 typical
 | `packages/shared/test/content.test.ts`: 3 new tests (brackets only where needed; matrices, cases and aligned steps; more commands, unknown ones kept) | PASS (shared total 175/175) |
 | App renderer (`mobile/test/ui.test.tsx`): a `$$…$$` matrix split over two lines and inline `\det`, `\neq`, `\binom` render as "A = [1 2; 3 4]" (screen-reader label "Formula: …"), "det A ≠ 0", "C(n, k)" | PASS (app total 94/94) |
 | `npm run check` | exit 0: shared 175, backend 65, app 93 (before the renderer test) |
+| Full browser suite | 30 passed, 1 skipped (needs a groups build) |
+| Published 2026-12-07 01:26 (`npm run deploy:web`, groups off) | live `sw.js` identical to the tested build after a few seconds of edge caching |
+| APK rebuilt 2026-12-07 01:33 | installed over the earlier build on emulator `LearnivoTest`; starts with data kept |
 | Not done | true typesetting (stacked fractions, real matrices); a reader checking formulas on a phone |
 
 ## 4. Security checks
