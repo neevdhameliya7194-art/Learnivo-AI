@@ -218,7 +218,9 @@ Same setup as §3d (Playwright, installed Chrome, production build).
 
 **Live AI (Groq, 2026-12-06):** `POST /api/ai/mindmap` "TCP congestion control" through a freshly started local API: Groq `openai/gpt-oss-120b` returned 21 ideas and 20 links that passed validation; the app's converter made a valid 3-level tree with nothing dropped (Basics, Congestion signals, Control algorithms, Fast recovery, TCP variants). The title came back as "… Mind Map", now trimmed.
 
-Checked by eye at 390 px: map, selected idea, outline and list screens. Touch scrolling and editing on an Android phone: see §3g. Not covered: the outline default with TalkBack/VoiceOver, and cloud sync of mind maps (needs the migration on the live database).
+Checked by eye at 390 px: map, selected idea, outline and list screens. Touch scrolling and editing on an Android phone: see §3g. Not covered: the outline default with TalkBack/VoiceOver.
+
+**Live database (2026-12-06):** migration `20261206170000_mind_maps.sql` applied to project `learnivo` with the owner's approval (dry run first: only this migration pending). `npm run test:supabase` against a freshly started API: **21/21**, including 2 new checks: a student can save a mind map, and another student cannot read it. Unknown record types are still refused. 0 test users left.
 
 ## 3g. Android emulator (2026-12-06, Expo Go on Android 16)
 
