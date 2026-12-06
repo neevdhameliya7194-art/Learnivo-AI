@@ -21,7 +21,7 @@ Command: `npm run check`. **Exit code 0.**
 | TypeScript | `tsc --noEmit` (all workspaces, strict) | **0 errors** | |
 | ESLint | `expo lint` (incl. React Compiler rules) | **0 problems** | |
 
-Total: **109 automated tests passing** (re-run 2026-12-06: shared 49, backend 33, mobile 27). All use fixtures or mocks. The live Supabase checks are separate (`npm run test:supabase`, §3c).
+Total: **111 automated tests passing** (re-run 2026-12-06: shared 49, backend 33, mobile 29). All use fixtures or mocks. The live Supabase checks are separate (`npm run test:supabase`, §3c).
 
 ## 2. Build checks
 
@@ -136,7 +136,23 @@ Google's consent screen shows the Supabase project address, not "Learnivo AI"; a
 
 Auth redirect URLs now allow any local port (`http://localhost:*/auth/callback`, `http://127.0.0.1:*/auth/callback`) because Expo moves to 8082+ when 8081 is busy.
 
-Not yet done: real email sign-up with a confirmation email (needs a real inbox; set up free custom SMTP before inviting students), pgTAP tests (Docker not installed).
+### Email delivery and email links (2026-12-06)
+
+Custom SMTP: Gmail (`smtp.gmail.com:465`) from the project's own Gmail account `learnivo.app@gmail.com`, with a Google **app password** entered in Supabase by the owner. `node scripts/check-gmail-smtp.mjs` checks the address and app password against Gmail without sending mail. Lessons: Gmail error 534 means a normal password was used instead of an app password. Error 535 means the app password belongs to a different Google account or was mistyped.
+
+| Check | Result |
+|---|---|
+| `check-gmail-smtp.mjs` with the final app password | PASS ("Gmail ACCEPTED", 16 letters) |
+| Real sign-up from the app sends a confirmation email to a real inbox | PASS (sent 10:21, confirmed 10:21) |
+| Old PKCE confirmation link opened in a **different browser** | FAIL as expected ("PKCE code verifier not found"). Fixed below |
+| New `token_hash` confirmation link (admin-generated, no email sent) opened in a browser that never signed up | PASS: signed in, Account & sync shows the account |
+| Password-reset link opened in a separate browser shows "Choose a new password"; saving it signs in | PASS. The new password then works with the public sign-in API |
+| Re-opening a used reset link | PASS: "This link has expired or was already used" |
+| Old-style PKCE link in another browser now shows "Your email is confirmed. Sign in…" | Unit-tested message detection only |
+
+Email templates (`supabase/templates/*.html`, pushed with `supabase config push`) link to `…/auth/callback?token_hash=…&type=…`, which the app verifies with `verifyOtp`, so they work on any device. Both test accounts were deleted afterwards. Gmail sends up to about 500 emails a day. Before a public launch, move to a sending service on a Learnivo domain (for example Resend's free tier) so mail isn't flagged as spam.
+
+Not yet done: pgTAP tests (Docker not installed).
 
 ## 4. Security checks
 
@@ -150,7 +166,7 @@ Not yet done: real email sign-up with a confirmation email (needs a real inbox; 
 ## 5. Not yet verified (honest gaps)
 
 - **Live AI:** Groq verified (§3b). OpenRouter and Gemini are not configured, so their live paths are unverified.
-- **Live auth and sync:** database security, tokens and account deletion verified live (§3c). Signing in from the app UI and real two-device sync have not been clicked through yet. Google sign-in needs an OAuth client.
+- **Live auth and sync:** verified live in the web app (§3c): email and Google sign-in, confirmation and password-reset emails, two-browser sync, account deletion. Not yet tested inside Expo Go or an installed app, where email links open through `exp://` or `learnivo://`.
 - **Physical devices:** no Android or iPhone test (Expo Go or APK). This includes notifications, SecureStore, SQLite, camera and file pickers on device, and airplane mode.
 - **PWA:** install prompt and offline reload of the production build not yet tested in a browser.
 - **Accessibility:** roles and labels are present and tested in unit tests. A full screen-reader pass (TalkBack/VoiceOver) and a contrast audit are still to do.

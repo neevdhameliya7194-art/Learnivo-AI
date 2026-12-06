@@ -1,39 +1,109 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
-import { Button, Screen, T } from '@/components/ui/core';
-import { useAuth } from '@/services/auth';
+import { Button, Input, Screen, T } from '@/components/ui/core';
+import { isEmailLinkType, isMissingCodeVerifier, updatePassword, useAuth, verifyEmailLink } from '@/services/auth';
 import { supabase } from '@/services/supabase';
 import { useTheme } from '@/theme/ThemeProvider';
 
-/** OAuth / email-link landing route (learnivo://auth/callback or https://<site>/auth/callback). */
+type Phase =
+  | { kind: 'working' }
+  | { kind: 'error'; message: string }
+  /** Email confirmed, but the link was opened somewhere the app can't sign in automatically. */
+  | { kind: 'confirmed_sign_in' }
+  /** Password-reset link verified; the student now chooses a new password. */
+  | { kind: 'new_password' }
+  | { kind: 'password_saved' };
+
+/**
+ * Landing route for sign-in links (learnivo://auth/callback or https://<site>/auth/callback).
+ * - Email links carry `token_hash` + `type` and work on any device (see supabase/templates).
+ * - Google sign-in returns a PKCE `code`, which must be opened in the same browser/app.
+ */
 export default function AuthCallback() {
   const { c } = useTheme();
-  const params = useLocalSearchParams<{ code?: string; error_description?: string }>();
-  const [error, setError] = useState<string | null>(params.error_description ?? null);
+  const params = useLocalSearchParams<{ code?: string; token_hash?: string; type?: string; error_description?: string }>();
+  const [phase, setPhase] = useState<Phase>(params.error_description ? { kind: 'error', message: params.error_description } : { kind: 'working' });
+  const [password, setPassword] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (params.error_description) return;
     let cancelled = false;
     (async () => {
       const sb = supabase();
-      if (!sb) return setError('Cloud accounts are not configured for this build.');
+      if (!sb) return setPhase({ kind: 'error', message: 'Cloud accounts are not configured for this build.' });
+      if (params.token_hash && isEmailLinkType(params.type)) {
+        await verifyEmailLink(params.token_hash, params.type);
+        if (cancelled) return;
+        if (params.type === 'recovery') return setPhase({ kind: 'new_password' });
+        return router.replace('/account');
+      }
       if (params.code) {
         const { error: e } = await sb.auth.exchangeCodeForSession(params.code);
-        if (e && !useAuth.getState().session) return setError(e.message);
+        if (e && !useAuth.getState().session) {
+          // Older email links (and links opened in another browser) can't finish here,
+          // but Supabase has already confirmed the address by this point.
+          if (isMissingCodeVerifier(e.message)) return setPhase({ kind: 'confirmed_sign_in' });
+          return setPhase({ kind: 'error', message: e.message });
+        }
       }
       if (!cancelled) router.replace('/account');
-    })().catch((e: unknown) => setError(e instanceof Error ? e.message : 'Sign-in failed'));
+    })().catch((e: unknown) => {
+      const message = e instanceof Error ? e.message : 'Sign-in failed';
+      setPhase({ kind: 'error', message: /expired|invalid/i.test(message) ? 'This link has expired or was already used. Request a new one from Account & sync.' : message });
+    });
     return () => {
       cancelled = true;
     };
-  }, [params.code]);
+  }, [params.code, params.token_hash, params.type, params.error_description]);
+
+  if (phase.kind === 'new_password' || phase.kind === 'password_saved') {
+    return (
+      <Screen title="Choose a new password">
+        {phase.kind === 'password_saved' ? (
+          <>
+            <T>Your password has been changed and you are signed in.</T>
+            <Button title="Continue" onPress={() => router.replace('/account')} />
+          </>
+        ) : (
+          <>
+            <Input label="New password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" hint="At least 8 characters." error={formError} />
+            <Button
+              title="Save new password"
+              loading={saving}
+              disabled={password.length < 8}
+              onPress={async () => {
+                setSaving(true);
+                setFormError(null);
+                try {
+                  await updatePassword(password);
+                  setPhase({ kind: 'password_saved' });
+                } catch (e: unknown) {
+                  setFormError(e instanceof Error ? e.message : 'Could not save the new password.');
+                } finally {
+                  setSaving(false);
+                }
+              }}
+            />
+          </>
+        )}
+      </Screen>
+    );
+  }
 
   return (
     <Screen title="Signing you in">
-      {error ? (
+      {phase.kind === 'error' ? (
         <>
-          <T tone="danger">{error}</T>
+          <T tone="danger">{phase.message}</T>
           <Button title="Back to account" onPress={() => router.replace('/account')} />
+        </>
+      ) : phase.kind === 'confirmed_sign_in' ? (
+        <>
+          <T>Your email is confirmed. Sign in with your email and password to continue.</T>
+          <Button title="Sign in" onPress={() => router.replace('/account')} />
         </>
       ) : (
         <View style={{ padding: 40, alignItems: 'center' }}>

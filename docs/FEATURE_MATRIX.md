@@ -55,7 +55,7 @@ Last updated: 2026-12-06.
 | Android (Expo Go) | **Unverified**: no device test performed in this session |
 | iOS (Expo Go) | **Unverified**: no device test. Native build needs EAS/macOS |
 | Android APK / AAB | **Blocked**: EAS profiles ready. Needs an Expo account (free) or local Android SDK |
-| Email / Google sign-in, cloud sync | **Live-tested** in the web app: email sign-in, automatic upload, two-browser sync of a note and its edit, sign-out wipe. **Google sign-in live-tested** (Testing mode, owner as test user). Real sign-up confirmation email not tested |
+| Email / Google sign-in, cloud sync | **Live-tested** in the web app: email sign-in, automatic upload, two-browser sync of a note and its edit, sign-out wipe. **Google sign-in live-tested** (Testing mode, owner as test user). **Confirmation and password-reset emails live-tested** via Gmail SMTP; links work in any browser or device (token_hash), with a set-new-password screen |
 | Sign in with Apple | **Blocked**: requires paid Apple Developer membership. Button appears on iOS only |
 | Account export and deletion | Local export/delete tested. In-app "Delete my Learnivo account" **live-tested** (cloud account removed, device cleared) |
 | RLS policies | **Live-tested** on the real project (`npm run test:supabase`, 16/16). pgTAP file not executed (needs Docker) |

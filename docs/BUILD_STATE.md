@@ -57,7 +57,7 @@
 
 | Command | Result (2026-12-05) |
 |---|---|
-| `npm run check` | ✅ exit 0. Typecheck 0 errors, lint 0 problems. Tests: shared 49, backend 33, mobile 27 = **109 passing** (2026-12-06) |
+| `npm run check` | ✅ exit 0. Typecheck 0 errors, lint 0 problems. Tests: shared 49, backend 33, mobile 29 = **111 passing** (2026-12-06) |
 | `npm run export:web` | ✅ `mobile/dist` (13 MB) with manifest, sw.js and icons |
 | `npm run dev` | ✅ API on 8788 (8787 busy), web on 8081, `/api/health` ok |
 | `npm run test:supabase` | ✅ 16/16 against the live project with a freshly started API (2026-12-06). Creates and deletes two throwaway `@example.test` users |
@@ -66,7 +66,7 @@
 ## Next actions (in order)
 
 1. ~~Groq key + live AI smoke tests~~ **Done 2026-12-06.** Optional next: AI quality evaluation with 30–100 reference questions (CLAUDE.md §10).
-2. ~~Supabase project + migration + live RLS test~~ **Done 2026-12-06.** In-app sign-in and two-browser sync also passed. Google sign-in and in-app account deletion passed too. Next: sign up with a real email to see the confirmation email (Supabase's built-in mailer is rate-limited; set up free custom SMTP before inviting students). Later: Google OAuth client (owner, free) and the pgTAP tests if Docker is installed.
+2. ~~Supabase project + migration + live RLS test~~ **Done 2026-12-06.** In-app sign-in and two-browser sync also passed. Google sign-in and in-app account deletion passed too. Emails go through Gmail SMTP (`learnivo.app@gmail.com`). Confirmation and reset links now work on any device (TEST_REPORT §3c). Later: the pgTAP tests if Docker is installed, and a domain-based sender (e.g. Resend) before public launch.
 3. Test on a phone with Expo Go (Android and iPhone): navigation, SQLite persistence, notifications permission, PDF picker.
 4. Test PWA install and offline reload from `npm run preview:web`.
 5. APK via EAS `preview` (needs the owner's free Expo login) or a local Android SDK.
