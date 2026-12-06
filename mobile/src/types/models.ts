@@ -1,4 +1,4 @@
-import type { CheckedPoint, CitationStyle, DeckSlide, DeckTheme, DoubtMode, EvidenceEvent, ExamTopicInput, MindNode, MockQuestion, OutlineSection, QuizQuestion, Rating, ResearchSource, RubricCriterion, RubricFeedback, SrsState, TutorMode, WrittenMark, XpEvent as SharedXpEvent } from '@learnivo/shared';
+import type { CheckedPoint, CitationStyle, DeckSlide, DeckTheme, DoubtMode, EvidenceEvent, ExamTopicInput, MindNode, MockQuestion, OutlineSection, QuizQuestion, Rating, ResearchSource, RubricCriterion, RubricFeedback, SrsState, TranscriptSegment, TutorMode, WrittenMark, XpEvent as SharedXpEvent } from '@learnivo/shared';
 
 /** Fields every stored record has. `demo` marks clearly-labelled sample content. */
 export interface Base {
@@ -223,6 +223,22 @@ export interface DoubtRec extends Base {
   reportedWrong?: boolean;
 }
 
+/** A lecture turned into text with timestamps. The audio itself is never kept. */
+export interface LectureRec extends Base {
+  title: string;
+  subjectId?: string | null;
+  source: 'recording' | 'file';
+  fileName?: string | null;
+  durationSec: number;
+  language?: string | null;
+  segments: TranscriptSegment[];
+  /** The student confirmed they may record or use this lecture. */
+  consent: true;
+  provider: string;
+  /** What was made from each part: kind and record id. */
+  outputs: { part: number; kind: 'notes' | 'quiz' | 'flashcards' | 'mindmap'; id: string; status: 'ai' | 'offline' }[];
+}
+
 export interface StudyTask extends Base {
   title: string;
   subjectId?: string | null;
@@ -237,7 +253,7 @@ export interface StudyTask extends Base {
 }
 
 export interface StudySession extends Base {
-  kind: 'tutor' | 'review' | 'quiz' | 'notes' | 'task' | 'code' | 'document' | 'mock' | 'assignment' | 'written' | 'research' | 'slides' | 'doubt';
+  kind: 'tutor' | 'review' | 'quiz' | 'notes' | 'task' | 'code' | 'document' | 'mock' | 'assignment' | 'written' | 'research' | 'slides' | 'doubt' | 'lecture';
   minutes: number;
   at: string;
   day: string;
@@ -313,12 +329,13 @@ export interface Models {
   research: ResearchRec;
   presentations: PresentationRec;
   doubts: DoubtRec;
+  lectures: LectureRec;
 }
 
 export type CollectionName = keyof Models;
 
 export const COLLECTIONS: CollectionName[] = [
-  'subjects', 'topics', 'notes', 'documents', 'chunks', 'decks', 'cards', 'reviews', 'quizzes', 'attempts', 'tasks', 'sessions', 'evidence', 'memory', 'xp', 'conversations', 'messages', 'exams', 'mocks', 'mindmaps', 'assignments', 'written', 'research', 'presentations', 'doubts',
+  'subjects', 'topics', 'notes', 'documents', 'chunks', 'decks', 'cards', 'reviews', 'quizzes', 'attempts', 'tasks', 'sessions', 'evidence', 'memory', 'xp', 'conversations', 'messages', 'exams', 'mocks', 'mindmaps', 'assignments', 'written', 'research', 'presentations', 'doubts', 'lectures',
 ];
 
 /** Append-only collections: synced as union-by-id, never edited. */

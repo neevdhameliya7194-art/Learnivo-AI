@@ -10,6 +10,12 @@ export interface Env {
   GROQ_MODELS?: string;
   /** Vision model for the image doubt scanner (Groq; checked 2026-12-07). */
   GROQ_VISION_MODEL?: string;
+  /** Speech-to-text model (Groq Whisper; checked 2026-12-07). */
+  GROQ_STT_MODEL?: string;
+  /** Audio seconds per day for the voice tutor and lecture notes. */
+  DAILY_AUDIO_SECONDS?: string;
+  DAILY_GUEST_AUDIO_SECONDS?: string;
+  DAILY_GLOBAL_AUDIO_SECONDS?: string;
   OPENROUTER_MODELS?: string;
   GEMINI_MODELS?: string;
 

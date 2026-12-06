@@ -19,6 +19,11 @@ GEMINI_TERMS_ACK=false
 GROQ_MODELS=
 # Optional vision model override for the image doubt scanner (default qwen/qwen3.8-27b)
 GROQ_VISION_MODEL=
+# Optional speech-to-text model (default whisper-large-v3-turbo) and daily audio allowances in seconds
+GROQ_STT_MODEL=
+DAILY_AUDIO_SECONDS=1800
+DAILY_GUEST_AUDIO_SECONDS=300
+DAILY_GLOBAL_AUDIO_SECONDS=21600
 OPENROUTER_MODELS=
 GEMINI_MODELS=
 
