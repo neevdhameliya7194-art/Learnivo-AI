@@ -18,10 +18,12 @@ export default function Planner() {
   const dailyMinutes = useDb((s) => s.profile.dailyMinutes);
   const tasks = useCollection('tasks', { sort: (a, b) => (a.due ?? '9999').localeCompare(b.due ?? '9999') || b.priority - a.priority });
   const exams = useCollection('exams', { sort: (a, b) => a.examDate.localeCompare(b.examDate) });
-  const reviewsMap = useDb((s) => s.data.cards);
+  const cardsMap = useDb((s) => s.data.cards);
+  const decksMap = useDb((s) => s.data.decks);
+  const timeZone = useDb((s) => s.profile.timeZone);
   const today = todayKey();
   const [selected, setSelected] = useState(today);
-  const due = useMemo(() => dueCards().length, [reviewsMap]); // eslint-disable-line react-hooks/exhaustive-deps
+  const due = useMemo(() => dueCards(new Date(), { cards: cardsMap, decks: decksMap }, timeZone).length, [cardsMap, decksMap, timeZone]);
 
   const plan = useMemo(() => planToday({ todayKey: today, dailyMinutes, dueReviews: due, tasks: tasks.map((t) => ({ id: t.id, title: t.title, due: t.due, estMinutes: t.estMinutes, priority: t.priority, done: t.done })) }), [tasks, due, today, dailyMinutes]);
 

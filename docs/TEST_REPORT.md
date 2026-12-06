@@ -499,6 +499,17 @@ Remaining risk (not fixed): the length of a recording is only known after transc
 | `npm run test:api-live` | **20/20** (new: "a reused request ID is refused" → HTTP 409; usage 0 → 2, the refused repeat not counted; lecture clip leaves 1775 s, so the reservation was settled to the real length). A first run had 19/20: the free vision model answered "busy" (provider 429) on the second photo in a row; passed on the re-run |
 | `npm run test:supabase` / `npm run test:groups` | 35/35 and 44/44, 0 test users left |
 
+## 3w. Learning order for Knowledge DNA (2026-12-07 ~02:30)
+
+| Check | Result |
+|---|---|
+| Shared `prereqs.test.ts` (10) | name folding; the built-in list has no loops; suggestions only between the student's topics in one subject; switched-off suggestions; loops refused, also when they arrive through sync; recommendations go down a chain (deadlocks → synchronisation → processes), stop at a strong foundation, prefer unmeasured ones |
+| App `prereqs.test.ts` (5) | own links survive a restart; loops refused and not offered; a removed suggestion stays off after a restart and can be added back; duplicate topic records from two devices are all updated |
+| Browser `prereqs.spec.ts` | Progress shows the suggested link and "Learn this first: it is a foundation for Dsa › Dynamic Programming"; Edit → add Recursion before Sorting ("Yours"); remove the suggestion; both survive a reload. axe WCAG 2.2 AA and 44 px targets: 0 findings (light, editing light and dark). The first run failed: the list did not refresh after adding a link (React Compiler memoization, ADR-029); fixed |
+| Browser `planner-due.spec.ts` | the Planner tab's "Review N due flashcards" drops by one after grading a card, without reloading (guards the same compiler issue now that the Planner is compiled) |
+| `npm run check` | exit 0: shared 187, backend 68, app 102 |
+| Full browser suite | 32 passed, 1 skipped (needs a groups build) |
+
 ## 4. Security checks
 
 | Check | Result |

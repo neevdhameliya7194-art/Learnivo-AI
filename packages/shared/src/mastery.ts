@@ -107,16 +107,25 @@ export interface PrereqEdge {
  * topic has a prerequisite that is also weak or unmeasured, recommend the
  * prerequisite instead (fix foundations first).
  */
-export function recommendNext(results: MasteryResult[], prereqs: PrereqEdge[] = [], limit = 3): { topicKey: string; reason: string }[] {
+export interface Recommendation {
+  topicKey: string;
+  reason: string;
+  /** Set when this is a foundation: the weak topic it was recommended for. */
+  forTopic?: string;
+}
+
+export function recommendNext(results: MasteryResult[], prereqs: PrereqEdge[] = [], limit = 3): Recommendation[] {
   const byKey = new Map(results.map((r) => [r.topicKey, r]));
   const weak = results
     .filter((r) => r.status === 'measured' && (r.mastery ?? 1) < 0.7)
     .sort((a, b) => (a.mastery ?? 0) - (b.mastery ?? 0));
-  const out: { topicKey: string; reason: string }[] = [];
+  const out: Recommendation[] = [];
   const seen = new Set<string>();
   for (const r of weak) {
-    const pre = prereqs.find((p) => p.topicKey === r.topicKey && isWeakOrUnknown(byKey.get(p.requires)));
-    const pick = pre ? { topicKey: pre.requires, reason: `Foundation for ${r.topicKey}` } : { topicKey: r.topicKey, reason: `Mastery ${Math.round((r.mastery ?? 0) * 100)}% — practise to strengthen` };
+    const base = weakFoundation(r.topicKey, prereqs, byKey);
+    const pick: Recommendation = base
+      ? { topicKey: base, reason: `Learn this first: it is a foundation for ${r.topicKey}`, forTopic: r.topicKey }
+      : { topicKey: r.topicKey, reason: `Mastery ${Math.round((r.mastery ?? 0) * 100)}% — practise to strengthen` };
     if (!seen.has(pick.topicKey)) {
       seen.add(pick.topicKey);
       out.push(pick);
@@ -132,6 +141,30 @@ export function recommendNext(results: MasteryResult[], prereqs: PrereqEdge[] = 
     }
   }
   return out;
+}
+
+/**
+ * Follows weak or unmeasured prerequisites as far down as they go (A needs B needs C → C) and
+ * returns the deepest one, or null when the topic's foundations look fine. Among several weak
+ * prerequisites, unmeasured ones come first, then the lowest mastery. Loops are ignored.
+ */
+function weakFoundation(topicKey: string, prereqs: PrereqEdge[], byKey: Map<string, MasteryResult>): string | null {
+  let current = topicKey;
+  const visited = new Set([topicKey]);
+  for (let depth = 0; depth < 20; depth++) {
+    const candidates = prereqs
+      .filter((p) => p.topicKey === current && !visited.has(p.requires) && isWeakOrUnknown(byKey.get(p.requires)))
+      .map((p) => p.requires)
+      .sort((a, b) => score(byKey.get(a)) - score(byKey.get(b)) || a.localeCompare(b));
+    if (!candidates.length) break;
+    current = candidates[0]!;
+    visited.add(current);
+  }
+  return current === topicKey ? null : current;
+}
+
+function score(r: MasteryResult | undefined): number {
+  return !r || r.status === 'insufficient' ? -1 : (r.mastery ?? 0);
 }
 
 function isWeakOrUnknown(r: MasteryResult | undefined): boolean {

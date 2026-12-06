@@ -15,7 +15,7 @@ export default function DocumentScreen() {
   const { id, page } = useLocalSearchParams<{ id: string; page?: string }>();
   const doc = useRecord('documents', id);
   const chunkMap = useDb((s) => s.data.chunks);
-  const chunks = useMemo(() => (doc ? documentChunks(doc.id) : []), [doc, chunkMap]); // eslint-disable-line react-hooks/exhaustive-deps
+  const chunks = useMemo(() => (doc ? documentChunks(doc.id, chunkMap) : []), [doc, chunkMap]);
   const pages = useMemo(() => [...new Set(chunks.map((ch) => ch.page))].sort((a, b) => a - b), [chunks]);
   const [current, setCurrent] = useState(() => Number(page) || 1);
   const [query, setQuery] = useState('');

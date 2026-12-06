@@ -17,7 +17,7 @@ import {
   type XpKind,
 } from '@learnivo/shared';
 import { getState, live } from '@/stores/db';
-import type { Card, Quiz, StudySession, StudyTask } from '@/types/models';
+import type { Card, Deck, Quiz, QuizAttempt, ReviewEvent, StudySession, StudyTask } from '@/types/models';
 import { nowIso, uuid } from '@/utils/ids';
 
 export function todayKey(date = new Date()): string {
@@ -101,10 +101,13 @@ export function setTaskDone(task: StudyTask, done: boolean) {
   return xp;
 }
 
-export function dueCards(now = new Date()): Card[] {
-  const s = getState();
-  const decks = s.data.decks;
-  return live(s.data.cards).filter((c) => decks[c.deckId] && !decks[c.deckId]!.deletedAt && isDueOn(c.srs, now, s.profile.timeZone));
+/**
+ * Screens pass the data they subscribed to (the React Compiler memoizes on a function's arguments,
+ * so a call that reads the store by itself would never update); other callers use the defaults.
+ */
+export function dueCards(now = new Date(), data: { cards: Record<string, Card>; decks: Record<string, Deck> } = getState().data, timeZone = getState().profile.timeZone): Card[] {
+  const decks = data.decks;
+  return live(data.cards).filter((c) => decks[c.deckId] && !decks[c.deckId]!.deletedAt && isDueOn(c.srs, now, timeZone));
 }
 
 export function todayActivity() {
@@ -120,18 +123,18 @@ export function todayActivity() {
   };
 }
 
-export function activeDays(): Set<string> {
-  const s = getState();
-  const tz = s.profile.timeZone;
+type ActivityData = { sessions: Record<string, StudySession>; reviews: Record<string, ReviewEvent>; attempts: Record<string, QuizAttempt> };
+
+export function activeDays(data: ActivityData = getState().data, tz = getState().profile.timeZone): Set<string> {
   const days = new Set<string>();
-  for (const x of live(s.data.sessions)) days.add(x.day);
-  for (const r of live(s.data.reviews)) days.add(localDateKey(new Date(r.at), tz));
-  for (const a of live(s.data.attempts)) days.add(localDateKey(new Date(a.at), tz));
+  for (const x of live(data.sessions)) days.add(x.day);
+  for (const r of live(data.reviews)) days.add(localDateKey(new Date(r.at), tz));
+  for (const a of live(data.attempts)) days.add(localDateKey(new Date(a.at), tz));
   return days;
 }
 
-export function streak() {
-  return computeStreak(activeDays(), todayKey());
+export function streak(data: ActivityData = getState().data, tz = getState().profile.timeZone) {
+  return computeStreak(activeDays(data, tz), localDateKey(new Date(), tz));
 }
 
 export function currentMissions(weakTopic?: string | null) {
