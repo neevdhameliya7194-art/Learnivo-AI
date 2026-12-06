@@ -1,6 +1,7 @@
 export * from './dates';
 export * from './srs';
 export * from './mastery';
+export * from './prereqs';
 export * from './xp';
 export * from './streak';
 export * from './planner';

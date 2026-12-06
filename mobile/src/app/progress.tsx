@@ -1,11 +1,13 @@
 import { router } from 'expo-router';
-import { BarChart3, Flame, Info, Sparkles, Trophy } from 'lucide-react-native';
+import { ArrowRight, BarChart3, Flame, Info, Sparkles, Trophy } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { addDaysToKey, computeAllMastery, HALF_LIFE_DAYS, levelProgress, MIN_ATTEMPTS, recommendNext, totalXp, XP_RULES, type MasteryLevel } from '@learnivo/shared';
-import { Badge, Button, Card, EmptyState, ProgressBar, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
+import { Badge, Button, Card, Chip, EmptyState, ProgressBar, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
 import { useCollection } from '@/hooks/useCollection';
+import { useDb } from '@/stores/db';
 import { streak, todayKey } from '@/services/learning';
+import { addPrereq, knownTopicKeys, possiblePrereqs, prereqLinks, removePrereq } from '@/services/prereqs';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 import { minutesLabel, prettyTopic } from '@/utils/format';
@@ -25,14 +27,19 @@ export default function Progress() {
   const attempts = useCollection('attempts');
   const reviews = useCollection('reviews');
   const xpEvents = useCollection('xp');
+  const topics = useCollection('topics');
   const [showFormula, setShowFormula] = useState(false);
   const today = todayKey();
 
   const mastery = useMemo(() => computeAllMastery(evidence.map((e) => ({ ...e })), new Date()).sort((a, b) => (b.mastery ?? -1) - (a.mastery ?? -1)), [evidence]);
-  const recs = useMemo(() => recommendNext(mastery), [mastery]);
+  const topicKeys = useMemo(() => knownTopicKeys(topics, evidence), [topics, evidence]);
+  const links = useMemo(() => prereqLinks(topics, topicKeys), [topics, topicKeys]);
+  const recs = useMemo(() => recommendNext(mastery, links), [mastery, links]);
   const xp = totalXp(xpEvents);
   const lvl = levelProgress(xp);
-  const st = useMemo(() => streak(), [sessions, reviews, attempts]); // eslint-disable-line react-hooks/exhaustive-deps
+  const activity = useDb((s) => s.data);
+  const timeZone = useDb((s) => s.profile.timeZone);
+  const st = useMemo(() => streak({ sessions: activity.sessions, reviews: activity.reviews, attempts: activity.attempts }, timeZone), [activity.sessions, activity.reviews, activity.attempts, timeZone]);
 
   const week = useMemo(() => {
     const days = Array.from({ length: 7 }, (_, i) => addDaysToKey(today, i - 6));
@@ -125,13 +132,15 @@ export default function Progress() {
             <Card key={r.topicKey}>
               <T variant="bodyStrong">{prettyTopic(r.topicKey)}</T>
               <T variant="small" tone="muted">
-                {r.reason}
+                {r.forTopic ? `Learn this first: it is a foundation for ${prettyTopic(r.forTopic)}, where your answers show gaps.` : r.reason}
               </T>
               <Button title="Practise this" size="sm" variant="secondary" onPress={() => router.push({ pathname: '/create', params: { topic: prettyTopic(r.topicKey).split(' › ').pop() ?? r.topicKey } })} />
             </Card>
           ))}
         </>
       ) : null}
+
+      <LearningOrder links={links} keys={topicKeys} />
 
       {xpByKind.length ? (
         <>
@@ -174,5 +183,86 @@ function Stat({ icon: Icon, label, value, hint }: { icon: typeof Trophy; label: 
         </T>
       ) : null}
     </View>
+  );
+}
+
+/** "Learn X before Y" links used by the recommendations: suggested ones and the student's own. */
+function LearningOrder({ links, keys }: { links: ReturnType<typeof prereqLinks>; keys: string[] }) {
+  const { c } = useTheme();
+  const [editing, setEditing] = useState(false);
+  const [topic, setTopic] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  if (keys.length < 2 && !links.length) return null;
+  const options = topic ? possiblePrereqs(topic, keys, links) : [];
+  const short = (k: string) => prettyTopic(k).split(' › ').pop() ?? k;
+  const add = (first: string) => {
+    if (!topic) return;
+    try {
+      addPrereq(topic, first);
+      setError(null);
+      setTopic(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not add that link.');
+    }
+  };
+
+  return (
+    <>
+      <SectionHeader title="Learning order" action={editing ? 'Done' : 'Edit'} onAction={() => (setEditing((v) => !v), setTopic(null), setError(null))} />
+      <Card>
+        <T variant="small" tone="muted">
+          When a topic is weak, recommendations check the topics it builds on first. Suggested links come from a short built-in list and apply only to topics you have in the same subject.
+        </T>
+        {links.length ? (
+          <Stack gap={space.sm}>
+            {links.map((l) => (
+              <Row key={`${l.topicKey}>${l.requires}`} wrap style={{ justifyContent: 'space-between' }}>
+                <Row wrap gap={6} style={{ flex: 1, flexBasis: 220 }}>
+                  <T variant="smallStrong">{prettyTopic(l.requires)}</T>
+                  <ArrowRight size={14} color={c.textMuted} accessibilityElementsHidden importantForAccessibility="no" />
+                  <T variant="small">{prettyTopic(l.topicKey)}</T>
+                  <Badge label={l.origin === 'mine' ? 'Yours' : 'Suggested'} tone={l.origin === 'mine' ? 'secondary' : 'muted'} />
+                </Row>
+                {editing ? (
+                  <Button
+                    title="Remove"
+                    size="sm"
+                    variant="ghost"
+                    accessibilityLabel={`Remove: learn ${short(l.requires)} before ${short(l.topicKey)}`}
+                    testID="prereq-remove"
+                    onPress={() => removePrereq(l)}
+                  />
+                ) : null}
+              </Row>
+            ))}
+          </Stack>
+        ) : (
+          <T variant="caption" tone="faint">
+            No links yet. Tap Edit to say which topic should come first.
+          </T>
+        )}
+        {editing ? (
+          <Stack gap={space.sm}>
+            <T variant="smallStrong">{topic ? `What should come before ${short(topic)}?` : 'Pick a topic'}</T>
+            <Row wrap>
+              {(topic ? options : keys).map((k) => (
+                <Chip key={k} label={prettyTopic(k)} testID={topic ? 'prereq-first' : 'prereq-topic'} onPress={() => (topic ? add(k) : setTopic(k))} />
+              ))}
+            </Row>
+            {topic && !options.length ? (
+              <T variant="caption" tone="faint">
+                No other topic can come first without making a loop.
+              </T>
+            ) : null}
+            {topic ? <Button title="Back" size="sm" variant="ghost" onPress={() => setTopic(null)} /> : null}
+            {error ? (
+              <T variant="small" tone="danger" accessibilityRole="alert">
+                {error}
+              </T>
+            ) : null}
+          </Stack>
+        ) : null}
+      </Card>
+    </>
   );
 }

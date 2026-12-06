@@ -23,7 +23,8 @@ import { Badge, Card, EmptyState, ProgressBar, Row, Screen, SectionHeader, Stack
 import { AI_STATUS_LABEL, AI_STATUS_SHORT, useAiStatus } from '@/hooks/useAiStatus';
 import { byUpdatedDesc, useCollection } from '@/hooks/useCollection';
 import { currentMissions, dueCards, streak, todayKey } from '@/services/learning';
-import { useDb } from '@/stores/db';
+import { prereqLinks } from '@/services/prereqs';
+import { live, useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space, type } from '@/theme/tokens';
 import { prettyTopic } from '@/utils/format';
@@ -53,7 +54,7 @@ export default function Home() {
   const derived = useMemo(() => {
     const evidence = Object.values(data.evidence).filter((e) => !e.deletedAt);
     const mastery = computeAllMastery(evidence.map((e) => ({ ...e })), new Date());
-    const rec = recommendNext(mastery);
+    const rec = recommendNext(mastery, prereqLinks(live(data.topics)));
     const weak = rec[0]?.topicKey.split('/').pop() ?? null;
     return { due: dueCards().length, streak: streak(), missions: currentMissions(weak), rec };
   }, [data]);

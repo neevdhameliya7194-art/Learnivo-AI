@@ -18,10 +18,14 @@ export interface Subject extends Base {
   color: string;
 }
 
+/** Learning-order settings for one Knowledge DNA topic (see services/prereqs.ts). */
 export interface Topic extends Base {
-  subjectId: string;
-  name: string;
-  prerequisiteIds: string[];
+  /** Knowledge DNA topic key, e.g. "dsa/dynamic programming" (unique among live records). */
+  key: string;
+  /** Topic keys the student chose to learn before this one. */
+  requires: string[];
+  /** Suggested "learn first" topics (keys) the student switched off. */
+  ignored: string[];
 }
 
 export interface Note extends Base {

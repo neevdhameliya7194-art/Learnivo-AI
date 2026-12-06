@@ -181,6 +181,7 @@ export function Button({
   size = 'md',
   style,
   accessibilityHint,
+  accessibilityLabel,
   testID,
 }: {
   title: string;
@@ -192,6 +193,8 @@ export function Button({
   size?: 'sm' | 'md' | 'lg';
   style?: StyleProp<ViewStyle>;
   accessibilityHint?: string;
+  /** Defaults to the title; must contain the visible title (WCAG 2.5.3). */
+  accessibilityLabel?: string;
   testID?: string;
 }) {
   const { c } = useTheme();
@@ -204,7 +207,7 @@ export function Button({
     <Pressable
       testID={testID}
       accessibilityRole="button"
-      accessibilityLabel={title}
+      accessibilityLabel={accessibilityLabel ?? title}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: !!isDisabled, busy: !!loading }}
       disabled={isDisabled}

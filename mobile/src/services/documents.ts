@@ -118,8 +118,8 @@ export function invalidateIndex(documentId?: string) {
   else indexCache.clear();
 }
 
-export function documentChunks(documentId: string) {
-  return live(getState().data.chunks)
+export function documentChunks(documentId: string, chunks = getState().data.chunks) {
+  return live(chunks)
     .filter((c) => c.documentId === documentId)
     .sort((a, b) => a.page - b.page || a.index - b.index);
 }
