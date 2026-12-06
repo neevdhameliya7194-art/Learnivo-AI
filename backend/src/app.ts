@@ -416,7 +416,9 @@ app.post('/api/ai/doubt', requireAuth, doubtLimit, async (c) => {
     schema: AiDoubtSchema,
     accept: (d) => acceptDoubt(d, req.mode),
     messages: buildDoubtMessages(req),
-    maxTokens: 3000,
+    // Groq counts max_tokens against the vision model's 8,000 tokens a minute; replies use 300-700,
+    // so a hint followed by a full solution fits in one minute.
+    maxTokens: req.mode === 'hint' ? 1000 : 2000,
     privateSource: true,
     task: 'vision',
   });
