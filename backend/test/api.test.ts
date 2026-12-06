@@ -83,8 +83,15 @@ describe('health and configuration', () => {
 
   it('routes private documents only to privacy-eligible providers', () => {
     const providers = loadProviders(env({ GROQ_API_KEY: 'g', OPENROUTER_API_KEY: 'o', GEMINI_API_KEY: 'm', GEMINI_TERMS_ACK: 'true' }));
-    expect(eligibleCandidates(providers, { task: 'chat', privateSource: true }).map((c) => c.provider.id)).toEqual(['groq']);
-    expect(eligibleCandidates(providers, { task: 'chat' }).map((c) => c.provider.id)).toEqual(['groq', 'openrouter', 'gemini']);
+    const ids = (opts: Parameters<typeof eligibleCandidates>[1]) => [...new Set(eligibleCandidates(providers, opts).map((c) => c.provider.id))];
+    expect(ids({ task: 'chat', privateSource: true })).toEqual(['groq']);
+    expect(ids({ task: 'chat' })).toEqual(['groq', 'openrouter', 'gemini']);
+  });
+
+  it('lists the preferred model first, then the same provider’s other models as backups', () => {
+    const providers = loadProviders(env({ GROQ_API_KEY: 'g', GROQ_MODELS: 'fast=small,general=big,reasoning=big' }));
+    expect(eligibleCandidates(providers, { task: 'chat', mode: 'quick' }).map((c) => c.model)).toEqual(['small', 'big']);
+    expect(eligibleCandidates(providers, { task: 'chat' }).map((c) => c.model)).toEqual(['big', 'small']);
   });
 });
 
@@ -196,11 +203,23 @@ describe('routing and fallback', () => {
   });
 
   it('falls back on 429 to the next eligible provider', async () => {
-    fetchMock.mockResolvedValueOnce(json({ error: 'rate' }, 429)).mockResolvedValueOnce(sse(['fallback answer']));
+    // Groq's models are all rate limited, so OpenRouter answers.
+    fetchMock.mockResolvedValueOnce(json({ error: 'rate' }, 429)).mockResolvedValueOnce(json({ error: 'rate' }, 429)).mockResolvedValueOnce(sse(['fallback answer']));
     const ev = await events(await post('/api/ai/chat', chatBody(), both()));
     expect(ev[0]).toMatchObject({ type: 'meta', provider: 'OpenRouter (free models)' });
     expect(fetchMock.mock.calls[0]![0]).toContain('api.groq.com');
-    expect(fetchMock.mock.calls[1]![0]).toContain('openrouter.ai');
+    expect(fetchMock.mock.calls[1]![0]).toContain('api.groq.com');
+    expect(fetchMock.mock.calls[2]![0]).toContain('openrouter.ai');
+  });
+
+  it('moves on to another model when a model has been retired (404 / decommissioned)', async () => {
+    fetchMock
+      .mockResolvedValueOnce(json({ error: { message: 'The model `old` does not exist', code: 'model_not_found' } }, 404))
+      .mockResolvedValueOnce(sse(['answer from backup model']));
+    const ev = await events(await post('/api/ai/chat', chatBody(), both()));
+    expect(ev.some((e) => e.type === 'delta')).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(String((fetchMock.mock.calls[0]![1] as RequestInit).body)).model).not.toBe(JSON.parse(String((fetchMock.mock.calls[1]![1] as RequestInit).body)).model);
   });
 
   it('falls back on 5xx and network timeouts', async () => {

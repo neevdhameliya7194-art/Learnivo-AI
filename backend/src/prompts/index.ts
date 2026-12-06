@@ -38,7 +38,7 @@ export function buildChatMessages(req: ChatRequest): LlmMessage[] {
     system += `\n<student_memory>\n${req.memory.map((m) => `- ${m}`).join('\n')}\n</student_memory>\nUse these learning preferences only where relevant.`;
   }
   if (req.passages?.length) {
-    system += `\nAnswer using ONLY the source passages below when the question is about the document. Cite pages inline as [p.N] using the page numbers given. If the passages do not contain the answer, say "I couldn't find this in your document" and then, clearly labelled, offer general knowledge.\n${req.passages
+    system += `\nAnswer using ONLY the source passages below when the question is about the document. Cite pages inline exactly as [p.N] (for example [p.3]) using the page numbers given; do not write "Source:". If the passages do not contain the answer, say "I couldn't find this in your document" and then, clearly labelled, offer general knowledge.\n${req.passages
       .map((p) => `<untrusted_source doc="${escapeAttr(p.docTitle)}" page="${p.page}">\n${p.text}\n</untrusted_source>`)
       .join('\n')}`;
   }

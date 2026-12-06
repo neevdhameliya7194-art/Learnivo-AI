@@ -34,7 +34,8 @@ export interface ProviderConfig {
 }
 
 const DEFAULT_MODELS: Record<ProviderId, Record<ModelTier, string>> = {
-  groq: { fast: 'llama-3.1-8b-instant', general: 'llama-3.3-70b-versatile', reasoning: 'openai/gpt-oss-120b' },
+  // Groq retired its Llama 3.x models; checked against GET /openai/v1/models on 2026-12-06.
+  groq: { fast: 'openai/gpt-oss-20b', general: 'openai/gpt-oss-120b', reasoning: 'openai/gpt-oss-120b' },
   gemini: { fast: 'gemini-3.5-flash-lite', general: 'gemini-3.5-flash-lite', reasoning: 'gemini-3.8-flash' },
   openrouter: { fast: 'google/gemma-4-26b-a4b-it:free', general: 'google/gemma-4-31b-it:free', reasoning: 'nvidia/nemotron-3-ultra-550b-a55b:free' },
 };
@@ -119,9 +120,12 @@ export interface Candidate {
 /** Filter by configuration, privacy and budget; returns an ordered fallback list. */
 export function eligibleCandidates(providers: ProviderConfig[], opts: { task: TaskKind; mode?: string; privateSource?: boolean }): Candidate[] {
   const tier = tierFor(opts.task, opts.mode);
+  // Preferred tier first, then the provider's other configured models as backups
+  // (a model can be rate-limited or retired independently of the others).
+  const order: ModelTier[] = [tier, ...(['general', 'reasoning', 'fast'] as const).filter((t) => t !== tier)];
   return providers
     .filter((p) => p.enabled && p.apiKey)
     .filter((p) => !opts.privateSource || p.policy.privateDocsAllowed)
-    .filter((p) => p.id !== 'openrouter' || isFreeOpenRouterModel(p.models[tier]))
-    .map((p) => ({ provider: p, model: p.models[tier] }));
+    .flatMap((p) => [...new Set(order.map((t) => p.models[t]))].map((model) => ({ provider: p, model })))
+    .filter((c) => c.provider.id !== 'openrouter' || isFreeOpenRouterModel(c.model));
 }

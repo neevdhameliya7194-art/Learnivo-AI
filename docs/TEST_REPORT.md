@@ -21,7 +21,7 @@ Command: `npm run check`. **Exit code 0.**
 | TypeScript | `tsc --noEmit` (all workspaces, strict) | **0 errors** | |
 | ESLint | `expo lint` (incl. React Compiler rules) | **0 problems** | |
 
-Total: **102 automated tests passing.** All use fixtures or mocks. No test calls a real AI provider or a real Supabase project.
+Total: **106 automated tests passing** (re-run 2026-12-06: shared 49, backend 31, mobile 26). All use fixtures or mocks. No test calls a real AI provider or a real Supabase project.
 
 ## 2. Build checks
 
@@ -52,6 +52,27 @@ Tested at **375×812 (phone)** and **desktop** widths, in dark and light themes.
 | Exam Rescue, Progress/Knowledge DNA, Memory, Privacy, Tools hub, Account (local mode), Code mentor, Import, About | Render without errors |
 
 The console was clean after the fixes. The remaining 503 responses were the expected "AI not configured" replies.
+
+## 3b. Live AI tests with Groq (2026-12-06)
+
+The owner's free Groq key was set in `backend/.dev.vars`. Requests went through the local API (`npm run dev`) as a guest, plus checks in the app UI.
+
+| Test | Result |
+|---|---|
+| `/api/health`, `/api/usage` | `aiConfigured: true`. Groq enabled; OpenRouter and Gemini off |
+| First chat request | **Failed: 404.** Groq has retired `llama-3.1-8b-instant`. Fixed the defaults (see below), then retested |
+| Quick mode ("what is a deadlock") | Pass. Correct one-sentence answer, `openai/gpt-oss-20b`, 0.8 s, quota counted down |
+| Guided mode (binary search complexity) | Pass. Gave one hint and a guiding question, not the final answer |
+| Deep mode (10 kΩ ∥ 20 kΩ at 12 V) | Pass. Correct 1.8 mA with formulas and units, `gpt-oss-120b`, 2.7 s |
+| Document Q&A, private passages | Pass. Correct (FIFO) with a page citation; routed to Groq only |
+| Document Q&A, answer not in the passages | Pass. Says "I couldn't find this in your document", then labelled general knowledge |
+| Code mentor, debug (`avg([])`) | Pass. Found the ZeroDivisionError and proposed a guard |
+| Generate notes / quiz / flashcards from source text | Pass. All schema-valid, 1.3–3.3 s |
+| App UI: tutor math answer | Pass, after fixing the renderer for `\[ \]` / `\( \)` |
+| App UI: "Ask about a document" (sample OS notes) | Pass. Grounded answer labelled "AI · Groq". The `[ p.2 ]` citation opens page 2, after fixing the citation parser |
+| App UI: topic-only study pack (TCP vs UDP) | Pass. AI notes, 8-question quiz and 8 flashcards, all labelled AI · Groq |
+
+**Not live-tested:** Exam, Viva, Feynman and Revision modes individually; stop/retry against a live stream; OpenRouter and Gemini; quota exhaustion against real traffic; and answer quality on a reference set.
 
 ## 4. Security checks
 

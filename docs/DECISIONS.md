@@ -30,6 +30,7 @@ Each entry: context → decision → consequences. Newest decisions are appended
   - **OpenRouter:** only model IDs ending in `:free`. A non-free ID disables the provider at config time, so a paid fallback is impossible. Never receives private documents.
   - **Gemini free tier:** Google may use content to improve products, and the free tier is for users 18+. It is **off until the owner sets `GEMINI_TERMS_ACK=true`**, and never receives private documents.
   - Model IDs are defaults in `backend/src/ai/providers.ts`, overridable via `*_MODELS` env vars, because names change often.
+- **Update 2026-12-06:** Groq retired its Llama 3.x models (HTTP 404 "model does not exist"). The defaults are now `openai/gpt-oss-20b` (fast) and `openai/gpt-oss-120b` (general/reasoning), taken from the live `GET /openai/v1/models` list. Each provider's other configured models are now backups after the preferred one, and a retired-model response (404/decommissioned) counts as a reason to try the next model.
 - **Consequences:** with only Groq configured, everything works. Without Groq, document Q&A falls back to offline extractive answers rather than sending private text to a provider that may train on it.
 
 ## ADR-006 · Quotas and fair use

@@ -8,19 +8,19 @@ Status key:
 - **Planned**: hidden or shown as "Planned" in the tools hub, with no fake buttons.
 - **Blocked**: needs an owner account or credential.
 
-Last updated: 2026-12-05.
+Last updated: 2026-12-06.
 
-> No feature is **live-tested** yet, because no AI provider key or Supabase project is configured. All AI paths are covered by mocked tests and fail cleanly with "AI not configured".
+> **Live-tested with Groq on 2026-12-06** (owner's free key, local API): tutor chat (Quick, Guided, Deep), document Q&A with page citations, AI notes/quiz/flashcards and the code mentor. OpenRouter, Gemini and Supabase are not configured, so those paths are covered only by mocked tests.
 
 | # | Module | Release | Status | What works today | Not yet / limits |
 |---|---|---|---|---|---|
-| 1 | AI personal tutor | MVP | Locally tested · Demo/offline | 8 modes (Quick, Deep, Guided, Exam, Coding, Viva, Feynman, Revision). Streaming client with Stop and Retry. History, Markdown/code/math rendering, save answer as note. Offline answers search your own library with [p.N] citations. | Live AI replies unverified (no key). Math is legible text/Unicode, not typeset LaTeX. |
-| 2 | PDF and textbook chat | MVP | Locally tested | PDF text extraction per page on the API (unpdf). Text-file and paste import. BM25 search with page citations. Page reader. Scanned PDFs are flagged honestly. Private-document passages are only sent to providers allowed for private docs (Groq). | Documents stay on the device that imported them (not synced, by design). OCR for scanned PDFs is planned. Real-PDF upload was tested via API unit tests, not with a large textbook. |
-| 3 | Smart notes generator | MVP | Locally tested · Demo/offline | From topic (AI), document pages or pasted text. Edit, save, copy, export .md. Offline extract labelled "Not AI". | — |
-| 4 | Quiz and mock test generator | MVP / V1.1 | Locally tested · Demo/offline | AI MCQs validated by schema (correct option exists, no duplicates, explanation). Offline quiz from definitions. Local scoring, explanations, attempt history, XP once per attempt. | Timed mock exams and written-answer rubrics: V1.1. |
-| 5 | Flashcards and spaced repetition | MVP | Locally tested | Decks, add/edit/import (`term :: meaning`, tab, `Term: meaning`). Flip, Again/Hard/Good/Easy (SM-2), due dates, history, CSV export. Keyboard shortcuts on web. | — |
+| 1 | AI personal tutor | MVP | **Live-tested (Groq)** · Demo/offline | 8 modes (Quick, Deep, Guided, Exam, Coding, Viva, Feynman, Revision). Streaming client with Stop and Retry. History, Markdown/code/math rendering, save answer as note. Offline answers search your own library with [p.N] citations. | Live: Quick, Guided (one hint, then a question), Deep and Code modes verified. Exam/Viva/Feynman/Revision use the same path but were not individually checked. Math (incl. `\( \)`/`\[ \]` from the model) renders as legible text/Unicode, not typeset LaTeX. |
+| 2 | PDF and textbook chat | MVP | **Live-tested (Groq)** | PDF text extraction per page on the API (unpdf). Text-file and paste import. BM25 search with page citations. Page reader. Scanned PDFs are flagged honestly. Private-document passages are only sent to providers allowed for private docs (Groq). | Documents stay on the device that imported them (not synced, by design). OCR for scanned PDFs is planned. Real-PDF upload was tested via API unit tests, not with a large textbook. |
+| 3 | Smart notes generator | MVP | **Live-tested (Groq)** · Demo/offline | From topic (AI), document pages or pasted text. Edit, save, copy, export .md. Offline extract labelled "Not AI". | — |
+| 4 | Quiz and mock test generator | MVP / V1.1 | **Live-tested (Groq)** · Demo/offline | AI MCQs validated by schema (correct option exists, no duplicates, explanation). Offline quiz from definitions. Local scoring, explanations, attempt history, XP once per attempt. | Timed mock exams and written-answer rubrics: V1.1. |
+| 5 | Flashcards and spaced repetition | MVP | Locally tested · AI generation live-tested (Groq) | Decks, add/edit/import (`term :: meaning`, tab, `Term: meaning`). Flip, Again/Hard/Good/Easy (SM-2), due dates, history, CSV export. Keyboard shortcuts on web. | — |
 | 6 | Study planner and reminders | MVP | Locally tested | Tasks with due dates, priority, subject. Day strip, today's plan within your daily time budget, overflow notice, completion XP. Local reminders after permission (native). | Notifications unverified on a real phone. Web has no background reminders. |
-| 7 | Coding assistant | MVP | Locally tested | Explain, debug, Big-O, test ideas, hint, for Python, C, C++, Java, JavaScript, TypeScript, SQL and others. Code is never executed. Output labelled "Untested suggestion". | Live AI unverified. |
+| 7 | Coding assistant | MVP | **Live-tested (Groq)** | Explain, debug, Big-O, test ideas, hint, for Python, C, C++, Java, JavaScript, TypeScript, SQL and others. Code is never executed. Output labelled "Untested suggestion". | Live debug test found the empty-list division bug correctly. |
 | 8 | Performance analytics | MVP | Locally tested | Knowledge DNA: evidence-based mastery with a 21-day half-life, and "not enough evidence" below 3 attempts. 7-day study chart, quiz average, XP sources, recommended next step. | — |
 | 9 | Offline study library | MVP | Locally tested | Everything except remote AI and PDF extraction works offline (IndexedDB on web, SQLite on native). Sync outbox queues edits. | Airplane-mode test on a real phone not yet done. |
 | 10 | Gamification, XP and streaks | MVP | Locally tested | Idempotent XP events with daily caps, levels (Beginner → Mastermind), flexible streak (one rest day a week), 3 daily missions, gentle toasts. No leaderboards. | XP is device-authoritative until a server XP ledger exists (see DECISIONS ADR-008). |
@@ -38,7 +38,7 @@ Last updated: 2026-12-05.
 
 | Feature | Status | Notes |
 |---|---|---|
-| One Upload, Complete Learning | Locally tested | `/create`: choose notes, quiz and/or flashcards from a topic, document page range or pasted text. All linked to subject and source. |
+| One Upload, Complete Learning | **Live-tested (Groq)** | `/create`: choose notes, quiz and/or flashcards from a topic, document page range or pasted text. All linked to subject and source. |
 | Knowledge DNA | Locally tested | See #8. Prerequisite links between topics are planned. |
 | Exam Rescue Mode | Locally tested | Exam date, topics with priority and confidence, daily minutes. Builds learn/revise/practice blocks, warns when the plan doesn't fit, adds tasks to the planner (deduplicated). |
 | Learnivo Brain | Locally tested | See #11. |
