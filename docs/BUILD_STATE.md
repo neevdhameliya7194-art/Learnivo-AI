@@ -16,7 +16,7 @@
 | M3 Multi-AI tutor | ✅ Done (Groq live) | Router, quotas, fallback, streaming and cancel unit-tested. Live smoke tests with Groq passed on 2026-12-06 (see TEST_REPORT). OpenRouter/Gemini not configured |
 | M4 Core learning workflow | ✅ Locally done | PDF/text import, page citations, notes/quiz/cards, study packs, code mentor, offline library |
 | M5 Personalization | ✅ Locally done | Planner, reminders (native), Exam Rescue, Knowledge DNA, memory, XP, missions |
-| M6 MVP quality / release candidate | 🟡 Partial | check/lint/tests green, web export OK, `eas.json` ready, docs written. PWA offline/installability and automated accessibility audit pass (2026-12-06). Android 16 emulator pass in Expo Go (2026-12-06, TEST_REPORT §3g; 5 phone bugs fixed). Pending: APK build, iPhone and physical-phone tests (incl. PWA install, TalkBack/VoiceOver), pgTAP RLS execution |
+| M6 MVP quality / release candidate | 🟡 Partial | check/lint/tests green, web export OK, `eas.json` ready, docs written. PWA offline/installability and automated accessibility audit pass (2026-12-06). Android 16 emulator pass in Expo Go (2026-12-06, TEST_REPORT §3g; 5 phone bugs fixed). **Release APK built locally** with `npm run build:apk` and tested installed on the emulator (2026-12-06, §3h; 1 bug fixed). **API published** to Cloudflare 2026-12-06 (https://learnivo-api.neevora.workers.dev; §3i: 21/21 + 9/9 live) and built into the APK. Pending: signed-in AI test on the owner's phone, iPhone and physical-phone tests (incl. PWA install, TalkBack/VoiceOver), pgTAP RLS execution |
 | M7 V1.1 (image doubts, mind maps, timed mocks, assignments) | 🟡 In progress | Timed mock exams: 16 unit + 3 browser tests, 0 axe violations (2026-12-06). Migration `20261206120000_mock_exams.sql` applied to the live database 2026-12-06 (owner approved); `npm run test:supabase` 19/19. **Mind maps** done 2026-12-06: 19 unit + 3 browser tests, 0 axe violations, live Groq check; migration `20261206170000_mind_maps.sql` applied to the live database 2026-12-06 (owner approved); `npm run test:supabase` 21/21. Image doubts and assignments not started |
 | M8 V1.2/V1.3 | ⏳ Not started | |
 | M9 V2.0 | ⏳ Not started | |
@@ -59,6 +59,8 @@
 |---|---|
 | `npm run check` | ✅ exit 0. Typecheck 0 errors, lint 0 problems. Tests: shared 73, backend 34, mobile 40 = **147 passing** (2026-12-06) |
 | `npm run test:e2e` | ✅ 15 browser tests pass (3 for mock exams, 3 for mind maps) against the production build in installed Chrome: PWA installability, offline use, cache contents, axe WCAG 2.2 AA (light/dark/desktop), 44 px targets, 320 px reflow, keyboard focus (2026-12-06) |
+| `npm run test:api-live -- <url>` | ✅ 9/9 against https://learnivo-api.neevora.workers.dev (2026-12-06): chat, quiz, usage de-dup, PDF 1 and 40 pages, 415 for non-PDF |
+| `npm run build:apk` | ✅ BUILD SUCCESSFUL, `build/learnivo-ai-0.1.0.apk` 66 MB, installed and tested on the emulator (2026-12-06). Builds from `C:lv` because of the Windows path limit (ADR-019) |
 | `npm run export:web` | ✅ `mobile/dist` (13 MB) with manifest, sw.js and icons |
 | `npm run dev` | ✅ API on 8788 (8787 busy), web on 8081, `/api/health` ok |
 | `npm run test:supabase` | ✅ 21/21 against the live project with a freshly started API (2026-12-06, incl. 3 mock-exam and 2 mind-map checks). Old dev-server windows can answer with a stale API and fail the 3 API checks; close them first. Creates and deletes two throwaway `@example.test` users |
@@ -70,7 +72,7 @@
 2. ~~Supabase project + migration + live RLS test~~ **Done 2026-12-06.** In-app sign-in and two-browser sync also passed. Google sign-in and in-app account deletion passed too. Emails go through Gmail SMTP (`learnivo.app@gmail.com`). Confirmation and reset links now work on any device (TEST_REPORT §3c). Later: the pgTAP tests if Docker is installed, and a domain-based sender (e.g. Resend) before public launch.
 3. ~~Android emulator test~~ **Done 2026-12-06 in Expo Go** (TEST_REPORT §3g). Emulator `LearnivoTest` stays installed under `C:UsersNeevdevandroid-sdk`. Left: a real phone and an iPhone, notification permission, PDF picker, sign-in links opening the app.
 4. ~~Test PWA install and offline reload~~ **Done 2026-12-06 in desktop Chrome** (TEST_REPORT §3d). Left: install on a real phone.
-5. APK via EAS `preview` (needs the owner's free Expo login) or a local Android SDK.
+5. ~~APK~~ **Built locally 2026-12-06:** `npm run build:apk` → `build/learnivo-ai-0.1.0.apk` (debug-signed, testing only; DEPLOYMENT.md §5, ADR-019). API published 2026-12-06 and built into the APK (DEPLOYMENT.md §3). Next: owner installs it on their phone and signs in; Play Store needs an upload key and a paid registration (owner decision).
 6. ~~Accessibility audit~~ **Automated pass done 2026-12-06** (0 violations; colours retuned, see tokens.ts). Left: TalkBack/VoiceOver on a phone.
 7. M7: ~~timed mock exams~~ **done locally 2026-12-06**. Mock-exam migration applied to the live database and live-tested 2026-12-06. Mind maps done locally 2026-12-06 (TEST_REPORT §3f); mind-map migration applied to the live database and live-tested 2026-12-06. Next: assignment guidance, written-answer rubrics, image doubts (vision provider check).
 
@@ -78,6 +80,9 @@
 
 - XP is device-authoritative (ADR-008). Fine without leaderboards.
 - Math renders as readable text/Unicode, not typeset LaTeX.
+- Guests see "AI online" in the header even though AI needs sign-in (the tutor reply explains it).
+- Android reminders are inexact alarms: Android may deliver them up to ~45 min late (TEST_REPORT §3h).
+- Minor UI: "Step-by-step" truncated on the onboarding preferences screen on phones; the switch off-track is very pale in light theme.
 - Web has no background reminders (browser limitation). Native uses local notifications.
 - Documents are not synced across devices (by design for now, ADR-007).
 - With only OpenRouter or Gemini configured (no Groq), document Q&A stays offline-extractive, because private passages are never sent to providers that may train on data.

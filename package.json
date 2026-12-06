@@ -22,7 +22,9 @@
     "preview:web": "npm run preview:web --workspace mobile",
     "doctor": "npm run doctor --workspace mobile",
     "test:supabase": "node scripts/test-supabase-live.mjs",
-    "test:e2e": "npm run export:web && playwright test"
+    "test:api-live": "node scripts/test-api-live.mjs",
+    "test:e2e": "npm run export:web && playwright test",
+    "build:apk": "node scripts/build-apk.mjs"
   },
   "engines": {
     "node": ">=20.19"

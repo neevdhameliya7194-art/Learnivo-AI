@@ -70,6 +70,9 @@ npx supabase test db
 
 ## 3. API on Cloudflare Workers
 
+**Live since 2026-12-06:** https://learnivo-api.neevora.workers.dev (Cloudflare account the owner's personal account, free Workers plan, owner approved). Secrets set: `GROQ_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`. Guests off; 40 AI requests per student per day, 800 per day in total. Check it any time with `npm run test:api-live -- https://learnivo-api.neevora.workers.dev` (uses 3 AI requests and one throwaway account).
+
+
 Free plan: https://developers.cloudflare.com/workers/platform/pricing/ (daily request limits apply).
 
 ```powershell
@@ -100,7 +103,9 @@ Deploy:
 npm run deploy --workspace backend
 ```
 
-Wrangler prints the URL, e.g. `https://learnivo-api.<your-subdomain>.workers.dev`. Put it in `mobile/.env` as `EXPO_PUBLIC_API_URL`.
+Wrangler prints the URL, e.g. `https://learnivo-api.<your-subdomain>.workers.dev`. Put it in `mobile/.env` as `LEARNIVO_API_URL`: `npm run build:apk` builds installed apps against it, while `npm run dev` keeps using the API on this PC. (Setting `EXPO_PUBLIC_API_URL` instead would point every build, including local development, at the published API.)
+
+A deploy can also take all secrets at once from a JSON file kept outside the project and deleted afterwards: `npx --workspace backend wrangler deploy --secrets-file <file>`. That is how the first deploy was done, so the API was never live without its keys.
 
 **Rollback:** list versions, then roll back:
 
@@ -150,11 +155,25 @@ npx --workspace mobile eas-cli build --platform android --profile preview
 
 `preview` produces an installable **APK**. `production` produces an **AAB** for the Play Store, which requires a one-time paid Play Console registration. That needs owner approval.
 
-**Option B: local build.** Install Android Studio and the SDK, then:
+**Option B: local build on this PC (free, no account; verified 2026-12-06).**
+
+Needs Java 17 or 21 (`JAVA_HOME`) and the Android SDK. This PC has Microsoft OpenJDK 21 and the SDK in `C:UsersNeevdevandroid-sdk` (the script finds it there; elsewhere, set `ANDROID_HOME`). Android Studio is not required.
 
 ```powershell
-npx --workspace mobile expo run:android --variant release
+npm run build:apk
 ```
+
+The APK appears in `buildlearnivo-ai-<version>.apk` (about 66 MB, for 64-bit phones and the emulator; add `-- --all-abis` for old 32-bit phones). The first build takes 15–25 minutes, later ones about 10.
+
+What the script does, and why:
+- Windows limits paths to 260 characters, and building inside OneDrive goes over it. So the script copies the source (not secrets such as `supabase/.db-password` or `backend/.dev.vars`) to `C:lv` (change with `LEARNIVO_BUILD_DIR`), builds there and copies the APK back. `C:lv` is only a build cache and can be deleted at any time.
+- The config plugin `mobile/plugins/withShortCmakePaths.js` sets `CMAKE_OBJECT_PATH_MAX=250` so CMake shortens over-long object folder names (ADR-019).
+
+The APK is signed with the standard **debug key**: fine for installing on your own and testers' phones, not for the Play Store. A Play Store upload needs a private upload key (`eas credentials` or a keystore kept outside Git) and the AAB from Option A's `production` profile.
+
+**Install on an Android phone:** copy the APK to the phone (USB, Google Drive or email it to yourself), open it, and allow "Install unknown apps" for the app you opened it with when Android asks. With the phone connected by USB and USB debugging on, you can instead run `adb install -r buildlearnivo-ai-0.1.0.apk`.
+
+**AI in the installed app** needs the API online (section 3). Until it is deployed, the APK runs in honest offline mode: offline tools, sample content, accounts and cloud sync work; AI answers and PDF reading say the server is unreachable.
 
 ## 6. iOS
 

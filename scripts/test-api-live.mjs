@@ -1,0 +1,142 @@
+// Live smoke test of a running Learnivo API (local or published) with a real sign-in:
+// streamed tutor chat, validated quiz generation, PDF text extraction (small and 40 pages),
+// usage counting, and "same request ID is not charged twice".
+// Creates one throwaway confirmed user (*@example.test) and always deletes it.
+// Uses 3 AI requests from the daily quota. Prints no keys, tokens or passwords.
+// Usage: node scripts/test-api-live.mjs https://learnivo-api.<subdomain>.workers.dev
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+
+const read = (f, k) => (fs.readFileSync(f, 'utf8').match(new RegExp(`^${k}=(.*)$`, 'm')) || [])[1]?.trim();
+const URL_ = read('backend/.dev.vars', 'SUPABASE_URL');
+const SEC = read('backend/.dev.vars', 'SUPABASE_SERVICE_ROLE_KEY');
+const PUB = read('mobile/.env', 'EXPO_PUBLIC_SUPABASE_ANON_KEY');
+const API = (process.argv[2] || '').replace(/\/+$/, '');
+if (!API) {
+  console.log('Usage: node scripts/test-api-live.mjs <API base URL>');
+  process.exit(1);
+}
+if (!URL_ || !SEC || !PUB) {
+  console.log('Supabase is not configured in backend/.dev.vars and mobile/.env');
+  process.exit(1);
+}
+
+const results = [];
+const check = (name, ok, extra = '') => {
+  results.push(ok);
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${extra ? '  (' + extra + ')' : ''}`);
+};
+const j = async (r) => {
+  const t = await r.text();
+  try {
+    return JSON.parse(t);
+  } catch {
+    return t;
+  }
+};
+const rid = () => crypto.randomUUID();
+
+/** A small valid PDF with one line of text per page (built here, so no copyrighted file is needed). */
+function makePdf(pages) {
+  // Objects: 1 catalog, 2 page tree, 3 font, then a page + content pair per page from 4.
+  const body = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    `<< /Type /Pages /Kids [${Array.from({ length: pages }, (_, i) => `${4 + i * 2} 0 R`).join(' ')}] /Count ${pages} >>`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+  ];
+  for (let p = 0; p < pages; p++) {
+    const text = `BT /F1 14 Tf 72 720 Td (Page ${p + 1}: a deadlock needs mutual exclusion, hold and wait, no preemption and circular wait.) Tj ET`;
+    body.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents ${5 + p * 2} 0 R /Resources << /Font << /F1 3 0 R >> >> >>`);
+    body.push(`<< /Length ${text.length} >>\nstream\n${text}\nendstream`);
+  }
+  let out = '%PDF-1.4\n';
+  const offs = [];
+  body.forEach((o, i) => {
+    offs.push(out.length);
+    out += `${i + 1} 0 obj\n${o}\nendobj\n`;
+  });
+  const x = out.length;
+  out += `xref\n0 ${body.length + 1}\n0000000000 65535 f \n${offs.map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}`;
+  out += `trailer\n<< /Size ${body.length + 1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`;
+  return Buffer.from(out, 'latin1');
+}
+
+const admin = { apikey: SEC, Authorization: `Bearer ${SEC}`, 'Content-Type': 'application/json' };
+let user = null;
+try {
+  const email = `learnivo-apitest-${Date.now()}@example.test`;
+  const pw = crypto.randomBytes(18).toString('base64url');
+  const cu = await fetch(`${URL_}/auth/v1/admin/users`, { method: 'POST', headers: admin, body: JSON.stringify({ email, password: pw, email_confirm: true }) });
+  const cuj = await j(cu);
+  if (!cu.ok) throw new Error(`create user ${cu.status}`);
+  user = { id: cuj.id };
+  const si = await fetch(`${URL_}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: PUB, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: pw }) });
+  const token = (await j(si)).access_token;
+  check('throwaway user signed in', !!token);
+  const auth = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+
+  console.log('API:', API);
+  const h = await j(await fetch(`${API}/api/health`));
+  check('health: ok and AI configured', h.ok === true && h.aiConfigured === true, JSON.stringify(h));
+
+  const u0 = await j(await fetch(`${API}/api/usage`, { headers: auth }));
+  const used0 = u0.usedToday ?? u0.used ?? 0;
+  check('usage readable', typeof u0 === 'object', `used ${used0} of ${u0.dailyLimit ?? '?'}`);
+
+  // 1. Streamed tutor chat
+  let t = Date.now();
+  const chatId = rid();
+  const chatBody = JSON.stringify({ requestId: chatId, mode: 'quick', messages: [{ role: 'user', content: 'In one sentence: what is a deadlock in operating systems?' }] });
+  const cr = await fetch(`${API}/api/ai/chat`, { method: 'POST', headers: auth, body: chatBody });
+  const sse = await cr.text();
+  const text = [...sse.matchAll(/^data: (.*)$/gm)]
+    .map((m) => {
+      try {
+        const d = JSON.parse(m[1]);
+        return d.delta ?? d.text ?? '';
+      } catch {
+        return '';
+      }
+    })
+    .join('');
+  const done = sse.match(/"provider":"([^"]+)".*?"model":"([^"]+)"/);
+  check('chat streams a real answer', cr.ok && text.length > 20 && /deadlock|wait|resource/i.test(text), `${Date.now() - t} ms, ${done ? `${done[1]} ${done[2]}` : 'provider ?'}: "${text.slice(0, 90).replace(/\s+/g, ' ')}…"`);
+
+  // Same request ID again: must not be charged a second time.
+  await (await fetch(`${API}/api/ai/chat`, { method: 'POST', headers: auth, body: chatBody })).text();
+
+  // 2. Quiz generation (validated JSON)
+  t = Date.now();
+  const qr = await fetch(`${API}/api/ai/quiz`, { method: 'POST', headers: auth, body: JSON.stringify({ requestId: rid(), topic: 'Deadlocks in operating systems', count: 3, difficulty: 'easy' }) });
+  const q = await j(qr);
+  const qs = q?.data?.questions ?? [];
+  check('quiz: 3 validated questions', qr.ok && qs.length === 3, `${Date.now() - t} ms, ${q?.meta?.provider ?? qr.status} ${q?.meta?.model ?? JSON.stringify(q).slice(0, 120)}`);
+
+  const u1 = await j(await fetch(`${API}/api/usage`, { headers: auth }));
+  const used1 = u1.usedToday ?? u1.used ?? 0;
+  check('usage counted once per request (repeat of the same chat not charged)', used1 - used0 === 2, `${used0} → ${used1}`);
+
+  // 3. PDF extraction, small and 40 pages (free plan CPU limit check)
+  for (const pages of [1, 40]) {
+    t = Date.now();
+    const pr = await fetch(`${API}/api/documents/extract`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/pdf' }, body: makePdf(pages) });
+    const pj = await j(pr);
+    const got = pj?.pages?.length ?? pj?.pageCount ?? 0;
+    const p1 = pj?.pages?.[0]?.text ?? '';
+    check(`PDF ${pages} page(s): text with page numbers`, pr.ok && got === pages && /mutual exclusion/.test(p1), `${Date.now() - t} ms, status ${pr.status}, ${got} pages${pr.ok ? '' : ' ' + JSON.stringify(pj).slice(0, 160)}`);
+  }
+
+  // 4. Limits on bad input
+  const big = await fetch(`${API}/api/documents/extract`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'text/plain' }, body: 'not a pdf' });
+  check('non-PDF upload refused', big.status === 415, String(big.status));
+} catch (e) {
+  check('test run', false, e instanceof Error ? e.message : String(e));
+} finally {
+  if (user) {
+    const d = await fetch(`${URL_}/auth/v1/admin/users/${user.id}`, { method: 'DELETE', headers: admin });
+    console.log(`throwaway user deleted: ${d.ok}`);
+  }
+}
+const failed = results.filter((r) => !r).length;
+console.log(failed ? `FAILED ${failed}/${results.length}` : `ALL PASSED ${results.length}/${results.length}`);
+process.exit(failed ? 1 : 0);

@@ -75,7 +75,8 @@
           "iCloudContainerEnvironment": "Production"
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      "./plugins/withShortCmakePaths"
     ],
     "experiments": {
       "typedRoutes": true,

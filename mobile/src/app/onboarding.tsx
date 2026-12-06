@@ -50,10 +50,14 @@ export default function Onboarding() {
     router.replace('/');
   };
 
-  const social = async (fn: () => Promise<void>) => {
+  const social = async (fn: () => Promise<boolean | void>) => {
     setBusy(true);
     try {
-      await fn();
+      if ((await fn()) === false) {
+        // Browser closed without signing in: stay here rather than carry on as if signed in.
+        toast('Sign-in cancelled. Try again, or continue without an account.', 'info');
+        return;
+      }
       next();
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Sign-in failed', 'error');

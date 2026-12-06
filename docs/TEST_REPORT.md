@@ -248,6 +248,51 @@ Fixes 3–4 first failed the web accessibility check (visible text split across 
 
 **Not covered here:** iPhone (needs a Mac or a real iPhone with Expo Go), TalkBack (not included in this emulator image; names were checked through Android's accessibility tree instead), auto-submit while the app is fully closed (needs a clock change), the notification permission prompt, the PDF picker, an installed APK (only Expo Go was used), and sign-in links opening the app.
 
+## 3h. Installed Android APK (2026-12-06, release build on the Android 16 emulator)
+
+Built on this PC with `npm run build:apk`: `build/learnivo-ai-0.1.0.apk`, 66 MB, arm64-v8a + x86_64, signed with the debug key. BUILD SUCCESSFUL (10 min with a warm cache). Installed with `adb install` and opened from the launcher, with no Expo Go and no development server. No online API was running, so the app was in offline mode.
+
+| Check | Result |
+|---|---|
+| App starts from its icon; splash screen (navy, teal logo) fades into the welcome screen; no crash in the system log | PASS |
+| Onboarding text wraps (fix from §3g confirmed in the release build) | PASS |
+| With no reachable API, Home says "Offline mode · local tools active" (no fake AI) | PASS |
+| "Continue with Google" hands sign-in to the browser (Chrome) | PASS (stopped at Chrome's first-run terms, which only the owner may accept) |
+| Cancelling Google sign-in keeps onboarding on the sign-in step with "Sign-in cancelled…" | PASS (after fix 1) |
+| `learnivo://import` link opens the app on the import screen (the same mechanism sign-in emails use) | PASS |
+| New task with a reminder: Android asks "Allow Learnivo AI to send you notifications?"; reminder scheduled for 30 min before the due time in IST | PASS |
+| A reminder due 2 minutes later arrived as a notification ("Learnivo AI · Study reminder · Notification check") while the app was in the background | PASS |
+| PDF picker: Android's file picker opens; picking a 1-page text PDF shows "Could not reach the Learnivo server to read the PDF… paste the text instead (works offline)" | PASS (honest failure without the API) |
+| Tasks still there after the app is force-closed and reopened | PASS |
+
+**Bug found and fixed:**
+1. Cancelling Google sign-in on a phone moved onboarding on as if sign-in had worked (the student silently stayed signed out). `signInWithGoogle` now reports whether a session was made, and onboarding moves on only when it was. The Account screen already stayed put.
+
+**Noted, not fixed (minor):**
+- Android schedules reminders as battery-friendly "inexact" alarms. The system showed a delivery window of up to about 45 minutes after the set time. Exact alarms need an extra permission that Google Play restricts to alarm and calendar apps.
+- "Step-by-step" is cut off on the onboarding preferences screen at this width.
+- The switch's "off" track is very pale on the light theme.
+
+**Not covered:** a physical phone (the owner can install the same APK); Google and email sign-in inside the APK (needs the owner's account; I did not accept Chrome's terms); AI and PDF reading in the APK (needs the API deployed online, DEPLOYMENT.md §3); iPhone.
+
+## 3i. Published API on Cloudflare (2026-12-06)
+
+Deployed with the owner's approval to https://learnivo-api.neevora.workers.dev (free Workers plan; 752 KB compressed, startup 14 ms). Secrets were uploaded with the deploy from a temporary file outside the project, which was then deleted; `wrangler secret list` shows only the names `GROQ_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.
+
+| Check | Result |
+|---|---|
+| `GET /api/health` | PASS: `ok: true, aiConfigured: true` |
+| No token / malformed token / guest header on `/api/ai/chat` | PASS: 401 each (guests are off in production) |
+| CORS preflight from an unknown website | PASS: no allow-origin header (blocked) |
+| `npm run test:supabase -- https://learnivo-api.neevora.workers.dev` | PASS 21/21 (real sign-in token accepted via JWKS, tampered token refused, A/B isolation, account deletion through the published API) |
+| `npm run test:api-live -- https://learnivo-api.neevora.workers.dev` | PASS 9/9: streamed chat (Groq `openai/gpt-oss-20b`, 1.2 s); 3-question quiz validated (Groq `openai/gpt-oss-120b`, 2.5 s); a repeated request ID was not charged twice (usage 0 → 2 for 3 calls); PDF text with page numbers for 1 page (277 ms) and 40 pages (268 ms), so the free plan's CPU limit was not hit; non-PDF refused (415) |
+| APK rebuilt with the published API built in; app bundle scanned for `gsk_` / `sb_secret_` | PASS: address present, no secret keys |
+| Installed APK (emulator): Home shows "AI online"; a guest's question gets "Offline search · not AI … Sign in to use AI features" with page sources from the student's notes | PASS (honest fallback) |
+
+**Not covered:** AI inside the installed app while signed in (needs the owner's own sign-in); large real textbooks (CPU time on the free plan may run out on heavy PDFs; the app then shows the "paste the text instead" path); a physical phone.
+
+**Minor:** for guests the header still says "AI online" (the API is up) although AI needs sign-in; the reply itself explains this.
+
 ## 4. Security checks
 
 | Check | Result |
@@ -259,9 +304,9 @@ Fixes 3–4 first failed the web accessibility check (visible text split across 
 
 ## 5. Not yet verified (honest gaps)
 
-- **Live AI:** Groq verified (§3b). OpenRouter and Gemini are not configured, so their live paths are unverified.
+- **Live AI:** Groq verified locally (§3b) and through the published Cloudflare API (§3i). OpenRouter and Gemini are not configured, so their live paths are unverified.
 - **Live auth and sync:** verified live in the web app (§3c): email and Google sign-in, confirmation and password-reset emails, two-browser sync, account deletion. Not yet tested inside Expo Go or an installed app, where email links open through `exp://` or `learnivo://`.
-- **Devices:** Android 16 emulator in Expo Go tested (§3g: navigation, SQLite persistence, touch, keyboard, share sheet, background timer). No physical phone, no iPhone and no installed APK yet. Still untested on a device: notifications, SecureStore sign-in, camera and file pickers, airplane mode.
+- **Devices:** Android 16 emulator tested in Expo Go (§3g) and as an installed release APK (§3h: notifications, reminders, file picker, app links, persistence). No physical phone and no iPhone yet. Still untested on a device: sign-in inside the APK (SecureStore), camera, airplane mode, AI with a deployed API.
 - **PWA:** installability and offline use verified in desktop Chrome (§3d). Installing on a real Android phone or iPhone (Safari "Add to Home Screen") not yet tested.
 - **Accessibility:** automated WCAG audit, target sizes, reflow and keyboard focus pass (§3d). A hands-on TalkBack/VoiceOver pass on a phone is still to do.
 - **Performance:** no measurements yet (bundle size, startup time, large libraries).

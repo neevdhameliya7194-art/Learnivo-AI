@@ -95,23 +95,27 @@ function redirectUrl(): string {
   return Linking.createURL('auth/callback');
 }
 
-/** Google via Supabase OAuth (PKCE). Native uses an in-app browser auth session. */
-export async function signInWithGoogle(): Promise<void> {
+/**
+ * Google via Supabase OAuth (PKCE). Native uses an in-app browser auth session.
+ * Resolves false when the student closes the browser without signing in.
+ */
+export async function signInWithGoogle(): Promise<boolean> {
   const sb = requireClient();
   const redirectTo = redirectUrl();
   if (Platform.OS === 'web') {
     const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
     if (error) throw new Error(error.message);
-    return;
+    return true; // the page now redirects to Google
   }
   const { data, error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo, skipBrowserRedirect: true } });
   if (error || !data.url) throw new Error(error?.message ?? 'Could not start Google sign-in.');
   const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
-  if (result.type !== 'success') return;
+  if (result.type !== 'success') return false;
   const code = new URL(result.url).searchParams.get('code');
   if (!code) throw new Error('Google sign-in did not return a code.');
   const { error: exErr } = await sb.auth.exchangeCodeForSession(code);
   if (exErr) throw new Error(exErr.message);
+  return true;
 }
 
 /** Sign in with Apple (iOS only; needs Apple Developer membership + Supabase Apple provider). */
