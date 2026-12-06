@@ -1,5 +1,10 @@
-import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
-import { SpaceGrotesk_600SemiBold, SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
+// Import each weight on its own: the package index pulls in all 18 Inter files (~6 MB on web).
+import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
+import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
+import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
+import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
+import { SpaceGrotesk_600SemiBold } from '@expo-google-fonts/space-grotesk/600SemiBold';
+import { SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk/700Bold';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -36,7 +41,11 @@ export default function RootLayout() {
       if (state !== 'active') void flushNow();
       else if (useAuth.getState().session) void syncNow().catch(() => undefined);
     });
-    if (Platform.OS === 'web' && typeof window !== 'undefined') window.addEventListener('beforeunload', () => void flushNow());
+    // Mobile browsers often skip beforeunload when a tab is closed; pagehide is reliable.
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      window.addEventListener('beforeunload', () => void flushNow());
+      window.addEventListener('pagehide', () => void flushNow());
+    }
     return () => sub.remove();
   }, []);
 

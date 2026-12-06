@@ -8,10 +8,12 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   TextInput,
   View,
   type StyleProp,
+  type SwitchProps,
   type TextInputProps,
   type TextProps,
   type TextStyle,
@@ -109,8 +111,14 @@ export function Screen({
   );
 }
 
-export function Card({ children, onPress, style, accent, label, testID, action }: { children: ReactNode; onPress?: () => void; style?: StyleProp<ViewStyle>; accent?: boolean; label?: string; testID?: string; action?: ReactNode }) {
+/**
+ * A pressable card is named by its visible text, so screen readers read everything the card shows
+ * (WCAG 2.5.3). `label` is spoken afterwards as a hint on phones. `checked` turns the card into
+ * an on/off choice announced as a checkbox.
+ */
+export function Card({ children, onPress, style, accent, label, testID, action, checked }: { children: ReactNode; onPress?: () => void; style?: StyleProp<ViewStyle>; accent?: boolean; label?: string; testID?: string; action?: ReactNode; checked?: boolean }) {
   const { c } = useTheme();
+  const a11y = checked === undefined ? ({ accessibilityRole: 'button' } as const) : ({ accessibilityRole: 'checkbox', accessibilityState: { checked }, 'aria-checked': checked } as const);
   const base = [styles.card, { backgroundColor: c.card, borderColor: accent ? c.accent : c.border }, style];
   if (!onPress) return <View style={base}>{children}</View>;
   if (action) {
@@ -120,8 +128,8 @@ export function Card({ children, onPress, style, accent, label, testID, action }
       <View style={[base, { padding: 0 }]}>
         <Pressable
           testID={testID}
-          accessibilityRole="button"
-          accessibilityLabel={label}
+          {...a11y}
+          accessibilityHint={label}
           onPress={() => {
             haptic();
             onPress();
@@ -136,8 +144,8 @@ export function Card({ children, onPress, style, accent, label, testID, action }
   return (
     <Pressable
       testID={testID}
-      accessibilityRole="button"
-      accessibilityLabel={label}
+      {...a11y}
+      accessibilityHint={label}
       onPress={() => {
         haptic();
         onPress();
@@ -191,7 +199,7 @@ export function Button({
       }}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: bg, borderColor: border, paddingHorizontal: pad, minHeight: size === 'sm' ? 40 : MIN_TOUCH },
+        { backgroundColor: bg, borderColor: border, paddingHorizontal: pad, minHeight: size === 'sm' ? 44 : MIN_TOUCH },
         pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
         isDisabled && { opacity: 0.5 },
         style,
@@ -296,6 +304,27 @@ export function Input({ label, hint, error, style, ...rest }: TextInputProps & {
   );
 }
 
+/**
+ * On/off switch in the app's colours. On the web the switch's clickable area is only 40×20 px,
+ * so it is enlarged to a 48×44 target (CLAUDE.md §3); phones already use their native size.
+ */
+export function Toggle({ label, style, ...props }: Omit<SwitchProps, 'accessibilityLabel'> & { label: string }) {
+  const { c } = useTheme();
+  return (
+    <Switch
+      {...props}
+      accessibilityLabel={label}
+      trackColor={{ true: c.accent, false: c.cardAlt }}
+      style={[Platform.OS === 'web' && styles.webSwitch, style]}
+    />
+  );
+}
+
+/** Text for screen readers only (e.g. the full date behind a "Sun 6" calendar cell). */
+export function SrOnly({ children }: { children: string }) {
+  return <Text style={styles.srOnly}>{children}</Text>;
+}
+
 export function SectionHeader({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
   return (
     <View style={styles.sectionHeader}>
@@ -303,7 +332,7 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
         {title}
       </T>
       {action && onAction ? (
-        <Pressable accessibilityRole="button" onPress={onAction} hitSlop={10} style={{ minHeight: 32, justifyContent: 'center' }}>
+        <Pressable accessibilityRole="button" onPress={onAction} hitSlop={10} style={{ minHeight: 44, minWidth: 44, justifyContent: 'center' }}>
           <T variant="smallStrong" tone="accent">
             {action}
           </T>
@@ -393,13 +422,15 @@ const styles = StyleSheet.create({
   inner: { width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center', gap: space.lg },
   card: { borderRadius: radius.lg, borderWidth: 1, padding: space.lg, gap: space.sm },
   button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, borderRadius: radius.md, borderWidth: 1 },
+  srOnly: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 },
+  webSwitch: { minWidth: 48, minHeight: 44, justifyContent: 'center' },
   iconButton: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, alignItems: 'center', justifyContent: 'center' },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, minHeight: 40, borderRadius: radius.pill, borderWidth: 1 },
+  chip: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 14, minHeight: 44, minWidth: 44, borderRadius: radius.pill, borderWidth: 1 },
   badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill, alignSelf: 'flex-start' },
   input: { borderWidth: 1, borderRadius: radius.md, paddingHorizontal: 14, minHeight: MIN_TOUCH },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.sm },
   empty: { alignItems: 'center', gap: space.sm, padding: space.xl, borderRadius: radius.lg, borderWidth: 1, borderStyle: 'dashed' },
   emptyIcon: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', marginBottom: space.xs },
   segmented: { flexDirection: 'row', borderRadius: radius.md, padding: 4, gap: 4 },
-  segment: { flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, borderWidth: 1, borderColor: 'transparent', paddingHorizontal: 8 },
+  segment: { flex: 1, minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, borderWidth: 1, borderColor: 'transparent', paddingHorizontal: 8 },
 });

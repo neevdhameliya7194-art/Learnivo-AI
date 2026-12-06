@@ -177,6 +177,7 @@ export default function QuizScreen() {
               testID={`option-${oi}`}
               accessibilityRole="radio"
               accessibilityState={{ checked: isChosen, disabled: checked }}
+              aria-checked={isChosen}
               accessibilityLabel={`Option ${String.fromCharCode(65 + oi)}: ${opt}${isRight ? ', correct answer' : isWrong ? ', incorrect' : ''}`}
               disabled={checked}
               onPress={() => setAnswers((a) => a.map((x, i) => (i === index ? oi : x)))}

@@ -150,8 +150,8 @@ export default function Review() {
       <Pressable
         testID="flashcard"
         accessibilityRole="button"
-        accessibilityLabel={flipped ? 'Answer shown. Tap to see the question again.' : 'Question. Tap to reveal the answer.'}
-        accessibilityHint={Platform.OS === 'web' ? 'Space flips, keys 1 to 4 rate' : undefined}
+        // No label: screen readers read the card itself (the question or answer text).
+        accessibilityHint={Platform.OS === 'web' ? 'Space flips, keys 1 to 4 rate' : flipped ? 'Tap to see the question again' : 'Tap to reveal the answer'}
         onPress={() => setFlipped((f) => !f)}
         style={[styles.card, { backgroundColor: c.card, borderColor: flipped ? c.accent : c.border }]}>
         <T variant="caption" tone={flipped ? 'accent' : 'faint'} style={{ textTransform: 'uppercase', letterSpacing: 1 }}>

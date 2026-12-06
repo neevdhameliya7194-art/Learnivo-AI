@@ -90,7 +90,8 @@ export default function Tools() {
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
       {list.map((t) => (
         <View key={t.name} style={{ width: cols === 1 ? '100%' : `${100 / cols - 2}%`, flexGrow: 1 }}>
-          <Card onPress={t.href ? () => router.push(t.href!) : undefined} label={t.href ? `Open ${t.name}` : `${t.name}, planned for ${t.release}`} style={[{ flex: 1 }, !t.href && { opacity: 0.7 }]}>
+          <Card onPress={t.href ? () => router.push(t.href!) : undefined} label={t.href ? `Open ${t.name}` : `${t.name}, planned for ${t.release}`} // Planned tools keep full-contrast text (no fading); a dashed border and the badge mark them.
+            style={[{ flex: 1 }, !t.href && { borderStyle: 'dashed' }]}>
             <Row style={{ alignItems: 'flex-start' }}>
               <t.icon size={22} color={t.href ? c.accent : c.textFaint} />
               <View style={{ flex: 1 }}>

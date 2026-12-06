@@ -21,13 +21,13 @@ Command: `npm run check`. **Exit code 0.**
 | TypeScript | `tsc --noEmit` (all workspaces, strict) | **0 errors** | |
 | ESLint | `expo lint` (incl. React Compiler rules) | **0 problems** | |
 
-Total: **111 automated tests passing** (re-run 2026-12-06: shared 49, backend 33, mobile 29). All use fixtures or mocks. The live Supabase checks are separate (`npm run test:supabase`, §3c).
+Total: **112 automated tests passing** (re-run 2026-12-06: shared 49, backend 33, mobile 30). All use fixtures or mocks. Browser tests of the production build are separate: `npm run test:e2e`, 9 passing (§3d). The live Supabase checks are separate (`npm run test:supabase`, §3c).
 
 ## 2. Build checks
 
 | Check | Command | Result |
 |---|---|---|
-| Production web export | `npm run export:web` | **Success.** `mobile/dist` is 13 MB and includes `index.html`, `manifest.webmanifest`, `sw.js` and PWA icons |
+| Production web export | `npm run export:web` | **Success.** `mobile/dist` holds 61 app files, 7.6 MB (was 13 MB before unused font weights were dropped), plus `index.html`, `manifest.webmanifest` and `sw.js` with the full precache list |
 | Local API | `npm run dev` | **Success.** Port 8787 was taken by another program, so the script chose 8788 automatically. `GET /api/health` → `{"ok":true,"aiConfigured":false}`. The web app called the API on 8788 (usage/health → 200) |
 | API crash recovery (2026-12-06) | `npm run dev`, then forced failures | **Pass.** (1) Killing the Workers runtime reproduced "The Workers runtime crashed unexpectedly". The watchdog restarted the API and `/api/health` answered again; the web app stayed at HTTP 200 throughout. (2) Killing the whole API process tree: restarted on port 8788 within seconds. No orphan wrangler/workerd processes afterwards. Load test of 440 mixed valid/malformed requests: all answered with correct 2xx/4xx/5xx codes, no crash |
 | Android APK | — | **Not run.** Needs an Expo account (EAS) or the Android SDK |
@@ -154,6 +154,30 @@ Email templates (`supabase/templates/*.html`, pushed with `supabase config push`
 
 Not yet done: pgTAP tests (Docker not installed).
 
+## 3d. PWA and accessibility (2026-12-06, `npm run test:e2e`)
+
+Playwright drives the Chrome installed on this laptop against the production build (`npm run preview:web`, port 4173). The built-in Claude browser pane can't register service workers ("unknown error when fetching the script"), so it was not used for these tests.
+
+| Check | Result |
+|---|---|
+| Manifest: name, standalone display, start URL, 192 and 512 px icons reachable | PASS |
+| Chrome DevTools `Page.getInstallabilityErrors` in a normal (non-private) profile | PASS: no errors, so Chrome offers "Install app" |
+| Offline: go offline after one visit, reload, open all 5 tabs (none visited before), read a sample note, tick a task, reload offline, tick kept | PASS after fixes (below) |
+| Offline cache holds only app files, never `/api/` responses or student data | PASS |
+| axe-core WCAG 2.2 A/AA on onboarding and 21 screens: light, dark and desktop sidebar | PASS: 0 violations (350 before fixes) |
+| All controls at least 44×44 px | PASS (210 too small before) |
+| No sideways scrolling at 320 px wide (equal to 400% zoom) | PASS |
+| Keyboard Tab through Home: every focused control shows a visible focus ring | PASS |
+
+**Bugs found and fixed:**
+- **The offline worker cached only screens already opened.** Any other screen went blank offline. `scripts/build-sw.mjs` now writes the full file list into `sw.js` after each web export, and the worker downloads it on install. Slow page loads fall back to the saved app after 4 s.
+- **Changes made just before closing the tab could be lost.** Profile and settings (e.g. "onboarding finished") were saved on a 150 ms timer that the close-time save ignored. Reopening showed the welcome screen again. `flushNow()` now saves them too and starts writes immediately; `pagehide` also saves (mobile browsers skip `beforeunload`). A unit test reproduces the old loss. Phone storage (SQLite) now runs writes one at a time.
+- **12 unused Inter font files (about 6 MB)** were in every build because the whole font package was imported.
+- **Screen readers:** flashcard review read only "Question. Tap to reveal the answer." and never the question itself. Cards and rows replaced their visible text with short labels, tabs had no tab list, the planner and sample-material checkboxes didn't say whether they were ticked, and switches had 40×20 px targets on the web.
+- **Contrast:** light-mode teal `#087E70` measured 4.1:1 on its own tinted chips, below the 4.5:1 minimum. New light colours: teal `#076F63`, faint text `#5A697F`, amber `#9A4508`. Dark-mode indigo text is now `#9CA6FA` (brand `#818CF8` measured 4.2:1 on its tint). Planned tools are no longer faded.
+
+Still not covered: automated checks find only part of real accessibility problems. A pass with TalkBack (Android) and VoiceOver (iPhone) on a real phone, and installing the PWA on a real phone, are still to do.
+
 ## 4. Security checks
 
 | Check | Result |
@@ -168,7 +192,7 @@ Not yet done: pgTAP tests (Docker not installed).
 - **Live AI:** Groq verified (§3b). OpenRouter and Gemini are not configured, so their live paths are unverified.
 - **Live auth and sync:** verified live in the web app (§3c): email and Google sign-in, confirmation and password-reset emails, two-browser sync, account deletion. Not yet tested inside Expo Go or an installed app, where email links open through `exp://` or `learnivo://`.
 - **Physical devices:** no Android or iPhone test (Expo Go or APK). This includes notifications, SecureStore, SQLite, camera and file pickers on device, and airplane mode.
-- **PWA:** install prompt and offline reload of the production build not yet tested in a browser.
-- **Accessibility:** roles and labels are present and tested in unit tests. A full screen-reader pass (TalkBack/VoiceOver) and a contrast audit are still to do.
+- **PWA:** installability and offline use verified in desktop Chrome (§3d). Installing on a real Android phone or iPhone (Safari "Add to Home Screen") not yet tested.
+- **Accessibility:** automated WCAG audit, target sizes, reflow and keyboard focus pass (§3d). A hands-on TalkBack/VoiceOver pass on a phone is still to do.
 - **Performance:** no measurements yet (bundle size, startup time, large libraries).
 - **AI quality evaluation** (30–100 reference questions): not started. It needs a configured provider.

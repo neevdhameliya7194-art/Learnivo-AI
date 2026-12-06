@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { Apple, Cloud, CloudOff, LogIn, LogOut, Mail, RefreshCw, UserPlus } from 'lucide-react-native';
 import { useState } from 'react';
-import { Platform, Switch, View } from 'react-native';
-import { Badge, Button, Card, Input, Row, Screen, SectionHeader, Segmented, Stack, T } from '@/components/ui/core';
+import { Platform, View } from 'react-native';
+import { Badge, Button, Card, Input, Row, Screen, SectionHeader, Segmented, Stack, T, Toggle } from '@/components/ui/core';
 import { confirm, toast } from '@/components/ui/feedback';
 import { sendPasswordReset, signInWithApple, signInWithEmail, signInWithGoogle, signOut, signUpWithEmail, useAuth } from '@/services/auth';
 import { cloudConfigured } from '@/services/config';
@@ -101,7 +101,7 @@ export default function Account() {
                 Recommended on shared devices. Synced data stays safe in your account.
               </T>
             </View>
-            <Switch value={clearOnSignOut} onValueChange={setClearOnSignOut} accessibilityLabel="Remove my data from this device on sign out" trackColor={{ true: c.accent, false: c.cardAlt }} />
+            <Toggle value={clearOnSignOut} onValueChange={setClearOnSignOut} label="Remove my data from this device on sign out" />
           </Row>
           <Button
             title="Sign out"

@@ -3,7 +3,7 @@ import { Bell, CalendarCheck, Check, Clock, LifeBuoy, Plus } from 'lucide-react-
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { addDaysToKey, planToday } from '@learnivo/shared';
-import { Badge, Button, Card, EmptyState, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
+import { Badge, Button, Card, EmptyState, Row, Screen, SectionHeader, Stack, T, SrOnly } from '@/components/ui/core';
 import { xpToast } from '@/components/ui/feedback';
 import { useCollection } from '@/hooks/useCollection';
 import { dueCards, setTaskDone, todayKey } from '@/services/learning';
@@ -47,7 +47,7 @@ export default function Planner() {
           const count = tasks.filter((t) => !t.done && t.due === d).length;
           const date = new Date(`${d}T00:00:00`);
           return (
-            <Pressable key={d} accessibilityRole="button" accessibilityState={{ selected: sel }} accessibilityLabel={`${date.toDateString()}, ${count} tasks`} onPress={() => setSelected(d)} style={[styles.day, { backgroundColor: sel ? c.accent : c.card, borderColor: sel ? c.accent : c.border }]}>
+            <Pressable key={d} accessibilityRole="button" accessibilityState={{ selected: sel }} onPress={() => setSelected(d)} style={[styles.day, { backgroundColor: sel ? c.accent : c.card, borderColor: sel ? c.accent : c.border }]}>
               <T variant="caption" tone={sel ? 'onAccent' : 'faint'}>
                 {date.toLocaleDateString('en-IN', { weekday: 'short' })}
               </T>
@@ -55,6 +55,7 @@ export default function Planner() {
                 {date.getDate()}
               </T>
               <View style={[styles.dot, { backgroundColor: count ? (sel ? c.accentText : c.accent) : 'transparent' }]} />
+              <SrOnly>{` ${date.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}, ${count} ${count === 1 ? 'task' : 'tasks'}`}</SrOnly>
             </Pressable>
           );
         })}
@@ -132,8 +133,8 @@ function TaskRow({ t, today, onToggle }: { t: StudyTask; today: string; onToggle
   const subject = useDb((s) => (t.subjectId ? s.data.subjects[t.subjectId]?.name : undefined));
   return (
     <View style={[styles.task, { backgroundColor: c.card, borderColor: c.border }]}>
-      <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: t.done }} accessibilityLabel={`Mark ${t.title} ${t.done ? 'not done' : 'done'}`} onPress={onToggle} hitSlop={8} style={[styles.checkbox, { borderColor: t.done ? c.accent : c.border, backgroundColor: t.done ? c.accent : 'transparent' }]}>
-        {t.done ? <Check size={16} color={c.accentText} /> : null}
+      <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: t.done }} aria-checked={t.done} accessibilityLabel={`Mark ${t.title} ${t.done ? 'not done' : 'done'}`} onPress={onToggle} style={styles.checkboxTarget}>
+        <View style={[styles.checkbox, { borderColor: t.done ? c.accent : c.border, backgroundColor: t.done ? c.accent : 'transparent' }]}>{t.done ? <Check size={16} color={c.accentText} /> : null}</View>
       </Pressable>
       <Pressable accessibilityRole="button" style={{ flex: 1, minHeight: 44, justifyContent: 'center' }} onPress={() => router.push({ pathname: '/task', params: { id: t.id } })}>
         <T variant="bodyStrong" tone={t.done ? 'faint' : 'default'} style={t.done && { textDecorationLine: 'line-through' }} numberOfLines={2}>
@@ -166,5 +167,6 @@ const styles = StyleSheet.create({
   block: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 52 },
   blockBar: { width: 4, alignSelf: 'stretch', borderRadius: 2 },
   task: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderWidth: 1, borderRadius: radius.lg, paddingHorizontal: space.md, paddingVertical: space.sm },
+  checkboxTarget: { width: 44, height: 44, marginLeft: -8, alignItems: 'center', justifyContent: 'center' },
   checkbox: { width: 28, height: 28, borderRadius: 8, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
 });

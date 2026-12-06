@@ -88,25 +88,34 @@ function scheduleFlush() {
   }, 120);
 }
 
+/**
+ * Writes everything pending (records and profile/settings/outbox) right away.
+ * Called when the app is hidden or closed, so the writes are started synchronously:
+ * a page that is being unloaded may never run a queued promise callback. IndexedDB
+ * runs overlapping read-write transactions in the order they were created, so
+ * starting them immediately keeps successive flushes in order.
+ */
 export function flushNow(): Promise<void> {
   if (flushTimer) {
     clearTimeout(flushTimer);
     flushTimer = null;
   }
+  const meta = writeMetaNow();
   const puts = [...pendingPuts.values()];
   const dels = [...pendingDeletes.values()];
   pendingPuts.clear();
   pendingDeletes.clear();
-  flushing = flushing.then(async () => {
-    try {
-      await storage.putMany(puts);
-      await storage.deleteMany(dels);
-    } catch (e) {
-      // Put rows back so a later flush retries; never drop student work silently.
-      for (const r of puts) if (!pendingPuts.has(`${r.collection}/${r.id}`)) pendingPuts.set(`${r.collection}/${r.id}`, r);
-      console.warn('Local save failed, will retry', e);
-      scheduleFlush();
-    }
+  const failed = Promise.all([storage.putMany(puts), storage.deleteMany(dels)]).then(
+    () => null,
+    (e: unknown) => e ?? new Error('Local save failed'),
+  );
+  flushing = Promise.all([flushing, meta, failed]).then(([, , e]) => {
+    if (!e) return;
+    // Put changes back so a later flush retries; never drop student work silently.
+    for (const r of puts) if (!pendingPuts.has(`${r.collection}/${r.id}`) && !pendingDeletes.has(`${r.collection}/${r.id}`)) pendingPuts.set(`${r.collection}/${r.id}`, r);
+    for (const d of dels) if (!pendingPuts.has(`${d.collection}/${d.id}`) && !pendingDeletes.has(`${d.collection}/${d.id}`)) pendingDeletes.set(`${d.collection}/${d.id}`, d);
+    console.warn('Local save failed, will retry', e);
+    scheduleFlush();
   });
   return flushing;
 }
@@ -126,14 +135,31 @@ function queueDelete(collection: string, id: string) {
 }
 
 let metaTimer: ReturnType<typeof setTimeout> | null = null;
+let metaSource: (() => DbState) | null = null;
 function persistMeta(get: () => DbState) {
+  metaSource = get;
   if (metaTimer) clearTimeout(metaTimer);
-  metaTimer = setTimeout(() => {
-    const s = get();
-    void storage.setMeta('profile', JSON.stringify(s.profile));
-    void storage.setMeta('settings', JSON.stringify(s.settings));
-    void storage.setMeta('outbox', JSON.stringify(s.outbox));
-  }, 150);
+  metaTimer = setTimeout(() => void writeMetaNow(), 150);
+}
+/** Saves profile, settings and outbox now if a save is pending. */
+function writeMetaNow(): Promise<void> {
+  if (metaTimer) clearTimeout(metaTimer);
+  metaTimer = null;
+  const get = metaSource;
+  metaSource = null;
+  if (!get) return Promise.resolve();
+  const s = get();
+  return Promise.all([
+    storage.setMeta('profile', JSON.stringify(s.profile)),
+    storage.setMeta('settings', JSON.stringify(s.settings)),
+    storage.setMeta('outbox', JSON.stringify(s.outbox)),
+  ]).then(
+    () => undefined,
+    (e: unknown) => {
+      console.warn('Saving settings failed, will retry', e);
+      persistMeta(get);
+    },
+  );
 }
 
 function outboxOp(collection: CollectionName, recordId: string, op: 'upsert' | 'delete'): OutboxOp {

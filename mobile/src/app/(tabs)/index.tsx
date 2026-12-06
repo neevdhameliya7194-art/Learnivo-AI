@@ -19,7 +19,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 import { addDaysToKey, computeAllMastery, levelProgress, recommendNext, totalXp } from '@learnivo/shared';
 import { LogoMark } from '@/components/Logo';
-import { Badge, Card, EmptyState, ProgressBar, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
+import { Badge, Card, EmptyState, ProgressBar, Row, Screen, SectionHeader, Stack, T, SrOnly } from '@/components/ui/core';
 import { AI_STATUS_LABEL, useAiStatus } from '@/hooks/useAiStatus';
 import { byUpdatedDesc, useCollection } from '@/hooks/useCollection';
 import { currentMissions, dueCards, streak, todayKey } from '@/services/learning';
@@ -97,7 +97,7 @@ export default function Home() {
             </T>
           </View>
         </Row>
-        <Pressable accessibilityRole="button" accessibilityLabel={`${AI_STATUS_LABEL[status]}. Open AI details`} onPress={() => router.push('/privacy')}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`${status === 'online' ? 'AI online' : status === 'checking' ? 'Checking AI' : 'Offline mode'}: ${AI_STATUS_LABEL[status]}. Open AI details`} onPress={() => router.push('/privacy')} style={{ minHeight: 44, minWidth: 44, justifyContent: 'center' }}>
           <Badge label={status === 'online' ? 'AI online' : status === 'checking' ? '…' : 'Offline mode'} tone={status === 'online' ? 'accent' : 'muted'} />
         </Pressable>
       </Row>
@@ -163,7 +163,7 @@ export default function Home() {
             <Badge label={missionsDone === derived.missions.length ? 'Complete · +50 XP' : `${missionsDone}/${derived.missions.length}`} tone={missionsDone === derived.missions.length ? 'accent' : 'secondary'} />
           </Row>
           {derived.missions.map((m) => (
-            <Pressable key={m.id} accessibilityRole="button" accessibilityLabel={`${m.title}, ${m.done ? 'done' : `${m.progress} of ${m.target}`}`} onPress={() => router.push(m.route as never)} style={styles.mission}>
+            <Pressable key={m.id} accessibilityRole="button" onPress={() => router.push(m.route as never)} style={styles.mission}>
               <View style={[styles.check, { borderColor: m.done ? c.accent : c.border, backgroundColor: m.done ? c.accent : 'transparent' }]}>{m.done ? <Check size={14} color={c.accentText} /> : null}</View>
               <T variant="small" tone={m.done ? 'faint' : 'default'} style={[{ flex: 1 }, m.done && { textDecorationLine: 'line-through' }]}>
                 {m.title}
@@ -173,6 +173,7 @@ export default function Home() {
                   {m.progress}/{m.target}
                 </T>
               ) : null}
+              {m.done ? <SrOnly>, done</SrOnly> : null}
             </Pressable>
           ))}
         </Card>
@@ -201,7 +202,7 @@ export default function Home() {
           </Row>
           {upcoming.length ? (
             upcoming.map((t) => (
-              <Pressable key={t.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/task', params: { id: t.id } })} style={{ minHeight: 36, justifyContent: 'center' }}>
+              <Pressable key={t.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/task', params: { id: t.id } })} style={{ minHeight: 44, justifyContent: 'center' }}>
                 <Row style={{ justifyContent: 'space-between' }}>
                   <T variant="small" numberOfLines={1} style={{ flex: 1 }}>
                     {t.title}
@@ -287,7 +288,7 @@ const styles = StyleSheet.create({
   ask: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderWidth: 1.5, borderRadius: radius.xl, paddingLeft: space.lg, paddingRight: 6, paddingVertical: 4 },
   send: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   grid: { gap: space.md },
-  mission: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 40 },
+  mission: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 44 },
   check: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   tools: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   tool: { flexGrow: 1, flexBasis: 140, minHeight: 96, borderWidth: 1, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', gap: space.sm, padding: space.md },

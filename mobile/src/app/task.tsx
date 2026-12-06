@@ -1,9 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Bell, Save, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
-import { Switch, View } from 'react-native';
+import { View } from 'react-native';
 import { addDaysToKey, isValidDateKey } from '@learnivo/shared';
-import { Button, Chip, Input, Row, Screen, Segmented, Stack, T } from '@/components/ui/core';
+import { Button, Chip, Input, Row, Screen, Segmented, Stack, T, Toggle } from '@/components/ui/core';
 import { confirm, toast } from '@/components/ui/feedback';
 import { useCollection, useRecord } from '@/hooks/useCollection';
 import { todayKey } from '@/services/learning';
@@ -99,7 +99,7 @@ export default function TaskEditor() {
               </T>
             </View>
           </Row>
-          <Switch value={remind} onValueChange={setRemind} disabled={!remindersSupported || !due} accessibilityLabel="Reminder" trackColor={{ true: c.accent, false: c.cardAlt }} />
+          <Toggle value={remind} onValueChange={setRemind} disabled={!remindersSupported || !due} label="Reminder" />
         </Row>
         <Button title="Save task" icon={Save} onPress={() => void save()} testID="save-task" />
         {existing ? (

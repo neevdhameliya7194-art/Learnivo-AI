@@ -60,7 +60,7 @@
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "test": "jest --ci",
-    "export:web": "expo export --platform web",
+    "export:web": "expo export --platform web && node ../scripts/build-sw.mjs",
     "doctor": "expo-doctor",
     "preview:web": "node ../scripts/serve-web.mjs"
   },

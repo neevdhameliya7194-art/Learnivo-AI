@@ -16,7 +16,7 @@
 | M3 Multi-AI tutor | ✅ Done (Groq live) | Router, quotas, fallback, streaming and cancel unit-tested. Live smoke tests with Groq passed on 2026-12-06 (see TEST_REPORT). OpenRouter/Gemini not configured |
 | M4 Core learning workflow | ✅ Locally done | PDF/text import, page citations, notes/quiz/cards, study packs, code mentor, offline library |
 | M5 Personalization | ✅ Locally done | Planner, reminders (native), Exam Rescue, Knowledge DNA, memory, XP, missions |
-| M6 MVP quality / release candidate | 🟡 Partial | check/lint/tests green, web export OK, `eas.json` ready, docs written. Pending: APK build, device tests, RLS execution, PWA install test, screen-reader pass |
+| M6 MVP quality / release candidate | 🟡 Partial | check/lint/tests green, web export OK, `eas.json` ready, docs written. PWA offline/installability and automated accessibility audit pass (2026-12-06). Pending: APK build, device tests (incl. PWA install, TalkBack/VoiceOver), pgTAP RLS execution |
 | M7 V1.1 (image doubts, mind maps, timed mocks, assignments) | ⏳ Not started | The mind-map API schema exists |
 | M8 V1.2/V1.3 | ⏳ Not started | |
 | M9 V2.0 | ⏳ Not started | |
@@ -57,7 +57,8 @@
 
 | Command | Result (2026-12-05) |
 |---|---|
-| `npm run check` | ✅ exit 0. Typecheck 0 errors, lint 0 problems. Tests: shared 49, backend 33, mobile 29 = **111 passing** (2026-12-06) |
+| `npm run check` | ✅ exit 0. Typecheck 0 errors, lint 0 problems. Tests: shared 49, backend 33, mobile 30 = **112 passing** (2026-12-06) |
+| `npm run test:e2e` | ✅ 9 browser tests pass against the production build in installed Chrome: PWA installability, offline use, cache contents, axe WCAG 2.2 AA (light/dark/desktop), 44 px targets, 320 px reflow, keyboard focus (2026-12-06) |
 | `npm run export:web` | ✅ `mobile/dist` (13 MB) with manifest, sw.js and icons |
 | `npm run dev` | ✅ API on 8788 (8787 busy), web on 8081, `/api/health` ok |
 | `npm run test:supabase` | ✅ 16/16 against the live project with a freshly started API (2026-12-06). Creates and deletes two throwaway `@example.test` users |
@@ -68,9 +69,9 @@
 1. ~~Groq key + live AI smoke tests~~ **Done 2026-12-06.** Optional next: AI quality evaluation with 30–100 reference questions (CLAUDE.md §10).
 2. ~~Supabase project + migration + live RLS test~~ **Done 2026-12-06.** In-app sign-in and two-browser sync also passed. Google sign-in and in-app account deletion passed too. Emails go through Gmail SMTP (`learnivo.app@gmail.com`). Confirmation and reset links now work on any device (TEST_REPORT §3c). Later: the pgTAP tests if Docker is installed, and a domain-based sender (e.g. Resend) before public launch.
 3. Test on a phone with Expo Go (Android and iPhone): navigation, SQLite persistence, notifications permission, PDF picker.
-4. Test PWA install and offline reload from `npm run preview:web`.
+4. ~~Test PWA install and offline reload~~ **Done 2026-12-06 in desktop Chrome** (TEST_REPORT §3d). Left: install on a real phone.
 5. APK via EAS `preview` (needs the owner's free Expo login) or a local Android SDK.
-6. Accessibility pass (TalkBack and screen-reader labels, contrast check of light-mode teal `#087E70`).
+6. ~~Accessibility audit~~ **Automated pass done 2026-12-06** (0 violations; colours retuned, see tokens.ts). Left: TalkBack/VoiceOver on a phone.
 7. Then M7: timed mock exams (no AI needed), mind-map UI, image doubts (vision provider check), assignment guidance.
 
 ## Known defects / limitations

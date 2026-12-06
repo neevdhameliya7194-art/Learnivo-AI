@@ -3,11 +3,21 @@
  * - API calls (/api/…), other origins (Supabase, AI providers) and anything with
  *   credentials are never cached. Student data lives in IndexedDB, not here.
  */
-const VERSION = 'learnivo-shell-v1';
-const SHELL = ['/', '/manifest.webmanifest', '/icons/pwa-192.png', '/icons/pwa-512.png'];
+// Filled in by scripts/build-sw.mjs after `expo export`: every file the app needs offline,
+// so screens a student has never opened still work without internet.
+const BUILD = { version: 'dev', files: [] };
+const VERSION = 'learnivo-' + BUILD.version;
+const PRECACHE = [...new Set(['/', '/manifest.webmanifest', '/icons/pwa-192.png', '/icons/pwa-512.png', ...BUILD.files])];
+// On a slow connection, show the saved app after this long instead of a blank page.
+const NAV_TIMEOUT_MS = 4000;
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches
+      .open(VERSION)
+      .then((c) => c.addAll(PRECACHE.map((u) => new Request(u, { cache: 'reload' }))))
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener('activate', (event) => {
@@ -26,16 +36,27 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/') || req.headers.has('authorization')) return;
 
-  // Page navigations: network first, fall back to the cached shell when offline (SPA routing).
+  // Page navigations: network first; fall back to the cached app page when offline or when the
+  // network is too slow (every route serves the same page, the app then routes itself).
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(VERSION).then((c) => c.put('/', copy));
+      (async () => {
+        const network = fetch(req).then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(VERSION).then((c) => c.put('/', copy));
+          }
           return res;
-        })
-        .catch(() => caches.match('/')),
+        });
+        const slow = new Promise((resolve) => setTimeout(resolve, NAV_TIMEOUT_MS));
+        try {
+          const first = await Promise.race([network, slow]);
+          if (first) return first;
+          return (await caches.match('/')) || (await network);
+        } catch {
+          return (await caches.match('/')) || Response.error();
+        }
+      })(),
     );
     return;
   }
