@@ -418,7 +418,7 @@ Published with the owner's approval to https://learnivo.neevora.workers.dev with
 | Browser (`tests/e2e/groups.spec.ts`): normal build → `/groups` says "Coming soon" and the tools hub lists it as Planned · V2.0. Build with `EXPO_PUBLIC_GROUPS=1` + `E2E_GROUPS=1`: two throwaway students (sessions placed in the browser, no typed passwords) → A creates a group and shares a sample note; B's wrong code refused in plain language, right code (typed in lower case) joins; B copies the note (credited) and reports it; A sees the report with the reason and closes it, removes B; B then gets "Group not found"; A deletes the group. Test users deleted afterwards (0 left) | PASS (both builds) |
 | `npm run check` (fresh route types) | exit 0: shared 172, backend 65, app 93 |
 | Not done | axe accessibility scan of the group screens; real-phone test; load/abuse testing beyond the database limits |
-| APK rebuilt 2026-12-07 00:39 (`npm run build:apk`, 70.6 MB, `com.learnivo.ai` 0.1.0; permissions include CAMERA, RECORD_AUDIO, POST_NOTIFICATIONS, no location) | Installed over the previous build on emulator `LearnivoTest` (Android 17 image): existing data kept; DSA practice list opens ("0 of 24 solved"); `/groups` shows "Coming soon" (switched off). Camera and microphone on a real phone not yet tried |
+| APK rebuilt 2026-12-07 00:39 (`npm run build:apk`, 70.6 MB, `com.learnivo.ai` 0.1.0; permissions include CAMERA, RECORD_AUDIO, POST_NOTIFICATIONS, no location) | Installed over the previous build on emulator `LearnivoTest`: existing data kept; DSA practice list opens ("0 of 24 solved"); `/groups` shows "Coming soon" (switched off). Camera and microphone on a real phone not yet tried |
 
 ## 4. Security checks
 
