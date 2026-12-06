@@ -431,6 +431,9 @@ A full browser run failed in two places (mock-exam auto-submit and the assignmen
 | `tests/e2e/assignment.spec.ts` ×5 | Before: 3 of 5 runs failed. After: 10/10 tests passed |
 | `tests/e2e/mock.spec.ts` ×3 | 9/9 passed |
 | App unit tests | 93/93 |
+| Full browser suite after the fix (`npm run test:e2e`) | 30 passed, 1 skipped (needs a groups build) |
+| Published 2026-12-07 01:07 (`npm run deploy:web`, groups off) | live `sw.js` byte-identical to the tested build; `/`, `/placement`, `/groups` HTTP 200 |
+| APK rebuilt 2026-12-07 01:14 with the fix | installed on the emulator `LearnivoTest` over the earlier build; app starts, Placement prep opens |
 
 ## 4. Security checks
 
