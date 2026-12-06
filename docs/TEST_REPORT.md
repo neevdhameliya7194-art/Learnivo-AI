@@ -112,7 +112,7 @@ Found and fixed during setup:
 | Edit on device 2 → version 2 on server → shown on device 1 without reload | PASS |
 | Sign out with "Remove my data" | PASS: note and session removed from that device; cloud copy kept |
 | Deleting the account removes all its cloud rows (cascade) | PASS (0 rows, 0 test users left) |
-| "Delete account" button in the app | **Not clicked**: the running API still had the old CORS list (it needs a restart); the same endpoint passed in `npm run test:supabase` |
+| "Delete account" in the app (Privacy → Delete my Learnivo account), throwaway account, fresh dev server | PASS: the warning explains what is deleted and that AI-provider copies can't be recalled; Cancel keeps the account; confirming deletes the Supabase user (404 afterwards), clears the device and signs out |
 
 Fixed during this test:
 - **Sync only ran on sign-in, app refocus, reconnect or "Sync now"**, so edits made while the app stayed open waited. Added `startAutoSync`: uploads ~4 s after a new change and pulls once a minute while the app is visible; failed ops keep their backoff (no retry loop).
@@ -121,7 +121,22 @@ Fixed during this test:
 
 Known: if an account is deleted on another device, a still-signed-in device keeps showing "Signed in" until its session token expires (up to 1 hour); its uploads then fail and are kept in the outbox.
 
-Not yet done: real email sign-up with a confirmation email, Google sign-in (no OAuth client yet), pgTAP tests (Docker not installed).
+### Google sign-in (2026-12-06)
+
+Google Cloud project `Learnivo` (separate from the owner's other projects): consent screen "Learnivo AI", External, **Testing** mode with the owner as the only test user; web OAuth client "Learnivo Supabase" with redirect URI `https://btktzrgnrurdhenktliz.supabase.co/auth/v1/callback`. The owner accepted Google's user-data policy, pasted the client ID/secret into Supabase and approved Google's consent screen.
+
+| Check | Result |
+|---|---|
+| "Continue with Google" opens Google's account chooser for the Supabase project | PASS |
+| After consent the app returns to `/account` showing "Signed in · Up to date" | PASS |
+| No token or code left in the page address afterwards | PASS |
+| Supabase user created with provider `google`, email confirmed, profile row created | PASS |
+
+Google's consent screen shows the Supabase project address, not "Learnivo AI"; a branded domain needs a paid Supabase custom domain (owner decision before launch). Only listed test users can sign in with Google until the app is published in Google Cloud.
+
+Auth redirect URLs now allow any local port (`http://localhost:*/auth/callback`, `http://127.0.0.1:*/auth/callback`) because Expo moves to 8082+ when 8081 is busy.
+
+Not yet done: real email sign-up with a confirmation email (needs a real inbox; set up free custom SMTP before inviting students), pgTAP tests (Docker not installed).
 
 ## 4. Security checks
 

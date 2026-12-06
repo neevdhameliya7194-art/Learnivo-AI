@@ -34,13 +34,13 @@ Free plan: https://supabase.com/pricing. Free projects pause after a period of i
    ```
 
 3. Under **Authentication → URL Configuration**, add these redirect URLs:
-   - `http://localhost:8081/auth/callback` (local web)
+   - `http://localhost:*/auth/callback` and `http://127.0.0.1:*/auth/callback` (local web, any port)
    - `learnivo://auth/callback` (installed app)
    - `exp://**` (Expo Go, development only)
    - Your website URL + `/auth/callback` once it exists
 4. Under **Authentication → Providers**:
    - Email is on by default.
-   - For **Google**: create an OAuth client in Google Cloud Console (https://console.cloud.google.com/apis/credentials). Use the callback URL Supabase shows, then paste the client ID and secret **into Supabase**, not into this project.
+   - For **Google** (done for project `learnivo` on 2026-12-06): in Google Cloud, create a project, set up **Google Auth Platform** (External, Testing, add test users), then create a **Web application** client whose redirect URI is the callback URL Supabase shows (`https://<ref>.supabase.co/auth/v1/callback`). Paste the client ID and secret **into Supabase**, not into this project. Google sign-in is not declared in `supabase/config.jsonc`, so `supabase config push` leaves it alone; don't add it there without an `env(...)` secret. Before launch, publish the consent screen so students other than test users can sign in.
    - **Apple**: requires a paid Apple Developer membership. Skip it for now.
 5. Copy the values. The **Connect** button (top of the dashboard) shows the Project URL. Keys are under **Settings → API Keys**.
    - Into `mobile/.env`:
