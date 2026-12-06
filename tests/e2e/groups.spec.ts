@@ -1,0 +1,125 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import { expect, test, type Browser, type Page } from '@playwright/test';
+import { onboard } from './helpers';
+
+/**
+ * Study groups are hidden in normal builds. The full flow runs only against a build exported with
+ * EXPO_PUBLIC_GROUPS=1 and with E2E_GROUPS=1 set for Playwright. It creates two throwaway confirmed
+ * students (*@example.test) on the real Supabase project, signs them in by placing their session in
+ * the browser (nobody types a password), and always deletes them afterwards (which deletes the group).
+ */
+const FLAGGED = process.env.E2E_GROUPS === '1';
+
+const settle = (page: Page) => page.waitForTimeout(900);
+
+test('study groups are hidden unless switched on', async ({ page }) => {
+  test.skip(FLAGGED, 'this build has groups switched on');
+  await onboard(page);
+  await settle(page);
+  await page.goto('/groups');
+  await expect(page.getByText('Coming soon')).toBeVisible();
+  await page.goto('/tools');
+  await expect(page.getByText('Planned · V2.0')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Open Study groups/ })).toHaveCount(0);
+});
+
+const read = (f: string, k: string) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8').match(new RegExp(`^${k}=(.*)$`, 'm'))?.[1]?.trim() : undefined);
+const URL_ = read('backend/.dev.vars', 'SUPABASE_URL');
+const SEC = read('backend/.dev.vars', 'SUPABASE_SERVICE_ROLE_KEY');
+const PUB = read('mobile/.env', 'EXPO_PUBLIC_SUPABASE_ANON_KEY');
+
+test.describe('study groups between two students', () => {
+  test.skip(!FLAGGED || !URL_ || !SEC || !PUB, 'needs a groups build (E2E_GROUPS=1) and Supabase configured');
+  const admin = () => ({ apikey: SEC!, Authorization: `Bearer ${SEC}`, 'Content-Type': 'application/json' });
+  const created: string[] = [];
+  const tag = Date.now();
+  const pw = crypto.randomBytes(18).toString('base64url');
+
+  async function student(browser: Browser, n: string) {
+    const email = `learnivo-groups-e2e-${n}-${tag}@example.test`;
+    const r = await fetch(`${URL_}/auth/v1/admin/users`, { method: 'POST', headers: admin(), body: JSON.stringify({ email, password: pw, email_confirm: true }) });
+    expect(r.ok).toBe(true);
+    created.push(((await r.json()) as { id: string }).id);
+    const s = await fetch(`${URL_}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: PUB!, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: pw }) });
+    expect(s.ok).toBe(true);
+    const session = await s.json();
+    const ref = new URL(URL_!).hostname.split('.')[0];
+    const context = await browser.newContext();
+    await context.addInitScript(
+      ([key, value]) => {
+        if (!localStorage.getItem(key!)) localStorage.setItem(key!, value!);
+      },
+      [`sb-${ref}-auth-token`, JSON.stringify(session)],
+    );
+    const page = await context.newPage();
+    await onboard(page);
+    await settle(page);
+    return page;
+  }
+
+  test.afterAll(async () => {
+    for (const id of created) await fetch(`${URL_}/auth/v1/admin/users/${id}`, { method: 'DELETE', headers: admin() });
+  });
+
+  test('create, share, join, copy, report, moderate and delete', async ({ browser }) => {
+    test.setTimeout(240_000);
+    const a = await student(browser, 'a');
+    const b = await student(browser, 'b');
+
+    // A starts a group and shares a note from the sample library.
+    await a.goto('/groups');
+    await a.getByTestId('groups-display-name').fill('Asha');
+    await a.getByTestId('groups-name').fill('Sem 5 OS revision');
+    await a.getByTestId('groups-create').click();
+    const code = (await a.getByTestId('group-code').last().innerText()).trim();
+    expect(code).toMatch(/^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
+    await a.getByTestId('group-share-open').last().click();
+    await a.getByTestId('group-share-item').first().click();
+    await expect(a.getByText('Shared with the group')).toBeVisible();
+    await expect(a.getByTestId('group-shared')).toHaveCount(1);
+    const title = (await a.getByTestId('group-shared').first().locator('div').first().innerText()).split('\n')[0]!.trim();
+
+    // A wrong code is refused in plain language; the right one lets B in.
+    await b.goto('/groups');
+    await b.getByTestId('groups-display-name').fill('Ravi');
+    await b.getByTestId('groups-code').fill('ABCD-EFGH');
+    await b.getByTestId('groups-join').click();
+    await expect(b.getByTestId('groups-error')).toContainText('No group has that code');
+    await b.getByTestId('groups-code').fill(code.toLowerCase());
+    await b.getByTestId('groups-join').click();
+    await expect(b.getByText('Sem 5 OS revision').last()).toBeVisible();
+    await expect(b.getByText('Shared by Asha').last()).toBeVisible();
+
+    // B copies it into their own library, credited.
+    await b.getByTestId('group-copy').last().click();
+    await expect(b.getByText(/Shared by Asha in "Sem 5 OS revision"/).last()).toBeVisible();
+    await b.goBack();
+
+    // B reports it; A sees and closes the report, then removes B.
+    await b.getByTestId('group-report-open').last().click();
+    await b.getByTestId('group-report-reason').last().fill('wrong answer in part 2');
+    await b.getByTestId('group-report-send').last().click();
+    await expect(b.getByText('Report sent to the group owner')).toBeVisible();
+
+    await a.reload();
+    await expect(a.getByTestId('group-report')).toContainText('wrong answer in part 2');
+    await expect(a.getByTestId('group-report')).toContainText(title.slice(0, 20));
+    await a.getByTestId('group-resolve').click();
+    await expect(a.getByTestId('group-report')).toHaveCount(0);
+    a.on('dialog', (d) => void d.accept());
+    await a.getByTestId('group-remove-member').click();
+    const confirmBtn = a.getByRole('button', { name: 'Remove', exact: true });
+    if (await confirmBtn.isVisible().catch(() => false)) await confirmBtn.click();
+    await expect(a.getByText('Members (1)')).toBeVisible();
+
+    await b.reload();
+    await expect(b.getByText('Group not found')).toBeVisible();
+
+    // A deletes the group.
+    await a.getByTestId('group-delete').click();
+    const del = a.getByRole('button', { name: 'Delete', exact: true });
+    if (await del.isVisible().catch(() => false)) await del.click();
+    await expect(a.getByText('No groups yet')).toBeVisible();
+  });
+});
