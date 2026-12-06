@@ -46,6 +46,7 @@
   - XP was lost when two devices earned the same reward.
 - `npm run dev` now picks a free API port, because 8787 is taken by another program on this laptop.
 - `npm run check` now includes lint.
+- **2026-12-06:** fixed `npm run dev` dying after the laptop slept. The cause was Windows sleep killing the local Workers runtime (event log confirmed), not app code. The dev script now restarts the API automatically and keeps the web app up (ADR-014).
 - Docs written: README, SETUP, DEPLOYMENT, ARCHITECTURE, DECISIONS, PRIVACY (with policy/terms drafts), TEST_REPORT, FEATURE_MATRIX.
 
 ## Commands and latest results

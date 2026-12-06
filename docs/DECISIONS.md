@@ -65,3 +65,11 @@ Each entry: context → decision → consequences. Newest decisions are appended
 ## ADR-013 · Dev script picks a free API port
 - **Context:** port 8787 (wrangler's default) is used by another program on the owner's laptop.
 - **Decision:** `npm run dev` probes from 8787 upward, starts the API on the first free port, and passes `EXPO_PUBLIC_API_PORT` to the app.
+
+## ADR-014 · Dev script supervises the local API (sleep/wake recovery)
+- **Context:** on 2026-12-05 the laptop went to sleep at 23:42 IST (Windows event 42), and the local Workers runtime (`workerd`) died: "The Workers runtime crashed unexpectedly". Wrangler did not recover by itself, and `npm run dev` then stopped. A 440-request load test (valid and malformed requests) did not crash the API, so the app code was not the cause.
+- **Decision:** `scripts/dev.mjs` now supervises the API:
+  - A health watchdog runs every 10 s. Three missed checks restart the API, and sleep/wake (timer jump) is logged.
+  - If the API process exits, it restarts on the same port with backoff. Restarts pause after 5 within 5 minutes.
+  - Child process trees are stopped with `taskkill /T /F` on Windows, so no orphan wrangler/workerd processes keep ports busy.
+  - The web app keeps running throughout. Only the app server stopping, or Ctrl+C, ends `npm run dev`.
