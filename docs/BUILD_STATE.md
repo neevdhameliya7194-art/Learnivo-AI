@@ -12,7 +12,7 @@
 |---|---|---|
 | M0 Environment and first run | ✅ Done | Clean install. `npm run dev` starts the API and web app without credentials |
 | M1 Foundation (theme, navigation, onboarding, screens, local data) | ✅ Done | Browser-tested at phone and desktop widths, dark and light. Data survives restart (test) |
-| M2 Accounts and storage | 🟡 Live backend verified | Supabase project live (ref `btktzrgnrurdhenktliz`). `npm run test:supabase` 16/16 on 2026-12-06: A/B isolation, no forged writes, quota functions locked, XP de-dup, API JWKS token check, account deletion. In-app email sign-in, auto-sync and two-browser sync passed in the web app. Pending: real sign-up confirmation email, in-app "Delete account" click, Google OAuth client (owner) |
+| M2 Accounts and storage | 🟡 Live backend verified | Supabase project live (ref `btktzrgnrurdhenktliz`). `npm run test:supabase` 16/16 on 2026-12-06: A/B isolation, no forged writes, quota functions locked, XP de-dup, API JWKS token check, account deletion. In-app email sign-in, auto-sync and two-browser sync passed in the web app. Google sign-in and in-app account deletion also passed. Pending: real sign-up confirmation email (custom SMTP) |
 | M3 Multi-AI tutor | ✅ Done (Groq live) | Router, quotas, fallback, streaming and cancel unit-tested. Live smoke tests with Groq passed on 2026-12-06 (see TEST_REPORT). OpenRouter/Gemini not configured |
 | M4 Core learning workflow | ✅ Locally done | PDF/text import, page citations, notes/quiz/cards, study packs, code mentor, offline library |
 | M5 Personalization | ✅ Locally done | Planner, reminders (native), Exam Rescue, Knowledge DNA, memory, XP, missions |
@@ -66,7 +66,7 @@
 ## Next actions (in order)
 
 1. ~~Groq key + live AI smoke tests~~ **Done 2026-12-06.** Optional next: AI quality evaluation with 30–100 reference questions (CLAUDE.md §10).
-2. ~~Supabase project + migration + live RLS test~~ **Done 2026-12-06.** In-app sign-in and two-browser sync also passed. Next: click "Delete account" in the app after a dev-server restart; sign up with a real email to see the confirmation email (Supabase's built-in mailer is rate-limited; set up free custom SMTP before inviting students). Later: Google OAuth client (owner, free) and the pgTAP tests if Docker is installed.
+2. ~~Supabase project + migration + live RLS test~~ **Done 2026-12-06.** In-app sign-in and two-browser sync also passed. Google sign-in and in-app account deletion passed too. Next: sign up with a real email to see the confirmation email (Supabase's built-in mailer is rate-limited; set up free custom SMTP before inviting students). Later: Google OAuth client (owner, free) and the pgTAP tests if Docker is installed.
 3. Test on a phone with Expo Go (Android and iPhone): navigation, SQLite persistence, notifications permission, PDF picker.
 4. Test PWA install and offline reload from `npm run preview:web`.
 5. APK via EAS `preview` (needs the owner's free Expo login) or a local Android SDK.
@@ -93,7 +93,7 @@
 | Item | What's needed |
 |---|---|
 | Gemini | Decision on free-tier terms (18+ only, Google may use content). Default: off |
-| Google sign-in | Google Cloud OAuth client (free), pasted into Supabase by the owner. Email sign-in needs nothing more |
+| Google sign-in for students | Done for testing. Before launch: publish the Google consent screen (may need Google verification), decide on a Supabase custom domain (paid) |
 | Android APK | Free Expo account login (EAS) or Android Studio install |
 | iOS build / Sign in with Apple / TestFlight | Paid Apple Developer membership. Not purchased |
 | Public deployment / store listing | Explicit approval, per DEPLOYMENT.md |
