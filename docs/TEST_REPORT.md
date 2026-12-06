@@ -511,6 +511,8 @@ Remaining risk (not fixed): the length of a recording is only known after transc
 | Full browser suite | 32 passed, 1 skipped (needs a groups build) |
 | Published 2026-12-07 ~02:35 (`npm run deploy:web`, groups off) | live `sw.js` identical to the tested build |
 | Date rollover (`mobile/test/today.test.tsx`, 3) | `useToday()` switches to the new date at 00:00 IST without remounting and follows a time-zone change at once; `dueCardsOn` matches the due rule. Home, Planner, Exam Rescue and Task screens now use it, so a tab left open overnight no longer shows yesterday as Today. `npm run check`: app 105; browser suite 32 passed |
+| Website republished 2026-12-07 02:45 | live `sw.js` identical to the tested build |
+| APK rebuilt 2026-12-07 02:51 (`npm run build:apk`, 70.6 MB) | installed over the earlier build on emulator `LearnivoTest`; Progress opens through the `learnivo://progress` link; Planner shows today (Mon 7) and "Review 10 due flashcards" |
 
 ## 4. Security checks
 
