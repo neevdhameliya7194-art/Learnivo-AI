@@ -136,6 +136,12 @@ export async function generate<T>(req: GenerateRequest, signal?: AbortSignal): P
   return postJson('/api/ai/generate', req, signal);
 }
 
+/** Sends raw bytes (for example audio) and reads a JSON reply. */
+export async function postBytes<T>(path: string, bytes: Uint8Array, contentType: string, signal?: AbortSignal, timeoutMs = 120_000): Promise<T> {
+  const res = await request(path, { method: 'POST', body: bytes as unknown as BodyInit, headers: { 'Content-Type': contentType }, signal, timeoutMs });
+  return (await res.json()) as T;
+}
+
 export async function extractPdf(bytes: Uint8Array): Promise<{ pageCount: number; pages: { page: number; text: string }[]; scanned: boolean; totalChars: number }> {
   const res = await request('/api/documents/extract', { method: 'POST', body: bytes as unknown as BodyInit, headers: { 'Content-Type': 'application/pdf' }, timeoutMs: 120_000 });
   return (await res.json()) as { pageCount: number; pages: { page: number; text: string }[]; scanned: boolean; totalChars: number };

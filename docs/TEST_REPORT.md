@@ -384,6 +384,17 @@ Published with the owner's approval to https://learnivo.neevora.workers.dev with
 | Browser (`tests/e2e/scan.spec.ts`): choose the fixture photo through the real file picker → shrunk JPEG shown → hint (no answer shown) → full solution from the same in-memory photo → mark wrong → save to notes → both listed after reload and no image data in the browser database; offline message saves nothing; axe light and dark | PASS 2/2, 0 accessibility findings |
 | Published 2026-12-07 (migration `20261208000000_doubts.sql` applied after a dry run showing only that file; API version 06adacf9…; website redeployed) | `npm run test:api-live` PASS 17/17 (new: the fixture photo read and solved by `qwen/qwen3.8-27b` in 2.1 s, (a) 2 A (b) 4 V; hint mode 2 steps and no final answer, 1.6 s; a PDF labelled as PNG refused with 415). `npm run test:supabase` PASS 31/31 (new: A can save a scanned question; B cannot read it) |
 
+## 3p. Voice tutor and lecture to notes (2026-12-07)
+
+| Check | Result |
+|---|---|
+| Live probe (before building): 24 s lecture clip made with the Windows voice (`tests/e2e/fixtures/lecture-deadlocks.wav`) → Groq `whisper-large-v3-turbo`, `verbose_json` | Transcribed word for word with segment times; 575 ms |
+| `packages/shared` unit tests (`test/audio.test.ts`, 6): audio signatures (WebM, Ogg, M4A, MP3 with and without ID3, WAV, FLAC) and rejects, segment cleaning, timestamps, paragraphs, timestamped text, splitting long transcripts into parts at segment boundaries | PASS (shared total 154/154) |
+| Backend tests (`test/audio.test.ts`, 5): audio sent only to Groq Whisper as multipart with `verbose_json`; bad purpose/request id → 400, empty → 400, non-audio → 415, 3 MB+ voice clip → 413, all before any provider call; no provider → 503; daily audio allowance → 429 `audio_limit`; real duration settled (minimum 10 s) and refunded on failure | PASS (backend total 63/63) |
+| App tests (`mobile/test/lecture.test.ts`, 7): request path with purpose and id, oversize refused locally, offline message, read-aloud text without code or Markdown, lecture refused without permission, only text saved (no audio, survives restart), empty speech refused, study material from one part with timestamps, transcript note labelled as speech to text | PASS (app total 78/78) |
+| Browser (`tests/e2e/voice.spec.ts`, Chrome fake microphone): lecture — Record/Import disabled until the permission switch is on, real file picker uploads the 776,046-byte WAV unchanged, timestamped transcript, notes made from part 1 with `[0:00]` / `[1:00]` in the source, "1 made from it" after reload, axe light and dark; voice — record from the fake microphone, the upload is WebM, text lands in the message box (not sent), streamed answer, Read aloud speaks the answer without Markdown, Stop works | PASS 2/2, 0 accessibility findings |
+| `npm run check` (fresh route types) | exit 0: shared 154, backend 63, app 78, lint and typecheck clean |
+
 ## 4. Security checks
 
 | Check | Result |

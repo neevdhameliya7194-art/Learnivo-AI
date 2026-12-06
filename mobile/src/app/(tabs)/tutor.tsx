@@ -9,6 +9,7 @@ import { Badge, Button, Card, Chip, EmptyState, IconButton, Row, Segmented, Stac
 import { confirm, toast } from '@/components/ui/feedback';
 import { Markdown } from '@/components/ui/Markdown';
 import { Sheet } from '@/components/ui/Sheet';
+import { ReadAloudButton, VoiceInputButton } from '@/components/VoiceInput';
 import { AI_STATUS_LABEL, useAiStatus } from '@/hooks/useAiStatus';
 import { byUpdatedDesc, useCollection, useRecord } from '@/hooks/useCollection';
 import { MODE_INFO, newConversation, retryMessage, saveAnswerAsNote, sendMessage, stopGeneration } from '@/services/tutor';
@@ -233,6 +234,7 @@ export default function Tutor() {
                 }}
                 testID="tutor-input"
               />
+              {!streaming ? <VoiceInputButton onText={(t) => setText((prev) => (prev.trim() ? `${prev.trimEnd()} ${t}` : t))} /> : null}
               {streaming ? (
                 <Pressable accessibilityRole="button" accessibilityLabel="Stop generating" onPress={() => messages.filter((m) => m.status === 'streaming').forEach((m) => stopGeneration(m.id))} style={[styles.sendBtn, { backgroundColor: c.dangerSoft }]}>
                   <Square size={16} color={c.danger} fill={c.danger} />
@@ -336,6 +338,7 @@ function Bubble({ m, mode, isLast, onQuick, docId }: { m: Message; mode: TutorMo
       ) : null}
       {m.status !== 'streaming' ? (
         <Row wrap gap={2}>
+          <ReadAloudButton id={m.id} text={m.content} />
           <IconButton icon={Copy} label="Copy answer" size={17} tone="muted" onPress={async () => { await Clipboard.setStringAsync(m.content); toast('Copied'); }} />
           <IconButton
             icon={NotebookPen}

@@ -14,6 +14,9 @@ import { streamSSE } from 'hono/streaming';
 import type { ZodType } from 'zod';
 import {
   acceptDoubt,
+  AUDIO_LIMITS,
+  sniffAudio,
+  type TranscribeResponse,
   AiAssignmentPlanSchema,
   AiDoubtSchema,
   checkImageDataUrl,
@@ -50,6 +53,7 @@ import type { LlmMessage } from './ai/client';
 import { buildAssignmentMessages, buildChatMessages, buildCodeMessages, buildDoubtMessages, buildGenerateMessages, buildPresentationMessages, buildResearchMessages, buildWrittenMarkMessages } from './prompts';
 import { limitsFor, nextResetIso, quotaDay, quotaStore } from './quota';
 import { extractPdfPages } from './documents';
+import { audioLimits, audioQuota, SttError, sttProvider, transcribe } from './audio';
 import { researchLimit, researchQuota, searchScholarly } from './research';
 
 type AppEnv = { Bindings: Env; Variables: AppVars };
@@ -417,6 +421,73 @@ app.post('/api/ai/doubt', requireAuth, doubtLimit, async (c) => {
     task: 'vision',
   });
 });
+
+/**
+ * Speech to text for a spoken tutor question (purpose=voice, ≤ 3 MB) or a lecture recording
+ * (purpose=lecture, ≤ 24 MB). Raw audio bytes in the body; the format is read from the bytes.
+ * Uses a separate daily allowance in audio seconds. The audio is not stored or logged.
+ */
+app.post(
+  '/api/ai/transcribe',
+  requireAuth,
+  bodyLimit({ maxSize: AUDIO_LIMITS.lectureBytes + 1024, onError: (c) => apiError(c, 413, 'audio_too_large', 'That recording is too large (over 24 MB). Split it into shorter parts.') }),
+  async (c) => {
+    const purpose = c.req.query('purpose');
+    const requestId = c.req.query('requestId') ?? '';
+    const language = c.req.query('language');
+    if (purpose !== 'voice' && purpose !== 'lecture') return apiError(c, 400, 'invalid_request', 'Invalid request: purpose must be voice or lecture.');
+    if (!/^[A-Za-z0-9-]{8,64}$/.test(requestId)) return apiError(c, 400, 'invalid_request', 'Invalid request: missing request id.');
+    if (language !== undefined && !/^[a-z]{2}$/.test(language)) return apiError(c, 400, 'invalid_request', 'Invalid request: language must be a two-letter code.');
+    const audio = new Uint8Array(await c.req.arrayBuffer());
+    if (audio.length < AUDIO_LIMITS.minBytes) return apiError(c, 400, 'empty_audio', 'The recording is empty. Hold the button a little longer and speak.');
+    if (purpose === 'voice' && audio.length > AUDIO_LIMITS.voiceBytes) return apiError(c, 413, 'audio_too_large', 'Spoken questions can be up to about a minute.');
+    const format = sniffAudio(audio.subarray(0, 16));
+    if (!format) return apiError(c, 415, 'unsupported_audio', 'Please use an audio file (m4a, mp3, wav, ogg, webm or flac).');
+    if (!sttProvider(c.env)) return apiError(c, 503, 'ai_not_configured', 'Speech to text is not set up on this server yet. You can type instead.');
+
+    const user = c.get('user');
+    const limits = audioLimits(c.env, user.isGuest);
+    const day = quotaDay();
+    const quota = audioQuota(c.env);
+    const q = await quota.consume(user.key, requestId, day, 10, limits.user, limits.global);
+    if (!q.allowed) {
+      const retry = Math.ceil((new Date(nextResetIso()).getTime() - Date.now()) / 1000);
+      return apiError(
+        c,
+        429,
+        'audio_limit',
+        q.reason === 'global_limit'
+          ? 'Learnivo has used today’s shared free speech-to-text time. You can type instead; it resets at 05:30 IST.'
+          : `You’ve used your ${Math.round(limits.user / 60)} free minutes of speech to text for today. It resets at 05:30 IST; you can type instead.`,
+        { retryAfterSeconds: retry },
+      );
+    }
+    try {
+      const r = await transcribe(c.env, audio, format, { ...(language ? { language } : {}), signal: c.req.raw.signal, timeoutMs: purpose === 'voice' ? 30_000 : 150_000 });
+      // The provider bills at least 10 seconds per request.
+      const seconds = Math.max(10, Math.ceil(r.durationSec));
+      await quota.settle(user.key, requestId, day, seconds);
+      logEvent({ level: 'info', requestId, route: 'transcribe', purpose, model: r.model, seconds, bytes: audio.length, format });
+      const res: TranscribeResponse = {
+        text: r.text.slice(0, 200_000),
+        durationSec: Math.round(r.durationSec * 10) / 10,
+        language: r.language,
+        segments: r.segments,
+        remainingSeconds: Math.max(0, limits.user - (q.used - 10 + seconds)),
+      };
+      return c.json(res);
+    } catch (e) {
+      await quota.refund(user.key, requestId, day).catch(() => undefined);
+      const status = e instanceof SttError ? e.status : 502;
+      logEvent({ level: 'warn', requestId, route: 'transcribe', purpose, status, bytes: audio.length, format });
+      if (status === 499) return apiError(c, 400, 'cancelled', 'Cancelled.');
+      if (status === 429) return apiError(c, 429, 'providers_busy', 'The free speech-to-text service is busy. Please try again in a minute.', { retryAfterSeconds: 60 });
+      if (status === 413) return apiError(c, 413, 'audio_too_large', 'That recording is too large for the speech-to-text service.');
+      if (status === 400) return apiError(c, 422, 'unreadable_audio', 'The speech-to-text service could not read this recording. Try another file or record again.');
+      return apiError(c, 503, 'providers_unavailable', 'Speech to text is temporarily unavailable. Your time was not counted. Please try again.');
+    }
+  },
+);
 
 /** Presentation draft: titles, bullets and speaker notes the student edits; the .pptx is built on the device. */
 app.post('/api/ai/presentation', requireAuth, jsonLimit, async (c) => {
