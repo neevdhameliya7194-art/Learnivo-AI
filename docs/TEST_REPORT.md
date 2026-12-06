@@ -425,4 +425,4 @@ Published with the owner's approval to https://learnivo.neevora.workers.dev with
 - **PWA:** installability and offline use verified in desktop Chrome (§3d). Installing on a real Android phone or iPhone (Safari "Add to Home Screen") not yet tested.
 - **Accessibility:** automated WCAG audit, target sizes, reflow and keyboard focus pass (§3d). A hands-on TalkBack/VoiceOver pass on a phone is still to do.
 - **Performance:** no measurements yet (bundle size, startup time, large libraries).
-- **AI quality evaluation** (30–100 reference questions): not started. It needs a configured provider.
+- **AI quality evaluation:** first run 2026-12-07 with 40 original reference questions (`npm run eval:ai`, see `docs/AI_EVAL.md`): 39/40 passed the automated key-fact check, 40/40 after reviewing the one miss by hand (a pattern problem, now fixed); all 3 "honesty" questions declined instead of inventing. Still to do: longer explanations, guided tutoring and document-grounded answers judged by people, and learning outcomes (pre/post quizzes).
