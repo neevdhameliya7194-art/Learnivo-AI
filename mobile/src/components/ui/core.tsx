@@ -130,7 +130,12 @@ export function Card({ children, onPress, style, accent, label, testID, action, 
   const { c } = useTheme();
   const a11y = checked === undefined ? ({ accessibilityRole: 'button' } as const) : ({ accessibilityRole: 'checkbox', accessibilityState: { checked }, 'aria-checked': checked } as const);
   const base = [styles.card, { backgroundColor: c.card, borderColor: accent ? c.accent : c.border }, style];
-  if (!onPress) return <View style={base}>{children}</View>;
+  if (!onPress)
+    return (
+      <View style={base} testID={testID}>
+        {children}
+      </View>
+    );
   if (action) {
     // A pressable card with its own button (e.g. delete): keep the two controls side by side,
     // never nested — nested buttons are invalid on the web and confuse screen readers.

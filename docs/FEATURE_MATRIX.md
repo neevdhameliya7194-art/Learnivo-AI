@@ -43,7 +43,7 @@ Last updated: 2026-12-07.
 | Exam Rescue Mode | Locally tested | Exam date, topics with priority and confidence, daily minutes. Builds learn/revise/practice blocks, warns when the plan doesn't fit, adds tasks to the planner (deduplicated). |
 | Learnivo Brain | Locally tested | See #11. |
 | Daily Learning Missions | Locally tested | 3 per day, derived from due cards, quizzes and tasks. |
-| Engineering Visual Lab | Planned · V1.3 | — |
+| Engineering Visual Lab | Locally tested (offline, no AI) | `/lab` (also in All tools): step-by-step sorting (bubble, insertion, selection, merge, quick), binary search, BFS/DFS on a sample graph, binary search tree insertion and traversals, matrix multiplication / transpose / determinant with working, logic gates with truth tables, full adder and 4-bit ripple-carry adder, a neuron forward pass and a perceptron that learns AND/OR but never XOR. Every frame comes from tested deterministic code (`packages/shared/src/visuallab.ts`); nothing is AI-generated or executed from text. Play/pause/step/speed; with Reduce motion on, stepping is manual only. Not yet: circuits beyond adders, custom graphs. |
 | Placement Prep | Planned · V2.0 | — |
 
 ## Platform and account features
