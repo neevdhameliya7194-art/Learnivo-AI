@@ -52,6 +52,13 @@ export interface ReportRow {
   created_at: string;
 }
 
+export interface BanRow {
+  group_id: string;
+  user_id: string;
+  display_name: string;
+  banned_at: string;
+}
+
 export class GroupError extends Error {}
 
 const MESSAGES: Record<string, string> = {
@@ -61,6 +68,7 @@ const MESSAGES: Record<string, string> = {
   too_many_memberships: 'You are already in 20 groups. Leave one first.',
   group_items_full: 'This group has 200 shared items. Ask the owner to remove old ones.',
   not_owner: 'Only the group owner can do that.',
+  removed_from_group: 'The owner removed you from this group. Ask them to allow you back.',
   not_signed_in: 'Sign in to use study groups.',
 };
 
@@ -121,6 +129,8 @@ export interface GroupDetail {
   items: ItemRow[];
   blocked: Set<string>;
   reports: ReportRow[];
+  /** Members the owner removed (owner only); they cannot rejoin until allowed back. */
+  bans: BanRow[];
 }
 
 export async function loadGroup(id: string): Promise<GroupDetail | null> {
@@ -134,8 +144,11 @@ export async function loadGroup(id: string): Promise<GroupDetail | null> {
   const group = (groups as GroupRow[])[0];
   const me = (members as MemberRow[]).find((m) => m.user_id === userId);
   if (!group || !me) return null;
-  const reports = me.role === 'owner' ? await run(sb.from('group_reports').select('*').eq('group_id', id).order('created_at', { ascending: false })) : [];
-  return { group, me, members: members as MemberRow[], items: items as ItemRow[], blocked: new Set((blocks as { blocked_id: string }[]).map((b) => b.blocked_id)), reports: reports as ReportRow[] };
+  const owner = me.role === 'owner';
+  const [reports, bans] = owner
+    ? await Promise.all([run(sb.from('group_reports').select('*').eq('group_id', id).order('created_at', { ascending: false })), run(sb.from('group_bans').select('*').eq('group_id', id).order('banned_at', { ascending: false }))])
+    : [[], []];
+  return { group, me, members: members as MemberRow[], items: items as ItemRow[], blocked: new Set((blocks as { blocked_id: string }[]).map((b) => b.blocked_id)), reports: reports as ReportRow[], bans: bans as BanRow[] };
 }
 
 /** Builds what is shared from a record in the student's own library (a copy, not a live link). */
@@ -211,6 +224,13 @@ export async function removeMember(groupId: string, userId: string): Promise<voi
   const { sb } = client();
   const rows = await run(sb.from('group_members').delete().eq('group_id', groupId).eq('user_id', userId).select('user_id'));
   if (!(rows as unknown[]).length) throw new GroupError('Only the group owner can remove members.');
+}
+
+/** Lets a removed member join again with the invite code (owner only; enforced by the database). */
+export async function allowBack(groupId: string, userId: string): Promise<void> {
+  const { sb } = client();
+  const rows = await run(sb.from('group_bans').delete().eq('group_id', groupId).eq('user_id', userId).select('user_id'));
+  if (!(rows as unknown[]).length) throw new GroupError(MESSAGES.not_owner);
 }
 
 export async function leaveGroup(groupId: string): Promise<void> {

@@ -93,6 +93,7 @@ describe('error messages are plain language', () => {
   it('maps database errors without showing raw text', () => {
     expect(groupErrorMessage({ message: 'P0001: too_many_groups' })).toMatch(/up to 10 groups/);
     expect(groupErrorMessage(new Error('too_many_attempts'))).toMatch(/Wait an hour/);
+    expect(groupErrorMessage({ message: 'removed_from_group' })).toMatch(/owner removed you/);
     expect(groupErrorMessage({ message: 'new row violates row-level security policy' })).toMatch(/do not have access/);
     expect(groupErrorMessage(new TypeError('Failed to fetch'))).toMatch(/internet/);
     expect(groupErrorMessage({ message: 'syntax error at or near "select"' })).toBe('Something went wrong with the group. Please try again.');

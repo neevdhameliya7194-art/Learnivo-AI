@@ -53,7 +53,8 @@ function readGroup(s: string, i: number): [string, number] {
       else if (s[j] === '}') depth--;
       j++;
     }
-    return [s.slice(i + 1, j - 1), j];
+    // Unclosed group: take the rest of the input rather than dropping its last character.
+    return depth > 0 ? [s.slice(i + 1), s.length] : [s.slice(i + 1, j - 1), j];
   }
   if (s[i] === '\\') {
     const m = s.slice(i).match(/^\\[a-zA-Z]+/);
@@ -68,10 +69,24 @@ function script(text: string, map: Record<string, string>, marker: string): stri
   return conv.length === 1 ? `${marker}${conv}` : `${marker}(${conv})`;
 }
 
+/** Nesting deeper than this is shown as the raw text (protects against stack overflows). */
+const MAX_DEPTH = 40;
+let nesting = 0;
+
 export function latexToText(src: string): string {
+  if (nesting >= MAX_DEPTH) return src;
+  nesting++;
+  try {
+    return convert(src);
+  } finally {
+    nesting--;
+  }
+}
+
+function convert(src: string): string {
   let out = '';
   let i = 0;
-  const s = src.replace(/\\(left|right)\.|\\left|\\right|\\displaystyle|\\textstyle|\\limits|\\nolimits/g, '');
+  const s = src.replace(/\\(left|right)\.|\\(left|right)(?![a-zA-Z])|\\(displaystyle|textstyle|limits|nolimits)(?![a-zA-Z])/g, '');
   while (i < s.length) {
     const ch = s[i]!;
     if (ch === '\\') {
@@ -107,8 +122,8 @@ export function latexToText(src: string): string {
         out += ` (mod ${latexToText(body)})`;
       } else if (cmd === 'sqrt') {
         let root = '';
-        if (s[i] === '[') {
-          const end = s.indexOf(']', i);
+        const end = s[i] === '[' ? s.indexOf(']', i) : -1;
+        if (end >= 0) {
           root = s.slice(i + 1, end);
           i = end + 1;
         }
