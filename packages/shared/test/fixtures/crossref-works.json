@@ -1,0 +1,122 @@
+{
+ "status": "ok",
+ "message": {
+  "items": [
+   {
+    "DOI": "10.7763/ijet.2011.v3.218",
+    "title": [
+     "A Comparison of Page Replacement Algorithms"
+    ],
+    "author": [
+     {
+      "given": "Amit S.",
+      "family": "Chavan",
+      "sequence": "first",
+      "affiliation": [],
+      "role": [
+       {
+        "vocabulary": "crossref",
+        "role": "author"
+       }
+      ]
+     },
+     {
+      "given": "Kartik R.",
+      "family": "Nayak",
+      "sequence": "additional",
+      "affiliation": [],
+      "role": [
+       {
+        "vocabulary": "crossref",
+        "role": "author"
+       }
+      ]
+     },
+     {
+      "given": "Keval D.",
+      "family": "Vora",
+      "sequence": "additional",
+      "affiliation": [],
+      "role": [
+       {
+        "vocabulary": "crossref",
+        "role": "author"
+       }
+      ]
+     },
+     {
+      "given": "Manish D.",
+      "family": "Purohit",
+      "sequence": "additional",
+      "affiliation": [],
+      "role": [
+       {
+        "vocabulary": "crossref",
+        "role": "author"
+       }
+      ]
+     },
+     {
+      "given": "Pramila M.",
+      "family": "Chawan",
+      "sequence": "additional",
+      "affiliation": [],
+      "role": [
+       {
+        "vocabulary": "crossref",
+        "role": "author"
+       }
+      ]
+     }
+    ],
+    "issued": {
+     "date-parts": [
+      [
+       2011
+      ]
+     ]
+    },
+    "container-title": [
+     "International Journal of Engineering and Technology"
+    ],
+    "type": "journal-article",
+    "URL": "https://doi.org/10.7763/ijet.2011.v3.218",
+    "is-referenced-by-count": 8
+   },
+   {
+    "DOI": "10.31979/etd.xj6w-cucm",
+    "title": [
+     "Switching Between Page Replacement Algorithms Based on Work Load During Runtime in Linux Kernel"
+    ],
+    "author": [
+     {
+      "given": "Praveen",
+      "family": "Subramaniyam",
+      "sequence": "first",
+      "affiliation": [
+       {
+        "name": "San Jose State University"
+       }
+      ],
+      "role": [
+       {
+        "role": "author",
+        "vocabulary": "crossref"
+       }
+      ]
+     }
+    ],
+    "issued": {
+     "date-parts": [
+      [
+       null
+      ]
+     ]
+    },
+    "type": "dissertation",
+    "URL": "https://doi.org/10.31979/etd.xj6w-cucm",
+    "is-referenced-by-count": 0
+   }
+  ]
+ }
+}

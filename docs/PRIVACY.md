@@ -32,6 +32,8 @@
 | OpenRouter (`:free` models only) | If Groq is unavailable | Free models are run by third parties that may log or train on prompts | **Never** |
 | Google Gemini (free tier) | Only if the owner sets `GEMINI_TERMS_ACK=true` | Google may use free-tier content to improve products, and humans may review it. The free API is for users 18+ | **Never** |
 
+**Scholarly indexes (Research with citations):** the API sends only the student's search words (and an optional year) to Crossref (`api.crossref.org`) and OpenAlex (`api.openalex.org`): no account, email, name, IP forwarding or document text. Crossref metadata is free to reuse (mostly not copyrightable; some abstracts may be publisher-copyrighted, so they are shown as excerpts with a link to the source and not redistributed in bulk). OpenAlex data is CC0. Checked 2026-12-07. The AI reading guide sends the question and the chosen sources' public titles/abstracts to the AI provider above; it never sends private documents.
+
 The app's Privacy screen lists the configured providers with these notes, fetched live from `/api/usage`.
 
 **Owner decision needed:** whether to enable Gemini, given that college students may include minors and Google's free tier may use content. Recommended: leave it off and use Groq.

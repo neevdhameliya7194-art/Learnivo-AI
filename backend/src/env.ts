@@ -24,6 +24,11 @@ export interface Env {
   DAILY_GUEST_LIMIT?: string;
   DAILY_GLOBAL_LIMIT?: string;
   PROVIDER_TIMEOUT_MS?: string;
+
+  // Research search (Crossref needs no key; an optional free OpenAlex key raises its daily budget)
+  OPENALEX_API_KEY?: string;
+  DAILY_RESEARCH_LIMIT?: string;
+  DAILY_GUEST_RESEARCH_LIMIT?: string;
 }
 
 export function intVar(v: string | undefined, fallback: number): number {

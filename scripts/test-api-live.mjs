@@ -129,6 +129,22 @@ try {
   const pts = wj?.data?.points ?? [];
   check('written answer marked per point within limits', wr.ok && pts.length >= 2 && pts.every((p) => p.marks <= p.maxMarks), `${Date.now() - t} ms, ${wj?.meta?.model ?? wr.status}, ${pts.map((p) => `${p.marks}/${p.maxMarks}`).join(' ')}`);
 
+  // 2c. Research: real sources from Crossref/OpenAlex (no AI quota), then an AI reading guide that cites only them
+  t = Date.now();
+  const sr = await fetch(`${API}/api/research/search`, { method: 'POST', headers: auth, body: JSON.stringify({ requestId: rid(), query: 'page replacement algorithms virtual memory' }) });
+  const sj = await j(sr);
+  const srcs = sj?.sources ?? [];
+  check('research search: real works with DOIs or links', sr.ok && srcs.length >= 3 && srcs.every((x) => x.title && (x.doi || x.url)), `${Date.now() - t} ms, ${srcs.length} sources, indexes ${JSON.stringify(sj?.indexes ?? sj).slice(0, 120)}`);
+  const withAbs = srcs.filter((x) => x.abstract).slice(0, 4);
+  if (withAbs.length) {
+    t = Date.now();
+    const labels = withAbs.map((_, k) => `S${k + 1}`);
+    const gr = await fetch(`${API}/api/ai/research`, { method: 'POST', headers: auth, body: JSON.stringify({ requestId: rid(), question: 'Which page replacement algorithms work best, and why?', sources: withAbs.map((x, k) => ({ label: labels[k], title: x.title, year: x.year, authors: x.authors.slice(0, 5), abstract: x.abstract })) }) });
+    const gj = await j(gr);
+    const gpts = gj?.data?.points ?? [];
+    check('research guide: cites only given sources, no links', gr.ok && gpts.length >= 2 && gpts.every((p) => p.sources.every((l) => labels.includes(l))) && !gpts.some((p) => ['http://', 'https://', 'doi.org'].some((x) => p.text.toLowerCase().includes(x))), `${Date.now() - t} ms, ${gj?.meta?.model ?? gr.status}, ${gpts.filter((p) => p.kind === 'source').length} from sources, ${gpts.filter((p) => p.kind === 'inference').length} inference`);
+  } else check('research guide: sources with abstracts available', false, 'no abstracts returned');
+
   // 3. PDF extraction, small and 40 pages (free plan CPU limit check)
   for (const pages of [1, 40]) {
     t = Date.now();

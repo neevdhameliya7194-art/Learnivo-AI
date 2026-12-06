@@ -1,0 +1,986 @@
+{
+ "meta": {
+  "count": 264371
+ },
+ "results": [
+  {
+   "id": "https://openalex.org/W2328025662",
+   "doi": "https://doi.org/10.7763/ijet.2011.v3.218",
+   "display_name": "A Comparison of Page Replacement Algorithms",
+   "publication_year": 2011,
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5004324975",
+      "display_name": "Amit Chavan",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Amit S. Chavan",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": null,
+      "display_name": "Kartik R. Nayak",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Kartik R. Nayak",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5054794473",
+      "display_name": "Keval Vora",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-5462-5116",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-5462-5116"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Keval D. Vora",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5033137827",
+      "display_name": "Manish D. Purohit",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Manish D. Purohit",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "last",
+     "author": {
+      "id": "https://openalex.org/A5049786402",
+      "display_name": "Pramila M. Chawan",
+      "type": null,
+      "orcid": "https://orcid.org/0009-0000-9336-0416",
+      "observed_orcids": [
+       "https://orcid.org/0009-0000-9336-0416"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Pramila M. Chawan",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    }
+   ],
+   "primary_location": {
+    "id": "doi:10.7763/ijet.2011.v3.218",
+    "doi": "https://doi.org/10.7763/ijet.2011.v3.218",
+    "is_oa": false,
+    "landing_page_url": "https://doi.org/10.7763/ijet.2011.v3.218",
+    "pdf_url": null,
+    "source": {
+     "id": "https://openalex.org/S4210235050",
+     "display_name": "International Journal of Engineering and Technology",
+     "issn_l": "1793-8236",
+     "issn": [
+      "1793-8236"
+     ],
+     "is_oa": false,
+     "is_in_doaj": false,
+     "is_core": true,
+     "is_suspected_hijacked": false,
+     "listed_in": [
+      "cwts-core"
+     ],
+     "host_organization": "https://openalex.org/P4404685343",
+     "host_organization_name": "IACSIT Press",
+     "host_organization_lineage": [
+      "https://openalex.org/P4404685343"
+     ],
+     "host_organization_lineage_names": [
+      "IACSIT Press"
+     ],
+     "type": "journal"
+    },
+    "license": null,
+    "license_id": null,
+    "version": "publishedVersion",
+    "is_accepted": true,
+    "is_published": true,
+    "raw_source_name": "International Journal of Engineering and Technology",
+    "raw_type": "journal-article"
+   },
+   "open_access": {
+    "is_oa": false,
+    "oa_status": "closed",
+    "oa_url": null,
+    "any_repository_has_fulltext": false
+   },
+   "abstract_inverted_index": {
+    "A": [
+     0
+    ],
+    "virtual": [
+     1
+    ],
+    "memory": [
+     2,
+     16,
+     49
+    ],
+    "system": [
+     3
+    ],
+    "needs": [
+     4
+    ],
+    "efficient": [
+     5
+    ],
+    "page": [
+     6,
+     21,
+     32,
+     40,
+     62,
+     76
+    ],
+    "replacement": [
+     7,
+     63,
+     77
+    ],
+    "algorithms": [
+     8,
+     27,
+     78,
+     87
+    ],
+    "to": [
+     9,
+     13,
+     37,
+     61,
+     67,
+     73
+    ],
+    "decide": [
+     10
+    ],
+    "which": [
+     11,
+     64
+    ],
+    "pages": [
+     12
+    ],
+    "evict": [
+     14
+    ],
+    "from": [
+     15
+    ],
+    "in": [
+     17
+    ],
+    "case": [
+     18
+    ],
+    "of": [
+     19
+    ],
+    "a": [
+     20
+    ],
+    "fault.": [
+     22
+    ],
+    "Over": [
+     23
+    ],
+    "the": [
+     24,
+     39,
+     85,
+     96
+    ],
+    "years": [
+     25
+    ],
+    "many": [
+     26
+    ],
+    "have": [
+     28
+    ],
+    "been": [
+     29
+    ],
+    "proposed": [
+     30,
+     79
+    ],
+    "for": [
+     31
+    ],
+    "replacement.": [
+     33
+    ],
+    "Each": [
+     34
+    ],
+    "algorithm": [
+     35
+    ],
+    "attempts": [
+     36,
+     72
+    ],
+    "minimize": [
+     38
+    ],
+    "fault": [
+     41
+    ],
+    "rate": [
+     42
+    ],
+    "while": [
+     43
+    ],
+    "incurring": [
+     44
+    ],
+    "minimum": [
+     45
+    ],
+    "overhead.": [
+     46
+    ],
+    "As": [
+     47
+    ],
+    "newer": [
+     48,
+     59
+    ],
+    "access": [
+     50
+    ],
+    "patterns": [
+     51
+    ],
+    "were": [
+     52
+    ],
+    "explored,": [
+     53
+    ],
+    "research": [
+     54
+    ],
+    "mainly": [
+     55
+    ],
+    "focused": [
+     56
+    ],
+    "on": [
+     57
+    ],
+    "formulating": [
+     58
+    ],
+    "approaches": [
+     60,
+     98
+    ],
+    "could": [
+     65
+    ],
+    "adapt": [
+     66
+    ],
+    "changing": [
+     68
+    ],
+    "workloads.": [
+     69
+    ],
+    "This": [
+     70
+    ],
+    "paper": [
+     71
+    ],
+    "summarize": [
+     74
+    ],
+    "major": [
+     75
+    ],
+    "till": [
+     80
+    ],
+    "date.": [
+     81
+    ],
+    "We": [
+     82
+    ],
+    "look": [
+     83
+    ],
+    "at": [
+     84
+    ],
+    "traditional": [
+     86
+    ],
+    "such": [
+     88,
+     99
+    ],
+    "as": [
+     89,
+     100
+    ],
+    "LRU": [
+     90
+    ],
+    "and": [
+     91,
+     93,
+     104
+    ],
+    "CLOCK,": [
+     92
+    ],
+    "also": [
+     94
+    ],
+    "study": [
+     95
+    ],
+    "recent": [
+     97
+    ],
+    "LIRS,": [
+     101
+    ],
+    "CLOCK-Pro,": [
+     102
+    ],
+    "ARC,": [
+     103
+    ],
+    "CAR.": [
+     105
+    ]
+   },
+   "type": "article",
+   "cited_by_count": 21
+  },
+  {
+   "id": "https://openalex.org/W2054308357",
+   "doi": "https://doi.org/10.1145/170035.170081",
+   "display_name": "The LRU-K page replacement algorithm for database disk buffering",
+   "publication_year": 1993,
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5111369063",
+      "display_name": "Elizabeth J. O'Neil",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I33434090",
+       "display_name": "University of Massachusetts Boston",
+       "ror": "https://ror.org/04ydmy275",
+       "country_code": "US",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I33434090"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Elizabeth J. O'Neil",
+     "raw_affiliation_strings": [
+      "Department of Mathematics and Computer Science, University of Massachusetts at Boston, Harbor Campus, Boston, MA"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Department of Mathematics and Computer Science, University of Massachusetts at Boston, Harbor Campus, Boston, MA",
+       "institution_ids": [
+        "https://openalex.org/I33434090"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5074144559",
+      "display_name": "Patrick E. O׳Neil",
+      "type": null,
+      "orcid": "https://orcid.org/0009-0007-5134-2050",
+      "observed_orcids": [
+       "https://orcid.org/0009-0007-5134-2050"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I35440088",
+       "display_name": "ETH Zurich",
+       "ror": "https://ror.org/05a28rw58",
+       "country_code": "CH",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I2799323385",
+        "https://openalex.org/I35440088"
+       ]
+      }
+     ],
+     "countries": [
+      "CH"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Patrick E. O'Neil",
+     "raw_affiliation_strings": [
+      "Department of Computer Science, ETH Zurich, CH-8092 Zurich, Switzerland"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Department of Computer Science, ETH Zurich, CH-8092 Zurich, Switzerland",
+       "institution_ids": [
+        "https://openalex.org/I35440088"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "last",
+     "author": {
+      "id": "https://openalex.org/A5088135366",
+      "display_name": "Gerhard Weikum",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-4959-6098",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-4959-6098"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I35440088",
+       "display_name": "ETH Zurich",
+       "ror": "https://ror.org/05a28rw58",
+       "country_code": "CH",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I2799323385",
+        "https://openalex.org/I35440088"
+       ]
+      }
+     ],
+     "countries": [
+      "CH"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Gerhard Weikum",
+     "raw_affiliation_strings": [
+      "Department of Computer Science, ETH Zurich, CH-8092 Zurich, Switzerland"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Department of Computer Science, ETH Zurich, CH-8092 Zurich, Switzerland",
+       "institution_ids": [
+        "https://openalex.org/I35440088"
+       ]
+      }
+     ]
+    }
+   ],
+   "primary_location": {
+    "id": "doi:10.1145/170035.170081",
+    "doi": "https://doi.org/10.1145/170035.170081",
+    "is_oa": false,
+    "landing_page_url": "https://doi.org/10.1145/170035.170081",
+    "pdf_url": null,
+    "source": {
+     "id": "https://openalex.org/S4393915683",
+     "display_name": "ACM SIGMOD International Conference on Management of Data (SIGMOD)",
+     "issn_l": "0730-8078",
+     "issn": [
+      "0730-8078"
+     ],
+     "is_oa": false,
+     "is_in_doaj": false,
+     "is_core": false,
+     "is_suspected_hijacked": false,
+     "listed_in": [
+      "norway-1"
+     ],
+     "host_organization": "https://openalex.org/P4310319798",
+     "host_organization_name": "Association for Computing Machinery",
+     "host_organization_lineage": [
+      "https://openalex.org/P4310319798"
+     ],
+     "host_organization_lineage_names": [
+      "Association for Computing Machinery"
+     ],
+     "type": "conference"
+    },
+    "license": null,
+    "license_id": null,
+    "version": "publishedVersion",
+    "is_accepted": true,
+    "is_published": true,
+    "raw_source_name": "Proceedings of the 1993 ACM SIGMOD international conference on Management of data",
+    "raw_type": "proceedings-article"
+   },
+   "open_access": {
+    "is_oa": false,
+    "oa_status": "closed",
+    "oa_url": null,
+    "any_repository_has_fulltext": false
+   },
+   "abstract_inverted_index": {
+    "This": [
+     0
+    ],
+    "paper": [
+     1
+    ],
+    "introduces": [
+     2
+    ],
+    "a": [
+     3,
+     47
+    ],
+    "new": [
+     4
+    ],
+    "approach": [
+     5,
+     55,
+     98
+    ],
+    "to": [
+     6,
+     20,
+     31,
+     38,
+     115,
+     152
+    ],
+    "database": [
+     7,
+     33
+    ],
+    "disk": [
+     8
+    ],
+    "buffering,": [
+     9
+    ],
+    "called": [
+     10
+    ],
+    "the": [
+     11,
+     24,
+     27,
+     41,
+     53,
+     79,
+     99,
+     129,
+     145
+    ],
+    "LRU-K": [
+     12,
+     18,
+     54,
+     80,
+     96,
+     130,
+     146
+    ],
+    "method.": [
+     13
+    ],
+    "The": [
+     14
+    ],
+    "basic": [
+     15
+    ],
+    "idea": [
+     16
+    ],
+    "of": [
+     17,
+     23,
+     26,
+     44,
+     101,
+     119,
+     155
+    ],
+    "is": [
+     19,
+     65,
+     132
+    ],
+    "keep": [
+     21
+    ],
+    "track": [
+     22
+    ],
+    "times": [
+     25,
+     43
+    ],
+    "last": [
+     28
+    ],
+    "K": [
+     29
+    ],
+    "references": [
+     30,
+     45
+    ],
+    "popular": [
+     32
+    ],
+    "pages,": [
+     34
+    ],
+    "using": [
+     35
+    ],
+    "this": [
+     36
+    ],
+    "information": [
+     37
+    ],
+    "statistically": [
+     39
+    ],
+    "estimate": [
+     40
+    ],
+    "interarrival": [
+     42
+    ],
+    "on": [
+     46,
+     138
+    ],
+    "page": [
+     48,
+     50,
+     106
+    ],
+    "by": [
+     49
+    ],
+    "basis.": [
+     51
+    ],
+    "Although": [
+     52
+    ],
+    "performs": [
+     56
+    ],
+    "optimal": [
+     57
+    ],
+    "statistical": [
+     58
+    ],
+    "inference": [
+     59
+    ],
+    "under": [
+     60
+    ],
+    "relatively": [
+     61
+    ],
+    "standard": [
+     62
+    ],
+    "assumptions,": [
+     63
+    ],
+    "it": [
+     64
+    ],
+    "fairly": [
+     66
+    ],
+    "simple": [
+     67
+    ],
+    "and": [
+     68,
+     90,
+     134
+    ],
+    "incurs": [
+     69
+    ],
+    "little": [
+     70
+    ],
+    "bookkeeping": [
+     71
+    ],
+    "overhead.": [
+     72
+    ],
+    "As": [
+     73
+    ],
+    "we": [
+     74
+    ],
+    "demonstrate": [
+     75
+    ],
+    "with": [
+     76,
+     108
+    ],
+    "simulation": [
+     77
+    ],
+    "experiments,": [
+     78
+    ],
+    "algorithm": [
+     81,
+     147
+    ],
+    "surpasses": [
+     82
+    ],
+    "conventional": [
+     83
+    ],
+    "buffering": [
+     84,
+     102,
+     126
+    ],
+    "algorithms": [
+     85,
+     103,
+     127
+    ],
+    "in": [
+     86,
+     104,
+     149
+    ],
+    "discriminating": [
+     87
+    ],
+    "between": [
+     88
+    ],
+    "frequently": [
+     89
+    ],
+    "infrequently": [
+     91
+    ],
+    "referenced": [
+     92
+    ],
+    "pages.": [
+     93
+    ],
+    "In": [
+     94
+    ],
+    "fact,": [
+     95
+    ],
+    "can": [
+     97
+    ],
+    "behavior": [
+     100
+    ],
+    "which": [
+     105
+    ],
+    "sets": [
+     107
+    ],
+    "known": [
+     109
+    ],
+    "access": [
+     110
+    ],
+    "frequencies": [
+     111
+    ],
+    "are": [
+     112
+    ],
+    "manually": [
+     113
+    ],
+    "assigned": [
+     114
+    ],
+    "different": [
+     116
+    ],
+    "buffer": [
+     117
+    ],
+    "pools": [
+     118
+    ],
+    "specifically": [
+     120
+    ],
+    "tuned": [
+     121
+    ],
+    "sizes.": [
+     122
+    ],
+    "Unlike": [
+     123
+    ],
+    "such": [
+     124
+    ],
+    "customized": [
+     125
+    ],
+    "however,": [
+     128
+    ],
+    "method": [
+     131
+    ],
+    "self-tuning,": [
+     133
+    ],
+    "does": [
+     135
+    ],
+    "not": [
+     136
+    ],
+    "rely": [
+     137
+    ],
+    "external": [
+     139
+    ],
+    "hints": [
+     140
+    ],
+    "about": [
+     141
+    ],
+    "workload": [
+     142
+    ],
+    "characteristics.": [
+     143
+    ],
+    "Furthermore,": [
+     144
+    ],
+    "adapts": [
+     148
+    ],
+    "real": [
+     150
+    ],
+    "time": [
+     151
+    ],
+    "changing": [
+     153
+    ],
+    "patterns": [
+     154
+    ],
+    "access.": [
+     156
+    ]
+   },
+   "type": "conference-paper",
+   "cited_by_count": 892
+  }
+ ]
+}

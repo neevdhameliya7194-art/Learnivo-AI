@@ -1,4 +1,4 @@
-import type { EvidenceEvent, ExamTopicInput, MindNode, MockQuestion, OutlineSection, QuizQuestion, Rating, RubricCriterion, RubricFeedback, SrsState, TutorMode, WrittenMark, XpEvent as SharedXpEvent } from '@learnivo/shared';
+import type { CheckedPoint, CitationStyle, EvidenceEvent, ExamTopicInput, MindNode, MockQuestion, OutlineSection, QuizQuestion, Rating, ResearchSource, RubricCriterion, RubricFeedback, SrsState, TutorMode, WrittenMark, XpEvent as SharedXpEvent } from '@learnivo/shared';
 
 /** Fields every stored record has. `demo` marks clearly-labelled sample content. */
 export interface Base {
@@ -168,6 +168,31 @@ export interface WrittenPractice extends Base {
   result?: (WrittenMark & { provider?: string | null; at: string }) | null;
 }
 
+/** A research question with real sources (Crossref/OpenAlex metadata) and an optional AI reading guide. */
+export interface ResearchRec extends Base {
+  question: string;
+  query: string;
+  fromYear?: number | null;
+  subjectId?: string | null;
+  sources: ResearchSource[];
+  /** Which indexes answered the last search. */
+  indexes: Record<string, 'ok' | 'failed' | 'skipped'>;
+  searchedAt: string | null;
+  /** Ids of the sources the student chose to use (in citation order). */
+  selected: string[];
+  style: CitationStyle;
+  summary?: {
+    points: CheckedPoint[];
+    gaps: string[];
+    nextSearches: string[];
+    droppedLabels: number;
+    /** The selection the summary was made from, to notice when it changes. */
+    sourceIds: string[];
+    provider: string;
+    at: string;
+  } | null;
+}
+
 export interface StudyTask extends Base {
   title: string;
   subjectId?: string | null;
@@ -182,7 +207,7 @@ export interface StudyTask extends Base {
 }
 
 export interface StudySession extends Base {
-  kind: 'tutor' | 'review' | 'quiz' | 'notes' | 'task' | 'code' | 'document' | 'mock' | 'assignment' | 'written';
+  kind: 'tutor' | 'review' | 'quiz' | 'notes' | 'task' | 'code' | 'document' | 'mock' | 'assignment' | 'written' | 'research';
   minutes: number;
   at: string;
   day: string;
@@ -255,12 +280,13 @@ export interface Models {
   mindmaps: MindMapRec;
   assignments: AssignmentRec;
   written: WrittenPractice;
+  research: ResearchRec;
 }
 
 export type CollectionName = keyof Models;
 
 export const COLLECTIONS: CollectionName[] = [
-  'subjects', 'topics', 'notes', 'documents', 'chunks', 'decks', 'cards', 'reviews', 'quizzes', 'attempts', 'tasks', 'sessions', 'evidence', 'memory', 'xp', 'conversations', 'messages', 'exams', 'mocks', 'mindmaps', 'assignments', 'written',
+  'subjects', 'topics', 'notes', 'documents', 'chunks', 'decks', 'cards', 'reviews', 'quizzes', 'attempts', 'tasks', 'sessions', 'evidence', 'memory', 'xp', 'conversations', 'messages', 'exams', 'mocks', 'mindmaps', 'assignments', 'written', 'research',
 ];
 
 /** Append-only collections: synced as union-by-id, never edited. */
