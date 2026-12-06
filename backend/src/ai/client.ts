@@ -24,6 +24,11 @@ export function isRetryableStatus(status: number): boolean {
   return status === 408 || status === 429 || status >= 500;
 }
 
+/** Providers retire models often; a missing/retired model should move on to the next model, not fail the request. */
+export function isModelUnavailable(status: number, detail: string): boolean {
+  return status === 404 || ((status === 400 || status === 410) && /model_not_found|model_decommissioned|decommissioned|does not exist|no longer (?:supported|available)/i.test(detail));
+}
+
 function buildRequest(c: Candidate, messages: LlmMessage[], opts: { stream: boolean; maxTokens: number; json?: boolean; temperature?: number }): RequestInit & { url: string } {
   const body: Record<string, unknown> = {
     model: c.model,
@@ -60,7 +65,7 @@ async function doFetch(c: Candidate, init: RequestInit & { url: string }, timeou
       } catch {
         detail = '';
       }
-      throw new ProviderError(`${c.provider.id} HTTP ${res.status}${detail ? `: ${detail}` : ''}`, res.status, isRetryableStatus(res.status), c.provider.id);
+      throw new ProviderError(`${c.provider.id} HTTP ${res.status}${detail ? `: ${detail}` : ''}`, res.status, isRetryableStatus(res.status) || isModelUnavailable(res.status, detail), c.provider.id);
     }
     return res;
   } catch (e) {

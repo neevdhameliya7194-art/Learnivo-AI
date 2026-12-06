@@ -51,6 +51,25 @@ export function parseMarkdown(src: string): Block[] {
       blocks.push({ type: 'code', lang: fence[2] ?? '', text: body.join('\n') });
       continue;
     }
+    // LaTeX display math \[ ... \] (common in model output)
+    if (trimmed.startsWith('\\[')) {
+      const first = trimmed.slice(2);
+      if (first.endsWith('\\]')) {
+        blocks.push({ type: 'math', text: first.slice(0, -2).trim() });
+        i++;
+        continue;
+      }
+      const body: string[] = first ? [first] : [];
+      i++;
+      while (i < lines.length && !lines[i]!.trim().endsWith('\\]')) body.push(lines[i++]!);
+      if (i < lines.length) {
+        const last = lines[i]!.trim().slice(0, -2);
+        if (last) body.push(last);
+        i++;
+      }
+      blocks.push({ type: 'math', text: body.join('\n').trim() });
+      continue;
+    }
     if (trimmed.startsWith('$$')) {
       const rest = trimmed.slice(2);
       if (rest.endsWith('$$') && rest.length >= 2) {
@@ -147,6 +166,16 @@ export function parseInline(src: string): Inline[] {
   while (i < src.length) {
     const ch = src[i]!;
     const rest = src.slice(i);
+    // LaTeX inline math \( ... \) (common in model output)
+    if (ch === '\\' && src[i + 1] === '(') {
+      const end = src.indexOf('\\)', i + 2);
+      if (end > i + 2) {
+        pushText();
+        out.push({ type: 'math', text: src.slice(i + 2, end).trim() });
+        i = end + 2;
+        continue;
+      }
+    }
     if (ch === '\\' && i + 1 < src.length && /[\\`*_$[\]()#]/.test(src[i + 1]!)) {
       text += src[i + 1];
       i += 2;
@@ -170,10 +199,15 @@ export function parseInline(src: string): Inline[] {
         continue;
       }
     }
-    const cite = rest.match(/^\[(?:p\.?|page)\s?(\d{1,4})\]/i);
+    // Page citations: [p.3], [page 3], [Source: p.3], [p.3, p.5], [pp. 3-4]
+    const cite = rest.match(/^\[\s*(?:sources?:\s*)?((?:(?:pp?\.?|pg\.?|pages?)\s?\d{1,4}(?:\s*[-–]\s*\d{1,4})?(?:\s*(?:,|;|and|&)\s*)?)+)\s*\]/i);
     if (cite) {
       pushText();
-      out.push({ type: 'cite', page: Number(cite[1]), label: `p.${cite[1]}` });
+      const pages = [...new Set((cite[1]!.match(/\d{1,4}/g) ?? []).map(Number))].slice(0, 6);
+      pages.forEach((page, k) => {
+        if (k > 0) out.push({ type: 'text', text: ' ' });
+        out.push({ type: 'cite', page, label: `p.${page}` });
+      });
       i += cite[0].length;
       continue;
     }

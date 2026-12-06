@@ -55,7 +55,7 @@ Input limits live in `packages/shared/src/schemas.ts` (`LIMITS`). Examples: mess
 4. Atomically reserve quota: per-user daily cap and global daily cap. The request ID makes this idempotent.
 5. Filter providers: configured, free-only, and private-doc policy.
 6. Call the provider with a timeout and abort-on-cancel.
-7. Fall back only on 429, timeouts or 5xx, and only before any streamed text was sent.
+7. Fall back (to the same provider's other models, then the next provider) only on 429, timeouts, 5xx or a retired model, and only before any streamed text was sent.
 8. Validate the output.
 9. Refund quota if every provider failed.
 10. Log metadata only: latency, provider, status. Prompts are never logged.

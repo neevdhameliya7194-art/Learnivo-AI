@@ -16,6 +16,7 @@ import {
   mergeRecord,
   notesFromText,
   parseInline,
+  inlineToPlain,
   parseMarkdown,
   quizFromCards,
   search,
@@ -71,6 +72,26 @@ describe('safe markdown', () => {
     expect(b.map((x) => x.type)).toEqual(['heading', 'paragraph', 'code', 'math', 'list', 'list', 'table']);
     const para = b[1]!;
     expect(para.type === 'paragraph' && para.children.some((c) => c.type === 'cite' && c.page === 3)).toBe(true);
+  });
+  it('renders LaTeX \\( \\) and \\[ \\] delimiters used by AI models (real Groq output)', () => {
+    const md = 'Each branch follows Ohm’s law\n\n\\[\nI_k = \\frac{V}{R_k}.\n\\]\n\nwith \\(V\\) the voltage and \\(12\\text{ V}\\) applied.\n\n\\[ I = 1.8\\text{ mA} \\]';
+    const b = parseMarkdown(md);
+    expect(b.map((x) => x.type)).toEqual(['paragraph', 'math', 'paragraph', 'math']);
+    expect(b[1]).toEqual({ type: 'math', text: 'I_k = \\frac{V}{R_k}.' });
+    const p = b[2]!;
+    const maths = p.type === 'paragraph' ? p.children.filter((c) => c.type === 'math').map((c) => (c as { text: string }).text) : [];
+    expect(maths).toEqual(['V', '12\\text{ V}']);
+    // an escaped bracket that is not math stays literal
+    expect(inlineToPlain(parseInline('use \\[brackets\\] here'))).toBe('use [brackets] here');
+  });
+  it('recognises citation variants models produce', () => {
+    const pages = (s: string) => parseInline(s).filter((n) => n.type === 'cite').map((n) => (n as { page: number }).page);
+    expect(pages('FIFO suffers from it. [Source: p.3]')).toEqual([3]);
+    expect(pages('see [p. 4] and [page 7]')).toEqual([4, 7]);
+    expect(pages('both [p.3, p.5]')).toEqual([3, 5]);
+    expect(pages('range [pp. 3-4]')).toEqual([3, 4]);
+    expect(pages('shares memory. [ p.2 ]')).toEqual([2]); // real Groq output
+    expect(pages('a normal [link](https://example.com) and [note]')).toEqual([]);
   });
   it('does not treat currency like math', () => {
     expect(parseInline('costs $5 and $10').every((n) => n.type === 'text')).toBe(true);

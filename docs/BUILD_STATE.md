@@ -1,8 +1,8 @@
 # Build state
 
-**Last updated:** 2026-12-05 (session 1)
+**Last updated:** 2026-12-06
 
-**Current milestone:** MVP (M0–M6) implemented and locally tested. M2/M3 live integrations are blocked on owner credentials. M7+ has not started.
+**Current milestone:** MVP (M0–M6) implemented and locally tested. M3 live AI verified with Groq. M2 (accounts/sync) is blocked on a Supabase project. M7+ has not started.
 
 **Resume here:** read this file, then `DECISIONS.md` and `FEATURE_MATRIX.md`. Run `npm run check`, then continue with "Next actions".
 
@@ -13,7 +13,7 @@
 | M0 Environment and first run | ✅ Done | Clean install. `npm run dev` starts the API and web app without credentials |
 | M1 Foundation (theme, navigation, onboarding, screens, local data) | ✅ Done | Browser-tested at phone and desktop widths, dark and light. Data survives restart (test) |
 | M2 Accounts and storage | 🟡 Code done, live blocked | Migration with RLS, auth screens, sync engine (tested with a fake server), account deletion endpoint. Needs a Supabase project (owner) |
-| M3 Multi-AI tutor | 🟡 Code done, live blocked | Router, quotas, fallback, streaming and cancel, all unit-tested. No secrets in the bundle. Needs a Groq key (owner) for the live smoke test |
+| M3 Multi-AI tutor | ✅ Done (Groq live) | Router, quotas, fallback, streaming and cancel unit-tested. Live smoke tests with Groq passed on 2026-12-06 (see TEST_REPORT). OpenRouter/Gemini not configured |
 | M4 Core learning workflow | ✅ Locally done | PDF/text import, page citations, notes/quiz/cards, study packs, code mentor, offline library |
 | M5 Personalization | ✅ Locally done | Planner, reminders (native), Exam Rescue, Knowledge DNA, memory, XP, missions |
 | M6 MVP quality / release candidate | 🟡 Partial | check/lint/tests green, web export OK, `eas.json` ready, docs written. Pending: APK build, device tests, RLS execution, PWA install test, screen-reader pass |
@@ -47,20 +47,24 @@
 - `npm run dev` now picks a free API port, because 8787 is taken by another program on this laptop.
 - `npm run check` now includes lint.
 - **2026-12-06:** fixed `npm run dev` dying after the laptop slept. The cause was Windows sleep killing the local Workers runtime (event log confirmed), not app code. The dev script now restarts the API automatically and keeps the web app up (ADR-014).
+- **2026-12-06:** owner added a Groq key, and live AI works. Fixes found by live testing:
+  - Groq had retired `llama-3.1-8b-instant` and `llama-3.3-70b-versatile` (404), so the defaults moved to `openai/gpt-oss-20b` / `openai/gpt-oss-120b`.
+  - The router now falls back to the same provider's other models, including when a model is retired (404/decommissioned).
+  - The Markdown renderer now handles the `\( \)` / `\[ \]` math the model emits, plus citation variants like `[ p.2 ]` and `[Source: p.3]`.
 - Docs written: README, SETUP, DEPLOYMENT, ARCHITECTURE, DECISIONS, PRIVACY (with policy/terms drafts), TEST_REPORT, FEATURE_MATRIX.
 
 ## Commands and latest results
 
 | Command | Result (2026-12-05) |
 |---|---|
-| `npm run check` | ✅ exit 0. Typecheck 0 errors, lint 0 problems. Tests: shared 47, backend 29, mobile 26 = **102 passing** |
+| `npm run check` | ✅ exit 0. Typecheck 0 errors, lint 0 problems. Tests: shared 49, backend 31, mobile 26 = **106 passing** (2026-12-06) |
 | `npm run export:web` | ✅ `mobile/dist` (13 MB) with manifest, sw.js and icons |
 | `npm run dev` | ✅ API on 8788 (8787 busy), web on 8081, `/api/health` ok |
 | `npm audit --omit=dev` | 20 moderate (glob/minimatch in Expo tooling), 0 high/critical |
 
 ## Next actions (in order)
 
-1. **Owner:** add a Groq key in `backend/.dev.vars`. Then run the live AI smoke tests (chat, guided, generate, code, document Q&A) and record the results in TEST_REPORT.
+1. ~~Groq key + live AI smoke tests~~ **Done 2026-12-06.** Optional next: AI quality evaluation with 30–100 reference questions (CLAUDE.md §10).
 2. **Owner:** create a Supabase project. Then apply the migration, test email sign-in and two-browser sync, and run the RLS tests if Docker is available.
 3. Test on a phone with Expo Go (Android and iPhone): navigation, SQLite persistence, notifications permission, PDF picker.
 4. Test PWA install and offline reload from `npm run preview:web`.
@@ -81,13 +85,12 @@
 
 - Provisional app ID `com.learnivo.ai`. Name and trademark not yet checked.
 - Default daily caps: 40 AI requests per user, 15 per guest, 800 global. Adjustable in `backend/wrangler.jsonc`.
-- Default models (Groq `llama-3.3-70b-versatile` / `llama-3.1-8b-instant` / `openai/gpt-oss-120b`; OpenRouter `:free` Gemma/Nemotron; Gemini flash-lite) were checked 2026-12-05. Override them via env vars when they change.
+- Default models, checked against each provider's live model list: Groq `openai/gpt-oss-20b` (fast) and `openai/gpt-oss-120b` (general/reasoning), verified 2026-12-06 after Groq retired its Llama 3.x models. OpenRouter `:free` Gemma/Nemotron and Gemini flash-lite were checked from docs on 2026-12-05 but are untested. Override via `*_MODELS` env vars.
 
 ## Blocked (needs owner)
 
 | Item | What's needed |
 |---|---|
-| Live AI | Free Groq key in `backend/.dev.vars` (never in chat) |
 | Gemini | Decision on free-tier terms (18+ only, Google may use content). Default: off |
 | Accounts and sync | Supabase project + Google OAuth client (free) |
 | Git commits | Permission to commit locally. The repository is initialised with no commits yet |
