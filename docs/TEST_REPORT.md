@@ -472,6 +472,9 @@ A separate reviewer (no access to my conclusions) read the study-group code and 
 | `npm run test:groups` (live) | **44/44** (new: pinning, kept report, no rejoin after removal, owner sees removal, removed student cannot see/lift it, members cannot record removals, allow back, leaving is not a removal, deleting a group with members) |
 | Browser `groups.spec.ts` (groups build) | PASS: removed student sees "The owner removed you", owner allows back, student rejoins |
 | `npm run check` | exit 0: shared 177, backend 65, app 97 |
+| Full browser suite | 30 passed, 1 skipped (needs a groups build) |
+| Published 2026-12-07 01:52 (`npm run deploy:web`, groups off) | live `sw.js` identical to the tested build |
+| APK rebuilt 2026-12-07 01:59 | installed over the earlier build on emulator `LearnivoTest`; starts, Study library shows the saved subjects and notes (phone storage path with the new save queue) |
 
 ## 4. Security checks
 
