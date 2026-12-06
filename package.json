@@ -25,7 +25,8 @@
     "test:api-live": "node scripts/test-api-live.mjs",
     "test:e2e": "npm run export:web && playwright test",
     "build:apk": "node scripts/build-apk.mjs",
-    "deploy:web": "node scripts/deploy-web.mjs"
+    "deploy:web": "node scripts/deploy-web.mjs",
+    "eval:ai": "node scripts/eval-ai.mjs"
   },
   "engines": {
     "node": ">=20.19"

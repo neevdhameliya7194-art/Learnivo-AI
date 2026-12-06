@@ -68,7 +68,7 @@
 
 ## Next actions (in order)
 
-1. ~~Groq key + live AI smoke tests~~ **Done 2026-12-06.** Optional next: AI quality evaluation with 30–100 reference questions (CLAUDE.md §10).
+1. ~~Groq key + live AI smoke tests~~ **Done 2026-12-06.** AI quality evaluation (CLAUDE.md §10) **first run 2026-12-07**: 40 original questions, 39/40 automated, 40/40 after manual review (`docs/AI_EVAL.md`, `npm run eval:ai`).
 2. ~~Supabase project + migration + live RLS test~~ **Done 2026-12-06.** In-app sign-in and two-browser sync also passed. Google sign-in and in-app account deletion passed too. Emails go through Gmail SMTP (`learnivo.app@gmail.com`). Confirmation and reset links now work on any device (TEST_REPORT §3c). Later: the pgTAP tests if Docker is installed, and a domain-based sender (e.g. Resend) before public launch.
 3. ~~Android emulator test~~ **Done 2026-12-06 in Expo Go** (TEST_REPORT §3g). Emulator `LearnivoTest` stays installed under `C:UsersNeevdevandroid-sdk`. Left: a real phone and an iPhone, notification permission, PDF picker, sign-in links opening the app.
 4. ~~Test PWA install and offline reload~~ **Done 2026-12-06 in desktop Chrome** (TEST_REPORT §3d). **Website published 2026-12-06** at https://learnivo.neevora.workers.dev (`npm run deploy:web`, DEPLOYMENT.md §4, TEST_REPORT §3j). Left: owner signs in on it and installs it on a real phone (iPhone: Safari → Add to Home Screen).
