@@ -30,7 +30,10 @@ const KIND_LABEL: Record<GroupItemKind, string> = { note: 'Note', quiz: 'Quiz', 
 
 export default function GroupScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const [d, setD] = useState<GroupDetail | null | undefined>(undefined);
+  // Remember which group the loaded data belongs to, so opening another group shows "Loading…"
+  // instead of the previous group.
+  const [loaded, setLoaded] = useState<{ id: string; detail: GroupDetail | null } | undefined>(undefined);
+  const d = loaded?.id === String(id) ? loaded.detail : undefined;
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
   const [sharing, setSharing] = useState(false);
@@ -45,10 +48,8 @@ export default function GroupScreen() {
 
   useEffect(() => {
     let alive = true;
-    // Opening another group: don't keep showing the previous one while it loads.
-    setD((prev) => (prev && prev.group.id !== String(id) ? undefined : prev));
     loadGroup(String(id))
-      .then((r) => alive && (setD(r), setError(null)))
+      .then((r) => alive && (setLoaded({ id: String(id), detail: r }), setError(null)))
       .catch((e: unknown) => alive && setError(e instanceof Error ? e.message : 'Could not load the group'));
     return () => {
       alive = false;

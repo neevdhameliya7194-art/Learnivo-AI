@@ -14,7 +14,7 @@
 | Usage counters | Supabase (count per user per day) | Kept for quota only. `purge_old_ai_usage()` removes old rows |
 | Logs | Cloudflare Worker logs | Metadata only: request ID, route, provider, latency, status. **Never** prompts, documents or tokens |
 
-**Study groups (switched off in published builds until the owner approves):** a student who creates or joins a group chooses a display name that other members see; email addresses are never shown to members. What they share is a copy of a note, quiz or deck, readable by every member of that group until the author or owner removes it or the group is deleted. Reports (with the reason) are visible only to the group owner. Blocks are private. Deleting the account deletes the student's groups, memberships, shared items, reports and blocks.
+**Study groups (switched off in published builds until the owner approves):** a student who creates or joins a group chooses a display name that other members see; email addresses are never shown to members. What they share is a copy of a note, quiz or deck, readable by every member of that group until the author or owner removes it or the group is deleted. Reports (with the reason) are visible only to the group owner. Blocks are private. When the owner removes a member, the group keeps a record of that (the name they used and when) so they cannot rejoin until the owner allows it. Deleting the account deletes the student's groups, memberships, shared items, reports and blocks.
 
 **Not collected:** contacts, precise location, advertising IDs, analytics or tracking SDKs. There are no ads.
 
