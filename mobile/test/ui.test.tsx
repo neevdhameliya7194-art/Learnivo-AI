@@ -17,6 +17,19 @@ describe('UI components', () => {
     expect(screen.getByText(/<script>alert\(1\)<\/script>/)).toBeTruthy();
   });
 
+  it('shows display and inline maths as readable text with a spoken label', async () => {
+    await wrap(<Markdown source={String.raw`The inverse needs $\det A \neq 0$ and $\binom{n}{k}$ ways.
+
+$$
+A = \begin{bmatrix} 1 & 2 \\
+3 & 4 \end{bmatrix}
+$$`} />);
+    expect(screen.getByLabelText('Formula: A = [1 2; 3 4]')).toBeTruthy();
+    expect(screen.getByText('A = [1 2; 3 4]')).toBeTruthy();
+    expect(screen.getByText('det A ≠ 0')).toBeTruthy();
+    expect(screen.getByText('C(n, k)')).toBeTruthy();
+  });
+
   it('makes page citations tappable', async () => {
     const onCite = jest.fn();
     await wrap(<Markdown source={'Deadlock needs four conditions [p.3].'} onCitePress={onCite} />);

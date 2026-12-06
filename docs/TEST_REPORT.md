@@ -442,7 +442,8 @@ Maths is shown as Unicode text (no WebView or TeX engine). A probe of 16 typical
 | Check | Result |
 |---|---|
 | `packages/shared/test/content.test.ts`: 3 new tests (brackets only where needed; matrices, cases and aligned steps; more commands, unknown ones kept) | PASS (shared total 175/175) |
-| `npm run check` | exit 0: shared 175, backend 65, app 93 |
+| App renderer (`mobile/test/ui.test.tsx`): a `$$…$$` matrix split over two lines and inline `\det`, `\neq`, `\binom` render as "A = [1 2; 3 4]" (screen-reader label "Formula: …"), "det A ≠ 0", "C(n, k)" | PASS (app total 94/94) |
+| `npm run check` | exit 0: shared 175, backend 65, app 93 (before the renderer test) |
 | Not done | true typesetting (stacked fractions, real matrices); a reader checking formulas on a phone |
 
 ## 4. Security checks
