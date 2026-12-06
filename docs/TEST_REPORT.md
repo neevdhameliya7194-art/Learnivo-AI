@@ -489,6 +489,8 @@ A separate security reviewer read the API routes added tonight. Findings and fix
 
 Known trade-off: if the API were killed between reserving and settling (no error path runs), that student's remaining audio time for the day stays reserved until the 05:30 IST reset.
 
+Remaining risk (not fixed): the length of a recording is only known after transcription, because browser WebM recordings often carry no duration. A deliberately low-bitrate 24 MB file can hold hours of audio, so one signed-in account could use a large share of the day's shared speech time in a single upload (it is then far over its own limit and blocked for the day). This costs no money (free tier, no paid fallback), but could leave other students without speech-to-text until the reset. Possible fix later: read the duration from the file header where the format has one (WAV, FLAC, M4A, Ogg) and refuse files that are too long. The reviewer also suggested avoiding a second copy of the audio when building the upload; the browser `Blob` API always copies its input, so this was left as is (≤ 24 MB per request).
+
 | Check | Result |
 |---|---|
 | Backend unit tests | **68 passed** (3 new + 2 updated). With the old server code, 5 of them fail (reused ID served, parallel upload allowed, transcript lost on settle failure) |
