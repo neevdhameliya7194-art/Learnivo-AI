@@ -55,6 +55,50 @@ describe('POST /api/ai/transcribe', () => {
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
+  it('refuses a reused request id, and holds the rest of the allowance while a recording is transcribed', async () => {
+    const g = guest();
+    const e = env({ DAILY_GUEST_AUDIO_SECONDS: '60' });
+    const id = rid();
+    fetchMock.mockImplementation(async () => whisper(4));
+    expect((await post(`purpose=voice&requestId=${id}`, wav(), e, g)).status).toBe(200);
+    const again = await post(`purpose=voice&requestId=${id}`, wav(), e, g);
+    expect(again.status).toBe(409);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    // While one upload is being transcribed, a second one sent at the same time is refused.
+    let finish: (r: Response) => void = () => undefined;
+    fetchMock.mockImplementationOnce(() => new Promise<Response>((resolve) => (finish = resolve)));
+    const slow = post(`purpose=lecture&requestId=${rid()}`, wav(), e, g);
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    const parallel = await post(`purpose=lecture&requestId=${rid()}`, wav(), e, g);
+    expect(parallel.status).toBe(429);
+    finish(whisper(20));
+    const done = (await (await slow).json()) as { remainingSeconds: number };
+    expect(done.remainingSeconds).toBe(60 - 10 - 20); // settled to the real length, the rest is free again
+    expect((await post(`purpose=voice&requestId=${rid()}`, wav(), e, g)).status).toBe(200);
+  });
+
+  it('keeps the transcript when recording the real length fails', async () => {
+    const { audioQuota } = await import('../src/audio');
+    const q = audioQuota(env());
+    const spy = vi.spyOn(Object.getPrototypeOf(q), 'settle').mockRejectedValueOnce(new Error('db down'));
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    fetchMock.mockResolvedValue(whisper(5));
+    const res = await post(`purpose=voice&requestId=${rid()}`, wav(), env());
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { text: string }).text).toBe('Today we study deadlocks.');
+    expect(spy).toHaveBeenCalled();
+    vi.restoreAllMocks();
+  });
+
+  it('stops reading a voice upload at 3 MB', async () => {
+    const res = await post(`purpose=voice&requestId=${rid()}`, wav(5 * 1024 * 1024), env());
+    expect(res.status).toBe(413);
+    expect(((await res.json()) as { error: { message: string } }).error.message).toMatch(/about a minute/);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('does not count failed transcriptions', async () => {
     const g = guest();
     const e = env({ DAILY_GUEST_AUDIO_SECONDS: '10' });

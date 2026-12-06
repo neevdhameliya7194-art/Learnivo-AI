@@ -1,6 +1,6 @@
 // Live smoke test of a running Learnivo API (local or published) with a real sign-in:
 // streamed tutor chat, validated quiz generation, PDF text extraction (small and 40 pages),
-// usage counting, and "same request ID is not charged twice".
+// usage counting, and "a reused request ID is refused (409), not served free".
 // Creates one throwaway confirmed user (*@example.test) and always deletes it.
 // Uses 5 AI requests from the daily quota. Prints no keys, tokens or passwords.
 // Usage: node scripts/test-api-live.mjs https://learnivo-api.<subdomain>.workers.dev
@@ -102,8 +102,10 @@ try {
   const done = sse.match(/"provider":"([^"]+)".*?"model":"([^"]+)"/);
   check('chat streams a real answer', cr.ok && text.length > 20 && /deadlock|wait|resource/i.test(text), `${Date.now() - t} ms, ${done ? `${done[1]} ${done[2]}` : 'provider ?'}: "${text.slice(0, 90).replace(/\s+/g, ' ')}…"`);
 
-  // Same request ID again: must not be charged a second time.
-  await (await fetch(`${API}/api/ai/chat`, { method: 'POST', headers: auth, body: chatBody })).text();
+  // Same request ID again: refused before any provider is called, and not counted.
+  const again = await fetch(`${API}/api/ai/chat`, { method: 'POST', headers: auth, body: chatBody });
+  const againBody = await j(again);
+  check('a reused request ID is refused, not answered for free', again.status === 409 && againBody?.error?.code === 'duplicate_request', `HTTP ${again.status} ${againBody?.error?.code ?? ''}`);
 
   // 2. Quiz generation (validated JSON)
   t = Date.now();
@@ -114,7 +116,7 @@ try {
 
   const u1 = await j(await fetch(`${API}/api/usage`, { headers: auth }));
   const used1 = u1.usedToday ?? u1.used ?? 0;
-  check('usage counted once per request (repeat of the same chat not charged)', used1 - used0 === 2, `${used0} → ${used1}`);
+  check('usage counted once per request (the refused repeat is not charged)', used1 - used0 === 2, `${used0} → ${used1}`);
 
   // 2b. Assignment plan and written-answer marking (validated JSON)
   t = Date.now();

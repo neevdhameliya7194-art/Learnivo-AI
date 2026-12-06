@@ -186,13 +186,17 @@ describe('validation and limits', () => {
     expect(res.status).toBe(413);
   });
 
-  it('enforces the daily cap and does not double count a retried requestId', async () => {
+  it('enforces the daily cap and refuses a reused requestId without calling a provider', async () => {
     fetchMock.mockImplementation(async () => sse(['ok']));
     const e = env({ GROQ_API_KEY: 'k', DAILY_GUEST_LIMIT: '2' });
     const guest = { 'X-Guest-Id': '0d4a3a52-2f8f-4f6e-9a7b-0e4c5d6e7f81' };
     const same = chatBody();
     expect((await post('/api/ai/chat', same, e, guest)).status).toBe(200);
-    expect((await post('/api/ai/chat', same, e, guest)).status).toBe(200); // retry with same requestId
+    const calls = fetchMock.mock.calls.length;
+    const again = await post('/api/ai/chat', same, e, guest); // same requestId: refused, not free
+    expect(again.status).toBe(409);
+    expect(((await again.json()) as { error: { code: string } }).error.code).toBe('duplicate_request');
+    expect(fetchMock.mock.calls.length).toBe(calls);
     expect((await post('/api/ai/chat', chatBody(), e, guest)).status).toBe(200);
     const blocked = await post('/api/ai/chat', chatBody(), e, guest);
     expect(blocked.status).toBe(429);
@@ -205,6 +209,7 @@ describe('validation and limits', () => {
     expect((await q.consume('b', 'r2', 'd', 5, 1)).reason).toBe('global_limit');
     await q.refund('a', 'r1', 'd');
     expect((await q.consume('b', 'r2', 'd', 5, 1)).allowed).toBe(true);
+    expect(await q.consume('b', 'r2', 'd', 5, 1)).toMatchObject({ allowed: false, reason: 'duplicate' });
   });
 });
 

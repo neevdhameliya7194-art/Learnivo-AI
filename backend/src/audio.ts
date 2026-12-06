@@ -71,7 +71,8 @@ export async function transcribe(
 // ---------- Daily audio allowance (seconds) ----------
 
 export interface AudioQuota {
-  consume(userKey: string, requestId: string, day: string, reserve: number, userLimit: number, globalLimit: number): Promise<{ allowed: boolean; used: number; reason?: string }>;
+  /** Reserves what the student has left (at least `minReserve`) until the real length is settled. */
+  consume(userKey: string, requestId: string, day: string, minReserve: number, userLimit: number, globalLimit: number): Promise<{ allowed: boolean; used: number; reason?: string; reserved?: number }>;
   settle(userKey: string, requestId: string, day: string, seconds: number): Promise<void>;
   refund(userKey: string, requestId: string, day: string): Promise<void>;
 }
@@ -86,14 +87,16 @@ class MemoryAudioQuota implements AudioQuota {
     }
     return t;
   }
-  async consume(userKey: string, requestId: string, day: string, reserve: number, userLimit: number, globalLimit: number) {
+  async consume(userKey: string, requestId: string, day: string, minReserve: number, userLimit: number, globalLimit: number) {
     const key = `${day}|${userKey}|${requestId}`;
     const used = this.sum(day, userKey);
-    if (this.rows.has(key)) return { allowed: true, used };
+    const all = this.sum(day);
+    if (this.rows.has(key)) return { allowed: false, used, reason: 'duplicate' };
     if (used >= userLimit) return { allowed: false, used, reason: 'user_limit' };
-    if (this.sum(day) >= globalLimit) return { allowed: false, used, reason: 'global_limit' };
-    this.rows.set(key, Math.max(0, reserve));
-    return { allowed: true, used: used + reserve };
+    if (all >= globalLimit) return { allowed: false, used, reason: 'global_limit' };
+    const reserved = Math.max(Math.min(userLimit - used, globalLimit - all), Math.max(0, minReserve));
+    this.rows.set(key, reserved);
+    return { allowed: true, used: used + reserved, reserved };
   }
   async settle(userKey: string, requestId: string, day: string, seconds: number) {
     const key = `${day}|${userKey}|${requestId}`;
@@ -115,8 +118,8 @@ class SupabaseAudioQuota implements AudioQuota {
     const text = await res.text();
     return (text ? JSON.parse(text) : null) as T;
   }
-  consume(userKey: string, requestId: string, day: string, reserve: number, userLimit: number, globalLimit: number) {
-    return this.rpc<{ allowed: boolean; used: number; reason?: string }>('consume_audio_quota', { p_user_key: userKey, p_request_id: requestId, p_day: day, p_reserve: reserve, p_user_limit: userLimit, p_global_limit: globalLimit });
+  consume(userKey: string, requestId: string, day: string, minReserve: number, userLimit: number, globalLimit: number) {
+    return this.rpc<{ allowed: boolean; used: number; reason?: string; reserved?: number }>('consume_audio_quota', { p_user_key: userKey, p_request_id: requestId, p_day: day, p_reserve: minReserve, p_user_limit: userLimit, p_global_limit: globalLimit });
   }
   async settle(userKey: string, requestId: string, day: string, seconds: number) {
     await this.rpc('settle_audio_quota', { p_user_key: userKey, p_request_id: requestId, p_day: day, p_seconds: seconds });
