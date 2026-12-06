@@ -1,6 +1,6 @@
 # Build state
 
-**Last updated:** 2026-12-06
+**Last updated:** 2026-12-07
 
 **Current milestone:** MVP (M0–M6) implemented and locally tested. M3 live AI verified with Groq. M2: Supabase project `learnivo` (Mumbai, free plan) created 2026-12-06, schema applied, RLS/auth/deletion live-tested; in-app email sign-in and two-browser sync tested in the web app. M7 started: timed mock exams done and locally tested (2026-12-06); their database migration was applied to the live project with the owner's approval the same day.
 
@@ -17,7 +17,7 @@
 | M4 Core learning workflow | ✅ Locally done | PDF/text import, page citations, notes/quiz/cards, study packs, code mentor, offline library |
 | M5 Personalization | ✅ Locally done | Planner, reminders (native), Exam Rescue, Knowledge DNA, memory, XP, missions |
 | M6 MVP quality / release candidate | 🟡 Partial | check/lint/tests green, web export OK, `eas.json` ready, docs written. PWA offline/installability and automated accessibility audit pass (2026-12-06). Android 16 emulator pass in Expo Go (2026-12-06, TEST_REPORT §3g; 5 phone bugs fixed). **Release APK built locally** with `npm run build:apk` and tested installed on the emulator (2026-12-06, §3h; 1 bug fixed). **API published** to Cloudflare 2026-12-06 (https://learnivo-api.neevora.workers.dev; §3i: 21/21 + 9/9 live) and built into the APK. **Website published** 2026-12-06 (https://learnivo.neevora.workers.dev; §3j: headers, offline, guest flow). Pending: sign-in on the live website by the owner, signed-in AI test on the owner's phone, iPhone and physical-phone tests (incl. PWA install, TalkBack/VoiceOver), pgTAP RLS execution |
-| M7 V1.1 (image doubts, mind maps, timed mocks, assignments) | 🟡 In progress | Timed mock exams: 16 unit + 3 browser tests, 0 axe violations (2026-12-06). Migration `20261206120000_mock_exams.sql` applied to the live database 2026-12-06 (owner approved); `npm run test:supabase` 19/19. **Mind maps** done 2026-12-06: 19 unit + 3 browser tests, 0 axe violations, live Groq check; migration `20261206170000_mind_maps.sql` applied to the live database 2026-12-06 (owner approved); `npm run test:supabase` 21/21. Image doubts and assignments not started |
+| M7 V1.1 (image doubts, mind maps, timed mocks, assignments) | 🟡 In progress | Timed mock exams: 16 unit + 3 browser tests, 0 axe violations (2026-12-06). Migration `20261206120000_mock_exams.sql` applied to the live database 2026-12-06 (owner approved); `npm run test:supabase` 19/19. **Mind maps** done 2026-12-06: 19 unit + 3 browser tests, 0 axe violations, live Groq check; migration `20261206170000_mind_maps.sql` applied to the live database 2026-12-06 (owner approved); `npm run test:supabase` 21/21. **Assignment guide and written-answer practice** done locally 2026-12-07 (TEST_REPORT §3k: 35 unit + 2 browser tests, live Groq check); migration `20261207090000_assignments.sql` applied to the live database and API + website republished 2026-12-07 (owner approved; live checks 25/25 and 11/11). Image doubts not started |
 | M8 V1.2/V1.3 | ⏳ Not started | |
 | M9 V2.0 | ⏳ Not started | |
 
@@ -74,15 +74,14 @@
 4. ~~Test PWA install and offline reload~~ **Done 2026-12-06 in desktop Chrome** (TEST_REPORT §3d). **Website published 2026-12-06** at https://learnivo.neevora.workers.dev (`npm run deploy:web`, DEPLOYMENT.md §4, TEST_REPORT §3j). Left: owner signs in on it and installs it on a real phone (iPhone: Safari → Add to Home Screen).
 5. ~~APK~~ **Built locally 2026-12-06:** `npm run build:apk` → `build/learnivo-ai-0.1.0.apk` (debug-signed, testing only; DEPLOYMENT.md §5, ADR-019). API published 2026-12-06 and built into the APK (DEPLOYMENT.md §3). Next: owner installs it on their phone and signs in; Play Store needs an upload key and a paid registration (owner decision).
 6. ~~Accessibility audit~~ **Automated pass done 2026-12-06** (0 violations; colours retuned, see tokens.ts). Left: TalkBack/VoiceOver on a phone.
-7. M7: ~~timed mock exams~~ **done locally 2026-12-06**. Mock-exam migration applied to the live database and live-tested 2026-12-06. Mind maps done locally 2026-12-06 (TEST_REPORT §3f); mind-map migration applied to the live database and live-tested 2026-12-06. Next: assignment guidance, written-answer rubrics, image doubts (vision provider check).
+7. M7: ~~timed mock exams~~ **done locally 2026-12-06**. Mock-exam migration applied to the live database and live-tested 2026-12-06. Mind maps done locally 2026-12-06 (TEST_REPORT §3f); mind-map migration applied to the live database and live-tested 2026-12-06. ~~Assignment guidance and written-answer rubrics~~ **done locally 2026-12-07** (ADR-021). Migration applied, API + website republished and APK rebuilt 2026-12-07. Next: image doubts (vision provider check).
 
 ## Known defects / limitations
 
 - XP is device-authoritative (ADR-008). Fine without leaderboards.
 - Math renders as readable text/Unicode, not typeset LaTeX.
-- Guests see "AI online" in the header even though AI needs sign-in (the tutor reply explains it).
 - Android reminders are inexact alarms: Android may deliver them up to ~45 min late (TEST_REPORT §3h).
-- Minor UI: "Step-by-step" truncated on the onboarding preferences screen on phones; the switch off-track is very pale in light theme.
+- Fixed 2026-12-07 (published): guests now see "Sign in for AI" instead of "AI online"; segmented labels wrap to two lines instead of truncating; switch off-track uses the slate colour.
 - Web has no background reminders (browser limitation). Native uses local notifications.
 - Documents are not synced across devices (by design for now, ADR-007).
 - With only OpenRouter or Gemini configured (no Groq), document Q&A stays offline-extractive, because private passages are never sent to providers that may train on data.

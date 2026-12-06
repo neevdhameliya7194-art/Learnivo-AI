@@ -324,7 +324,7 @@ export function Toggle({ label, style, ...props }: Omit<SwitchProps, 'accessibil
     <Switch
       {...props}
       accessibilityLabel={label}
-      trackColor={{ true: c.accent, false: c.cardAlt }}
+      trackColor={{ true: c.accent, false: c.textFaint }}
       style={[Platform.OS === 'web' && styles.webSwitch, style]}
     />
   );
@@ -409,7 +409,7 @@ export function Segmented<V extends string>({ options, value, onChange }: { opti
               onChange(o.value);
             }}
             style={[styles.segment, sel && { backgroundColor: c.card, borderColor: c.border }]}>
-            <T variant="smallStrong" tone={sel ? 'default' : 'muted'} numberOfLines={1}>
+            <T variant="smallStrong" tone={sel ? 'default' : 'muted'} numberOfLines={2} style={{ textAlign: 'center' }}>
               {o.label}
             </T>
           </Pressable>

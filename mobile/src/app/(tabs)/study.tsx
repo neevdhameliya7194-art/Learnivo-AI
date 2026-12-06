@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { BookMarked, CloudOff, FileText, FolderPlus, GitFork, Layers, ListChecks, NotebookPen, Plus, Search, Sparkles, Timer, Trash2 } from 'lucide-react-native';
+import { BookMarked, CloudOff, FileQuestion, FileText, FolderPlus, GitFork, Layers, ListChecks, NotebookPen, Plus, Search, Sparkles, Timer, Trash2 } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { ScrollView, TextInput, View } from 'react-native';
 import { computeMastery, isDueOn } from '@learnivo/shared';
@@ -190,7 +190,10 @@ export default function Study() {
             <Button title="New note" icon={Plus} onPress={() => router.push('/note/new')} style={{ flex: 1 }} />
             <Button title="Generate" icon={Sparkles} variant="secondary" onPress={() => router.push('/create')} style={{ flex: 1 }} />
           </Row>
-          <Button title="Mind maps" icon={GitFork} variant="secondary" onPress={() => router.push('/mindmap')} testID="open-mindmaps" />
+          <Row wrap>
+            <Button title="Mind maps" icon={GitFork} variant="secondary" onPress={() => router.push('/mindmap')} testID="open-mindmaps" />
+            <Button title="Assignments" icon={NotebookPen} variant="secondary" onPress={() => router.push('/assignment')} testID="open-assignments" />
+          </Row>
           {notes.filter((n) => (match(n.title) || match(n.body)) && bySubject(n.subjectId)).map((n) => (
             <Card key={n.id} onPress={() => router.push(`/note/${n.id}`)} label={`Open note ${n.title}`}>
               <Row>
@@ -216,6 +219,7 @@ export default function Study() {
           <Row wrap>
             <Button title="Create a quiz" icon={Sparkles} onPress={() => router.push({ pathname: '/create', params: { kinds: 'quiz' } })} />
             {quizzes.length ? <Button title="Timed mock exam" icon={Timer} variant="secondary" onPress={() => router.push('/mock')} testID="open-mock" /> : null}
+            <Button title="Written answers" icon={FileQuestion} variant="secondary" onPress={() => router.push('/written')} testID="open-written" />
           </Row>
           {quizzes.filter((x) => match(x.title) && bySubject(x.subjectId)).map((x) => {
             const mine = attempts.filter((a) => a.quizId === x.id).sort((a, b) => b.at.localeCompare(a.at));

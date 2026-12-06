@@ -309,6 +309,30 @@ Published with the owner's approval to https://learnivo.neevora.workers.dev with
 
 **Not covered:** sign-in on the live site (needs the owner's own account; the redirect address is allow-listed), installing it on a real phone.
 
+## 3k. Assignment guide and written answers (2026-12-07)
+
+| Check | Result |
+|---|---|
+| `packages/shared` unit tests (`test/assignment.test.ts`, 17): marking-scheme parsing (6 formats, totals, limits), word/citation counts, word budgets, offline outline, draft checks, feedback clamping/ordering/totals, quote verification, written-mark scaling, key-word check, schemas refuse links/DOIs and unknown actions | PASS (shared total 90/90) |
+| Backend tests (6 new): plan validated and prompt forbids writing/citing; plan with a link → 502; feedback missing a criterion / above maximum / unknown criterion → 502; bad requests → 400 with no AI call; written marking; `guestsAllowed` in health | PASS (backend total 40/40) |
+| App tests (`mobile/test/assignment.test.ts`, 12): general vs given rubric, AI plan request, labelled offline template, real errors not hidden, reconciled feedback tied to the draft version, XP once a day, planner task once, restart keeps the draft, written AI marking, offline key-word fallback only with points, empty answer refused, guest AI status | PASS (app total 52/52) |
+| Browser (`tests/e2e/assignment.spec.ts`, API blocked): new assignment → planner deadline → template plan → draft checks → tick list → reload keeps both → feedback shows a clear error, no fake result; written question with hidden points → key-word check 4.5/7 → try again; axe in light and dark | PASS 2/2, 0 accessibility findings |
+| Full browser suite after the change | PASS (accessibility suite needed one fix: the Home AI badge's spoken name now starts with its visible words) |
+| Live AI through the local API (Groq), web app at localhost:8081 | Plan for a 1,000-word OS report: 6 sections of guiding questions summing to 1,000 words, research questions, search terms, kinds of sources, no links. Feedback on a 138-word test draft: 10/30 with specific comments; 2 quotes verified, 1 invented quote removed automatically. Written answer (8 marks, curl): per-point marks, caught a missing condition and a wrong statement |
+
+**Published 2026-12-07 (owner approved):** migration `20261207090000_assignments.sql` applied to the live database; API redeployed (version 371c5190…), website redeployed (version ba69f2ab…).
+
+| Live check | Result |
+|---|---|
+| `npm run test:supabase -- https://learnivo-api.neevora.workers.dev` | PASS 25/25 (new: A can save an assignment draft and a written answer; B cannot read either) |
+| `npm run test:api-live -- https://learnivo-api.neevora.workers.dev` | PASS 11/11 (new: assignment plan, 6 sections, no links, Groq `openai/gpt-oss-20b`, 4.3 s; written answer marked per point within limits, Groq `openai/gpt-oss-120b`, 1.7 s) |
+| Live website as a guest | PASS: Home shows "Sign in for AI"; All tools lists Assignment guide and Written-answer practice as available; no console errors |
+| APK rebuilt (`npm run build:apk`, 6 min, 69 MB) | PASS: bundle contains the published API address, both new endpoints and the new guest label; the real Supabase secret key and any `gsk_` key are absent (one `sb_secret_` text match is a 30-character library string, not the 41-character key). Not installed on a device this time |
+
+**Not covered:** the signed-in flow on the live website and the installed APK (needs the owner's own account).
+
+**Note:** one AI plan named an official CPU manual as a kind of source despite the instruction not to name specific sources; it is a real document, and the screen tells students to find and verify sources themselves.
+
 ## 4. Security checks
 
 | Check | Result |

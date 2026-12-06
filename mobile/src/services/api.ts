@@ -70,9 +70,17 @@ async function request(path: string, init: { method?: string; body?: BodyInit; h
   }
 }
 
-export async function getHealth(): Promise<{ ok: boolean; aiConfigured: boolean; version: string }> {
+export interface Health {
+  ok: boolean;
+  aiConfigured: boolean;
+  version: string;
+  /** Missing on servers older than 2026-12-07. */
+  guestsAllowed?: boolean;
+}
+
+export async function getHealth(): Promise<Health> {
   const res = await request('/api/health', { timeoutMs: 4000 });
-  return (await res.json()) as { ok: boolean; aiConfigured: boolean; version: string };
+  return (await res.json()) as Health;
 }
 
 export async function getUsage(): Promise<UsageStatus> {

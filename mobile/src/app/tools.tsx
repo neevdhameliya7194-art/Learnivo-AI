@@ -49,6 +49,8 @@ const AVAILABLE: Tool[] = [
   { name: 'Quiz generator', desc: 'MCQs with explanations, scored on your device', icon: ListChecks, href: { pathname: '/create', params: { kinds: 'quiz' } }, keywords: 'mcq test' },
   { name: 'Mind maps', desc: 'Branching concept maps you can zoom, edit and export, with a text outline', icon: GitFork, href: '/mindmap', keywords: 'mindmap concept map diagram outline' },
   { name: 'Timed mock exam', desc: 'Exam conditions from your quizzes: timer, negative marking, topic breakdown', icon: Timer, href: '/mock', keywords: 'mock test exam timed gate negative marking' },
+  { name: 'Assignment guide', desc: 'Plan from the brief and marking scheme, check your draft, get feedback per criterion', icon: NotebookPen, href: '/assignment', keywords: 'assignment essay report rubric marking scheme draft feedback outline' },
+  { name: 'Written-answer practice', desc: 'Answer long exam questions and see which marking points you hit', icon: FileQuestion, href: '/written', keywords: 'written long answer descriptive theory exam rubric marks' },
   { name: 'Flashcards', desc: 'Spaced repetition that schedules your reviews', icon: Layers, href: '/review', keywords: 'srs anki review' },
   { name: 'Code mentor', desc: 'Explain, debug, complexity, test cases, hints', icon: Code2, href: '/code', keywords: 'programming debug dsa' },
   { name: 'Planner', desc: 'Tasks and deadlines fitted to your daily time', icon: CalendarCheck, href: '/planner', keywords: 'schedule todo reminder' },
@@ -60,8 +62,6 @@ const AVAILABLE: Tool[] = [
 
 const PLANNED: Tool[] = [
   { name: 'Image doubt scanner', desc: 'Photo of a question → readable question and solution', icon: Camera, release: 'V1.1' },
-  { name: 'Written-answer practice', desc: 'Long answers marked against a rubric', icon: FileQuestion, release: 'V1.1' },
-  { name: 'Assignment guide', desc: 'Outline, research plan and rubric feedback on your draft', icon: NotebookPen, release: 'V1.1' },
   { name: 'Voice tutor', desc: 'Push-to-talk questions with spoken answers', icon: Mic, release: 'V1.2' },
   { name: 'Lecture to notes', desc: 'Consent-aware lecture audio → timestamped notes', icon: AudioLines, release: 'V1.2' },
   { name: 'Research with citations', desc: 'Real sources with verified links', icon: Search, release: 'V1.2' },

@@ -2,7 +2,7 @@
 // streamed tutor chat, validated quiz generation, PDF text extraction (small and 40 pages),
 // usage counting, and "same request ID is not charged twice".
 // Creates one throwaway confirmed user (*@example.test) and always deletes it.
-// Uses 3 AI requests from the daily quota. Prints no keys, tokens or passwords.
+// Uses 5 AI requests from the daily quota. Prints no keys, tokens or passwords.
 // Usage: node scripts/test-api-live.mjs https://learnivo-api.<subdomain>.workers.dev
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -115,6 +115,19 @@ try {
   const u1 = await j(await fetch(`${API}/api/usage`, { headers: auth }));
   const used1 = u1.usedToday ?? u1.used ?? 0;
   check('usage counted once per request (repeat of the same chat not charged)', used1 - used0 === 2, `${used0} → ${used1}`);
+
+  // 2b. Assignment plan and written-answer marking (validated JSON)
+  t = Date.now();
+  const ar = await fetch(`${API}/api/ai/assignment`, { method: 'POST', headers: auth, body: JSON.stringify({ action: 'plan', requestId: rid(), title: 'Paging vs segmentation', brief: 'Write a 600-word report comparing paging and segmentation, with examples.', wordTarget: 600, rubric: [{ id: 'c1', name: 'Comparison', maxMarks: 10 }, { id: 'c2', name: 'References', maxMarks: 5 }] }) });
+  const aj = await j(ar);
+  const outline = aj?.data?.outline ?? [];
+  const planText = JSON.stringify(aj?.data ?? {});
+  check('assignment plan: outline, no links', ar.ok && outline.length >= 2 && !['http://', 'https://', 'doi.org', 'www.'].some((x) => planText.toLowerCase().includes(x)), `${Date.now() - t} ms, ${aj?.meta?.provider ?? ar.status} ${aj?.meta?.model ?? JSON.stringify(aj).slice(0, 120)}, ${outline.length} sections`);
+  t = Date.now();
+  const wr = await fetch(`${API}/api/ai/written`, { method: 'POST', headers: auth, body: JSON.stringify({ requestId: rid(), question: 'State the four necessary conditions for deadlock.', maxMarks: 4, answer: 'Mutual exclusion and hold and wait are needed.' }) });
+  const wj = await j(wr);
+  const pts = wj?.data?.points ?? [];
+  check('written answer marked per point within limits', wr.ok && pts.length >= 2 && pts.every((p) => p.marks <= p.maxMarks), `${Date.now() - t} ms, ${wj?.meta?.model ?? wr.status}, ${pts.map((p) => `${p.marks}/${p.maxMarks}`).join(' ')}`);
 
   // 3. PDF extraction, small and 40 pages (free plan CPU limit check)
   for (const pages of [1, 40]) {
