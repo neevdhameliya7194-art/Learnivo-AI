@@ -62,6 +62,35 @@ export async function sendPasswordReset(email: string): Promise<void> {
   if (error) throw new Error(error.message);
 }
 
+/** Link types our email templates send (see supabase/templates). */
+export type EmailLinkType = 'signup' | 'recovery' | 'magiclink' | 'email_change' | 'invite' | 'email';
+const EMAIL_LINK_TYPES: readonly EmailLinkType[] = ['signup', 'recovery', 'magiclink', 'email_change', 'invite', 'email'];
+export function isEmailLinkType(v: unknown): v is EmailLinkType {
+  return typeof v === 'string' && (EMAIL_LINK_TYPES as readonly string[]).includes(v);
+}
+
+/**
+ * Verifies an email link (`token_hash` + `type`) and signs in. Unlike the PKCE `code`
+ * flow, this works when the link is opened on a different device or browser than the
+ * one that requested it (e.g. signed up on a laptop, opened the email on a phone).
+ */
+export async function verifyEmailLink(tokenHash: string, type: EmailLinkType): Promise<void> {
+  const sb = requireClient();
+  const { error } = await sb.auth.verifyOtp({ token_hash: tokenHash, type });
+  if (error) throw new Error(error.message);
+}
+
+/** True when an auth error means the PKCE key for a `code` link lives in another browser/device. */
+export function isMissingCodeVerifier(message: string): boolean {
+  return /code verifier/i.test(message);
+}
+
+export async function updatePassword(password: string): Promise<void> {
+  const sb = requireClient();
+  const { error } = await sb.auth.updateUser({ password });
+  if (error) throw new Error(error.message);
+}
+
 function redirectUrl(): string {
   return Linking.createURL('auth/callback');
 }

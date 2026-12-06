@@ -282,13 +282,15 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // Email links use token_hash (verifyOtp) instead of PKCE codes, so they work when opened
+      // on a different device or browser than the one that requested them. See auth/callback.tsx.
+      "template": {
+        "confirmation": { "subject": "Confirm your Learnivo email", "content_path": "./supabase/templates/confirmation.html" },
+        "recovery": { "subject": "Reset your Learnivo password", "content_path": "./supabase/templates/recovery.html" },
+        "magic_link": { "subject": "Your Learnivo sign-in link", "content_path": "./supabase/templates/magic_link.html" },
+        "email_change": { "subject": "Confirm your new Learnivo email", "content_path": "./supabase/templates/email_change.html" },
+        "invite": { "subject": "You are invited to Learnivo", "content_path": "./supabase/templates/invite.html" }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {
