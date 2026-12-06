@@ -105,6 +105,9 @@ test.describe('study groups between two students', () => {
     await b.getByTestId('group-report-open').last().click();
     await b.getByTestId('group-report-reason').last().fill('wrong answer in part 2');
     await audit(b, '/groups/[id] (member, report form)', 'light', findings);
+    await b.emulateMedia({ colorScheme: 'dark' });
+    await audit(b, '/groups/[id] (member, report form)', 'dark', findings);
+    await b.emulateMedia({ colorScheme: 'light' });
     await b.getByTestId('group-report-send').last().click();
     await expect(b.getByText('Report sent to the group owner')).toBeVisible();
 
@@ -112,6 +115,9 @@ test.describe('study groups between two students', () => {
     await expect(a.getByTestId('group-report')).toContainText('wrong answer in part 2');
     await expect(a.getByTestId('group-report')).toContainText(title.slice(0, 20));
     await audit(a, '/groups/[id] (owner, report to review)', 'light', findings);
+    await a.emulateMedia({ colorScheme: 'dark' });
+    await audit(a, '/groups/[id] (owner, report to review)', 'dark', findings);
+    await a.emulateMedia({ colorScheme: 'light' });
     await a.getByTestId('group-resolve').click();
     await expect(a.getByTestId('group-report')).toHaveCount(0);
     a.on('dialog', (d) => void d.accept());
