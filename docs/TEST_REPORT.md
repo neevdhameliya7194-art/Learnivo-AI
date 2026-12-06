@@ -21,7 +21,7 @@ Command: `npm run check`. **Exit code 0.**
 | TypeScript | `tsc --noEmit` (all workspaces, strict) | **0 errors** | |
 | ESLint | `expo lint` (incl. React Compiler rules) | **0 problems** | |
 
-Total: **112 automated tests passing** (re-run 2026-12-06: shared 49, backend 33, mobile 30). All use fixtures or mocks. Browser tests of the production build are separate: `npm run test:e2e`, 9 passing (§3d). The live Supabase checks are separate (`npm run test:supabase`, §3c).
+Total: **128 automated tests passing** (re-run 2026-12-06: shared 60, backend 33, mobile 35). All use fixtures or mocks. New with timed mock exams: 11 shared tests (pacing, seeded topic-balanced selection without duplicates, negative-marking scores, topic breakdown, clock format, XP rule) and 5 mobile tests (resume after restart, scoring and XP once, no XP for a mostly-skipped paper, submit at the deadline, a record type the server refuses does not block other sync). Browser tests of the production build are separate: `npm run test:e2e`, 12 passing (§3d, §3e). The live Supabase checks are separate (`npm run test:supabase`, §3c).
 
 ## 2. Build checks
 
@@ -177,6 +177,24 @@ Playwright drives the Chrome installed on this laptop against the production bui
 - **Contrast:** light-mode teal `#087E70` measured 4.1:1 on its own tinted chips, below the 4.5:1 minimum. New light colours: teal `#076F63`, faint text `#5A697F`, amber `#9A4508`. Dark-mode indigo text is now `#9CA6FA` (brand `#818CF8` measured 4.2:1 on its tint). Planned tools are no longer faded.
 
 Still not covered: automated checks find only part of real accessibility problems. A pass with TalkBack (Android) and VoiceOver (iPhone) on a real phone, and installing the PWA on a real phone, are still to do.
+
+## 3e. Timed mock exams (2026-12-06, `tests/e2e/mock.spec.ts`)
+
+Same setup as §3d (Playwright, installed Chrome, production build).
+
+| Check | Result |
+|---|---|
+| Start a 5-question sample exam with −¼ marking; answer one right and one wrong, mark one for review | PASS |
+| Question palette states are spoken ("Question 2, answered, marked for review, current question"), not shown by colour alone | PASS (fixed: was read as "2 , answered") |
+| Reload mid-exam: same paper, answers and flag kept, clock still running | PASS |
+| Submit: 0.75 / 5 marks, 1 correct / 1 wrong / 3 skipped, no XP for a short paper, "Marked" review filter | PASS |
+| Leave the exam, let 10 min 30 s pass (browser clock fast-forwarded), come back: submitted automatically at the deadline, answers kept | PASS |
+| Start and submit an exam with no internet | PASS |
+| axe-core WCAG 2.2 AA on setup, exam (palette open) and results screens; `/mock` also added to the 3-mode audit | PASS: 0 violations |
+
+Checked by eye at phone size (390 px): exam and results screens, no overlap or clipping. Not covered: phone hardware, and a mock exam synced between two real devices.
+
+**Live database (2026-12-06):** migration `20261206120000_mock_exams.sql` applied to project `learnivo` with the owner's approval (dry run first: only this migration pending). `npm run test:supabase` against a freshly started API: **19/19 PASS**. New checks: a student can save a mock exam (201), another student can't read it (empty), unknown record types are still refused (400). A first run against an old dev-server API failed the 3 API-token checks (401); the database checks all passed.
 
 ## 4. Security checks
 

@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { BookMarked, CloudOff, FileText, FolderPlus, Layers, ListChecks, NotebookPen, Plus, Search, Sparkles, Trash2 } from 'lucide-react-native';
+import { BookMarked, CloudOff, FileText, FolderPlus, Layers, ListChecks, NotebookPen, Plus, Search, Sparkles, Timer, Trash2 } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { ScrollView, TextInput, View } from 'react-native';
 import { computeMastery, isDueOn } from '@learnivo/shared';
@@ -212,7 +212,10 @@ export default function Study() {
 
       {tab === 'quizzes' && (
         <Stack>
-          <Button title="Create a quiz" icon={Sparkles} onPress={() => router.push({ pathname: '/create', params: { kinds: 'quiz' } })} />
+          <Row wrap>
+            <Button title="Create a quiz" icon={Sparkles} onPress={() => router.push({ pathname: '/create', params: { kinds: 'quiz' } })} />
+            {quizzes.length ? <Button title="Timed mock exam" icon={Timer} variant="secondary" onPress={() => router.push('/mock')} testID="open-mock" /> : null}
+          </Row>
           {quizzes.filter((x) => match(x.title) && bySubject(x.subjectId)).map((x) => {
             const mine = attempts.filter((a) => a.quizId === x.id).sort((a, b) => b.at.localeCompare(a.at));
             return (

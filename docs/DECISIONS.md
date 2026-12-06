@@ -75,6 +75,11 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Context:** pressable cards had short labels ("Open DBMS") that replaced their visible content for screen readers, so they hid details (counts, the flashcard question) and failed WCAG 2.5.3.
 - **Decision:** pressable cards and rows are named by their visible text. `Card`'s `label` becomes a phone hint, `SrOnly` adds screen-reader-only context (e.g. the full date behind "Sun 6"), and on/off cards use `checked` (checkbox role). Text colours must reach 4.5:1 on every surface they appear on, including tinted chips; `tests/e2e/a11y.spec.ts` enforces this.
 
+## ADR-017 · Timed mock exams are local and snapshot the paper
+- **Context:** students need exam-condition practice (V1.1) that works offline and can't be gamed for XP.
+- **Decision:** a mock exam stores a copy of its questions (later quiz edits don't change a sat paper), the answers as they are given, and `endsAt`. Time left is always computed from `endsAt`, so reloads, crashes and closed apps don't pause the clock; on reopening after the deadline the exam is submitted with `submittedAt = endsAt`. Selection is seeded, round-robin across topics, with duplicate prompts removed. Scoring is one mark per question with optional negative marking (0, ¼, ⅓). Submission is idempotent. Answered questions count as quiz evidence; skipped ones say nothing. +100 XP once per exam (key `mock:<id>`) only with 10+ questions and half answered, at most 2 a day.
+- **Sync:** mocks are a new `sync_records` collection, which the database's check constraint must allow (migration `20261206120000_mock_exams.sql`). When a push batch fails, the app retries it one record type at a time, so a type the server refuses can't block the others.
+
 ## ADR-014 · Dev script supervises the local API (sleep/wake recovery)
 - **Context:** on 2026-12-05 the laptop went to sleep at 23:42 IST (Windows event 42), and the local Workers runtime (`workerd`) died: "The Workers runtime crashed unexpectedly". Wrangler did not recover by itself, and `npm run dev` then stopped. A 440-request load test (valid and malformed requests) did not crash the API, so the app code was not the cause.
 - **Decision:** `scripts/dev.mjs` now supervises the API:

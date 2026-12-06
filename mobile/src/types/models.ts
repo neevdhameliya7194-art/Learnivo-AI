@@ -1,4 +1,4 @@
-import type { EvidenceEvent, ExamTopicInput, QuizQuestion, Rating, SrsState, TutorMode, XpEvent as SharedXpEvent } from '@learnivo/shared';
+import type { EvidenceEvent, ExamTopicInput, MockQuestion, QuizQuestion, Rating, SrsState, TutorMode, XpEvent as SharedXpEvent } from '@learnivo/shared';
 
 /** Fields every stored record has. `demo` marks clearly-labelled sample content. */
 export interface Base {
@@ -94,6 +94,29 @@ export interface QuizAttempt extends Base {
   durationSec: number;
 }
 
+/**
+ * A timed mock exam. The paper is copied in when it starts, so editing or deleting a
+ * source quiz later never changes a past result. Answers are saved on every tap, and
+ * the timer runs from `endsAt`, so a reload or crash resumes the same exam.
+ */
+export interface MockExam extends Base {
+  title: string;
+  quizIds: string[];
+  questions: MockQuestion[];
+  minutes: number;
+  /** Marks lost per wrong answer (0, 0.25 or 1/3). */
+  negative: number;
+  startedAt: string;
+  endsAt: string;
+  answers: (number | null)[];
+  flagged: boolean[];
+  status: 'active' | 'submitted';
+  submittedAt?: string | null;
+  /** True when the timer ran out and the app submitted it. */
+  autoSubmitted?: boolean;
+  result?: { correct: number; wrong: number; skipped: number; marks: number; percent: number } | null;
+}
+
 export interface StudyTask extends Base {
   title: string;
   subjectId?: string | null;
@@ -108,7 +131,7 @@ export interface StudyTask extends Base {
 }
 
 export interface StudySession extends Base {
-  kind: 'tutor' | 'review' | 'quiz' | 'notes' | 'task' | 'code' | 'document';
+  kind: 'tutor' | 'review' | 'quiz' | 'notes' | 'task' | 'code' | 'document' | 'mock';
   minutes: number;
   at: string;
   day: string;
@@ -177,12 +200,13 @@ export interface Models {
   conversations: Conversation;
   messages: Message;
   exams: ExamPlan;
+  mocks: MockExam;
 }
 
 export type CollectionName = keyof Models;
 
 export const COLLECTIONS: CollectionName[] = [
-  'subjects', 'topics', 'notes', 'documents', 'chunks', 'decks', 'cards', 'reviews', 'quizzes', 'attempts', 'tasks', 'sessions', 'evidence', 'memory', 'xp', 'conversations', 'messages', 'exams',
+  'subjects', 'topics', 'notes', 'documents', 'chunks', 'decks', 'cards', 'reviews', 'quizzes', 'attempts', 'tasks', 'sessions', 'evidence', 'memory', 'xp', 'conversations', 'messages', 'exams', 'mocks',
 ];
 
 /** Append-only collections: synced as union-by-id, never edited. */

@@ -184,18 +184,37 @@ async function runSync(remote: SyncRemote): Promise<SyncReport> {
     rows.push({ op, row: { collection: op.collection, id: rec.id, payload: rec, version: rec.version, deleted: !!rec.deletedAt } });
   }
   const failed: OutboxOp[] = [];
+  const pushBatch = async (batch: typeof rows) => {
+    const { duplicateIds } = await remote.push(batch.map((b) => b.row));
+    for (const b of batch) base[`${b.row.collection}/${b.row.id}`] = b.row.version;
+    // A duplicate XP event means another device already earned it: drop our copy.
+    if (duplicateIds.length) getState().purge('xp', duplicateIds);
+    report.duplicates += duplicateIds.length;
+    report.pushed += batch.length - duplicateIds.length;
+  };
+  const markBatchFailed = (batch: typeof rows, e: unknown) => {
+    for (const b of batch) failed.push(markFailed(b.op, now, e instanceof Error ? e.message : String(e), Math.random()));
+    report.failed += batch.length;
+  };
   for (let i = 0; i < rows.length; i += 100) {
     const batch = rows.slice(i, i + 100);
     try {
-      const { duplicateIds } = await remote.push(batch.map((b) => b.row));
-      for (const b of batch) base[`${b.row.collection}/${b.row.id}`] = b.row.version;
-      // A duplicate XP event means another device already earned it: drop our copy.
-      if (duplicateIds.length) getState().purge('xp', duplicateIds);
-      report.duplicates += duplicateIds.length;
-      report.pushed += batch.length - duplicateIds.length;
+      await pushBatch(batch);
     } catch (e) {
-      for (const b of batch) failed.push(markFailed(b.op, now, e instanceof Error ? e.message : String(e), Math.random()));
-      report.failed += batch.length;
+      // One rejected record type (e.g. a collection the server doesn't accept yet) must not
+      // hold back everything else: retry each type on its own, keep only the failures.
+      const groups = [...new Set(batch.map((b) => b.row.collection))].map((col) => batch.filter((b) => b.row.collection === col));
+      if (groups.length < 2) {
+        markBatchFailed(batch, e);
+        continue;
+      }
+      for (const group of groups) {
+        try {
+          await pushBatch(group);
+        } catch (groupError) {
+          markBatchFailed(group, groupError);
+        }
+      }
     }
   }
   // Keep ops that were added while we were pushing.

@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-06
 
-**Current milestone:** MVP (M0–M6) implemented and locally tested. M3 live AI verified with Groq. M2: Supabase project `learnivo` (Mumbai, free plan) created 2026-12-06, schema applied, RLS/auth/deletion live-tested; in-app email sign-in and two-browser sync tested in the web app. M7+ has not started.
+**Current milestone:** MVP (M0–M6) implemented and locally tested. M3 live AI verified with Groq. M2: Supabase project `learnivo` (Mumbai, free plan) created 2026-12-06, schema applied, RLS/auth/deletion live-tested; in-app email sign-in and two-browser sync tested in the web app. M7 started: timed mock exams done and locally tested (2026-12-06); their database migration was applied to the live project with the owner's approval the same day.
 
 **Resume here:** read this file, then `DECISIONS.md` and `FEATURE_MATRIX.md`. Run `npm run check`, then continue with "Next actions".
 
@@ -12,12 +12,12 @@
 |---|---|---|
 | M0 Environment and first run | ✅ Done | Clean install. `npm run dev` starts the API and web app without credentials |
 | M1 Foundation (theme, navigation, onboarding, screens, local data) | ✅ Done | Browser-tested at phone and desktop widths, dark and light. Data survives restart (test) |
-| M2 Accounts and storage | 🟡 Live backend verified | Supabase project live (ref `btktzrgnrurdhenktliz`). `npm run test:supabase` 16/16 on 2026-12-06: A/B isolation, no forged writes, quota functions locked, XP de-dup, API JWKS token check, account deletion. In-app email sign-in, auto-sync and two-browser sync passed in the web app. Google sign-in and in-app account deletion also passed. Pending: real sign-up confirmation email (custom SMTP) |
+| M2 Accounts and storage | 🟡 Live backend verified | Supabase project live (ref `btktzrgnrurdhenktliz`). `npm run test:supabase` 19/19 on 2026-12-06 (16 before mock exams): A/B isolation, no forged writes, quota functions locked, XP de-dup, API JWKS token check, account deletion. In-app email sign-in, auto-sync and two-browser sync passed in the web app. Google sign-in and in-app account deletion also passed. Pending: real sign-up confirmation email (custom SMTP) |
 | M3 Multi-AI tutor | ✅ Done (Groq live) | Router, quotas, fallback, streaming and cancel unit-tested. Live smoke tests with Groq passed on 2026-12-06 (see TEST_REPORT). OpenRouter/Gemini not configured |
 | M4 Core learning workflow | ✅ Locally done | PDF/text import, page citations, notes/quiz/cards, study packs, code mentor, offline library |
 | M5 Personalization | ✅ Locally done | Planner, reminders (native), Exam Rescue, Knowledge DNA, memory, XP, missions |
 | M6 MVP quality / release candidate | 🟡 Partial | check/lint/tests green, web export OK, `eas.json` ready, docs written. PWA offline/installability and automated accessibility audit pass (2026-12-06). Pending: APK build, device tests (incl. PWA install, TalkBack/VoiceOver), pgTAP RLS execution |
-| M7 V1.1 (image doubts, mind maps, timed mocks, assignments) | ⏳ Not started | The mind-map API schema exists |
+| M7 V1.1 (image doubts, mind maps, timed mocks, assignments) | 🟡 In progress | Timed mock exams: 16 unit + 3 browser tests, 0 axe violations (2026-12-06). Migration `20261206120000_mock_exams.sql` applied to the live database 2026-12-06 (owner approved); `npm run test:supabase` 19/19. Mind-map API schema exists. Image doubts and assignments not started |
 | M8 V1.2/V1.3 | ⏳ Not started | |
 | M9 V2.0 | ⏳ Not started | |
 
@@ -57,11 +57,11 @@
 
 | Command | Result (2026-12-05) |
 |---|---|
-| `npm run check` | ✅ exit 0. Typecheck 0 errors, lint 0 problems. Tests: shared 49, backend 33, mobile 30 = **112 passing** (2026-12-06) |
-| `npm run test:e2e` | ✅ 9 browser tests pass against the production build in installed Chrome: PWA installability, offline use, cache contents, axe WCAG 2.2 AA (light/dark/desktop), 44 px targets, 320 px reflow, keyboard focus (2026-12-06) |
+| `npm run check` | ✅ exit 0. Typecheck 0 errors, lint 0 problems. Tests: shared 60, backend 33, mobile 35 = **128 passing** (2026-12-06) |
+| `npm run test:e2e` | ✅ 12 browser tests pass (3 new for mock exams) against the production build in installed Chrome: PWA installability, offline use, cache contents, axe WCAG 2.2 AA (light/dark/desktop), 44 px targets, 320 px reflow, keyboard focus (2026-12-06) |
 | `npm run export:web` | ✅ `mobile/dist` (13 MB) with manifest, sw.js and icons |
 | `npm run dev` | ✅ API on 8788 (8787 busy), web on 8081, `/api/health` ok |
-| `npm run test:supabase` | ✅ 16/16 against the live project with a freshly started API (2026-12-06). Creates and deletes two throwaway `@example.test` users |
+| `npm run test:supabase` | ✅ 19/19 against the live project with a freshly started API (2026-12-06, incl. 3 mock-exam checks). Old dev-server windows can answer with a stale API and fail the 3 API checks; close them first. Creates and deletes two throwaway `@example.test` users |
 | `npm audit --omit=dev` | 20 moderate (glob/minimatch in Expo tooling), 0 high/critical |
 
 ## Next actions (in order)
@@ -72,7 +72,7 @@
 4. ~~Test PWA install and offline reload~~ **Done 2026-12-06 in desktop Chrome** (TEST_REPORT §3d). Left: install on a real phone.
 5. APK via EAS `preview` (needs the owner's free Expo login) or a local Android SDK.
 6. ~~Accessibility audit~~ **Automated pass done 2026-12-06** (0 violations; colours retuned, see tokens.ts). Left: TalkBack/VoiceOver on a phone.
-7. Then M7: timed mock exams (no AI needed), mind-map UI, image doubts (vision provider check), assignment guidance.
+7. M7: ~~timed mock exams~~ **done locally 2026-12-06**. Mock-exam migration applied to the live database and live-tested 2026-12-06. Next: mind-map UI, image doubts (vision provider check), assignment guidance, written-answer rubrics.
 
 ## Known defects / limitations
 
@@ -82,6 +82,7 @@
 - Documents are not synced across devices (by design for now, ADR-007).
 - With only OpenRouter or Gemini configured (no Groq), document Q&A stays offline-extractive, because private passages are never sent to providers that may train on data.
 - The `glob`/`minimatch` moderate advisories wait for an Expo tooling update.
+- Old `npm run dev` windows left running can rewrite `mobile/.expo/types/router.d.ts` with stale routes, which breaks `tsc`. Close them and start one `npm run dev`.
 
 ## Assumptions
 
