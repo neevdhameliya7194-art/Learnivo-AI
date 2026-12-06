@@ -93,7 +93,7 @@ npx --workspace backend wrangler secret put SUPABASE_URL
 npx --workspace backend wrangler secret put SUPABASE_SERVICE_ROLE_KEY
 ```
 
-Optional secrets, the same way: `OPENALEX_API_KEY` (free at https://openalex.org/settings/api; without it OpenAlex shares a tiny daily budget per network address and Crossref carries the search), `OPENROUTER_API_KEY`, `GEMINI_API_KEY` (plus a `GEMINI_TERMS_ACK` var only after the owner's decision), and `SUPABASE_JWT_SECRET`.
+Optional secrets, the same way: `OPENALEX_API_KEY` (free at https://openalex.org/settings/api; without it OpenAlex shares a tiny daily budget per network address and Crossref carries the search), `OPENROUTER_API_KEY`, `GEMINI_API_KEY` (plus a `GEMINI_TERMS_ACK` var only after the owner's decision), and `SUPABASE_JWT_SECRET`. Optional plain setting (not secret): `GROQ_VISION_MODEL` (default `qwen/qwen3.8-27b`, used by the image doubt scanner; check `GET /openai/v1/models` if Groq retires it).
 
 Set `ALLOWED_ORIGINS` to the website's URL, using `vars` in `backend/wrangler.jsonc` or a secret. `ALLOW_GUEST` stays `"false"` in production.
 

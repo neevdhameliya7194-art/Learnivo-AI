@@ -152,6 +152,21 @@ try {
   const allText = slides.flatMap((x) => [x.title, ...x.bullets, x.notes ?? '']).join(' ').toLowerCase();
   check('presentation draft: 4+ slides, points and notes, no links', pr.ok && slides.length >= 4 && slides.every((x) => x.bullets.length >= 1 && x.bullets.length <= 6) && slides.some((x) => (x.notes ?? '').length > 20) && !['http://', 'https://', 'doi.org'].some((x) => allText.includes(x)), `${Date.now() - t} ms, ${pj?.meta?.model ?? pr.status}, ${slides.length} slides: ${slides.map((x) => x.title).join(' | ').slice(0, 160)}`);
 
+  // Image doubt: a generated photo of a circuit question (tests/e2e/fixtures) read by the vision model
+  t = Date.now();
+  const photo = fs.readFileSync(new URL('../tests/e2e/fixtures/circuit-question.jpg', import.meta.url)).toString('base64');
+  const dr = await fetch(`${API}/api/ai/doubt`, { method: 'POST', headers: auth, body: JSON.stringify({ requestId: rid(), mode: 'solve', image: `data:image/jpeg;base64,${photo}` }) });
+  const dj = await dr.json().catch(() => null);
+  const dd = dj?.data;
+  const answer = String(dd?.finalAnswer ?? '');
+  check('image doubt: reads the photo and solves it (2 A, 4 V)', dr.ok && dd?.legible === true && /12\s*V/.test(dd.question) && /\b2\s*A\b/.test(answer) && /\b4\s*V\b/.test(answer), `${Date.now() - t} ms, ${dj?.meta?.model ?? dr.status}, answer: ${answer.replace(/\s+/g, ' ').slice(0, 60)}`);
+  t = Date.now();
+  const hr = await fetch(`${API}/api/ai/doubt`, { method: 'POST', headers: auth, body: JSON.stringify({ requestId: rid(), mode: 'hint', image: `data:image/jpeg;base64,${photo}` }) });
+  const hj = await hr.json().catch(() => null);
+  check('image doubt hint: no final answer given away', hr.ok && hj?.data?.steps?.length >= 1 && hj.data.steps.length <= 2 && !hj.data.finalAnswer, `${Date.now() - t} ms, ${hj?.data?.steps?.length ?? hr.status} hint step(s)`);
+  const bad = await fetch(`${API}/api/ai/doubt`, { method: 'POST', headers: auth, body: JSON.stringify({ requestId: rid(), mode: 'solve', image: `data:image/png;base64,${Buffer.from('%PDF-1.7 not an image at all, just text padding').toString('base64')}` }) });
+  check('image doubt: non-image refused', bad.status === 415, String(bad.status));
+
   // 3. PDF extraction, small and 40 pages (free plan CPU limit check)
   for (const pages of [1, 40]) {
     t = Date.now();

@@ -135,4 +135,6 @@ export async function signOut(): Promise<void> {
   const sb = supabase();
   if (sb) await sb.auth.signOut();
   useAuth.setState({ session: null });
+  // Photos for the doubt scanner live only in memory; drop them so the next account never sees them.
+  await import('./doubt').then((m) => m.forgetPhotos()).catch(() => undefined);
 }
