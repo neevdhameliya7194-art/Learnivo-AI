@@ -1,0 +1,81 @@
+#!/usr/bin/env node
+/**
+ * Publish the website / installable PWA to Cloudflare (static files on Workers, free plan).
+ *
+ *   npm run deploy:web
+ *
+ * 1. Builds the web app against the published API (LEARNIVO_API_URL in mobile/.env), so
+ *    `npm run dev` and the browser tests keep using the API on this PC.
+ * 2. Adds dist/_headers: security headers and a Content Security Policy that only allows
+ *    this site, the Learnivo API and the Supabase project.
+ * 3. Deploys mobile/dist with mobile/wrangler.jsonc (Worker "learnivo", static files only).
+ *    Cloudflare now hosts Pages sites as Workers; requests for static files are free.
+ *
+ * Needs `npx wrangler login` (already done on this PC). Nothing secret is in the build:
+ * only the public API address and the Supabase publishable key.
+ */
+import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const isWin = process.platform === 'win32';
+
+const envFile = join(ROOT, 'mobile', '.env');
+const fromEnvFile = (key) => (existsSync(envFile) ? (readFileSync(envFile, 'utf8').match(new RegExp(`^${key}=(.*)$`, 'm'))?.[1] ?? '').trim() : '');
+const api = (process.env.LEARNIVO_API_URL || fromEnvFile('LEARNIVO_API_URL')).replace(/\/+$/, '');
+const supabase = fromEnvFile('EXPO_PUBLIC_SUPABASE_URL').replace(/\/+$/, '');
+if (!/^https:\/\//.test(api)) {
+  console.error('✖ Set LEARNIVO_API_URL=https://… in mobile/.env first (the published API, DEPLOYMENT.md §3).');
+  process.exit(1);
+}
+
+function run(cmd, args, cwd, extraEnv = {}) {
+  const r = spawnSync(cmd, args, { cwd, stdio: 'inherit', shell: isWin, env: { ...process.env, ...extraEnv } });
+  if (r.status !== 0) {
+    console.error(`✖ Failed: ${cmd} ${args.join(' ')}`);
+    process.exit(r.status ?? 1);
+  }
+}
+
+console.log(`▶ Building the website against ${api}`);
+run('npm', ['run', 'export:web', '--workspace', 'mobile'], ROOT, { EXPO_PUBLIC_API_URL: api });
+
+const connect = ["'self'", api];
+if (supabase) connect.push(supabase, supabase.replace(/^https:/, 'wss:'));
+const csp = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'", // react-native-web writes component styles at runtime
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  `connect-src ${connect.join(' ')}`,
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join('; ');
+const headers = `/*
+  Content-Security-Policy: ${csp}
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000
+
+/sw.js
+  Cache-Control: no-cache
+
+/manifest.webmanifest
+  Cache-Control: no-cache
+`;
+// Written after the service-worker build, so it is not part of the offline cache.
+writeFileSync(join(ROOT, 'mobile', 'dist', '_headers'), headers);
+
+console.log('▶ Deploying the website (mobile/wrangler.jsonc)');
+// Explicit config path, so the API's backend/wrangler.jsonc can never be picked up by mistake.
+run('npx', ['wrangler', 'deploy', '--config', 'wrangler.jsonc'], join(ROOT, 'mobile'));
+console.log('\n✔ Published. The address is printed above (https://learnivo.<subdomain>.workers.dev).');

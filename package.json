@@ -24,7 +24,8 @@
     "test:supabase": "node scripts/test-supabase-live.mjs",
     "test:api-live": "node scripts/test-api-live.mjs",
     "test:e2e": "npm run export:web && playwright test",
-    "build:apk": "node scripts/build-apk.mjs"
+    "build:apk": "node scripts/build-apk.mjs",
+    "deploy:web": "node scripts/deploy-web.mjs"
   },
   "engines": {
     "node": ">=20.19"
