@@ -13,3 +13,4 @@ export * from './sync';
 export * from './quiz';
 export * from './missions';
 export * from './mock';
+export * from './mindmap';

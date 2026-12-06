@@ -51,6 +51,9 @@ export async function smallTargets(page: Page) {
       // Only the screen in front (React Navigation keeps other screens mounted but hidden).
       if (el.closest('[aria-hidden="true"], [inert]') || r.bottom < 0 || r.right < 0) continue;
       if (el.tagName === 'A' && el.parentElement && getComputedStyle(el).display === 'inline') continue;
+      // Mind-map boxes shrink with the map's zoom; the Outline view offers the same actions
+      // at full size (the "equivalent control" exception in WCAG 2.5.8).
+      if (el.closest('[data-testid^="mind-node-"]')) continue;
       if (r.width < 44 || r.height < 44) {
         const name = el.getAttribute('aria-label') || el.innerText.trim().slice(0, 40) || el.getAttribute('placeholder') || el.tagName;
         out.push(`${name} (${Math.round(r.width)}×${Math.round(r.height)})`);

@@ -4,6 +4,7 @@ import { ChevronLeft, type LucideIcon } from 'lucide-react-native';
 import { type ReactNode } from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
@@ -100,13 +101,22 @@ export function Screen({
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'left', 'right']}>
       {scroll ? (
-        <ScrollView contentContainerStyle={{ paddingBottom: 120 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
-          {inner}
-        </ScrollView>
+        // Apps draw edge-to-edge on Android 15+, so the system no longer shrinks the window for the
+        // keyboard: pad the screen ourselves so a focused text box is never hidden behind it.
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'web' ? undefined : 'padding'}>
+          <ScrollView contentContainerStyle={{ paddingBottom: 120 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
+            {inner}
+          </ScrollView>
+        </KeyboardAvoidingView>
       ) : (
         <View style={{ flex: 1 }}>{inner}</View>
       )}
-      {footer}
+      {/* Bottom bars stay above the phone's gesture bar / home indicator. */}
+      {footer ? (
+        <SafeAreaView edges={['bottom']} style={{ backgroundColor: c.bgElevated }}>
+          {footer}
+        </SafeAreaView>
+      ) : null}
     </SafeAreaView>
   );
 }
@@ -265,7 +275,7 @@ export function Badge({ label, tone = 'accent' }: { label: string; tone?: 'accen
   } as const;
   const [bg, fg] = map[tone];
   return (
-    <View style={[styles.badge, { backgroundColor: bg }]} accessibilityLabel={label}>
+    <View style={[styles.badge, { backgroundColor: bg }]}>
       <Text style={[type.caption, { color: fg }]} maxFontSizeMultiplier={1.4}>
         {label}
       </Text>

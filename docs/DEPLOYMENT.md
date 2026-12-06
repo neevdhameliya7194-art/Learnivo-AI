@@ -33,7 +33,7 @@ Free plan: https://supabase.com/pricing. Free projects pause after a period of i
    npx supabase db push
    ```
 
-   Later migrations in `supabase/migrations/` are applied the same way, oldest first. `20261206120000_mock_exams.sql` lets timed mock exams sync (it only widens the list of allowed record types). Preview with `npx supabase db push --dry-run` before applying.
+   Later migrations in `supabase/migrations/` are applied the same way, oldest first. `20261206120000_mock_exams.sql` lets timed mock exams sync and `20261206170000_mind_maps.sql` lets mind maps sync (each only widens the list of allowed record types). Preview with `npx supabase db push --dry-run` before applying.
 
 3. Under **Authentication → URL Configuration**, add these redirect URLs:
    - `http://localhost:*/auth/callback` and `http://127.0.0.1:*/auth/callback` (local web, any port)
