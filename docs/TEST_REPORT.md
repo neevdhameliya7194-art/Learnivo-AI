@@ -333,6 +333,17 @@ Published with the owner's approval to https://learnivo.neevora.workers.dev with
 
 **Note:** one AI plan named an official CPU manual as a kind of source despite the instruction not to name specific sources; it is a real document, and the screen tells students to find and verify sources themselves.
 
+## 3l. Engineering Visual Lab (2026-12-07, offline)
+
+| Check | Result |
+|---|---|
+| `packages/shared` unit tests (`test/visuallab.test.ts`, 23): all 5 sorts end sorted on 5 inputs incl. duplicates and negatives, counters never decrease, bubble early exit (n − 1 comparisons), selection n(n−1)/2; binary search within ⌈log₂(n+1)⌉ steps and missing values; BFS/DFS orders and spanning-tree edges; BST traversals, duplicates and snapshot frames; matrix product cells, shape errors, 2×2/3×3 determinants, transpose, parsing; gate truth tables, full adder for all 8 inputs, ripple adder for all 256 pairs; neuron forward pass; perceptron learns AND/OR, not XOR | PASS (shared total 113/113) |
+| `npm run check` (typecheck, lint, all unit tests) | PASS: shared 113, backend 40, app 52 |
+| Browser (`tests/e2e/lab.spec.ts`, API blocked): tools hub → lab; sorting step/end/rewind and input errors; binary search found / not found; BFS and DFS visit orders; BST in-order; matrix product note, shape error, determinant; gate switches, 4-bit overflow (15 + 1 = 10000₂); sigmoid working; perceptron AND converges, XOR doesn't; axe in light and dark | PASS 2/2, 0 accessibility findings (after replacing faded “ruled out” cells, which failed contrast, with dashed outlines and an “out” label, and giving diagrams an image role) |
+| Phone-width screenshots (390 px), light and dark | Checked by eye: no clipping or overlap; SVG labels switched to the app font |
+
+**Not covered:** physical phones and screen readers (TalkBack/VoiceOver).
+
 ## 4. Security checks
 
 | Check | Result |

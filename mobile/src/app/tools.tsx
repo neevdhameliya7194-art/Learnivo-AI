@@ -51,6 +51,7 @@ const AVAILABLE: Tool[] = [
   { name: 'Timed mock exam', desc: 'Exam conditions from your quizzes: timer, negative marking, topic breakdown', icon: Timer, href: '/mock', keywords: 'mock test exam timed gate negative marking' },
   { name: 'Assignment guide', desc: 'Plan from the brief and marking scheme, check your draft, get feedback per criterion', icon: NotebookPen, href: '/assignment', keywords: 'assignment essay report rubric marking scheme draft feedback outline' },
   { name: 'Written-answer practice', desc: 'Answer long exam questions and see which marking points you hit', icon: FileQuestion, href: '/written', keywords: 'written long answer descriptive theory exam rubric marks' },
+  { name: 'Engineering visual lab', desc: 'Step through sorting, searching, graphs, trees, matrices, logic circuits and a neuron', icon: Binary, href: '/lab', keywords: 'visual lab simulation animation sorting bubble merge quick binary search bfs dfs graph tree bst matrix determinant logic gate adder perceptron neuron dsa' },
   { name: 'Flashcards', desc: 'Spaced repetition that schedules your reviews', icon: Layers, href: '/review', keywords: 'srs anki review' },
   { name: 'Code mentor', desc: 'Explain, debug, complexity, test cases, hints', icon: Code2, href: '/code', keywords: 'programming debug dsa' },
   { name: 'Planner', desc: 'Tasks and deadlines fitted to your daily time', icon: CalendarCheck, href: '/planner', keywords: 'schedule todo reminder' },
@@ -66,7 +67,6 @@ const PLANNED: Tool[] = [
   { name: 'Lecture to notes', desc: 'Consent-aware lecture audio → timestamped notes', icon: AudioLines, release: 'V1.2' },
   { name: 'Research with citations', desc: 'Real sources with verified links', icon: Search, release: 'V1.2' },
   { name: 'Presentation maker', desc: 'Editable slides exported as PPTX', icon: Presentation, release: 'V1.2' },
-  { name: 'Engineering visual lab', desc: 'Sorting, trees, graphs, matrices and circuits, animated', icon: Binary, release: 'V1.3' },
   { name: 'Study groups', desc: 'Private groups with shared notes and quizzes', icon: Users, release: 'V2.0' },
   { name: 'Placement prep', desc: 'DSA practice, aptitude and interview simulations', icon: BriefcaseBusiness, release: 'V2.0' },
 ];

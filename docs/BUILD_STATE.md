@@ -1,6 +1,6 @@
 # Build state
 
-**Last updated:** 2026-12-07
+**Last updated:** 2026-12-07 (overnight session)
 
 **Current milestone:** MVP (M0–M6) implemented and locally tested. M3 live AI verified with Groq. M2: Supabase project `learnivo` (Mumbai, free plan) created 2026-12-06, schema applied, RLS/auth/deletion live-tested; in-app email sign-in and two-browser sync tested in the web app. M7 started: timed mock exams done and locally tested (2026-12-06); their database migration was applied to the live project with the owner's approval the same day.
 
@@ -18,7 +18,7 @@
 | M5 Personalization | ✅ Locally done | Planner, reminders (native), Exam Rescue, Knowledge DNA, memory, XP, missions |
 | M6 MVP quality / release candidate | 🟡 Partial | check/lint/tests green, web export OK, `eas.json` ready, docs written. PWA offline/installability and automated accessibility audit pass (2026-12-06). Android 16 emulator pass in Expo Go (2026-12-06, TEST_REPORT §3g; 5 phone bugs fixed). **Release APK built locally** with `npm run build:apk` and tested installed on the emulator (2026-12-06, §3h; 1 bug fixed). **API published** to Cloudflare 2026-12-06 (https://learnivo-api.neevora.workers.dev; §3i: 21/21 + 9/9 live) and built into the APK. **Website published** 2026-12-06 (https://learnivo.neevora.workers.dev; §3j: headers, offline, guest flow). Pending: sign-in on the live website by the owner, signed-in AI test on the owner's phone, iPhone and physical-phone tests (incl. PWA install, TalkBack/VoiceOver), pgTAP RLS execution |
 | M7 V1.1 (image doubts, mind maps, timed mocks, assignments) | 🟡 In progress | Timed mock exams: 16 unit + 3 browser tests, 0 axe violations (2026-12-06). Migration `20261206120000_mock_exams.sql` applied to the live database 2026-12-06 (owner approved); `npm run test:supabase` 19/19. **Mind maps** done 2026-12-06: 19 unit + 3 browser tests, 0 axe violations, live Groq check; migration `20261206170000_mind_maps.sql` applied to the live database 2026-12-06 (owner approved); `npm run test:supabase` 21/21. **Assignment guide and written-answer practice** done locally 2026-12-07 (TEST_REPORT §3k: 35 unit + 2 browser tests, live Groq check); migration `20261207090000_assignments.sql` applied to the live database and API + website republished 2026-12-07 (owner approved; live checks 25/25 and 11/11). Image doubts not started |
-| M8 V1.2/V1.3 | ⏳ Not started | |
+| M8 V1.2/V1.3 | 🟡 In progress | **Engineering Visual Lab** done locally 2026-12-07 (offline, ADR-022; TEST_REPORT §3l: 23 unit + 2 browser tests, 0 axe findings). Not yet on the live website or in the APK |
 | M9 V2.0 | ⏳ Not started | |
 
 ## Done this session (highlights)
