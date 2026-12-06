@@ -1,0 +1,292 @@
+/**
+ * Local-first data store. Every change is applied in memory immediately,
+ * written through to device storage (SQLite / IndexedDB) and, for synced
+ * collections, queued in an idempotent outbox for cloud sync.
+ */
+import { create } from 'zustand';
+import { compactOutbox, DEFAULT_TIME_ZONE, type OutboxOp } from '@learnivo/shared';
+import { storage } from '@/storage/backend';
+import type { StoredRow } from '@/storage/types';
+import { COLLECTIONS, type Base, type CollectionName, type Models, type Profile, type Settings } from '@/types/models';
+import { nowIso, uuid } from '@/utils/ids';
+
+export type Data = { [K in CollectionName]: Record<string, Models[K]> };
+export type NewRecord<K extends CollectionName> = Omit<Models[K], keyof Base> & Partial<Base>;
+
+/** Kept on this device only (large/private). Cross-device document sync is planned via private Storage. */
+export const LOCAL_ONLY: CollectionName[] = ['chunks', 'documents'];
+
+export const DEFAULT_PROFILE: Profile = {
+  name: '',
+  country: 'India',
+  university: '',
+  branch: 'Computer Science',
+  year: '',
+  semester: '',
+  goals: [],
+  dailyMinutes: 60,
+  learningStyle: 'stepwise',
+  onboarded: false,
+  timeZone: safeTimeZone(),
+};
+
+export const DEFAULT_SETTINGS: Settings = {
+  theme: 'system',
+  reducedMotion: false,
+  haptics: true,
+  memoryEnabled: false,
+  remindersEnabled: false,
+  aiDisclosureSeen: false,
+  guestId: '',
+  lastSyncAt: null,
+};
+
+function safeTimeZone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || DEFAULT_TIME_ZONE;
+  } catch {
+    return DEFAULT_TIME_ZONE;
+  }
+}
+
+function emptyData(): Data {
+  return Object.fromEntries(COLLECTIONS.map((c) => [c, {}])) as unknown as Data;
+}
+
+interface DbState {
+  ready: boolean;
+  storageName: string;
+  data: Data;
+  profile: Profile;
+  settings: Settings;
+  outbox: OutboxOp[];
+  hydrate: () => Promise<void>;
+  create: <K extends CollectionName>(col: K, input: NewRecord<K>) => Models[K];
+  createMany: <K extends CollectionName>(col: K, inputs: NewRecord<K>[]) => Models[K][];
+  update: <K extends CollectionName>(col: K, id: string, patch: Partial<Models[K]>) => Models[K] | undefined;
+  remove: <K extends CollectionName>(col: K, id: string) => void;
+  purge: <K extends CollectionName>(col: K, ids: string[]) => void;
+  /** Apply records from the server without re-queuing them for upload. */
+  applyRemote: <K extends CollectionName>(col: K, records: Models[K][]) => void;
+  setProfile: (patch: Partial<Profile>) => void;
+  setSettings: (patch: Partial<Settings>) => void;
+  setOutbox: (ops: OutboxOp[]) => void;
+  resetAll: () => Promise<void>;
+}
+
+// ---- write-behind queue (coalesces bursts, preserves last write) ----
+const pendingPuts = new Map<string, StoredRow>();
+const pendingDeletes = new Map<string, { collection: string; id: string }>();
+let flushTimer: ReturnType<typeof setTimeout> | null = null;
+let flushing: Promise<void> = Promise.resolve();
+
+function scheduleFlush() {
+  if (flushTimer) return;
+  flushTimer = setTimeout(() => {
+    flushTimer = null;
+    void flushNow();
+  }, 120);
+}
+
+export function flushNow(): Promise<void> {
+  if (flushTimer) {
+    clearTimeout(flushTimer);
+    flushTimer = null;
+  }
+  const puts = [...pendingPuts.values()];
+  const dels = [...pendingDeletes.values()];
+  pendingPuts.clear();
+  pendingDeletes.clear();
+  flushing = flushing.then(async () => {
+    try {
+      await storage.putMany(puts);
+      await storage.deleteMany(dels);
+    } catch (e) {
+      // Put rows back so a later flush retries; never drop student work silently.
+      for (const r of puts) if (!pendingPuts.has(`${r.collection}/${r.id}`)) pendingPuts.set(`${r.collection}/${r.id}`, r);
+      console.warn('Local save failed, will retry', e);
+      scheduleFlush();
+    }
+  });
+  return flushing;
+}
+
+function queuePut(collection: string, record: Base) {
+  const key = `${collection}/${record.id}`;
+  pendingDeletes.delete(key);
+  pendingPuts.set(key, { collection, id: record.id, data: JSON.stringify(record) });
+  scheduleFlush();
+}
+
+function queueDelete(collection: string, id: string) {
+  const key = `${collection}/${id}`;
+  pendingPuts.delete(key);
+  pendingDeletes.set(key, { collection, id });
+  scheduleFlush();
+}
+
+let metaTimer: ReturnType<typeof setTimeout> | null = null;
+function persistMeta(get: () => DbState) {
+  if (metaTimer) clearTimeout(metaTimer);
+  metaTimer = setTimeout(() => {
+    const s = get();
+    void storage.setMeta('profile', JSON.stringify(s.profile));
+    void storage.setMeta('settings', JSON.stringify(s.settings));
+    void storage.setMeta('outbox', JSON.stringify(s.outbox));
+  }, 150);
+}
+
+function outboxOp(collection: CollectionName, recordId: string, op: 'upsert' | 'delete'): OutboxOp {
+  const now = nowIso();
+  return { opId: uuid(), collection, recordId, op, attempts: 0, nextAttemptAt: now, createdAt: now };
+}
+
+export const useDb = create<DbState>()((set, get) => {
+  const enqueue = (col: CollectionName, rec: Base, op: 'upsert' | 'delete') => {
+    if (LOCAL_ONLY.includes(col) || rec.demo) return;
+    set((s) => ({ outbox: compactOutbox([...s.outbox, outboxOp(col, rec.id, op)]) }));
+  };
+
+  return {
+    ready: false,
+    storageName: storage.name,
+    data: emptyData(),
+    profile: DEFAULT_PROFILE,
+    settings: DEFAULT_SETTINGS,
+    outbox: [],
+
+    hydrate: async () => {
+      await storage.init();
+      const rows = await storage.loadAll();
+      const data = emptyData();
+      for (const r of rows) {
+        const col = r.collection as CollectionName;
+        if (!data[col]) continue;
+        try {
+          (data[col] as Record<string, Base>)[r.id] = JSON.parse(r.data) as Base;
+        } catch {
+          console.warn(`Skipping unreadable record ${r.collection}/${r.id}`);
+        }
+      }
+      const parse = <T,>(raw: string | null, fallback: T): T => {
+        if (!raw) return fallback;
+        try {
+          return { ...fallback, ...(JSON.parse(raw) as T) };
+        } catch {
+          return fallback;
+        }
+      };
+      const profile = parse(await storage.getMeta('profile'), DEFAULT_PROFILE);
+      const settings = parse(await storage.getMeta('settings'), DEFAULT_SETTINGS);
+      let outbox: OutboxOp[] = [];
+      try {
+        outbox = JSON.parse((await storage.getMeta('outbox')) ?? '[]') as OutboxOp[];
+      } catch {
+        outbox = [];
+      }
+      if (!settings.guestId) settings.guestId = uuid();
+      set({ data, profile, settings, outbox, ready: true });
+      persistMeta(get);
+    },
+
+    create: (col, input) => {
+      const now = nowIso();
+      const rec = { ...input, id: input.id ?? uuid(), createdAt: input.createdAt ?? now, updatedAt: now, version: input.version ?? 1, deletedAt: null } as unknown as Models[typeof col];
+      set((s) => ({ data: { ...s.data, [col]: { ...s.data[col], [rec.id]: rec } } }));
+      queuePut(col, rec);
+      enqueue(col, rec, 'upsert');
+      persistMeta(get);
+      return rec;
+    },
+
+    createMany: (col, inputs) => {
+      const now = nowIso();
+      const recs = inputs.map((input) => ({ ...input, id: input.id ?? uuid(), createdAt: input.createdAt ?? now, updatedAt: now, version: input.version ?? 1, deletedAt: null }) as unknown as Models[typeof col]);
+      set((s) => {
+        const next = { ...s.data[col] } as Record<string, Models[typeof col]>;
+        for (const r of recs) next[r.id] = r;
+        return { data: { ...s.data, [col]: next } };
+      });
+      for (const r of recs) {
+        queuePut(col, r);
+        enqueue(col, r, 'upsert');
+      }
+      persistMeta(get);
+      return recs;
+    },
+
+    update: (col, id, patch) => {
+      const prev = get().data[col][id];
+      if (!prev) return undefined;
+      const rec = { ...prev, ...patch, id, version: prev.version + 1, updatedAt: nowIso() } as Models[typeof col];
+      set((s) => ({ data: { ...s.data, [col]: { ...s.data[col], [id]: rec } } }));
+      queuePut(col, rec);
+      enqueue(col, rec, 'upsert');
+      persistMeta(get);
+      return rec;
+    },
+
+    remove: (col, id) => {
+      const prev = get().data[col][id];
+      if (!prev) return;
+      // Tombstone so the deletion syncs to other devices.
+      const rec = { ...prev, deletedAt: nowIso(), updatedAt: nowIso(), version: prev.version + 1 } as Models[typeof col];
+      set((s) => ({ data: { ...s.data, [col]: { ...s.data[col], [id]: rec } } }));
+      queuePut(col, rec);
+      enqueue(col, rec, 'delete');
+      persistMeta(get);
+    },
+
+    purge: (col, ids) => {
+      set((s) => {
+        const next = { ...s.data[col] };
+        for (const id of ids) delete next[id];
+        return { data: { ...s.data, [col]: next } };
+      });
+      for (const id of ids) queueDelete(col, id);
+    },
+
+    applyRemote: (col, records) => {
+      if (!records.length) return;
+      set((s) => {
+        const next = { ...s.data[col] } as Record<string, Models[typeof col]>;
+        for (const r of records) next[r.id] = r;
+        return { data: { ...s.data, [col]: next } };
+      });
+      for (const r of records) queuePut(col, r);
+    },
+
+    setProfile: (patch) => {
+      set((s) => ({ profile: { ...s.profile, ...patch } }));
+      persistMeta(get);
+    },
+
+    setSettings: (patch) => {
+      set((s) => ({ settings: { ...s.settings, ...patch } }));
+      persistMeta(get);
+    },
+
+    setOutbox: (ops) => {
+      set({ outbox: ops });
+      persistMeta(get);
+    },
+
+    resetAll: async () => {
+      pendingPuts.clear();
+      pendingDeletes.clear();
+      await flushing;
+      await storage.clear();
+      set({ data: emptyData(), profile: DEFAULT_PROFILE, settings: { ...DEFAULT_SETTINGS, guestId: uuid() }, outbox: [] });
+      persistMeta(get);
+    },
+  };
+});
+
+/** Live (non-deleted) records of a collection. Use inside useMemo with the collection map. */
+export function live<T extends Base>(map: Record<string, T>): T[] {
+  return Object.values(map).filter((r) => !r.deletedAt);
+}
+
+export function getState() {
+  return useDb.getState();
+}

@@ -1,0 +1,294 @@
+/**
+ * Learnivo AI API — Cloudflare Worker (Hono).
+ *
+ * Flow for every AI request: authenticate → validate (Zod, size limits) →
+ * choose eligible providers (configured, free, privacy-compatible) → check
+ * quota (idempotent per requestId) → call with timeout/cancel → validate
+ * output → bounded fallback on transient errors → refund quota if all failed.
+ */
+import { Hono, type Context } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
+import { cors } from 'hono/cors';
+import { secureHeaders } from 'hono/secure-headers';
+import { streamSSE } from 'hono/streaming';
+import type { ZodType } from 'zod';
+import {
+  AiFlashcardsSchema,
+  AiMindMapSchema,
+  AiNotesSchema,
+  AiQuizSchema,
+  ChatRequestSchema,
+  CodeRequestSchema,
+  extractJson,
+  GenerateRequestSchema,
+  LIMITS,
+  type UsageStatus,
+} from '@learnivo/shared';
+import type { Env } from './env';
+import { intVar } from './env';
+import { apiError, logEvent } from './http';
+import { requireAuth, type AppVars } from './middleware/auth';
+import { eligibleCandidates, loadProviders, type Candidate, type TaskKind } from './ai/providers';
+import { completeWithFallback, NoProviderError, streamWithFallback } from './ai/router';
+import type { LlmMessage } from './ai/client';
+import { buildChatMessages, buildCodeMessages, buildGenerateMessages } from './prompts';
+import { limitsFor, nextResetIso, quotaDay, quotaStore } from './quota';
+import { extractPdfPages } from './documents';
+
+type AppEnv = { Bindings: Env; Variables: AppVars };
+type Ctx = Context<AppEnv>;
+
+export const VERSION = '0.1.0';
+const DEV_ORIGINS = ['http://localhost:8081', 'http://localhost:19006', 'http://127.0.0.1:8081'];
+
+export const app = new Hono<AppEnv>();
+
+app.use('*', async (c, next) => {
+  const incoming = c.req.header('X-Request-Id');
+  c.set('requestId', incoming && /^[\w-]{8,64}$/.test(incoming) ? incoming : crypto.randomUUID());
+  await next();
+  c.header('X-Request-Id', c.get('requestId'));
+});
+app.use('*', secureHeaders());
+app.use('*', async (c, next) => {
+  const allowed = (c.env.ALLOWED_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  const list = allowed.length ? allowed : DEV_ORIGINS;
+  return cors({
+    origin: (origin) => (list.includes(origin) ? origin : null),
+    allowHeaders: ['Content-Type', 'Authorization', 'X-Guest-Id', 'X-Request-Id'],
+    allowMethods: ['GET', 'POST', 'OPTIONS'],
+    exposeHeaders: ['X-Request-Id', 'Retry-After'],
+    maxAge: 600,
+  })(c, next);
+});
+
+app.onError((err, c) => {
+  logEvent({ level: 'error', requestId: c.get('requestId'), path: c.req.path, error: err.message.slice(0, 200) });
+  return apiError(c, 500, 'internal_error', 'Something went wrong on our side. Please try again.');
+});
+app.notFound((c) => apiError(c, 404, 'not_found', 'Unknown endpoint.'));
+
+app.get('/api/health', (c) => {
+  const providers = loadProviders(c.env);
+  return c.json({ ok: true, version: VERSION, time: new Date().toISOString(), aiConfigured: providers.some((p) => p.enabled) });
+});
+
+app.get('/api/usage', requireAuth, async (c) => {
+  const user = c.get('user');
+  const limits = limitsFor(c.env, user.isGuest);
+  const used = await quotaStore(c.env).usage(user.key, quotaDay());
+  const providers = loadProviders(c.env);
+  const body: UsageStatus = {
+    aiConfigured: providers.some((p) => p.enabled),
+    providers: providers.map((p) => ({ id: p.id, name: p.name, configured: !!p.apiKey, enabled: p.enabled, note: p.disabledReason ?? p.policy.disclosure })),
+    dailyLimit: limits.user,
+    usedToday: used,
+    remainingToday: Math.max(0, limits.user - used),
+    resetsAt: nextResetIso(),
+  };
+  return c.json(body);
+});
+
+const jsonLimit = bodyLimit({ maxSize: 96 * 1024, onError: (c) => apiError(c, 413, 'payload_too_large', 'Request is too large.') });
+
+async function parseBody<T>(c: Ctx, schema: ZodType<T>): Promise<{ ok: true; data: T } | { ok: false; res: Response }> {
+  let raw: unknown;
+  try {
+    raw = await c.req.json();
+  } catch {
+    return { ok: false, res: apiError(c, 400, 'invalid_json', 'Request body must be JSON.') };
+  }
+  const parsed = schema.safeParse(raw);
+  if (!parsed.success) {
+    const first = parsed.error.issues[0];
+    return { ok: false, res: apiError(c, 400, 'invalid_request', `Invalid request${first ? `: ${first.path.join('.')} ${first.message}` : ''}`) };
+  }
+  return { ok: true, data: parsed.data };
+}
+
+/** Shared gate: pick candidates and reserve quota. */
+async function gate(c: Ctx, requestId: string, task: TaskKind, mode: string | undefined, privateSource: boolean | undefined): Promise<{ ok: true; candidates: Candidate[]; remaining: number } | { ok: false; res: Response }> {
+  const providers = loadProviders(c.env);
+  if (!providers.some((p) => p.enabled)) {
+    return { ok: false, res: apiError(c, 503, 'ai_not_configured', 'AI is not configured on this server yet. Offline tools still work.') };
+  }
+  const candidates = eligibleCandidates(providers, { task, mode, privateSource });
+  if (!candidates.length) {
+    return {
+      ok: false,
+      res: apiError(c, 503, privateSource ? 'no_private_provider' : 'no_provider', privateSource ? 'No configured AI provider is approved for private documents. Your document stays on your device; offline search still works.' : 'No eligible AI provider is available.'),
+    };
+  }
+  const user = c.get('user');
+  const limits = limitsFor(c.env, user.isGuest);
+  const decision = await quotaStore(c.env).consume(user.key, requestId, quotaDay(), limits.user, limits.global);
+  if (!decision.allowed) {
+    const retry = Math.ceil((new Date(nextResetIso()).getTime() - Date.now()) / 1000);
+    const msg = decision.reason === 'global_limit' ? 'Learnivo has reached today’s shared free AI capacity. Offline tools still work; AI resets at 05:30 IST.' : `You’ve used your ${limits.user} free AI requests for today. They reset at 05:30 IST. Offline tools still work.`;
+    return { ok: false, res: apiError(c, 429, decision.reason ?? 'quota_exceeded', msg, { retryAfterSeconds: retry }) };
+  }
+  return { ok: true, candidates, remaining: Math.max(0, limits.user - decision.usedToday) };
+}
+
+async function refund(c: Ctx, requestId: string) {
+  try {
+    await quotaStore(c.env).refund(c.get('user').key, requestId, quotaDay());
+  } catch (e) {
+    logEvent({ level: 'warn', msg: 'quota refund failed', error: String(e).slice(0, 120) });
+  }
+}
+
+function providerFailure(c: Ctx, e: unknown) {
+  if (e instanceof NoProviderError) {
+    logEvent({ level: 'warn', requestId: c.get('requestId'), attempts: e.attempts });
+    return e.allRateLimited
+      ? apiError(c, 429, 'providers_busy', 'Free AI providers are busy right now. Please try again in a minute.', { retryAfterSeconds: 60 })
+      : apiError(c, 503, 'providers_unavailable', 'AI providers are temporarily unavailable. Your request was not counted. Please try again.');
+  }
+  throw e;
+}
+
+function sseStream(c: Ctx, requestId: string, candidates: Candidate[], messages: LlmMessage[], remaining: number, maxTokens: number) {
+  const timeoutMs = intVar(c.env.PROVIDER_TIMEOUT_MS, 30_000);
+  return streamSSE(c, async (stream) => {
+    const ctrl = new AbortController();
+    stream.onAbort(() => ctrl.abort());
+    const started = Date.now();
+    let opened: Awaited<ReturnType<typeof streamWithFallback>>;
+    try {
+      opened = await streamWithFallback(candidates, messages, { maxTokens, timeoutMs, signal: ctrl.signal });
+    } catch (e) {
+      await refund(c, requestId);
+      const busy = e instanceof NoProviderError && e.allRateLimited;
+      if (e instanceof NoProviderError) logEvent({ level: 'warn', requestId, attempts: e.attempts });
+      await stream.writeSSE({ data: JSON.stringify({ type: 'error', code: busy ? 'providers_busy' : 'providers_unavailable', message: busy ? 'Free AI providers are busy. Please try again in a minute.' : 'AI providers are temporarily unavailable. Your request was not counted.' }) });
+      return;
+    }
+    const { candidate, tokens, attempts } = opened;
+    await stream.writeSSE({ data: JSON.stringify({ type: 'meta', provider: candidate.provider.name, model: candidate.model, requestId, remainingToday: remaining }) });
+    let chars = 0;
+    try {
+      for await (const t of tokens) {
+        if (ctrl.signal.aborted) break;
+        chars += t.length;
+        await stream.writeSSE({ data: JSON.stringify({ type: 'delta', text: t }) });
+      }
+      await stream.writeSSE({ data: JSON.stringify({ type: 'done', latencyMs: Date.now() - started }) });
+    } catch (e) {
+      // No silent fallback mid-answer: tell the client the answer is partial.
+      await stream.writeSSE({ data: JSON.stringify({ type: 'error', code: 'stream_interrupted', partial: true, message: 'The answer was interrupted. You can retry.' }) });
+      logEvent({ level: 'warn', requestId, msg: 'stream interrupted', error: String(e).slice(0, 120) });
+    }
+    logEvent({ level: 'info', requestId, route: c.req.path, provider: candidate.provider.id, model: candidate.model, attempts: attempts.length, outChars: chars, latencyMs: Date.now() - started });
+  });
+}
+
+app.post('/api/ai/chat', requireAuth, jsonLimit, async (c) => {
+  const body = await parseBody(c, ChatRequestSchema);
+  if (!body.ok) return body.res;
+  const req = body.data;
+  const g = await gate(c, req.requestId, req.mode === 'deep' ? 'reasoning' : 'chat', req.mode, req.privateSource || !!req.passages?.length);
+  if (!g.ok) return g.res;
+  return sseStream(c, req.requestId, g.candidates, buildChatMessages(req), g.remaining, req.mode === 'quick' ? 900 : 2200);
+});
+
+app.post('/api/ai/code', requireAuth, jsonLimit, async (c) => {
+  const body = await parseBody(c, CodeRequestSchema);
+  if (!body.ok) return body.res;
+  const req = body.data;
+  const g = await gate(c, req.requestId, 'reasoning', 'coding', false);
+  if (!g.ok) return g.res;
+  return sseStream(c, req.requestId, g.candidates, buildCodeMessages(req), g.remaining, 2200);
+});
+
+const VALIDATORS: Record<string, ZodType> = { notes: AiNotesSchema, quiz: AiQuizSchema, flashcards: AiFlashcardsSchema, mindmap: AiMindMapSchema };
+
+async function handleGenerate(c: Ctx, forcedKind?: 'notes' | 'quiz' | 'flashcards' | 'mindmap') {
+  let raw: unknown;
+  try {
+    raw = await c.req.json();
+  } catch {
+    return apiError(c, 400, 'invalid_json', 'Request body must be JSON.');
+  }
+  const input = forcedKind && raw && typeof raw === 'object' ? { ...(raw as Record<string, unknown>), kind: forcedKind } : raw;
+  const parsed = GenerateRequestSchema.safeParse(input);
+  if (!parsed.success) {
+    const first = parsed.error.issues[0];
+    return apiError(c, 400, 'invalid_request', `Invalid request${first ? `: ${first.path.join('.')} ${first.message}` : ''}`);
+  }
+  const req = parsed.data;
+  const g = await gate(c, req.requestId, 'json', 'general', req.privateSource);
+  if (!g.ok) return g.res;
+  const schema = VALIDATORS[req.kind]!;
+  const validate = (text: string) => schema.safeParse(extractJson(text)).success;
+  try {
+    const { result, candidate, attempts } = await completeWithFallback(g.candidates, buildGenerateMessages(req), {
+      maxTokens: 3000,
+      json: true,
+      timeoutMs: intVar(c.env.PROVIDER_TIMEOUT_MS, 30_000) + 15_000,
+      signal: c.req.raw.signal,
+      validate,
+      temperature: 0.3,
+    });
+    const data = schema.parse(extractJson(result.text));
+    logEvent({ level: 'info', requestId: req.requestId, route: 'generate', kind: req.kind, provider: candidate.provider.id, model: candidate.model, attempts: attempts.length, promptTokens: result.promptTokens, completionTokens: result.completionTokens });
+    return c.json({ kind: req.kind, data, meta: { provider: candidate.provider.name, model: candidate.model, requestId: req.requestId, remainingToday: g.remaining } });
+  } catch (e) {
+    await refund(c, req.requestId);
+    if (e instanceof NoProviderError && e.attempts.some((a) => a.status === 422)) {
+      return apiError(c, 502, 'invalid_ai_output', 'The AI returned content that failed our quality checks, so we discarded it. Please try again or rephrase.');
+    }
+    return providerFailure(c, e);
+  }
+}
+
+app.post('/api/ai/generate', requireAuth, jsonLimit, (c) => handleGenerate(c));
+// Spec aliases: /api/ai/notes, /quiz, /flashcards, /mindmap
+for (const kind of ['notes', 'quiz', 'flashcards', 'mindmap'] as const) {
+  app.post(`/api/ai/${kind}`, requireAuth, jsonLimit, (c) => handleGenerate(c, kind));
+}
+
+app.post(
+  '/api/documents/extract',
+  requireAuth,
+  bodyLimit({ maxSize: LIMITS.pdfBytes, onError: (c) => apiError(c, 413, 'file_too_large', `PDFs must be under ${LIMITS.pdfBytes / 1024 / 1024} MB.`) }),
+  async (c) => {
+    const type = c.req.header('Content-Type') ?? '';
+    if (!type.startsWith('application/pdf')) return apiError(c, 415, 'unsupported_type', 'Only PDF files are supported here. For other formats, paste the text instead.');
+    const buf = new Uint8Array(await c.req.arrayBuffer());
+    try {
+      const result = await extractPdfPages(buf);
+      logEvent({ level: 'info', requestId: c.get('requestId'), route: 'extract', pages: result.pageCount, scanned: result.scanned });
+      // Stateless: the server does not store the document.
+      return c.json(result);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : 'unreadable';
+      return apiError(c, 422, 'unreadable_pdf', msg.startsWith('Not a PDF') || msg.startsWith('Too many') ? msg : 'This PDF could not be read. It may be encrypted or damaged.');
+    }
+  },
+);
+
+/**
+ * Permanently delete the signed-in user's cloud account. Deleting the auth user
+ * cascades to profiles, sync_records and usage rows (see supabase/migrations).
+ * Guests have no cloud account; local data is cleared on the device.
+ */
+app.post('/api/account/delete', requireAuth, async (c) => {
+  const user = c.get('user');
+  if (user.isGuest || !user.userId) return apiError(c, 403, 'not_signed_in', 'Only signed-in accounts can be deleted here. Local data is deleted on your device.');
+  const url = c.env.SUPABASE_URL;
+  const key = c.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return apiError(c, 503, 'account_service_unavailable', 'Account deletion is not configured on this server. Please contact support.');
+  const res = await fetch(`${url}/auth/v1/admin/users/${encodeURIComponent(user.userId)}`, {
+    method: 'DELETE',
+    headers: { apikey: key, Authorization: `Bearer ${key}` },
+  });
+  if (!res.ok && res.status !== 404) {
+    logEvent({ level: 'error', requestId: c.get('requestId'), route: 'account_delete', status: res.status });
+    return apiError(c, 502, 'account_delete_failed', 'Your account could not be deleted right now. Please try again later.');
+  }
+  logEvent({ level: 'info', requestId: c.get('requestId'), route: 'account_delete', ok: true });
+  return c.json({ deleted: true });
+});
+
+

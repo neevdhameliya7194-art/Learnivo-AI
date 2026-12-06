@@ -1,0 +1,207 @@
+/**
+ * Cloud sync engine (offline-first). Order per run: PULL then PUSH, so remote
+ * changes are merged (and conflicts detected) before local edits are uploaded.
+ *
+ *  - Cursor = server-assigned timestamp (immune to device clock skew).
+ *  - Notes edited on two devices → local kept, remote saved as a visible
+ *    "conflict copy" note. Nothing is silently overwritten.
+ *  - XP events dedupe by eventKey (server also enforces a unique index), so
+ *    reconnecting never awards XP twice.
+ *  - Failed pushes back off exponentially; the outbox survives restarts.
+ */
+import { compactOutbox, dueOps, markFailed, mergeRecord, type OutboxOp } from '@learnivo/shared';
+import { getState, LOCAL_ONLY } from '@/stores/db';
+import { APPEND_ONLY, COLLECTIONS, type Base, type CollectionName, type Models, type XpRecord } from '@/types/models';
+import { supabase } from './supabase';
+import { useAuth } from './auth';
+import { storage } from '@/storage/backend';
+import { adoptUsedDemoSubjects } from '@/data/adopt';
+
+export interface RemoteRow {
+  collection: string;
+  id: string;
+  payload: Base;
+  version: number;
+  deleted: boolean;
+  serverUpdatedAt: string;
+}
+
+export interface SyncRemote {
+  pull(since: string | null, limit: number): Promise<RemoteRow[]>;
+  /** Upserts rows; returns ids rejected as duplicates (e.g. XP eventKey already recorded). */
+  push(rows: { collection: string; id: string; payload: Base; version: number; deleted: boolean }[]): Promise<{ duplicateIds: string[] }>;
+}
+
+export class SupabaseRemote implements SyncRemote {
+  constructor(private userId: string) {}
+  async pull(since: string | null, limit: number): Promise<RemoteRow[]> {
+    const sb = supabase();
+    if (!sb) return [];
+    let q = sb.from('sync_records').select('collection,id,payload,version,deleted,server_updated_at').order('server_updated_at', { ascending: true }).limit(limit);
+    if (since) q = q.gt('server_updated_at', since);
+    const { data, error } = await q;
+    if (error) throw new Error(error.message);
+    return (data ?? []).map((r) => ({ collection: r.collection as string, id: r.id as string, payload: r.payload as Base, version: r.version as number, deleted: r.deleted as boolean, serverUpdatedAt: r.server_updated_at as string }));
+  }
+  async push(rows: { collection: string; id: string; payload: Base; version: number; deleted: boolean }[]) {
+    const sb = supabase();
+    if (!sb) return { duplicateIds: [] };
+    const duplicateIds: string[] = [];
+    const normal = rows.filter((r) => r.collection !== 'xp');
+    if (normal.length) {
+      const { error } = await sb.from('sync_records').upsert(normal.map((r) => ({ ...r, user_id: this.userId })), { onConflict: 'user_id,collection,id' });
+      if (error) throw new Error(error.message);
+    }
+    for (const r of rows.filter((x) => x.collection === 'xp')) {
+      // Same id already uploaded (e.g. a retried push) → no-op. A different id with the
+      // same eventKey violates the server's unique index → earned on another device.
+      const { error } = await sb.from('sync_records').upsert({ ...r, user_id: this.userId }, { onConflict: 'user_id,collection,id', ignoreDuplicates: true });
+      if (error) {
+        if (error.code === '23505') duplicateIds.push(r.id); // unique eventKey violation → already counted
+        else throw new Error(error.message);
+      }
+    }
+    return { duplicateIds };
+  }
+}
+
+const BASE_KEY = 'syncBase';
+let baseVersions: Record<string, number> | null = null;
+
+async function loadBase(): Promise<Record<string, number>> {
+  if (!baseVersions) {
+    try {
+      baseVersions = JSON.parse((await storage.getMeta(BASE_KEY)) ?? '{}') as Record<string, number>;
+    } catch {
+      baseVersions = {};
+    }
+  }
+  return baseVersions;
+}
+
+async function saveBase() {
+  if (baseVersions) await storage.setMeta(BASE_KEY, JSON.stringify(baseVersions));
+}
+
+export function resetSyncState() {
+  baseVersions = {};
+  void storage.setMeta(BASE_KEY, '{}');
+  void storage.setMeta('syncCursor', '');
+}
+
+export interface SyncReport {
+  pulled: number;
+  pushed: number;
+  conflicts: number;
+  duplicates: number;
+  failed: number;
+}
+
+let running: Promise<SyncReport> | null = null;
+
+export function syncNow(remote?: SyncRemote): Promise<SyncReport> {
+  if (running) return running;
+  const session = useAuth.getState().session;
+  const r = remote ?? (session ? new SupabaseRemote(session.user.id) : null);
+  if (!r) return Promise.resolve({ pulled: 0, pushed: 0, conflicts: 0, duplicates: 0, failed: 0 });
+  running = runSync(r).finally(() => {
+    running = null;
+  });
+  return running;
+}
+
+async function runSync(remote: SyncRemote): Promise<SyncReport> {
+  const report: SyncReport = { pulled: 0, pushed: 0, conflicts: 0, duplicates: 0, failed: 0 };
+  // Sample subjects that hold the student's own work must reach the cloud too.
+  adoptUsedDemoSubjects();
+  const base = await loadBase();
+  let cursor = (await storage.getMeta('syncCursor')) || null;
+
+  // ---- PULL ----
+  for (let page = 0; page < 50; page++) {
+    const rows = await remote.pull(cursor, 500);
+    if (!rows.length) break;
+    for (const row of rows) {
+      const col = row.collection as CollectionName;
+      if (!COLLECTIONS.includes(col) || LOCAL_ONLY.includes(col)) continue;
+      const s = getState();
+      const remoteRec = { ...row.payload, id: row.id, version: row.version, deletedAt: row.deleted ? row.payload.deletedAt ?? row.serverUpdatedAt : null } as unknown as Models[CollectionName];
+      const key = `${col}/${row.id}`;
+      if (APPEND_ONLY.includes(col)) {
+        if (col === 'xp') {
+          const xpRemote = remoteRec as unknown as XpRecord;
+          const twin = Object.values(s.data.xp).find((x) => x.eventKey === xpRemote.eventKey);
+          if (!twin) s.applyRemote(col, [remoteRec] as never[]);
+          else if (twin.id !== xpRemote.id) {
+            // The same reward was earned on another device first: the server copy wins,
+            // our duplicate is dropped (never counted twice, never lost).
+            s.purge('xp', [twin.id]);
+            s.setOutbox(getState().outbox.filter((o) => !(o.collection === 'xp' && o.recordId === twin.id)));
+            getState().applyRemote(col, [remoteRec] as never[]);
+            report.duplicates++;
+          }
+        } else if (!s.data[col][row.id]) s.applyRemote(col, [remoteRec] as never[]);
+        base[key] = row.version;
+        report.pulled++;
+        continue;
+      }
+      const local = s.data[col][row.id] as Models[CollectionName] | undefined;
+      const dirty = s.outbox.some((o) => o.collection === col && o.recordId === row.id);
+      const outcome = mergeRecord(local as never, remoteRec as never, { localDirty: dirty, baseVersion: base[key], conflictAware: col === 'notes' });
+      if (outcome.kind === 'take_remote') {
+        s.applyRemote(col, [remoteRec]);
+        if (dirty) s.setOutbox(s.outbox.filter((o) => !(o.collection === col && o.recordId === row.id)));
+        base[key] = row.version;
+      } else if (outcome.kind === 'conflict') {
+        const remoteNote = remoteRec as unknown as Models['notes'];
+        s.create('notes', { ...remoteNote, id: undefined, title: `${remoteNote.title} (conflict copy from another device)`, version: 1 } as never);
+        // Our local copy keeps the original id. Bump its version past the remote one so
+        // other devices accept it as newer when we push it.
+        const localNote = s.data.notes[row.id]!;
+        getState().applyRemote('notes', [{ ...localNote, version: Math.max(localNote.version, row.version) + 1 }]);
+        base[key] = row.version;
+        report.conflicts++;
+      } else {
+        base[key] = Math.max(base[key] ?? 0, row.version);
+      }
+      report.pulled++;
+    }
+    cursor = rows[rows.length - 1]!.serverUpdatedAt;
+    await storage.setMeta('syncCursor', cursor);
+    if (rows.length < 500) break;
+  }
+
+  // ---- PUSH ----
+  const s = getState();
+  const now = new Date();
+  const compacted = compactOutbox(s.outbox);
+  const ops = dueOps(compacted, now);
+  const keep = compacted.filter((o) => !ops.some((x) => x.opId === o.opId));
+  const rows: { op: OutboxOp; row: { collection: string; id: string; payload: Base; version: number; deleted: boolean } }[] = [];
+  for (const op of ops) {
+    const rec = s.data[op.collection as CollectionName]?.[op.recordId] as Base | undefined;
+    if (!rec) continue; // purged locally
+    rows.push({ op, row: { collection: op.collection, id: rec.id, payload: rec, version: rec.version, deleted: !!rec.deletedAt } });
+  }
+  const failed: OutboxOp[] = [];
+  for (let i = 0; i < rows.length; i += 100) {
+    const batch = rows.slice(i, i + 100);
+    try {
+      const { duplicateIds } = await remote.push(batch.map((b) => b.row));
+      for (const b of batch) base[`${b.row.collection}/${b.row.id}`] = b.row.version;
+      // A duplicate XP event means another device already earned it: drop our copy.
+      if (duplicateIds.length) getState().purge('xp', duplicateIds);
+      report.duplicates += duplicateIds.length;
+      report.pushed += batch.length - duplicateIds.length;
+    } catch (e) {
+      for (const b of batch) failed.push(markFailed(b.op, now, e instanceof Error ? e.message : String(e), Math.random()));
+      report.failed += batch.length;
+    }
+  }
+  // Keep ops that were added while we were pushing.
+  const latest = getState().outbox.filter((o) => !ops.some((x) => x.opId === o.opId));
+  getState().setOutbox(compactOutbox([...keep, ...failed, ...latest]));
+  await saveBase();
+  getState().setSettings({ lastSyncAt: new Date().toISOString() });
+  return report;
+}

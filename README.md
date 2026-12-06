@@ -1,0 +1,91 @@
+# Learnivo AI
+
+**Learn Beyond Limits.** A free learning companion for engineering and IT students. It runs on Android, iPhone and the web from one codebase.
+
+It includes an AI tutor (chat and guided hints), chat with your own PDFs with page citations, and notes, quizzes and flashcards from one upload. Flashcards use spaced repetition. There is also a planner with Exam Rescue, a code mentor, Knowledge DNA progress, XP and flexible streaks, and an opt-in "Learnivo Brain" memory.
+
+> **No keys needed to try it.** Without AI keys the app runs in *offline mode*. Your library, flashcards, quizzes, planner and progress all work. The tutor answers from your own notes and documents, and study packs are built by simple on-device rules. Everything made that way is clearly labelled **"Not AI"**.
+
+---
+
+## Quick start (Windows, PowerShell)
+
+You need **Node.js LTS** (v20 or newer) and **Git**. Full beginner steps are in [docs/SETUP.md](docs/SETUP.md).
+
+Open PowerShell in this folder, then:
+
+```powershell
+npm run setup
+```
+
+```powershell
+npm run dev
+```
+
+`npm run dev` starts two things:
+
+| What | Address |
+|---|---|
+| Learnivo API (local) | http://localhost:8787 |
+| Learnivo web app | http://localhost:8081 |
+
+Open http://localhost:8081 in your browser. During onboarding, tap **"Continue without account"**. You can tick **"Include sample CSE material"** to get labelled demo content.
+
+**On your phone:** install **Expo Go** from the Play Store or App Store, then run:
+
+```powershell
+npm run start
+```
+
+Scan the QR code. Your phone must be on the same Wi-Fi as the laptop.
+
+## Everyday commands
+
+| Command | What it does |
+|---|---|
+| `npm run setup` | Install everything and create local config files (safe to re-run) |
+| `npm run dev` | Start the API and the web app together |
+| `npm run start` | Start the app for Expo Go (phone) |
+| `npm run web` | Start only the web app |
+| `npm run dev:backend` | Start only the API |
+| `npm run check` | Type-check, lint and run all automated tests |
+| `npm run export:web` | Build the production website into `mobile/dist` |
+| `npm run preview:web` | Serve that build at http://localhost:4173 (tests the installable PWA) |
+| `npm run doctor` | Expo's health check for app dependencies |
+
+## Turning on real AI (optional, free)
+
+1. Get a free key. **Groq** is recommended first: https://console.groq.com/keys
+2. Open `backend/.dev.vars` in VS Code. `npm run setup` already created it.
+3. Paste the key after `GROQ_API_KEY=` and save. **Never paste keys into chat, screenshots or Git.**
+4. Restart `npm run dev`. The Home screen badge changes to **AI online**.
+
+OpenRouter (free models only) and Google Gemini are optional extras. Read the notes in `backend/.dev.vars` first. Gemini's free tier needs a terms decision: see [docs/PRIVACY.md](docs/PRIVACY.md).
+
+## Project layout
+
+```
+mobile/            Expo app (Android, iOS, Web). Screens live in mobile/src/app
+backend/           Cloudflare Worker API (Hono): AI routing, quotas, PDF text extraction
+packages/shared/   Learning logic shared by app and API (spaced repetition, mastery, XP, planner, retrieval, schemas)
+supabase/          Database migration, row-level security, RLS tests
+scripts/           Cross-platform helper scripts (setup, dev, web preview)
+docs/              Build state, decisions, setup, deployment, privacy, test report, feature matrix
+```
+
+## Documentation
+
+- [docs/BUILD_STATE.md](docs/BUILD_STATE.md): where the build is, what's next, known issues
+- [docs/FEATURE_MATRIX.md](docs/FEATURE_MATRIX.md): every module and its real status
+- [docs/SETUP.md](docs/SETUP.md): beginner setup, phone testing, troubleshooting
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): putting it online (needs your approval; may involve accounts)
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): diagram, API and data model
+- [docs/DECISIONS.md](docs/DECISIONS.md): why things are built the way they are
+- [docs/PRIVACY.md](docs/PRIVACY.md): privacy notes, plus terms and privacy policy drafts
+- [docs/TEST_REPORT.md](docs/TEST_REPORT.md): what was tested and how
+
+## Honest limits
+
+- Free AI quotas are shared and limited. Learnivo enforces daily fair-use caps and never switches to a paid service.
+- AI can be wrong. Answers show which service produced them, and code from the mentor is marked **untested**.
+- Native Android/iOS builds and app-store releases are prepared but not yet built. See the Feature Matrix.

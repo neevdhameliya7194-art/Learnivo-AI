@@ -1,0 +1,26 @@
+# Copy this file to backend/.dev.vars (never commit .dev.vars). All values optional.
+# With no AI keys the API still runs and reports "AI not configured"; the app's offline tools keep working.
+
+# Local development: allow the app's demo mode to call the API without an account
+ALLOW_GUEST=true
+ALLOWED_ORIGINS=http://localhost:8081,http://127.0.0.1:8081
+
+# --- AI providers (free tiers). Add one at a time. ---
+# Groq (recommended first; no data retention by default): https://console.groq.com/keys
+GROQ_API_KEY=
+# OpenRouter free models (never used for private documents): https://openrouter.ai/settings/keys
+OPENROUTER_API_KEY=
+# Google Gemini free tier: https://aistudio.google.com/apikey
+# Read the terms first: free tier is 18+ only and Google may use content. Then set GEMINI_TERMS_ACK=true.
+GEMINI_API_KEY=
+GEMINI_TERMS_ACK=false
+
+# Optional model overrides, e.g. GROQ_MODELS=fast=llama-3.1-8b-instant,general=llama-3.3-70b-versatile,reasoning=openai/gpt-oss-120b
+GROQ_MODELS=
+OPENROUTER_MODELS=
+GEMINI_MODELS=
+
+# --- Supabase (optional; enables real accounts + durable quotas) ---
+SUPABASE_URL=
+SUPABASE_SERVICE_ROLE_KEY=
+SUPABASE_JWT_SECRET=

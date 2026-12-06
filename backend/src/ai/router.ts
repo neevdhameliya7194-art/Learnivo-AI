@@ -1,0 +1,86 @@
+/**
+ * Routing with bounded fallback.
+ * - Only retryable failures (429, 408, 5xx, timeout/network) move to the next candidate.
+ * - At most MAX_ATTEMPTS candidates are tried, with a short backoff between them.
+ * - Streams fall back ONLY before the first token is sent, so a partial answer is
+ *   never silently repeated by another model.
+ */
+import { complete, openStream, parseSse, ProviderError, type CompletionResult, type LlmMessage } from './client';
+import type { Candidate } from './providers';
+
+export const MAX_ATTEMPTS = 3;
+
+export interface AttemptLog {
+  provider: string;
+  model: string;
+  status: number;
+  latencyMs: number;
+  error?: string;
+}
+
+export class NoProviderError extends Error {
+  constructor(
+    message: string,
+    readonly attempts: AttemptLog[],
+    readonly allRateLimited: boolean,
+  ) {
+    super(message);
+  }
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+export async function completeWithFallback(
+  candidates: Candidate[],
+  messages: LlmMessage[],
+  opts: { maxTokens: number; json?: boolean; timeoutMs: number; signal?: AbortSignal; validate?: (text: string) => boolean; backoffMs?: number; temperature?: number },
+): Promise<{ result: CompletionResult; candidate: Candidate; attempts: AttemptLog[] }> {
+  const attempts: AttemptLog[] = [];
+  for (const [i, c] of candidates.slice(0, MAX_ATTEMPTS).entries()) {
+    if (i > 0) await sleep((opts.backoffMs ?? 250) * i);
+    const started = Date.now();
+    try {
+      const result = await complete(c, messages, opts);
+      if (opts.validate && !opts.validate(result.text)) {
+        attempts.push({ provider: c.provider.id, model: c.model, status: 422, latencyMs: Date.now() - started, error: 'invalid structured output' });
+        continue; // invalid JSON/schema: try another eligible model
+      }
+      attempts.push({ provider: c.provider.id, model: c.model, status: 200, latencyMs: Date.now() - started });
+      return { result, candidate: c, attempts };
+    } catch (e) {
+      const pe = e instanceof ProviderError ? e : new ProviderError(String(e), 500, false, c.provider.id);
+      attempts.push({ provider: c.provider.id, model: c.model, status: pe.status, latencyMs: Date.now() - started, error: pe.message.slice(0, 160) });
+      if (!pe.retryable) break;
+    }
+  }
+  throw new NoProviderError('All eligible AI providers failed', attempts, attempts.length > 0 && attempts.every((a) => a.status === 429));
+}
+
+export async function streamWithFallback(
+  candidates: Candidate[],
+  messages: LlmMessage[],
+  opts: { maxTokens: number; timeoutMs: number; signal?: AbortSignal; backoffMs?: number },
+): Promise<{ candidate: Candidate; tokens: AsyncGenerator<string>; attempts: AttemptLog[] }> {
+  const attempts: AttemptLog[] = [];
+  for (const [i, c] of candidates.slice(0, MAX_ATTEMPTS).entries()) {
+    if (i > 0) await sleep((opts.backoffMs ?? 250) * i);
+    const started = Date.now();
+    try {
+      const body = await openStream(c, messages, opts);
+      const gen = parseSse(body);
+      // Pull the first token here so failures before any output can still fall back.
+      const first = await gen.next();
+      attempts.push({ provider: c.provider.id, model: c.model, status: 200, latencyMs: Date.now() - started });
+      async function* withFirst(): AsyncGenerator<string> {
+        if (!first.done && first.value) yield first.value;
+        yield* gen;
+      }
+      return { candidate: c, tokens: withFirst(), attempts };
+    } catch (e) {
+      const pe = e instanceof ProviderError ? e : new ProviderError(e instanceof Error ? e.message : String(e), 502, true, c.provider.id);
+      attempts.push({ provider: c.provider.id, model: c.model, status: pe.status, latencyMs: Date.now() - started, error: pe.message.slice(0, 160) });
+      if (!pe.retryable) break;
+    }
+  }
+  throw new NoProviderError('All eligible AI providers failed', attempts, attempts.length > 0 && attempts.every((a) => a.status === 429));
+}

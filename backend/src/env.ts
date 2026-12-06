@@ -1,0 +1,32 @@
+/** Worker bindings / environment. Secrets live in .dev.vars locally and `wrangler secret` in production. */
+export interface Env {
+  // AI providers (all optional — the API degrades gracefully with none configured)
+  GROQ_API_KEY?: string;
+  OPENROUTER_API_KEY?: string;
+  GEMINI_API_KEY?: string;
+  /** Gemini's free-tier terms prohibit apps likely used by under-18s and allow Google to use content. Must be explicitly acknowledged. */
+  GEMINI_TERMS_ACK?: string;
+  /** Optional comma-separated overrides, e.g. "fast=llama-3.1-8b-instant,general=...,reasoning=..." */
+  GROQ_MODELS?: string;
+  OPENROUTER_MODELS?: string;
+  GEMINI_MODELS?: string;
+
+  // Supabase (optional; enables JWT auth + durable quotas/logs)
+  SUPABASE_URL?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
+  /** Legacy HS256 JWT secret, only if the project still uses symmetric JWTs */
+  SUPABASE_JWT_SECRET?: string;
+
+  // Policy
+  ALLOW_GUEST?: string; // "true" to accept X-Guest-Id without login (local dev / demo)
+  ALLOWED_ORIGINS?: string; // comma separated
+  DAILY_USER_LIMIT?: string;
+  DAILY_GUEST_LIMIT?: string;
+  DAILY_GLOBAL_LIMIT?: string;
+  PROVIDER_TIMEOUT_MS?: string;
+}
+
+export function intVar(v: string | undefined, fallback: number): number {
+  const n = Number.parseInt(v ?? '', 10);
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+}

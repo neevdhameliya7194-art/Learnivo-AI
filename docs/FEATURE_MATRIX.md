@@ -1,0 +1,61 @@
+# Feature matrix
+
+Status key:
+
+- **Live-tested**: verified against a real external service.
+- **Locally tested**: automated tests and/or checked by hand in the local web build.
+- **Demo/offline**: works without AI, using deterministic on-device logic labelled "Not AI".
+- **Planned**: hidden or shown as "Planned" in the tools hub, with no fake buttons.
+- **Blocked**: needs an owner account or credential.
+
+Last updated: 2026-12-05.
+
+> No feature is **live-tested** yet, because no AI provider key or Supabase project is configured. All AI paths are covered by mocked tests and fail cleanly with "AI not configured".
+
+| # | Module | Release | Status | What works today | Not yet / limits |
+|---|---|---|---|---|---|
+| 1 | AI personal tutor | MVP | Locally tested · Demo/offline | 8 modes (Quick, Deep, Guided, Exam, Coding, Viva, Feynman, Revision). Streaming client with Stop and Retry. History, Markdown/code/math rendering, save answer as note. Offline answers search your own library with [p.N] citations. | Live AI replies unverified (no key). Math is legible text/Unicode, not typeset LaTeX. |
+| 2 | PDF and textbook chat | MVP | Locally tested | PDF text extraction per page on the API (unpdf). Text-file and paste import. BM25 search with page citations. Page reader. Scanned PDFs are flagged honestly. Private-document passages are only sent to providers allowed for private docs (Groq). | Documents stay on the device that imported them (not synced, by design). OCR for scanned PDFs is planned. Real-PDF upload was tested via API unit tests, not with a large textbook. |
+| 3 | Smart notes generator | MVP | Locally tested · Demo/offline | From topic (AI), document pages or pasted text. Edit, save, copy, export .md. Offline extract labelled "Not AI". | — |
+| 4 | Quiz and mock test generator | MVP / V1.1 | Locally tested · Demo/offline | AI MCQs validated by schema (correct option exists, no duplicates, explanation). Offline quiz from definitions. Local scoring, explanations, attempt history, XP once per attempt. | Timed mock exams and written-answer rubrics: V1.1. |
+| 5 | Flashcards and spaced repetition | MVP | Locally tested | Decks, add/edit/import (`term :: meaning`, tab, `Term: meaning`). Flip, Again/Hard/Good/Easy (SM-2), due dates, history, CSV export. Keyboard shortcuts on web. | — |
+| 6 | Study planner and reminders | MVP | Locally tested | Tasks with due dates, priority, subject. Day strip, today's plan within your daily time budget, overflow notice, completion XP. Local reminders after permission (native). | Notifications unverified on a real phone. Web has no background reminders. |
+| 7 | Coding assistant | MVP | Locally tested | Explain, debug, Big-O, test ideas, hint, for Python, C, C++, Java, JavaScript, TypeScript, SQL and others. Code is never executed. Output labelled "Untested suggestion". | Live AI unverified. |
+| 8 | Performance analytics | MVP | Locally tested | Knowledge DNA: evidence-based mastery with a 21-day half-life, and "not enough evidence" below 3 attempts. 7-day study chart, quiz average, XP sources, recommended next step. | — |
+| 9 | Offline study library | MVP | Locally tested | Everything except remote AI and PDF extraction works offline (IndexedDB on web, SQLite on native). Sync outbox queues edits. | Airplane-mode test on a real phone not yet done. |
+| 10 | Gamification, XP and streaks | MVP | Locally tested | Idempotent XP events with daily caps, levels (Beginner → Mastermind), flexible streak (one rest day a week), 3 daily missions, gentle toasts. No leaderboards. | XP is device-authoritative until a server XP ledger exists (see DECISIONS ADR-008). |
+| 11 | Personalized AI memory | MVP | Locally tested | Learnivo Brain: off by default, user-written entries only, per-entry on/off, edit, delete all. At most 10 entries are sent, and only when enabled. | — |
+| 12 | Image doubt scanner | V1.1 | Planned | Shown as "Planned · V1.1". | Needs a vision-capable free provider plus camera flow. |
+| 13 | Mind map generator | V1.1 | Planned | Backend schema and `/api/ai/mindmap` validation exist (valid node/edge IDs). No UI yet. | Pan/zoom UI and outline view. |
+| 14 | AI assignment assistant | V1.1 | Planned | — | — |
+| 15 | AI voice tutor | V1.2 | Planned | — | — |
+| 16 | Lecture audio to notes | V1.2 | Planned | — | Needs a free transcription provider check. |
+| 17 | Research assistant with citations | V1.2 | Planned | — | Needs approved open APIs (e.g. OpenAlex, Crossref). |
+| 18 | AI presentation generator | V1.2 | Planned | — | PPTX export library to be chosen. |
+| 19 | Study groups and communities | V2.0 | Planned | — | Requires moderation, report/block and admin tools first. |
+
+## Approved differentiators
+
+| Feature | Status | Notes |
+|---|---|---|
+| One Upload, Complete Learning | Locally tested | `/create`: choose notes, quiz and/or flashcards from a topic, document page range or pasted text. All linked to subject and source. |
+| Knowledge DNA | Locally tested | See #8. Prerequisite links between topics are planned. |
+| Exam Rescue Mode | Locally tested | Exam date, topics with priority and confidence, daily minutes. Builds learn/revise/practice blocks, warns when the plan doesn't fit, adds tasks to the planner (deduplicated). |
+| Learnivo Brain | Locally tested | See #11. |
+| Daily Learning Missions | Locally tested | 3 per day, derived from due cards, quizzes and tasks. |
+| Engineering Visual Lab | Planned · V1.3 | — |
+| Placement Prep | Planned · V2.0 | — |
+
+## Platform and account features
+
+| Item | Status |
+|---|---|
+| Web (Expo web, responsive sidebar and bottom tabs, light/dark) | Locally tested in the built-in browser at phone and desktop widths |
+| PWA (manifest, service worker, icons) | Production export builds. Install prompt and offline reload are **not yet verified** on a real device/browser |
+| Android (Expo Go) | **Unverified**: no device test performed in this session |
+| iOS (Expo Go) | **Unverified**: no device test. Native build needs EAS/macOS |
+| Android APK / AAB | **Blocked**: EAS profiles ready. Needs an Expo account (free) or local Android SDK |
+| Email / Google sign-in, cloud sync | Code complete, sync engine unit-tested with a fake server. **Blocked** until a Supabase project is created |
+| Sign in with Apple | **Blocked**: requires paid Apple Developer membership. Button appears on iOS only |
+| Account export and deletion | Local export/delete tested. Cloud delete endpoint unit-tested (mocked Supabase) |
+| RLS policies | Written with pgTAP tests. **Not executed** (needs Docker + Supabase CLI) |

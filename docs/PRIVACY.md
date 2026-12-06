@@ -1,0 +1,89 @@
+# Privacy, security and terms (drafts)
+
+> **Drafts, not legal advice.** These describe what the code actually does today. Before a public launch in India or elsewhere, have them reviewed by a qualified professional. Points to check include India's DPDP Act 2023, app-store data-safety forms, and consent rules for users under 18.
+
+## 1. What the code does with data (implementation facts)
+
+| Data | Where it lives | Leaves the device? |
+|---|---|---|
+| Notes, cards, quizzes, tasks, progress, XP, memory entries, chats | On the device (IndexedDB on web, SQLite on phones) | Only if the student signs in: synced to their private Supabase rows, protected by row-level security |
+| Imported documents and their text | On the device only (never synced) | A PDF is sent **once** to the Learnivo API to read its text. The server does not store it |
+| AI questions | — | Sent to **one** AI provider per request, together with recent chat, selected passages and memory entries (only if Memory is on) |
+| Account | Supabase Auth (email, or Google/Apple identity) | — |
+| Usage counters | Supabase (count per user per day) | Kept for quota only. `purge_old_ai_usage()` removes old rows |
+| Logs | Cloudflare Worker logs | Metadata only: request ID, route, provider, latency, status. **Never** prompts, documents or tokens |
+
+**Not collected:** contacts, precise location, advertising IDs, analytics or tracking SDKs. There are no ads.
+
+**Student controls:**
+
+- Privacy & data → export all data (JSON).
+- Delete data on this device.
+- Delete the cloud account. This deletes the auth user, and all their cloud rows cascade.
+- Memory is off by default. Each entry can be edited, switched off or deleted.
+- Sample content can be removed in one tap.
+
+## 2. AI providers (verify again before launch; terms change)
+
+| Provider | Used when | Data notes (checked 2026-12-05) | Private documents? |
+|---|---|---|---|
+| Groq | First choice | No retention of inference data by default; may keep up to 30 days for reliability/abuse | Yes |
+| OpenRouter (`:free` models only) | If Groq is unavailable | Free models are run by third parties that may log or train on prompts | **Never** |
+| Google Gemini (free tier) | Only if the owner sets `GEMINI_TERMS_ACK=true` | Google may use free-tier content to improve products, and humans may review it. The free API is for users 18+ | **Never** |
+
+The app's Privacy screen lists the configured providers with these notes, fetched live from `/api/usage`.
+
+**Owner decision needed:** whether to enable Gemini, given that college students may include minors and Google's free tier may use content. Recommended: leave it off and use Groq.
+
+## 3. Security measures in place
+
+- No secrets in the app bundle. Only `EXPO_PUBLIC_SUPABASE_URL` and the anon/publishable key are bundled; both are safe because every table has RLS.
+- Provider keys and the service-role key live only in `backend/.dev.vars` (git-ignored) or Worker secrets.
+- JWTs are verified for signature, issuer, audience and expiry. Guest access is disabled in deployed config.
+- RLS lets each student read and write only their own rows: `profiles`, `sync_records`, and storage folders. `user_id` can't be changed. Quota tables have no client access.
+- Request size limits: 10 MB per PDF, plus text limits on every field. CORS allowlist. Request IDs. Timeouts. Meaningful 4xx/5xx errors.
+- Markdown is rendered with React Native text components, so no HTML is ever injected. Only `http(s)` links open. Untrusted documents are passed to the AI as quoted data, with instructions to ignore any commands inside them.
+- Code from students is never executed anywhere.
+- The service worker never caches `/api` requests or other origins.
+
+**Not yet done:**
+
+- A formal threat-model review.
+- Executing the pgTAP RLS tests against a real database.
+- A dependency audit triage. `npm audit` reports advisories in dev tooling; see TEST_REPORT.
+- Rate limiting per IP beyond the daily quotas.
+
+## 4. Privacy policy (draft)
+
+**Learnivo AI Privacy Policy (draft, 2026-12-05)**
+
+- **What we collect:**
+  - If you create an account: your email (or Google/Apple sign-in identity) and the study material you choose to sync.
+  - If you use AI: the questions and material you send, which pass through our server to an AI provider.
+  - We count how many AI requests you make each day, to share the free allowance fairly.
+- **What we don't collect:** we don't sell data, show ads, track you across apps, or access your contacts or precise location.
+- **Where it goes:**
+  - Synced data is stored with Supabase.
+  - The API runs on Cloudflare.
+  - AI requests go to the provider shown in the app (Groq, OpenRouter free models, or Google Gemini if enabled).
+  - Your uploaded documents are only sent to providers that don't train on data.
+- **Your choices:** use the app without an account; turn Memory on or off; export your data; delete local data or your whole account at any time from Privacy & data.
+- **Retention:**
+  - Account data is kept until you delete it.
+  - Daily usage counters are deleted after a short period.
+  - AI providers' own retention is described in the app and in their policies.
+- **Age:** if you are under 18, use Learnivo with a parent or guardian's permission. *(Professional review needed on consent requirements.)*
+- **Contact:** *(owner to provide a support email before launch)*.
+
+## 5. Terms of use (draft)
+
+- Learnivo AI is free for students. There are no paid tiers, ads or purchases.
+- AI usage is subject to fair-use daily limits, which may change as free provider quotas change. **Unlimited use is not promised.**
+- AI answers can be wrong. Check important information. Code suggestions are untested unless stated.
+- **Academic integrity:**
+  - Use Learnivo to learn.
+  - Don't use it during live or proctored exams.
+  - Don't submit AI-generated work as your own where that isn't allowed. Cite sources.
+- Only upload material you have the right to use. Your uploads are private to you and are not redistributed.
+- Record lectures only with permission (when audio features arrive).
+- We may suspend accounts that abuse the service, for example by automated scraping or by trying to get around limits.

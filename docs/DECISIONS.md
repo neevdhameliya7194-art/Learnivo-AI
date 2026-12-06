@@ -1,0 +1,67 @@
+# Architecture decisions (ADR log)
+
+Each entry: context → decision → consequences. Newest decisions are appended at the end.
+
+## ADR-001 · npm workspaces monorepo
+- **Context:** the app and the API share schemas and learning logic (SRS, mastery, XP, planner, retrieval). The owner needs one-command setup on Windows.
+- **Decision:** use npm workspaces with `mobile/` (Expo), `backend/` (Worker) and `packages/shared/` (pure TypeScript, no platform APIs). Root scripts use Node `.mjs` helpers rather than Bash, so they work in PowerShell.
+- **Consequences:** a single `npm install`. Shared logic is tested once with Vitest and used by both sides.
+
+## ADR-002 · Expo SDK 58, expo-router, custom tabs
+- **Decision:** start from the official Expo scaffold (SDK 58, React Native 0.88, React 19, React Compiler, strict TypeScript, typed routes). Tabs use `expo-router/ui` headless Tabs, so the same routes render a bottom bar on phones and a sidebar at ≥ 900 px.
+- **Consequences:** Expo Go compatible (no custom native modules). Styles must go on `TabList` itself; Slot children can't receive style arrays.
+
+## ADR-003 · Local storage: IndexedDB on web, expo-sqlite on native, one interface
+- **Context:** expo-sqlite on web needs WASM plus cross-origin-isolation headers, which are fragile for a PWA on free hosting.
+- **Decision:** a `StorageBackend` interface (`storage/backend.ts`) with `indexeddb.ts` (web), `sqlite.ts` (native) and `memory.ts` (tests). Records are stored as JSON rows keyed by (collection, id). The whole library is hydrated into a Zustand store on launch.
+- **Consequences:** simple and fast for a student-sized library (thousands of records). For very large libraries, query-level loading is a later optimisation.
+
+## ADR-004 · Sync: generic versioned envelope + outbox
+- **Decision:** one Postgres table, `sync_records(user_id, collection, id, payload jsonb, version, deleted, server_updated_at)`, protected by RLS. Clients push compacted outbox ops (with retry/backoff) and pull by `server_updated_at` cursor. Conflict policy:
+  - Last writer wins by version for independent records.
+  - **Notes** keep both versions: the server copy is saved as "(conflict copy)".
+  - Append-only collections union by id.
+  - XP is de-duplicated by `eventKey`, enforced with a server unique index.
+- **Consequences:** adding a collection needs no migration. Server-side queries over payloads are limited, which is acceptable because analytics are computed on the device.
+
+## ADR-005 · Learnivo Intelligence Engine: providers and policy (checked 2026-12-05)
+- **Decision:** OpenAI-compatible adapters for Groq, OpenRouter and Gemini (via Gemini's OpenAI-compatible endpoint), tried in privacy-first order: **Groq → OpenRouter (free) → Gemini**.
+  - **Groq:** no data retention by default; allowed for private-document passages.
+  - **OpenRouter:** only model IDs ending in `:free`. A non-free ID disables the provider at config time, so a paid fallback is impossible. Never receives private documents.
+  - **Gemini free tier:** Google may use content to improve products, and the free tier is for users 18+. It is **off until the owner sets `GEMINI_TERMS_ACK=true`**, and never receives private documents.
+  - Model IDs are defaults in `backend/src/ai/providers.ts`, overridable via `*_MODELS` env vars, because names change often.
+- **Consequences:** with only Groq configured, everything works. Without Groq, document Q&A falls back to offline extractive answers rather than sending private text to a provider that may train on it.
+
+## ADR-006 · Quotas and fair use
+- **Decision:**
+  - Per-user (40/day), guest (15/day) and global (800/day) caps, set by Worker vars.
+  - With Supabase, counters live in Postgres and are updated atomically by service-role-only RPCs (`consume_ai_quota`, idempotent per request ID; `refund_ai_quota` when all providers fail).
+  - Without Supabase, an in-memory counter is used (local dev only).
+  - Every AI request is bounded by `LIMITS`.
+- **Consequences:** shared free quotas can't be drained by one user. The students' daily allowance is shown in Privacy & AI usage.
+
+## ADR-007 · PDF extraction on the API, documents stay on the device
+- **Decision:** the app uploads the PDF once to `/api/documents/extract`. unpdf (a PDF.js build for serverless use) returns per-page text, and nothing is stored on the server. Pages with no text are flagged as scanned, and the app says so instead of pretending. Text import and paste are offline alternatives. Documents and chunks are **local-only collections** (not synced) to minimise data held in the cloud.
+- **Consequences:** works on web and native without heavy native parsers. Cross-device document sync and OCR are later features (private Storage bucket and policies are already in the migration).
+
+## ADR-008 · XP is device-authoritative for now
+- **Context:** the spec prefers server-authoritative XP when synced.
+- **Decision:** XP events are created on the device with deterministic `eventKey`s (e.g. `quiz:<attemptId>`, `mission:<date>`) and daily caps. The server's unique index on `(user_id, eventKey)` prevents duplicates across devices.
+- **Consequences:** replay and farming across devices are blocked, but a modified client could still award itself XP. Acceptable while there is no public ranking (none by default). Revisit before any leaderboard or reward is added.
+
+## ADR-009 · Offline generators are labelled "Not AI"
+- **Decision:** without AI, notes, cards and quizzes come from deterministic extraction of the student's own text (`packages/shared/src/localgen.ts`), always shown with a "Not AI" / "Offline extract" badge. A topic-only request without AI fails honestly instead of inventing content.
+
+## ADR-010 · Worker entry module exports only the default handler
+- **Context:** wrangler treats named exports of the entry module as entrypoints, and failed to start with "Incorrect type for map entry 'VERSION'".
+- **Decision:** `backend/src/app.ts` holds the Hono app (and is what the tests import). `backend/src/index.ts` only does `export default app`.
+
+## ADR-011 · Auth: Supabase with verified JWTs, guest only in local dev
+- **Decision:** the API verifies Supabase access tokens (JWKS, or the legacy HS256 secret) including issuer, audience and expiry. Guest access (random `X-Guest-Id`) is allowed only when `ALLOW_GUEST=true`: on in `.dev.vars`, **off** in `wrangler.jsonc` for deployments. The app stores sessions in SecureStore on native and localStorage on web (Supabase default). Apple sign-in is wired for iOS but blocked on a paid developer membership.
+
+## ADR-012 · Sample content never syncs and never owns the student's work
+- **Decision:** sample records carry `demo: true`, are excluded from the outbox, and can be removed in one tap. They attach to the student's own subjects by name instead of creating duplicates. A sample subject that the student files their own work under is converted to a normal subject before cleanup or sync (`data/adopt.ts`).
+
+## ADR-013 · Dev script picks a free API port
+- **Context:** port 8787 (wrangler's default) is used by another program on the owner's laptop.
+- **Decision:** `npm run dev` probes from 8787 upward, starts the API on the first free port, and passes `EXPO_PUBLIC_API_PORT` to the app.

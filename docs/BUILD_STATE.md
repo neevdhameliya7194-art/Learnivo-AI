@@ -1,0 +1,95 @@
+# Build state
+
+**Last updated:** 2026-12-05 (session 1)
+
+**Current milestone:** MVP (M0–M6) implemented and locally tested. M2/M3 live integrations are blocked on owner credentials. M7+ has not started.
+
+**Resume here:** read this file, then `DECISIONS.md` and `FEATURE_MATRIX.md`. Run `npm run check`, then continue with "Next actions".
+
+## Milestones
+
+| Milestone | Status | Gate evidence |
+|---|---|---|
+| M0 Environment and first run | ✅ Done | Clean install. `npm run dev` starts the API and web app without credentials |
+| M1 Foundation (theme, navigation, onboarding, screens, local data) | ✅ Done | Browser-tested at phone and desktop widths, dark and light. Data survives restart (test) |
+| M2 Accounts and storage | 🟡 Code done, live blocked | Migration with RLS, auth screens, sync engine (tested with a fake server), account deletion endpoint. Needs a Supabase project (owner) |
+| M3 Multi-AI tutor | 🟡 Code done, live blocked | Router, quotas, fallback, streaming and cancel, all unit-tested. No secrets in the bundle. Needs a Groq key (owner) for the live smoke test |
+| M4 Core learning workflow | ✅ Locally done | PDF/text import, page citations, notes/quiz/cards, study packs, code mentor, offline library |
+| M5 Personalization | ✅ Locally done | Planner, reminders (native), Exam Rescue, Knowledge DNA, memory, XP, missions |
+| M6 MVP quality / release candidate | 🟡 Partial | check/lint/tests green, web export OK, `eas.json` ready, docs written. Pending: APK build, device tests, RLS execution, PWA install test, screen-reader pass |
+| M7 V1.1 (image doubts, mind maps, timed mocks, assignments) | ⏳ Not started | The mind-map API schema exists |
+| M8 V1.2/V1.3 | ⏳ Not started | |
+| M9 V2.0 | ⏳ Not started | |
+
+## Done this session (highlights)
+
+- **Monorepo:**
+  - `mobile/`: Expo SDK 58 app.
+  - `backend/`: Hono Worker.
+  - `packages/shared/`: learning logic.
+  - `supabase/`: migration and pgTAP RLS tests.
+- **All MVP screens:**
+  - Onboarding and the 5 tabs.
+  - Note, deck, review, quiz, document, import, create (study pack), tools hub, code mentor, Exam Rescue.
+  - Progress, memory, account, privacy, about, auth callback, not-found.
+- **Fixed after browser testing:**
+  - Router style crash and sidebar layout.
+  - Clipped home cards and nested buttons.
+  - Sample content taking over the student's subjects (now attaches by name; used subjects are adopted).
+  - Raw Markdown in offline excerpts.
+  - Cramped AI badge.
+  - The "1.5h 30m" label.
+  - "A primary key" terms in offline cards.
+  - Duplicate health checks.
+- **Fixed by tests:**
+  - The sync outbox was never cleared.
+  - XP was lost when two devices earned the same reward.
+- `npm run dev` now picks a free API port, because 8787 is taken by another program on this laptop.
+- `npm run check` now includes lint.
+- Docs written: README, SETUP, DEPLOYMENT, ARCHITECTURE, DECISIONS, PRIVACY (with policy/terms drafts), TEST_REPORT, FEATURE_MATRIX.
+
+## Commands and latest results
+
+| Command | Result (2026-12-05) |
+|---|---|
+| `npm run check` | ✅ exit 0. Typecheck 0 errors, lint 0 problems. Tests: shared 47, backend 29, mobile 26 = **102 passing** |
+| `npm run export:web` | ✅ `mobile/dist` (13 MB) with manifest, sw.js and icons |
+| `npm run dev` | ✅ API on 8788 (8787 busy), web on 8081, `/api/health` ok |
+| `npm audit --omit=dev` | 20 moderate (glob/minimatch in Expo tooling), 0 high/critical |
+
+## Next actions (in order)
+
+1. **Owner:** add a Groq key in `backend/.dev.vars`. Then run the live AI smoke tests (chat, guided, generate, code, document Q&A) and record the results in TEST_REPORT.
+2. **Owner:** create a Supabase project. Then apply the migration, test email sign-in and two-browser sync, and run the RLS tests if Docker is available.
+3. Test on a phone with Expo Go (Android and iPhone): navigation, SQLite persistence, notifications permission, PDF picker.
+4. Test PWA install and offline reload from `npm run preview:web`.
+5. APK via EAS `preview` (needs the owner's free Expo login) or a local Android SDK.
+6. Accessibility pass (TalkBack and screen-reader labels, contrast check of light-mode teal `#087E70`).
+7. Then M7: timed mock exams (no AI needed), mind-map UI, image doubts (vision provider check), assignment guidance.
+
+## Known defects / limitations
+
+- XP is device-authoritative (ADR-008). Fine without leaderboards.
+- Math renders as readable text/Unicode, not typeset LaTeX.
+- Web has no background reminders (browser limitation). Native uses local notifications.
+- Documents are not synced across devices (by design for now, ADR-007).
+- With only OpenRouter or Gemini configured (no Groq), document Q&A stays offline-extractive, because private passages are never sent to providers that may train on data.
+- The `glob`/`minimatch` moderate advisories wait for an Expo tooling update.
+
+## Assumptions
+
+- Provisional app ID `com.learnivo.ai`. Name and trademark not yet checked.
+- Default daily caps: 40 AI requests per user, 15 per guest, 800 global. Adjustable in `backend/wrangler.jsonc`.
+- Default models (Groq `llama-3.3-70b-versatile` / `llama-3.1-8b-instant` / `openai/gpt-oss-120b`; OpenRouter `:free` Gemma/Nemotron; Gemini flash-lite) were checked 2026-12-05. Override them via env vars when they change.
+
+## Blocked (needs owner)
+
+| Item | What's needed |
+|---|---|
+| Live AI | Free Groq key in `backend/.dev.vars` (never in chat) |
+| Gemini | Decision on free-tier terms (18+ only, Google may use content). Default: off |
+| Accounts and sync | Supabase project + Google OAuth client (free) |
+| Git commits | Permission to commit locally. The repository is initialised with no commits yet |
+| Android APK | Free Expo account login (EAS) or Android Studio install |
+| iOS build / Sign in with Apple / TestFlight | Paid Apple Developer membership. Not purchased |
+| Public deployment / store listing | Explicit approval, per DEPLOYMENT.md |

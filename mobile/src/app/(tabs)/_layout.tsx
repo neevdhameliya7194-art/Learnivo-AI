@@ -1,0 +1,93 @@
+import { Redirect, router } from 'expo-router';
+import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'expo-router/ui';
+import { BookOpen, CalendarCheck, Home, LayoutGrid, MessageSquareText, UserRound, type LucideIcon } from 'lucide-react-native';
+import { Pressable, StyleSheet, View, useWindowDimensions, type PressableProps } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Logo } from '@/components/Logo';
+import { T } from '@/components/ui/core';
+import { useDb } from '@/stores/db';
+import { useTheme } from '@/theme/ThemeProvider';
+import { radius, SIDEBAR_BREAKPOINT, space } from '@/theme/tokens';
+
+const TABS: { name: string; href: '/' | '/tutor' | '/study' | '/planner' | '/profile'; label: string; icon: LucideIcon }[] = [
+  { name: 'index', href: '/', label: 'Home', icon: Home },
+  { name: 'tutor', href: '/tutor', label: 'AI Tutor', icon: MessageSquareText },
+  { name: 'study', href: '/study', label: 'Study', icon: BookOpen },
+  { name: 'planner', href: '/planner', label: 'Planner', icon: CalendarCheck },
+  { name: 'profile', href: '/profile', label: 'Profile', icon: UserRound },
+];
+
+export default function TabsLayout() {
+  const onboarded = useDb((s) => s.profile.onboarded);
+  const { width } = useWindowDimensions();
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
+  const wide = width >= SIDEBAR_BREAKPOINT;
+
+  if (!onboarded) return <Redirect href="/onboarding" />;
+
+  const list = (
+    <TabList
+      // Styles go on TabList itself: its defaults (row layout) come first and ours override them.
+      style={
+        wide
+          ? [styles.sidebar, { backgroundColor: c.tabBar, borderRightColor: c.border, paddingTop: insets.top + space.xl }]
+          : [styles.bottomBar, { backgroundColor: c.tabBar, borderTopColor: c.border, paddingBottom: Math.max(insets.bottom, 6) }]
+      }>
+        {wide ? (
+          <View style={{ paddingHorizontal: space.md, paddingBottom: space.xl }}>
+            <Logo size={30} />
+          </View>
+        ) : null}
+        {TABS.map((t) => (
+          <TabTrigger key={t.name} name={t.name} href={t.href} asChild>
+            <TabButton icon={t.icon} label={t.label} wide={wide} />
+          </TabTrigger>
+        ))}
+        {wide ? (
+          <Pressable accessibilityRole="button" onPress={() => router.push('/tools')} style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.sideItem, (pressed || hovered) && { backgroundColor: c.cardAlt }]}>
+            <LayoutGrid size={20} color={c.textMuted} />
+            <T variant="bodyStrong" tone="muted">
+              All tools
+            </T>
+          </Pressable>
+        ) : null}
+    </TabList>
+  );
+
+  return (
+    <Tabs style={{ flex: 1, flexDirection: wide ? 'row' : 'column', backgroundColor: c.bg }}>
+      {wide ? list : null}
+      <TabSlot style={{ flex: 1 }} />
+      {wide ? null : list}
+    </Tabs>
+  );
+}
+
+function TabButton({ icon: Icon, label, wide, isFocused, ...props }: TabTriggerSlotProps & { icon: LucideIcon; label: string; wide: boolean }) {
+  const { c } = useTheme();
+  const color = isFocused ? c.accent : c.textFaint;
+  return (
+    <Pressable
+      {...(props as PressableProps)}
+      accessibilityRole="tab"
+      accessibilityLabel={label}
+      accessibilityState={{ selected: !!isFocused }}
+      style={({ hovered }: { pressed: boolean; hovered?: boolean }) => [wide ? styles.sideItem : styles.tabItem, wide && isFocused && { backgroundColor: c.accentSoft }, wide && hovered && !isFocused && { backgroundColor: c.cardAlt }]}>
+      <View style={[!wide && isFocused && { backgroundColor: c.accentSoft }, !wide && styles.iconPill]}>
+        <Icon size={wide ? 20 : 22} color={color} strokeWidth={isFocused ? 2.4 : 2} />
+      </View>
+      <T variant={wide ? 'bodyStrong' : 'caption'} style={{ color: wide ? (isFocused ? c.text : c.textMuted) : color }} numberOfLines={1}>
+        {label}
+      </T>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  bottomBar: { flexDirection: 'row', justifyContent: 'space-around', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 6 },
+  tabItem: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 56 },
+  iconPill: { paddingHorizontal: 16, paddingVertical: 4, borderRadius: radius.pill },
+  sidebar: { flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'stretch', width: 248, borderRightWidth: StyleSheet.hairlineWidth, paddingHorizontal: space.md, gap: 4 },
+  sideItem: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48, paddingHorizontal: space.md, borderRadius: radius.md },
+});

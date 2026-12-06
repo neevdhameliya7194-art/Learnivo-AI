@@ -1,0 +1,163 @@
+import * as Clipboard from 'expo-clipboard';
+import { router, useLocalSearchParams } from 'expo-router';
+import { BookOpen, Copy, Download, Eye, Layers, ListChecks, Pencil, Save, Trash2 } from 'lucide-react-native';
+import { useState } from 'react';
+import { View } from 'react-native';
+import { Badge, Button, Card, Chip, EmptyState, IconButton, Input, Row, Screen, Stack, T } from '@/components/ui/core';
+import { confirm, toast } from '@/components/ui/feedback';
+import { Markdown } from '@/components/ui/Markdown';
+import { OriginBadge } from '@/components/OriginBadge';
+import { useCollection, useRecord } from '@/hooks/useCollection';
+import { getState } from '@/stores/db';
+import { space } from '@/theme/tokens';
+import { exportTextFile, safeFileName } from '@/utils/exportFile';
+import { relativeTime } from '@/utils/format';
+
+export default function NoteScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const isNew = id === 'new';
+  const note = useRecord('notes', isNew ? null : id);
+  const doc = useRecord('documents', note?.source?.documentId);
+  const subjects = useCollection('subjects', { sort: (a, b) => a.name.localeCompare(b.name) });
+  const [editing, setEditing] = useState(isNew);
+  const [title, setTitle] = useState(note?.title ?? '');
+  const [body, setBody] = useState(note?.body ?? '');
+  const [subjectId, setSubjectId] = useState<string | null>(note?.subjectId ?? null);
+  const [error, setError] = useState<string | null>(null);
+
+  if (!isNew && !note) {
+    return (
+      <Screen title="Note" back>
+        <EmptyState icon={BookOpen} title="Note not found" body="It may have been deleted on this or another device." action="Back to Study" onAction={() => router.replace('/study')} />
+      </Screen>
+    );
+  }
+
+  const startEdit = () => {
+    setTitle(note?.title ?? '');
+    setBody(note?.body ?? '');
+    setSubjectId(note?.subjectId ?? null);
+    setEditing(true);
+  };
+
+  const save = () => {
+    if (title.trim().length < 1) return setError('Add a title.');
+    if (!body.trim()) return setError('The note is empty.');
+    setError(null);
+    if (note) {
+      getState().update('notes', note.id, { title: title.trim(), body, subjectId });
+      setEditing(false);
+    } else {
+      const n = getState().create('notes', { title: title.trim(), body, subjectId, origin: 'manual', topicName: null, provider: null, source: null });
+      router.replace(`/note/${n.id}`);
+    }
+    toast('Note saved', 'success');
+  };
+
+  return (
+    <Screen
+      title={editing ? (isNew ? 'New note' : 'Edit note') : note!.title}
+      back
+      right={
+        !editing && note ? (
+          <Row gap={0}>
+            <IconButton icon={Pencil} label="Edit note" onPress={startEdit} />
+          </Row>
+        ) : null
+      }>
+      {editing ? (
+        <Stack>
+          <Input label="Title" value={title} onChangeText={setTitle} placeholder="e.g. Deadlock conditions" error={error} testID="note-title" />
+          <Input label="Note (Markdown supported)" value={body} onChangeText={setBody} multiline placeholder={'# Heading\n- bullet\n**bold**, `code`, $E=mc^2$'} style={{ minHeight: 260 }} testID="note-body" />
+          {subjects.length ? (
+            <>
+              <T variant="smallStrong">Subject</T>
+              <Row wrap>
+                <Chip label="None" selected={!subjectId} onPress={() => setSubjectId(null)} />
+                {subjects.map((s) => (
+                  <Chip key={s.id} label={s.name} selected={subjectId === s.id} onPress={() => setSubjectId(s.id)} />
+                ))}
+              </Row>
+            </>
+          ) : null}
+          <Row>
+            <Button title="Save" icon={Save} onPress={save} style={{ flex: 1 }} testID="save-note" />
+            {!isNew ? <Button title="Preview" icon={Eye} variant="secondary" onPress={() => setEditing(false)} /> : null}
+          </Row>
+        </Stack>
+      ) : note ? (
+        <Stack>
+          <Row wrap>
+            <OriginBadge origin={note.origin} provider={note.provider} demo={note.demo} />
+            {note.subjectId ? <Badge label={getState().data.subjects[note.subjectId]?.name ?? 'Subject'} tone="muted" /> : null}
+            <T variant="caption" tone="faint">
+              Updated {relativeTime(note.updatedAt)}
+            </T>
+          </Row>
+          {note.origin === 'ai' || note.origin === 'tutor' ? (
+            <T variant="caption" tone="faint">
+              AI can make mistakes. Check formulas and facts against your textbook or lecturer.
+            </T>
+          ) : null}
+          {doc ? (
+            <Card onPress={() => router.push({ pathname: '/document/[id]', params: { id: doc.id, page: String(note.source?.pages[0] ?? 1) } })} label={`Open source ${doc.title}`}>
+              <Row>
+                <BookOpen size={18} color="#818CF8" />
+                <T variant="small" style={{ flex: 1 }} numberOfLines={1}>
+                  Source: {doc.title}
+                  {note.source?.pages.length ? ` · pages ${[...new Set(note.source.pages)].slice(0, 8).join(', ')}` : ''}
+                </T>
+              </Row>
+            </Card>
+          ) : null}
+          <Card>
+            <Markdown source={note.body} onCitePress={doc ? (page) => router.push({ pathname: '/document/[id]', params: { id: doc.id, page: String(page) } }) : undefined} />
+          </Card>
+          <T variant="smallStrong">Next step</T>
+          <Row wrap>
+            <Button title="Make quiz" icon={ListChecks} size="sm" variant="secondary" onPress={() => router.push({ pathname: '/create', params: { fromNote: note.id, kinds: 'quiz' } })} />
+            <Button title="Make flashcards" icon={Layers} size="sm" variant="secondary" onPress={() => router.push({ pathname: '/create', params: { fromNote: note.id, kinds: 'flashcards' } })} />
+          </Row>
+          <View style={{ height: space.sm }} />
+          <Row wrap>
+            <Button
+              title="Copy"
+              icon={Copy}
+              size="sm"
+              variant="ghost"
+              onPress={async () => {
+                await Clipboard.setStringAsync(note.body);
+                toast('Copied');
+              }}
+            />
+            <Button
+              title="Export .md"
+              icon={Download}
+              size="sm"
+              variant="ghost"
+              onPress={async () => {
+                try {
+                  await exportTextFile(safeFileName(note.title, 'md'), `# ${note.title}\n\n${note.body}\n`, 'text/markdown');
+                } catch (e) {
+                  toast(e instanceof Error ? e.message : 'Export failed', 'error');
+                }
+              }}
+            />
+            <Button
+              title="Delete"
+              icon={Trash2}
+              size="sm"
+              variant="ghost"
+              onPress={async () => {
+                if (await confirm('Delete note?', note.title, 'Delete', true)) {
+                  getState().remove('notes', note.id);
+                  router.back();
+                }
+              }}
+            />
+          </Row>
+        </Stack>
+      ) : null}
+    </Screen>
+  );
+}

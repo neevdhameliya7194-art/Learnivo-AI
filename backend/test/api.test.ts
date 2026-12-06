@@ -1,0 +1,333 @@
+import { SignJWT } from 'jose';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { app } from '../src/app';
+import type { Env } from '../src/env';
+import { eligibleCandidates, loadProviders } from '../src/ai/providers';
+import { MemoryQuotaStore } from '../src/quota';
+import { extractPdfPages } from '../src/documents';
+
+const GUEST = '7d4a3a52-2f8f-4f6e-9a7b-0e4c5d6e7f80';
+const SECRET = 'test-secret-test-secret-test-secret-123';
+const SUPA = 'https://example.supabase.co';
+
+let counter = 0;
+const rid = () => `req-${Date.now()}-${counter++}`;
+
+function env(extra: Partial<Env> = {}): Env {
+  return { ALLOW_GUEST: 'true', DAILY_GUEST_LIMIT: '1000', DAILY_USER_LIMIT: '1000', DAILY_GLOBAL_LIMIT: '100000', PROVIDER_TIMEOUT_MS: '2000', ...extra };
+}
+
+function post(path: string, body: unknown, e: Env, headers: Record<string, string> = { 'X-Guest-Id': GUEST }) {
+  return app.request(path, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) }, e);
+}
+
+function sse(chunks: string[]): Response {
+  const enc = new TextEncoder();
+  const stream = new ReadableStream({
+    start(ctrl) {
+      for (const c of chunks) ctrl.enqueue(enc.encode(`data: ${JSON.stringify({ choices: [{ delta: { content: c } }] })}\n\n`));
+      ctrl.enqueue(enc.encode('data: [DONE]\n\n'));
+      ctrl.close();
+    },
+  });
+  return new Response(stream, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+}
+
+function json(obj: unknown, status = 200) {
+  return new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json' } });
+}
+
+async function events(res: Response): Promise<Record<string, unknown>[]> {
+  const text = await res.text();
+  return text
+    .split('\n')
+    .filter((l) => l.startsWith('data:'))
+    .map((l) => JSON.parse(l.slice(5).trim()));
+}
+
+const chatBody = (extra: Record<string, unknown> = {}) => ({ requestId: rid(), mode: 'quick', messages: [{ role: 'user', content: 'What is a deadlock?' }], ...extra });
+
+let fetchMock: ReturnType<typeof vi.fn>;
+beforeEach(() => {
+  fetchMock = vi.fn();
+  vi.stubGlobal('fetch', fetchMock);
+});
+afterEach(() => vi.unstubAllGlobals());
+
+describe('health and configuration', () => {
+  it('reports health without credentials', async () => {
+    const res = await app.request('/api/health', {}, env());
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ ok: true, aiConfigured: false });
+    expect(res.headers.get('X-Request-Id')).toBeTruthy();
+  });
+
+  it('degrades gracefully with no AI keys', async () => {
+    const res = await post('/api/ai/chat', chatBody(), env());
+    expect(res.status).toBe(503);
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe('ai_not_configured');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('never enables paid OpenRouter models', () => {
+    const p = loadProviders(env({ OPENROUTER_API_KEY: 'k', OPENROUTER_MODELS: 'general=openai/gpt-5' }));
+    const or = p.find((x) => x.id === 'openrouter')!;
+    expect(or.enabled).toBe(false);
+    expect(or.disabledReason).toMatch(/non-free/);
+  });
+
+  it('keeps Gemini off until the terms are acknowledged', () => {
+    expect(loadProviders(env({ GEMINI_API_KEY: 'k' })).find((x) => x.id === 'gemini')!.enabled).toBe(false);
+    expect(loadProviders(env({ GEMINI_API_KEY: 'k', GEMINI_TERMS_ACK: 'true' })).find((x) => x.id === 'gemini')!.enabled).toBe(true);
+  });
+
+  it('routes private documents only to privacy-eligible providers', () => {
+    const providers = loadProviders(env({ GROQ_API_KEY: 'g', OPENROUTER_API_KEY: 'o', GEMINI_API_KEY: 'm', GEMINI_TERMS_ACK: 'true' }));
+    expect(eligibleCandidates(providers, { task: 'chat', privateSource: true }).map((c) => c.provider.id)).toEqual(['groq']);
+    expect(eligibleCandidates(providers, { task: 'chat' }).map((c) => c.provider.id)).toEqual(['groq', 'openrouter', 'gemini']);
+  });
+});
+
+describe('auth', () => {
+  it('rejects anonymous requests when guests are disabled', async () => {
+    const res = await post('/api/ai/chat', chatBody(), env({ ALLOW_GUEST: 'false' }));
+    expect(res.status).toBe(401);
+  });
+
+  it('rejects malformed guest ids', async () => {
+    const res = await post('/api/ai/chat', chatBody(), env(), { 'X-Guest-Id': 'not-a-uuid' });
+    expect(res.status).toBe(401);
+  });
+
+  async function token(opts: { exp?: string; aud?: string; secret?: string; sub?: string } = {}) {
+    return new SignJWT({ role: 'authenticated' })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setSubject(opts.sub ?? '11111111-2222-4333-8444-555555555555')
+      .setIssuer(`${SUPA}/auth/v1`)
+      .setAudience(opts.aud ?? 'authenticated')
+      .setIssuedAt()
+      .setExpirationTime(opts.exp ?? '1h')
+      .sign(new TextEncoder().encode(opts.secret ?? SECRET));
+  }
+  const authEnv = () => env({ ALLOW_GUEST: 'false', SUPABASE_URL: SUPA, SUPABASE_JWT_SECRET: SECRET });
+
+  it('accepts a valid signed token', async () => {
+    const res = await app.request('/api/usage', { headers: { Authorization: `Bearer ${await token()}` } }, authEnv());
+    // Supabase quota store would be used only with a service key; memory store here.
+    expect(res.status).toBe(200);
+  });
+
+  it('rejects expired, wrong-audience, and wrongly-signed tokens', async () => {
+    for (const t of [await token({ exp: '-1m' }), await token({ aud: 'anon' }), await token({ secret: 'x'.repeat(40) })]) {
+      const res = await app.request('/api/usage', { headers: { Authorization: `Bearer ${t}` } }, authEnv());
+      expect(res.status).toBe(401);
+    }
+  });
+
+  it('deletes only the caller’s own account via the admin API', async () => {
+    const calls: string[] = [];
+    const spy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      calls.push(String(input instanceof Request ? input.url : input));
+      return new Response('{}', { status: 200 });
+    });
+    try {
+      const sub = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
+      const res = await app.request('/api/account/delete', { method: 'POST', headers: { Authorization: `Bearer ${await token({ sub })}` } }, { ...authEnv(), SUPABASE_SERVICE_ROLE_KEY: 'service' });
+      expect(res.status).toBe(200);
+      expect(calls).toEqual([`${SUPA}/auth/v1/admin/users/${sub}`]);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('refuses account deletion for guests and unauthenticated callers', async () => {
+    const guest = await post('/api/account/delete', {}, env());
+    expect(guest.status).toBe(403);
+    const anon = await app.request('/api/account/delete', { method: 'POST' }, authEnv());
+    expect(anon.status).toBe(401);
+  });
+});
+
+describe('validation and limits', () => {
+  it('rejects invalid payloads with 400', async () => {
+    const res = await post('/api/ai/chat', { requestId: 'x', messages: [] }, env({ GROQ_API_KEY: 'k' }));
+    expect(res.status).toBe(400);
+  });
+
+  it('rejects oversized bodies with 413', async () => {
+    const big = chatBody({ messages: [{ role: 'user', content: 'a'.repeat(200_000) }] });
+    const res = await post('/api/ai/chat', big, env({ GROQ_API_KEY: 'k' }));
+    expect(res.status).toBe(413);
+  });
+
+  it('enforces the daily cap and does not double count a retried requestId', async () => {
+    fetchMock.mockImplementation(async () => sse(['ok']));
+    const e = env({ GROQ_API_KEY: 'k', DAILY_GUEST_LIMIT: '2' });
+    const guest = { 'X-Guest-Id': '0d4a3a52-2f8f-4f6e-9a7b-0e4c5d6e7f81' };
+    const same = chatBody();
+    expect((await post('/api/ai/chat', same, e, guest)).status).toBe(200);
+    expect((await post('/api/ai/chat', same, e, guest)).status).toBe(200); // retry with same requestId
+    expect((await post('/api/ai/chat', chatBody(), e, guest)).status).toBe(200);
+    const blocked = await post('/api/ai/chat', chatBody(), e, guest);
+    expect(blocked.status).toBe(429);
+    expect(blocked.headers.get('Retry-After')).toBeTruthy();
+  });
+
+  it('memory quota store refunds and enforces global caps', async () => {
+    const q = new MemoryQuotaStore();
+    expect((await q.consume('a', 'r1', 'd', 5, 1)).allowed).toBe(true);
+    expect((await q.consume('b', 'r2', 'd', 5, 1)).reason).toBe('global_limit');
+    await q.refund('a', 'r1', 'd');
+    expect((await q.consume('b', 'r2', 'd', 5, 1)).allowed).toBe(true);
+  });
+});
+
+describe('routing and fallback', () => {
+  const both = () => env({ GROQ_API_KEY: 'g', OPENROUTER_API_KEY: 'o' });
+
+  it('streams tokens with provider metadata', async () => {
+    fetchMock.mockResolvedValueOnce(sse(['A dead', 'lock is…']));
+    const res = await post('/api/ai/chat', chatBody(), both());
+    expect(res.status).toBe(200);
+    const ev = await events(res);
+    expect(ev[0]).toMatchObject({ type: 'meta', provider: 'Groq' });
+    expect(ev.filter((e) => e.type === 'delta').map((e) => e.text).join('')).toBe('A deadlock is…');
+    expect(ev.at(-1)).toMatchObject({ type: 'done' });
+  });
+
+  it('falls back on 429 to the next eligible provider', async () => {
+    fetchMock.mockResolvedValueOnce(json({ error: 'rate' }, 429)).mockResolvedValueOnce(sse(['fallback answer']));
+    const ev = await events(await post('/api/ai/chat', chatBody(), both()));
+    expect(ev[0]).toMatchObject({ type: 'meta', provider: 'OpenRouter (free models)' });
+    expect(fetchMock.mock.calls[0]![0]).toContain('api.groq.com');
+    expect(fetchMock.mock.calls[1]![0]).toContain('openrouter.ai');
+  });
+
+  it('falls back on 5xx and network timeouts', async () => {
+    fetchMock.mockRejectedValueOnce(new Error('network down')).mockResolvedValueOnce(sse(['ok']));
+    const ev = await events(await post('/api/ai/chat', chatBody(), both()));
+    expect(ev.some((e) => e.type === 'delta')).toBe(true);
+  });
+
+  it('does not fall back on non-retryable errors (e.g. 401 bad key)', async () => {
+    fetchMock.mockResolvedValueOnce(json({ error: 'bad key' }, 401));
+    const ev = await events(await post('/api/ai/chat', chatBody(), both()));
+    expect(ev[0]).toMatchObject({ type: 'error', code: 'providers_unavailable' });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports busy when every provider is rate limited, and refunds the quota', async () => {
+    fetchMock.mockResolvedValue(json({ error: 'rate' }, 429));
+    const e = env({ GROQ_API_KEY: 'g', OPENROUTER_API_KEY: 'o', DAILY_GUEST_LIMIT: '1' });
+    const guest = { 'X-Guest-Id': '1d4a3a52-2f8f-4f6e-9a7b-0e4c5d6e7f82' };
+    const ev = await events(await post('/api/ai/chat', chatBody(), e, guest));
+    expect(ev[0]).toMatchObject({ type: 'error', code: 'providers_busy' });
+    fetchMock.mockResolvedValue(sse(['now ok']));
+    const again = await post('/api/ai/chat', chatBody(), e, guest);
+    expect(again.status).toBe(200); // refunded, so the single daily request is still available
+  });
+
+  it('never sends private document passages to OpenRouter', async () => {
+    fetchMock.mockResolvedValue(json({ error: 'rate' }, 429));
+    const body = chatBody({ passages: [{ id: 'd:p1:c0', docTitle: 'OS notes', page: 1, text: 'Deadlock is...' }] });
+    await events(await post('/api/ai/chat', body, both()));
+    for (const call of fetchMock.mock.calls) expect(String(call[0])).not.toContain('openrouter.ai');
+  });
+
+  it('marks a mid-stream failure as partial instead of silently retrying', async () => {
+    const enc = new TextEncoder();
+    const broken = new ReadableStream({
+      start(ctrl) {
+        ctrl.enqueue(enc.encode(`data: ${JSON.stringify({ choices: [{ delta: { content: 'partial ' } }] })}\n\n`));
+        ctrl.enqueue(enc.encode(`data: ${JSON.stringify({ error: { message: 'upstream died' } })}\n\n`));
+        ctrl.close();
+      },
+    });
+    fetchMock.mockResolvedValueOnce(new Response(broken, { status: 200 }));
+    const ev = await events(await post('/api/ai/chat', chatBody(), both()));
+    expect(ev.at(-1)).toMatchObject({ type: 'error', code: 'stream_interrupted', partial: true });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('structured generation', () => {
+  const quiz = { title: 'Deadlocks', questions: [{ prompt: 'Which is a Coffman condition?', options: ['Circular wait', 'Paging', 'Caching', 'Spooling'], answerIndex: 0, explanation: 'Circular wait is one of the four conditions.' }] };
+  const completion = (content: string) => json({ choices: [{ message: { content } }], usage: { prompt_tokens: 10, completion_tokens: 20 } });
+
+  it('returns validated quiz JSON', async () => {
+    fetchMock.mockResolvedValueOnce(completion('```json\n' + JSON.stringify(quiz) + '\n```'));
+    const res = await post('/api/ai/quiz', { requestId: rid(), topic: 'Deadlocks', count: 3 }, env({ GROQ_API_KEY: 'g' }));
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { kind: string; data: { questions: { answerIndex: number }[] } };
+    expect(body.kind).toBe('quiz');
+    expect(body.data.questions[0].answerIndex).toBe(0);
+  });
+
+  it('rejects malformed AI JSON instead of showing it', async () => {
+    const bad = { ...quiz, questions: [{ ...quiz.questions[0], answerIndex: 7 }] };
+    fetchMock.mockResolvedValue(completion(JSON.stringify(bad)));
+    const res = await post('/api/ai/generate', { requestId: rid(), kind: 'quiz', topic: 'Deadlocks' }, env({ GROQ_API_KEY: 'g' }));
+    expect(res.status).toBe(502);
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe('invalid_ai_output');
+  });
+
+  it('tries the next provider when the first returns invalid JSON', async () => {
+    fetchMock.mockResolvedValueOnce(completion('not json at all')).mockResolvedValueOnce(completion(JSON.stringify(quiz)));
+    const res = await post('/api/ai/generate', { requestId: rid(), kind: 'quiz', topic: 'Deadlocks' }, env({ GROQ_API_KEY: 'g', OPENROUTER_API_KEY: 'o' }));
+    expect(res.status).toBe(200);
+  });
+});
+
+// ---- PDF extraction with a real (generated) PDF ----
+function makePdf(pages: string[]): Uint8Array {
+  const objs: string[] = [];
+  const pageIds = pages.map((_, i) => 3 + i * 2);
+  objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+  objs[2] = `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pages.length} >>`;
+  const fontId = 3 + pages.length * 2;
+  pages.forEach((text, i) => {
+    const pid = 3 + i * 2;
+    const cid = pid + 1;
+    const content = text ? `BT /F1 12 Tf 72 720 Td (${text.replace(/[()\\]/g, '')}) Tj ET` : '';
+    objs[pid] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents ${cid} 0 R /Resources << /Font << /F1 ${fontId} 0 R >> >> >>`;
+    objs[cid] = `<< /Length ${content.length} >>\nstream\n${content}\nendstream`;
+  });
+  objs[fontId] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>';
+  let out = '%PDF-1.4\n';
+  const offsets: number[] = [];
+  for (let i = 1; i < objs.length; i++) {
+    offsets[i] = out.length;
+    out += `${i} 0 obj\n${objs[i]}\nendobj\n`;
+  }
+  const xref = out.length;
+  out += `xref\n0 ${objs.length}\n0000000000 65535 f \n`;
+  for (let i = 1; i < objs.length; i++) out += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+  out += `trailer\n<< /Size ${objs.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  return new TextEncoder().encode(out);
+}
+
+describe('PDF extraction', () => {
+  it('extracts text with correct page numbers', async () => {
+    const r = await extractPdfPages(makePdf(['Paging maps virtual pages to frames.', 'Deadlock needs circular wait.']));
+    expect(r.pageCount).toBe(2);
+    expect(r.pages[0]!.text).toContain('Paging');
+    expect(r.pages[1]!).toMatchObject({ page: 2 });
+    expect(r.pages[1]!.text).toContain('circular wait');
+    expect(r.scanned).toBe(false);
+  });
+
+  it('flags image-only/blank PDFs as scanned instead of pretending text exists', async () => {
+    const r = await extractPdfPages(makePdf(['', '']));
+    expect(r.scanned).toBe(true);
+  });
+
+  it('rejects non-PDF bytes via the API with a clear error', async () => {
+    const res = await app.request('/api/documents/extract', { method: 'POST', headers: { 'Content-Type': 'application/pdf', 'X-Guest-Id': GUEST }, body: 'hello world' }, env());
+    expect(res.status).toBe(422);
+  });
+
+  it('rejects non-PDF content types', async () => {
+    const res = await app.request('/api/documents/extract', { method: 'POST', headers: { 'Content-Type': 'image/png', 'X-Guest-Id': GUEST }, body: 'x' }, env());
+    expect(res.status).toBe(415);
+  });
+});

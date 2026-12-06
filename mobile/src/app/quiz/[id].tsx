@@ -1,0 +1,240 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { Check, CheckCircle2, ListChecks, Play, RotateCcw, Trash2, X, XCircle } from 'lucide-react-native';
+import { useRef, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import type { QuizScore } from '@learnivo/shared';
+import { Badge, Button, Card, EmptyState, ProgressBar, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
+import { confirm, xpToast } from '@/components/ui/feedback';
+import { Markdown } from '@/components/ui/Markdown';
+import { OriginBadge } from '@/components/OriginBadge';
+import { useCollection, useRecord } from '@/hooks/useCollection';
+import { completeQuiz } from '@/services/learning';
+import { getState } from '@/stores/db';
+import { useTheme } from '@/theme/ThemeProvider';
+import { radius, space } from '@/theme/tokens';
+import { relativeTime } from '@/utils/format';
+
+type Phase = 'intro' | 'play' | 'result';
+
+export default function QuizScreen() {
+  const { c } = useTheme();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const quiz = useRecord('quizzes', id);
+  const attempts = useCollection('attempts', { filter: (a) => a.quizId === id, sort: (a, b) => b.at.localeCompare(a.at) }, [id]);
+  const [phase, setPhase] = useState<Phase>('intro');
+  const [index, setIndex] = useState(0);
+  const [answers, setAnswers] = useState<(number | null)[]>([]);
+  const [checked, setChecked] = useState(false);
+  const [result, setResult] = useState<{ score: QuizScore; xp: number } | null>(null);
+  const started = useRef(0);
+
+  if (!quiz) {
+    return (
+      <Screen title="Quiz" back>
+        <EmptyState icon={ListChecks} title="Quiz not found" action="Back to Study" onAction={() => router.replace('/study')} />
+      </Screen>
+    );
+  }
+  const qs = quiz.questions;
+
+  const start = () => {
+    setAnswers(qs.map(() => null));
+    setIndex(0);
+    setChecked(false);
+    setResult(null);
+    started.current = Date.now();
+    setPhase('play');
+  };
+
+  const finish = (final: (number | null)[]) => {
+    const res = completeQuiz(quiz, final, Math.round((Date.now() - started.current) / 1000));
+    setResult({ score: res.score, xp: res.xp });
+    xpToast(res.xp, 'quiz');
+    setPhase('result');
+  };
+
+  if (phase === 'intro') {
+    const best = attempts.reduce((m, a) => Math.max(m, a.percent), 0);
+    return (
+      <Screen title={quiz.title} back>
+        <Row wrap>
+          <OriginBadge origin={quiz.origin} demo={quiz.demo} />
+          <Badge label={`${qs.length} questions`} tone="muted" />
+          {attempts.length ? <Badge label={`Best ${best}%`} tone="accent" /> : null}
+        </Row>
+        {quiz.origin === 'ai' ? (
+          <T variant="caption" tone="faint">
+            AI-generated questions were checked for format (one correct option, no duplicates), not for factual accuracy. Report anything wrong to your notes.
+          </T>
+        ) : null}
+        <Card>
+          <T variant="body">Answer each question, check it, and read the explanation. Scoring happens on your device and works offline.</T>
+          <Button title={attempts.length ? 'Retake quiz' : 'Start quiz'} icon={Play} onPress={start} disabled={!qs.length} testID="start-quiz" />
+        </Card>
+        {attempts.length ? (
+          <>
+            <SectionHeader title="Past attempts" />
+            {attempts.slice(0, 8).map((a) => (
+              <Row key={a.id} style={{ justifyContent: 'space-between' }}>
+                <T variant="small" tone="muted">
+                  {relativeTime(a.at)}
+                </T>
+                <T variant="smallStrong" tone={a.percent >= 70 ? 'success' : a.percent >= 40 ? 'warning' : 'danger'}>
+                  {a.correct}/{a.total} · {a.percent}%
+                </T>
+              </Row>
+            ))}
+          </>
+        ) : null}
+        <Button
+          title="Delete quiz"
+          icon={Trash2}
+          variant="ghost"
+          size="sm"
+          onPress={async () => {
+            if (await confirm('Delete quiz?', `${quiz.title} and its attempt history will be removed from this list. Your XP stays.`, 'Delete', true)) {
+              getState().remove('quizzes', quiz.id);
+              router.back();
+            }
+          }}
+        />
+      </Screen>
+    );
+  }
+
+  if (phase === 'result' && result) {
+    const { score } = result;
+    return (
+      <Screen title="Results" subtitle={quiz.title} back>
+        <Card accent>
+          <Row>
+            <CheckCircle2 size={28} color={score.percent >= 70 ? c.success : c.warning} />
+            <T variant="hero">{score.percent}%</T>
+          </Row>
+          <T variant="body">
+            {score.correct} of {score.total} correct
+            {score.answered < score.total ? ` · ${score.total - score.answered} skipped` : ''}
+          </T>
+          {result.xp ? (
+            <T variant="bodyStrong" tone="accent">
+              +{result.xp} XP
+            </T>
+          ) : null}
+          <T variant="small" tone="muted">
+            {score.percent >= 90 ? 'Excellent — this topic is getting solid.' : score.percent >= 60 ? 'Good progress. Review the misses below, then try again in a day or two.' : 'This topic needs another pass. Read the explanations, then make flashcards for the misses.'}
+          </T>
+        </Card>
+        <Row wrap>
+          <Button title="Retake" icon={RotateCcw} onPress={start} />
+          <Button title="Done" variant="secondary" onPress={() => setPhase('intro')} />
+        </Row>
+        <SectionHeader title="Review answers" />
+        {qs.map((q, i) => {
+          const pq = score.perQuestion[i]!;
+          return (
+            <Card key={q.id}>
+              <Row style={{ alignItems: 'flex-start' }}>
+                {pq.correct ? <CheckCircle2 size={20} color={c.success} /> : <XCircle size={20} color={c.danger} />}
+                <View style={{ flex: 1 }}>
+                  <Markdown source={`**${i + 1}.** ${q.prompt}`} compact />
+                </View>
+              </Row>
+              {!pq.correct ? (
+                <T variant="small" tone="danger">
+                  Your answer: {pq.chosen === null ? 'skipped' : q.options[pq.chosen]}
+                </T>
+              ) : null}
+              <T variant="small" tone="success">
+                Correct: {q.options[q.answerIndex]}
+              </T>
+              {q.explanation ? <Markdown source={q.explanation} compact /> : null}
+            </Card>
+          );
+        })}
+      </Screen>
+    );
+  }
+
+  const q = qs[index]!;
+  const chosen = answers[index] ?? null;
+  const last = index === qs.length - 1;
+
+  return (
+    <Screen title={quiz.title} subtitle={`Question ${index + 1} of ${qs.length}`} back>
+      <ProgressBar value={index / qs.length} label="Quiz progress" />
+      <Card>
+        <Markdown source={q.prompt} />
+        {q.difficulty ? <Badge label={q.difficulty} tone="muted" /> : null}
+      </Card>
+      <Stack gap={space.sm}>
+        {q.options.map((opt, oi) => {
+          const isChosen = chosen === oi;
+          const isRight = checked && oi === q.answerIndex;
+          const isWrong = checked && isChosen && oi !== q.answerIndex;
+          return (
+            <Pressable
+              key={oi}
+              testID={`option-${oi}`}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: isChosen, disabled: checked }}
+              accessibilityLabel={`Option ${String.fromCharCode(65 + oi)}: ${opt}${isRight ? ', correct answer' : isWrong ? ', incorrect' : ''}`}
+              disabled={checked}
+              onPress={() => setAnswers((a) => a.map((x, i) => (i === index ? oi : x)))}
+              style={[
+                styles.option,
+                { borderColor: isRight ? c.success : isWrong ? c.danger : isChosen ? c.accent : c.border, backgroundColor: isChosen && !checked ? c.accentSoft : c.card },
+              ]}>
+              <View style={[styles.letter, { borderColor: isRight ? c.success : isWrong ? c.danger : isChosen ? c.accent : c.border }]}>
+                {isRight ? <Check size={16} color={c.success} /> : isWrong ? <X size={16} color={c.danger} /> : <T variant="smallStrong">{String.fromCharCode(65 + oi)}</T>}
+              </View>
+              <View style={{ flex: 1 }}>
+                <Markdown source={opt} compact />
+              </View>
+            </Pressable>
+          );
+        })}
+      </Stack>
+      {checked ? (
+        <Card style={{ borderColor: chosen === q.answerIndex ? c.success : c.danger }}>
+          <T variant="bodyStrong" tone={chosen === q.answerIndex ? 'success' : 'danger'}>
+            {chosen === q.answerIndex ? 'Correct' : chosen === null ? 'Skipped' : 'Not quite'}
+          </T>
+          {q.explanation ? <Markdown source={q.explanation} compact /> : null}
+        </Card>
+      ) : null}
+      <Row>
+        {!checked ? (
+          <>
+            <Button title="Check" icon={Check} onPress={() => setChecked(true)} disabled={chosen === null} style={{ flex: 1 }} testID="check-answer" />
+            <Button
+              title="Skip"
+              variant="ghost"
+              onPress={() => {
+                if (last) finish(answers);
+                else setIndex(index + 1);
+              }}
+            />
+          </>
+        ) : (
+          <Button
+            title={last ? 'See results' : 'Next question'}
+            style={{ flex: 1 }}
+            testID="next-question"
+            onPress={() => {
+              if (last) finish(answers);
+              else {
+                setIndex(index + 1);
+                setChecked(false);
+              }
+            }}
+          />
+        )}
+      </Row>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  option: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, minHeight: 56, borderRadius: radius.lg, borderWidth: 1.5 },
+  letter: { width: 30, height: 30, borderRadius: 15, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+});
