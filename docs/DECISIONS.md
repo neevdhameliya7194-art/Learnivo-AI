@@ -67,6 +67,14 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Context:** port 8787 (wrangler's default) is used by another program on the owner's laptop.
 - **Decision:** `npm run dev` probes from 8787 upward, starts the API on the first free port, and passes `EXPO_PUBLIC_API_PORT` to the app.
 
+## ADR-015 · Offline worker precaches the whole web build
+- **Context:** Expo splits each screen into its own file, loaded on first use. A runtime-only cache left unvisited screens blank offline.
+- **Decision:** after `expo export`, `scripts/build-sw.mjs` writes every build file (7.6 MB) and a content hash into `dist/sw.js`. The worker downloads them on install, and the new hash replaces the old cache on each release. Navigations go network-first with a 4 s fallback to the saved app. `/api/`, other origins and requests with credentials are never cached; student data stays in IndexedDB.
+
+## ADR-016 · Accessible names come from visible text
+- **Context:** pressable cards had short labels ("Open DBMS") that replaced their visible content for screen readers, so they hid details (counts, the flashcard question) and failed WCAG 2.5.3.
+- **Decision:** pressable cards and rows are named by their visible text. `Card`'s `label` becomes a phone hint, `SrOnly` adds screen-reader-only context (e.g. the full date behind "Sun 6"), and on/off cards use `checked` (checkbox role). Text colours must reach 4.5:1 on every surface they appear on, including tinted chips; `tests/e2e/a11y.spec.ts` enforces this.
+
 ## ADR-014 · Dev script supervises the local API (sleep/wake recovery)
 - **Context:** on 2026-12-05 the laptop went to sleep at 23:42 IST (Windows event 42), and the local Workers runtime (`workerd`) died: "The Workers runtime crashed unexpectedly". Wrangler did not recover by itself, and `npm run dev` then stopped. A 440-request load test (valid and malformed requests) did not crash the API, so the app code was not the cause.
 - **Decision:** `scripts/dev.mjs` now supervises the API:

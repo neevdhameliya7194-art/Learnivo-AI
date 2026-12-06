@@ -26,40 +26,40 @@ export default function TabsLayout() {
 
   if (!onboarded) return <Redirect href="/onboarding" />;
 
-  const list = (
+  // Only the five tabs live inside the tablist (screen readers announce "tab 2 of 5");
+  // the sidebar's logo and "All tools" button sit beside it.
+  const tabs = (
     <TabList
+      accessibilityRole="tablist"
+      aria-label="Main sections"
       // Styles go on TabList itself: its defaults (row layout) come first and ours override them.
-      style={
-        wide
-          ? [styles.sidebar, { backgroundColor: c.tabBar, borderRightColor: c.border, paddingTop: insets.top + space.xl }]
-          : [styles.bottomBar, { backgroundColor: c.tabBar, borderTopColor: c.border, paddingBottom: Math.max(insets.bottom, 6) }]
-      }>
-        {wide ? (
+      style={wide ? styles.sideTabs : [styles.bottomBar, { backgroundColor: c.tabBar, borderTopColor: c.border, paddingBottom: Math.max(insets.bottom, 6) }]}>
+      {TABS.map((t) => (
+        <TabTrigger key={t.name} name={t.name} href={t.href} asChild>
+          <TabButton icon={t.icon} label={t.label} wide={wide} />
+        </TabTrigger>
+      ))}
+    </TabList>
+  );
+
+  return (
+    <Tabs style={{ flex: 1, flexDirection: wide ? 'row' : 'column', backgroundColor: c.bg }}>
+      {wide ? (
+        <View style={[styles.sidebar, { backgroundColor: c.tabBar, borderRightColor: c.border, paddingTop: insets.top + space.xl }]}>
           <View style={{ paddingHorizontal: space.md, paddingBottom: space.xl }}>
             <Logo size={30} />
           </View>
-        ) : null}
-        {TABS.map((t) => (
-          <TabTrigger key={t.name} name={t.name} href={t.href} asChild>
-            <TabButton icon={t.icon} label={t.label} wide={wide} />
-          </TabTrigger>
-        ))}
-        {wide ? (
+          {tabs}
           <Pressable accessibilityRole="button" onPress={() => router.push('/tools')} style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.sideItem, (pressed || hovered) && { backgroundColor: c.cardAlt }]}>
             <LayoutGrid size={20} color={c.textMuted} />
             <T variant="bodyStrong" tone="muted">
               All tools
             </T>
           </Pressable>
-        ) : null}
-    </TabList>
-  );
-
-  return (
-    <Tabs style={{ flex: 1, flexDirection: wide ? 'row' : 'column', backgroundColor: c.bg }}>
-      {wide ? list : null}
+        </View>
+      ) : null}
       <TabSlot style={{ flex: 1 }} />
-      {wide ? null : list}
+      {wide ? null : tabs}
     </Tabs>
   );
 }
@@ -90,5 +90,6 @@ const styles = StyleSheet.create({
   tabItem: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 56 },
   iconPill: { paddingHorizontal: 16, paddingVertical: 4, borderRadius: radius.pill },
   sidebar: { flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'stretch', width: 248, borderRightWidth: StyleSheet.hairlineWidth, paddingHorizontal: space.md, gap: 4 },
+  sideTabs: { flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'stretch', gap: 4 },
   sideItem: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48, paddingHorizontal: space.md, borderRadius: radius.md },
 });

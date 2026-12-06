@@ -1,4 +1,4 @@
-import { live, getState } from '@/stores/db';
+import { flushNow, live, getState, useDb } from '@/stores/db';
 import { syncNow, resetSyncState, hasFreshOps } from '@/services/sync';
 import { loadDemoData, clearDemoData, hasDemoData } from '@/data/demo';
 import { FakeRemote, freshStore, restart } from './helpers';
@@ -9,6 +9,20 @@ beforeEach(async () => {
 });
 
 describe('local store', () => {
+  it('saves profile and settings when the app closes right after a change', async () => {
+    const s = getState();
+    s.setProfile({ name: 'Asha' });
+    s.setSettings({ theme: 'light' });
+    s.create('subjects', { name: 'DBMS', color: '#818CF8' });
+    await flushNow(); // what the app does on pagehide/background, before the 150 ms save timer fires
+    useDb.setState({ ready: false, profile: { ...s.profile, name: '' } });
+    await getState().hydrate();
+    const after = getState();
+    expect(after.profile.name).toBe('Asha');
+    expect(after.settings.theme).toBe('light');
+    expect(live(after.data.subjects).map((x) => x.name)).toContain('DBMS');
+  });
+
   it('persists records across an app restart', async () => {
     const s = getState();
     s.create('subjects', { name: 'Operating Systems', color: '#25E8C0' });

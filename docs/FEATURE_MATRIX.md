@@ -51,7 +51,8 @@ Last updated: 2026-12-06.
 | Item | Status |
 |---|---|
 | Web (Expo web, responsive sidebar and bottom tabs, light/dark) | Locally tested in the built-in browser at phone and desktop widths |
-| PWA (manifest, service worker, icons) | Production export builds. Install prompt and offline reload are **not yet verified** on a real device/browser |
+| PWA (manifest, service worker, icons) | **Locally tested** in desktop Chrome: no installability errors, whole app works offline including unvisited screens (`npm run test:e2e`). Not yet installed on a real phone |
+| Accessibility (WCAG 2.2 AA automated) | **Locally tested**: 0 axe violations on all screens in light, dark and desktop layouts; 44 px targets; 320 px reflow; visible keyboard focus. Screen-reader pass on a phone not done |
 | Android (Expo Go) | **Unverified**: no device test performed in this session |
 | iOS (Expo Go) | **Unverified**: no device test. Native build needs EAS/macOS |
 | Android APK / AAB | **Blocked**: EAS profiles ready. Needs an Expo account (free) or local Android SDK |

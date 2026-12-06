@@ -21,7 +21,8 @@
     "export:web": "npm run export:web --workspace mobile",
     "preview:web": "npm run preview:web --workspace mobile",
     "doctor": "npm run doctor --workspace mobile",
-    "test:supabase": "node scripts/test-supabase-live.mjs"
+    "test:supabase": "node scripts/test-supabase-live.mjs",
+    "test:e2e": "npm run export:web && playwright test"
   },
   "engines": {
     "node": ">=20.19"
@@ -29,5 +30,9 @@
   "allowScripts": {
     "esbuild@0.28.2": true,
     "workerd@1.20261201.1": true
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2"
   }
 }

@@ -1,8 +1,8 @@
 import { Brain, Plus, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
-import { Switch, View } from 'react-native';
+import { View } from 'react-native';
 import { LIMITS } from '@learnivo/shared';
-import { Badge, Button, Card, Chip, EmptyState, IconButton, Input, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
+import { Badge, Button, Card, Chip, EmptyState, IconButton, Input, Row, Screen, SectionHeader, Stack, T, Toggle } from '@/components/ui/core';
 import { confirm, toast } from '@/components/ui/feedback';
 import { useCollection } from '@/hooks/useCollection';
 import { getState, useDb } from '@/stores/db';
@@ -41,13 +41,7 @@ export default function MemoryScreen() {
               </T>
             </View>
           </Row>
-          <Switch
-            value={enabled}
-            onValueChange={(memoryEnabled) => getState().setSettings({ memoryEnabled })}
-            accessibilityLabel="Use memory in tutoring"
-            trackColor={{ true: c.accent, false: c.cardAlt }}
-            testID="memory-toggle"
-          />
+          <Toggle value={enabled} onValueChange={(memoryEnabled) => getState().setSettings({ memoryEnabled })} label="Use memory in tutoring" testID="memory-toggle" />
         </Row>
         <T variant="small" tone="muted">
           No hidden profile: Learnivo never adds entries by itself. You can switch single entries off, edit them, or delete everything at any time.
@@ -84,7 +78,7 @@ export default function MemoryScreen() {
               <Row style={{ justifyContent: 'space-between' }}>
                 <Badge label={KINDS.find((k) => k.value === m.kind)?.label ?? m.kind} tone={m.enabled ? 'secondary' : 'muted'} />
                 <Row gap={0}>
-                  <Switch value={m.enabled} onValueChange={(v) => void getState().update('memory', m.id, { enabled: v })} accessibilityLabel={`Use entry: ${m.text}`} trackColor={{ true: c.accent, false: c.cardAlt }} />
+                  <Toggle value={m.enabled} onValueChange={(v) => void getState().update('memory', m.id, { enabled: v })} label={`Use entry: ${m.text}`} />
                   <IconButton icon={Trash2} label="Delete entry" tone="danger" size={18} onPress={() => getState().remove('memory', m.id)} />
                 </Row>
               </Row>

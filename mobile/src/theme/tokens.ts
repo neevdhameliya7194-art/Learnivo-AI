@@ -1,7 +1,9 @@
 /**
  * Learnivo design tokens. Brand: midnight navy + electric teal, indigo secondary.
- * Light-mode teal is darkened (#087E70) for WCAG AA text contrast on white
- * (≈ 4.9:1); dark-mode teal #25E8C0 on #0B1325 ≈ 11:1.
+ * Text colours are tuned for WCAG AA (≥ 4.5:1) on every surface they appear on, including
+ * the tinted "soft" chip/badge backgrounds (checked by tests/e2e/a11y.spec.ts):
+ * light teal #076F63 (5.0:1 on its soft tint, 6.1:1 on white); dark teal #25E8C0 on #0B1325 ≈ 11:1;
+ * dark indigo #9CA6FA (brand #818CF8 lightened, 5.5:1 on its soft tint).
  */
 export type SchemeName = 'light' | 'dark';
 
@@ -42,7 +44,7 @@ export const palettes: Record<SchemeName, Palette> = {
     accent: '#25E8C0',
     accentText: '#06221C',
     accentSoft: 'rgba(37, 232, 192, 0.12)',
-    secondary: '#818CF8',
+    secondary: '#9CA6FA',
     secondarySoft: 'rgba(129, 140, 248, 0.14)',
     success: '#34D399',
     warning: '#FBBF24',
@@ -61,17 +63,17 @@ export const palettes: Record<SchemeName, Palette> = {
     border: '#DCE3EE',
     text: '#0B1325',
     textMuted: '#475569',
-    textFaint: '#64748B',
-    accent: '#087E70',
+    textFaint: '#5A697F',
+    accent: '#076F63',
     accentText: '#FFFFFF',
-    accentSoft: 'rgba(8, 126, 112, 0.10)',
+    accentSoft: 'rgba(7, 111, 99, 0.10)',
     secondary: '#4F46E5',
     secondarySoft: 'rgba(79, 70, 229, 0.10)',
     success: '#047857',
-    warning: '#B45309',
+    warning: '#9A4508',
     danger: '#B91C1C',
     dangerSoft: 'rgba(185, 28, 28, 0.08)',
-    warningSoft: 'rgba(180, 83, 9, 0.10)',
+    warningSoft: 'rgba(154, 69, 8, 0.10)',
     overlay: 'rgba(11, 19, 37, 0.4)',
     codeBg: '#0B1325',
     tabBar: '#FFFFFF',

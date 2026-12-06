@@ -145,7 +145,7 @@ export default function CreateScreen() {
         {KINDS.map((k) => {
           const sel = kinds.includes(k.kind);
           return (
-            <Card key={k.kind} onPress={() => toggle(k.kind)} label={`${sel ? 'Remove' : 'Add'} ${k.label}`} style={sel ? { borderColor: c.accent } : undefined}>
+            <Card key={k.kind} onPress={() => toggle(k.kind)} checked={sel} label={k.label} style={sel ? { borderColor: c.accent } : undefined}>
               <Row>
                 <k.icon size={20} color={sel ? c.accent : c.textMuted} />
                 <View style={{ flex: 1 }}>

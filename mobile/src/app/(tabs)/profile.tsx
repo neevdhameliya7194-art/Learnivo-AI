@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
 import { BarChart3, Brain, ChevronRight, CircleHelp, Cloud, GraduationCap, Moon, Shield, Sparkles, Trash2, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, Switch, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { levelProgress, totalXp } from '@learnivo/shared';
-import { Badge, Button, Card, Chip, Input, ProgressBar, Row, Screen, SectionHeader, Segmented, Stack, T } from '@/components/ui/core';
+import { Badge, Button, Card, Chip, Input, ProgressBar, Row, Screen, SectionHeader, Segmented, Stack, T, Toggle } from '@/components/ui/core';
 import { confirm, toast } from '@/components/ui/feedback';
 import { Sheet } from '@/components/ui/Sheet';
 import { clearDemoData, hasDemoData, loadDemoData } from '@/data/demo';
@@ -162,7 +162,7 @@ export default function Profile() {
 function LinkRow({ icon: Icon, label, hint, onPress }: { icon: LucideIcon; label: string; hint?: string; onPress: () => void }) {
   const { c } = useTheme();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityHint={hint} onPress={onPress} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, minHeight: 60, borderRadius: 14, borderWidth: 1, borderColor: c.border, backgroundColor: pressed ? c.cardAlt : c.card }]}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, minHeight: 60, borderRadius: 14, borderWidth: 1, borderColor: c.border, backgroundColor: pressed ? c.cardAlt : c.card }]}>
       <Icon size={20} color={c.accent} />
       <View style={{ flex: 1 }}>
         <T variant="bodyStrong">{label}</T>
@@ -178,7 +178,6 @@ function LinkRow({ icon: Icon, label, hint, onPress }: { icon: LucideIcon; label
 }
 
 function ToggleRow({ label, hint, value, onChange, disabled }: { label: string; hint?: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
-  const { c } = useTheme();
   return (
     <Row style={{ justifyContent: 'space-between', minHeight: 48 }}>
       <View style={{ flex: 1 }}>
@@ -189,7 +188,7 @@ function ToggleRow({ label, hint, value, onChange, disabled }: { label: string; 
           </T>
         ) : null}
       </View>
-      <Switch value={value} onValueChange={onChange} disabled={disabled} accessibilityLabel={label} trackColor={{ true: c.accent, false: c.cardAlt }} />
+      <Toggle value={value} onValueChange={onChange} disabled={disabled} label={label} />
     </Row>
   );
 }

@@ -117,7 +117,7 @@ export default function Onboarding() {
               </T>
             </Card>
           )}
-          <Card onPress={() => setWithSample(!withSample)} accent={withSample} label="Include sample study material">
+          <Card onPress={() => setWithSample(!withSample)} accent={withSample} checked={withSample} label="Include sample study material">
             <Row style={{ justifyContent: 'space-between' }}>
               <View style={{ flex: 1 }}>
                 <T variant="bodyStrong">Include sample CSE material</T>

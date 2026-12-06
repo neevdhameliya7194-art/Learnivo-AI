@@ -51,6 +51,7 @@ Scan the QR code. Your phone must be on the same Wi-Fi as the laptop.
 | `npm run check` | Type-check, lint and run all automated tests |
 | `npm run export:web` | Build the production website into `mobile/dist` |
 | `npm run preview:web` | Serve that build at http://localhost:4173 (tests the installable PWA) |
+| `npm run test:e2e` | Build the website, then run the browser tests (offline/PWA and accessibility) in the Chrome installed on this PC |
 | `npm run doctor` | Expo's health check for app dependencies |
 
 ## Turning on real AI (optional, free)
