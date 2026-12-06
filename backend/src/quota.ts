@@ -62,7 +62,9 @@ export class SupabaseQuotaStore implements QuotaStore {
       body: JSON.stringify(args),
     });
     if (!res.ok) throw new Error(`quota rpc ${fn} failed: ${res.status}`);
-    return (await res.json()) as T;
+    // Functions that return void (refund_ai_quota) answer with an empty body.
+    const text = await res.text();
+    return (text ? JSON.parse(text) : null) as T;
   }
 
   async consume(userKey: string, requestId: string, day: string, userLimit: number, globalLimit: number): Promise<QuotaDecision> {

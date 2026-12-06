@@ -92,7 +92,7 @@ try {
   const mmb = await j(await rest(B.token, 'sync_records?select=id&collection=eq.mindmaps'));
   check('B cannot read A\'s mind map', Array.isArray(mmb) && mmb.length === 0, JSON.stringify(mmb).slice(0, 80));
   // Assignments and written answers (migration 20261207090000_assignments.sql)
-  for (const [col, label] of [['assignments', 'assignment draft'], ['written', 'written answer'], ['research', 'research question'], ['presentations', 'presentation'], ['doubts', 'scanned question']]) {
+  for (const [col, label] of [['assignments', 'assignment draft'], ['written', 'written answer'], ['research', 'research question'], ['presentations', 'presentation'], ['doubts', 'scanned question'], ['lectures', 'lecture transcript']]) {
     r = await rest(A.token, 'sync_records', { method: 'POST', body: JSON.stringify({ collection: col, id: `${col}-test`, payload: { title: 'Paging vs segmentation', draft: 'private draft' } }) });
     check(`A can save ${label === 'assignment draft' ? 'an' : 'a'} ${label}`, r.status === 201, String(r.status));
     const other = await j(await rest(B.token, `sync_records?select=id&collection=eq.${col}`));

@@ -163,9 +163,18 @@ try {
   t = Date.now();
   const hr = await fetch(`${API}/api/ai/doubt`, { method: 'POST', headers: auth, body: JSON.stringify({ requestId: rid(), mode: 'hint', image: `data:image/jpeg;base64,${photo}` }) });
   const hj = await hr.json().catch(() => null);
-  check('image doubt hint: no final answer given away', hr.ok && hj?.data?.steps?.length >= 1 && hj.data.steps.length <= 2 && !hj.data.finalAnswer, `${Date.now() - t} ms, ${hj?.data?.steps?.length ?? hr.status} hint step(s)`);
+  check('image doubt hint: no final answer given away', hr.ok && hj?.data?.steps?.length >= 1 && hj.data.steps.length <= 2 && !hj.data.finalAnswer, `${Date.now() - t} ms, ${hj?.data?.steps?.length ?? `${hr.status} ${hj?.error?.code ?? hj?.code ?? ""}`} hint step(s)`);
   const bad = await fetch(`${API}/api/ai/doubt`, { method: 'POST', headers: auth, body: JSON.stringify({ requestId: rid(), mode: 'solve', image: `data:image/png;base64,${Buffer.from('%PDF-1.7 not an image at all, just text padding').toString('base64')}` }) });
   check('image doubt: non-image refused', bad.status === 415, String(bad.status));
+
+  // Speech to text: a 24 s lecture clip spoken by the Windows voice (tests/e2e/fixtures)
+  const wav = fs.readFileSync(new URL('../tests/e2e/fixtures/lecture-deadlocks.wav', import.meta.url));
+  t = Date.now();
+  const tr = await fetch(`${API}/api/ai/transcribe?purpose=lecture&requestId=${rid()}&language=en`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/octet-stream' }, body: wav });
+  const tj = await j(tr);
+  check('speech to text: lecture clip transcribed with timestamps', tr.ok && /deadlock/i.test(tj?.text ?? '') && tj.segments?.length >= 2 && tj.durationSec > 15, `${Date.now() - t} ms, ${tj?.segments?.length ?? tr.status} segments, ${tj?.remainingSeconds ?? '?'} s left today`);
+  const ta = await fetch(`${API}/api/ai/transcribe?purpose=voice&requestId=${rid()}`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/octet-stream' }, body: '%PDF-1.7 this is not audio. ' + 'x'.repeat(2048) });
+  check('speech to text: non-audio refused', ta.status === 415, String(ta.status));
 
   // 3. PDF extraction, small and 40 pages (free plan CPU limit check)
   for (const pages of [1, 40]) {
