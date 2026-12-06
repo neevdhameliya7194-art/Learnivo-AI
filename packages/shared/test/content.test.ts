@@ -106,6 +106,32 @@ describe('latex to text', () => {
     expect(latexToText('\\sqrt{x}')).toBe('√x');
     expect(latexToText('\\alpha \\leq \\beta')).toBe('α ≤ β');
   });
+
+  it('keeps brackets only where they are needed', () => {
+    expect(latexToText(String.raw`\frac{\sqrt{\pi}}{2}`)).toBe('√π/2');
+    expect(latexToText(String.raw`\frac{\hat{y}}{2}`)).toBe('ŷ/2'); // y + combining circumflex
+    expect(latexToText(String.raw`\frac{1}{\det A}`)).toBe('1/(det A)');
+    expect(latexToText(String.raw`x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}`)).toBe('x = (-b ± √(b² - 4ac))/2a');
+  });
+
+  it('writes matrices, cases and aligned steps readably', () => {
+    expect(latexToText(String.raw`\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}`)).toBe('[1 2; 3 4]');
+    expect(latexToText(String.raw`\det \begin{vmatrix} a & b \\ c & d \end{vmatrix} = ad - bc`)).toBe('det |a b; c d| = ad - bc');
+    expect(latexToText(String.raw`\begin{pmatrix} x \\ y \end{pmatrix}`)).toBe('(x; y)');
+    expect(latexToText(String.raw`\begin{array}{cc} 1 & 0 \\ 0 & 1 \end{array}`)).toBe('[1 0; 0 1]');
+    expect(latexToText(String.raw`f(x) = \begin{cases} 1 & \text{if } x > 0 \\ 0 & \text{otherwise} \end{cases}`)).toBe('f(x) = { 1 if x > 0\n{ 0 otherwise');
+    expect(latexToText(String.raw`\begin{aligned} a &= b + c \\ &= d \end{aligned}`)).toBe('a = b + c\n= d');
+  });
+
+  it('knows more engineering commands and never drops unknown ones', () => {
+    expect(latexToText(String.raw`\binom{n}{k} = \frac{n!}{k!(n-k)!}`)).toBe('C(n, k) = n!/(k!(n-k)!)');
+    expect(latexToText(String.raw`\lfloor n/2 \rfloor \equiv a \pmod{m}`)).toBe('⌊ n/2 ⌋ ≡ a (mod m)');
+    expect(latexToText(String.raw`50\% \text{ of } \dot{x}`)).toBe('50% of ẋ'); // x + combining dot above
+    expect(latexToText(String.raw`\left. \frac{dy}{dx} \right|_{x=0}`)).toBe('dy/dx |ₓ₌₀');
+    expect(latexToText(String.raw`\gcd(a, b) \cdot \operatorname{lcm}(a, b) = ab`)).toBe('gcd(a, b) · lcm(a, b) = ab');
+    expect(latexToText(String.raw`\begin{foo} x`)).toBe(String.raw`\begin{foo} x`);
+    expect(latexToText(String.raw`\unknowncmd{x}`)).toContain(String.raw`\unknowncmd`);
+  });
 });
 
 describe('AI output validation', () => {

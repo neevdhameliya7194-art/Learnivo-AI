@@ -435,6 +435,16 @@ A full browser run failed in two places (mock-exam auto-submit and the assignmen
 | Published 2026-12-07 01:07 (`npm run deploy:web`, groups off) | live `sw.js` byte-identical to the tested build; `/`, `/placement`, `/groups` HTTP 200 |
 | APK rebuilt 2026-12-07 01:14 with the fix | installed on the emulator `LearnivoTest` over the earlier build; app starts, Placement prep opens |
 
+## 3t. Readable maths (2026-12-07)
+
+Maths is shown as Unicode text (no WebView or TeX engine). A probe of 16 typical engineering formulas found raw output for matrices, `cases`, `aligned`, `\binom`, `\det`, `\pmod`, floor/ceiling, `\left.` and escaped characters such as `\%`, and extra brackets such as (√(π))/2. These are now converted; unknown commands are still shown rather than dropped.
+
+| Check | Result |
+|---|---|
+| `packages/shared/test/content.test.ts`: 3 new tests (brackets only where needed; matrices, cases and aligned steps; more commands, unknown ones kept) | PASS (shared total 175/175) |
+| `npm run check` | exit 0: shared 175, backend 65, app 93 |
+| Not done | true typesetting (stacked fractions, real matrices); a reader checking formulas on a phone |
+
 ## 4. Security checks
 
 | Check | Result |

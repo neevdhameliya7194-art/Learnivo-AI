@@ -82,7 +82,7 @@
 ## Known defects / limitations
 
 - XP is device-authoritative (ADR-008). Fine without leaderboards.
-- Math renders as readable text/Unicode, not typeset LaTeX.
+- Math renders as readable text/Unicode, not typeset LaTeX. Since 2026-12-07 matrices ([1 2; 3 4]), cases, aligned steps, binomials, floor/ceiling and more operator names are converted too, with fewer unneeded brackets (TEST_REPORT §3t).
 - Android reminders are inexact alarms: Android may deliver them up to ~45 min late (TEST_REPORT §3h).
 - Fixed 2026-12-07: on the web, finishing onboarding or changing a setting and leaving the page at once could lose it (TEST_REPORT §3s).
 - Fixed 2026-12-07 (published): guests now see "Sign in for AI" instead of "AI online"; segmented labels wrap to two lines instead of truncating; switch off-track uses the slate colour.

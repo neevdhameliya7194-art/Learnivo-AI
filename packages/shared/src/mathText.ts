@@ -12,8 +12,34 @@ const SYMBOLS: Record<string, string> = {
   to: '→', rightarrow: '→', leftarrow: '←', Rightarrow: '⇒', Leftarrow: '⇐', leftrightarrow: '↔', iff: '⇔', implies: '⇒', mapsto: '↦',
   land: '∧', wedge: '∧', lor: '∨', vee: '∨', lnot: '¬', neg: '¬', oplus: '⊕', otimes: '⊗', angle: '∠', degree: '°', circ: '∘', ldots: '…', cdots: '⋯', dots: '…',
   log: 'log', ln: 'ln', sin: 'sin', cos: 'cos', tan: 'tan', lim: 'lim', max: 'max', min: 'min', exp: 'exp',
-  quad: '  ', qquad: '    ', ',': ' ', ';': ' ', '!': '',
+  sec: 'sec', csc: 'csc', cot: 'cot', sinh: 'sinh', cosh: 'cosh', tanh: 'tanh', arcsin: 'arcsin', arccos: 'arccos', arctan: 'arctan',
+  det: 'det', gcd: 'gcd', lcm: 'lcm', arg: 'arg', deg: 'deg', dim: 'dim', ker: 'ker', Pr: 'Pr', sup: 'sup', inf: 'inf', bmod: 'mod', mod: 'mod',
+  ll: '≪', gg: '≫', perp: '⊥', parallel: '∥', hbar: 'ℏ', ell: 'ℓ', prime: '′', star: '⋆', bullet: '•', therefore: '∴', because: '∵',
+  uparrow: '↑', downarrow: '↓', Leftrightarrow: '⇔', longrightarrow: '⟶', rightleftharpoons: '⇌', leftrightharpoons: '⇋', setminus: '∖', mid: '|', vert: '|', Vert: '‖',
+  langle: '⟨', rangle: '⟩', lfloor: '⌊', rfloor: '⌋', lceil: '⌈', rceil: '⌉', triangle: '△', square: '□', checkmark: '✓', ohm: 'Ω',
+  quad: '  ', qquad: '    ', ',': ' ', ';': ' ', ':': ' ', '!': '', '|': '‖', '%': '%', '$': '$', '#': '#', '&': '&', '_': '_',
 };
+
+/** A piece that needs no brackets around it in a/b or √x (one number, name or symbol run). */
+const ATOMIC = /^[√∛∜]?[\p{L}\p{N}\p{M}.′'!⁰¹²³⁴⁵⁶⁷⁸⁹ⁿⁱˣᵏᵀ⁻₀₁₂₃₄₅₆₇₈₉ᵢⱼₖₙₘₓₐₑₒₜ]+$/u;
+
+const MATRIX_BRACKETS: Record<string, [string, string]> = { matrix: ['', ''], smallmatrix: ['', ''], pmatrix: ['(', ')'], bmatrix: ['[', ']'], Bmatrix: ['{', '}'], vmatrix: ['|', '|'], Vmatrix: ['‖', '‖'] };
+
+/** \begin{env} … \end{env}: matrices as [a b; c d], cases and aligned equations one per line. */
+function environment(env: string, body: string): string {
+  if (env === 'array') body = body.replace(/^\{[^}]*\}/, '');
+  const rows = body
+    .split(/\\\\/)
+    .map((r) => r.trim())
+    .filter(Boolean)
+    .map((r) => r.split('&').map((c) => latexToText(c)));
+  if (env === 'cases') return rows.map((r) => `{ ${r.join(', ').replace(/,\s*(if|otherwise)\b/, ' $1').replace(/,\s*,/g, ',')}`).join('\n');
+  if (MATRIX_BRACKETS[env] || env === 'array') {
+    const [l, r] = MATRIX_BRACKETS[env] ?? ['[', ']'];
+    return `${l}${rows.map((row) => row.join(' ')).join('; ')}${r}`;
+  }
+  return rows.map((r) => r.join(' ').replace(/\s+/g, ' ').trim()).join('\n');
+}
 
 const SUP: Record<string, string> = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '+': '⁺', '-': '⁻', '=': '⁼', '(': '⁽', ')': '⁾', n: 'ⁿ', i: 'ⁱ', x: 'ˣ', k: 'ᵏ', T: 'ᵀ' };
 const SUB: Record<string, string> = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉', '+': '₊', '-': '₋', '=': '₌', '(': '₍', ')': '₎', i: 'ᵢ', j: 'ⱼ', k: 'ₖ', n: 'ₙ', m: 'ₘ', x: 'ₓ', a: 'ₐ', e: 'ₑ', o: 'ₒ', t: 'ₜ' };
@@ -45,11 +71,11 @@ function script(text: string, map: Record<string, string>, marker: string): stri
 export function latexToText(src: string): string {
   let out = '';
   let i = 0;
-  const s = src.replace(/\\left|\\right|\\displaystyle|\\limits/g, '');
+  const s = src.replace(/\\(left|right)\.|\\left|\\right|\\displaystyle|\\textstyle|\\limits|\\nolimits/g, '');
   while (i < s.length) {
     const ch = s[i]!;
     if (ch === '\\') {
-      const m = s.slice(i).match(/^\\([a-zA-Z]+|[,;!{}\\ ])/);
+      const m = s.slice(i).match(/^\\([a-zA-Z]+|[,;:!{}\\ |%$#&_])/);
       if (!m) {
         out += ch;
         i++;
@@ -57,13 +83,28 @@ export function latexToText(src: string): string {
       }
       const cmd = m[1]!;
       i += m[0].length;
-      if (cmd === 'frac' || cmd === 'dfrac' || cmd === 'tfrac') {
+      if (cmd === 'begin') {
+        const [env, a] = readGroup(s, i);
+        const endTag = `\\end{${env}}`;
+        const end = s.indexOf(endTag, a);
+        if (end < 0) {
+          out += `\\begin{${env}}`;
+          i = a;
+          continue;
+        }
+        out += environment(env, s.slice(a, end));
+        i = end + endTag.length;
+      } else if (cmd === 'frac' || cmd === 'dfrac' || cmd === 'tfrac' || cmd === 'binom' || cmd === 'dbinom' || cmd === 'tbinom') {
         const [num, a] = readGroup(s, i);
         const [den, b] = readGroup(s, a);
         i = b;
         const n = latexToText(num);
         const d = latexToText(den);
-        out += `${/^[\w.]+$/.test(n) ? n : `(${n})`}/${/^[\w.]+$/.test(d) ? d : `(${d})`}`;
+        out += cmd.endsWith('binom') ? `C(${n}, ${d})` : `${ATOMIC.test(n) ? n : `(${n})`}/${ATOMIC.test(d) ? d : `(${d})`}`;
+      } else if (cmd === 'pmod') {
+        const [body, a] = readGroup(s, i);
+        i = a;
+        out += ` (mod ${latexToText(body)})`;
       } else if (cmd === 'sqrt') {
         let root = '';
         if (s[i] === '[') {
@@ -75,12 +116,13 @@ export function latexToText(src: string): string {
         i = a;
         const b = latexToText(body);
         const prefix = root === '3' ? '∛' : root === '4' ? '∜' : root ? `${root}√` : '√';
-        out += /^[\w.]+$/.test(b) ? `${prefix}${b}` : `${prefix}(${b})`;
-      } else if (['text', 'mathrm', 'mathbf', 'mathit', 'operatorname', 'textbf', 'mathcal', 'mathbb', 'vec', 'hat', 'bar', 'overline'].includes(cmd)) {
+        out += ATOMIC.test(b) ? `${prefix}${b}` : `${prefix}(${b})`;
+      } else if (['text', 'textit', 'textrm', 'mathrm', 'mathbf', 'mathit', 'mathsf', 'mathtt', 'operatorname', 'textbf', 'mathcal', 'mathbb', 'boldsymbol', 'boxed', 'vec', 'overrightarrow', 'hat', 'widehat', 'bar', 'overline', 'dot', 'ddot', 'tilde', 'widetilde', 'underline'].includes(cmd)) {
         const [body, a] = readGroup(s, i);
         i = a;
-        const b = latexToText(body);
-        out += cmd === 'vec' ? `${b}⃗` : cmd === 'hat' ? `${b}̂` : cmd === 'bar' || cmd === 'overline' ? `${b}̄` : cmd === 'mathbb' ? ({ R: 'ℝ', N: 'ℕ', Z: 'ℤ', Q: 'ℚ', C: 'ℂ' }[b] ?? b) : b;
+        const b = cmd.startsWith('text') || cmd === 'operatorname' ? body.replace(/\\([%$#&_ ])/g, '$1') : latexToText(body);
+        const mark = ({ vec: '⃗', overrightarrow: '⃗', hat: '̂', widehat: '̂', bar: '̄', overline: '̄', dot: '̇', ddot: '̈', tilde: '̃', widetilde: '̃', underline: '̲' } as Record<string, string>)[cmd];
+        out += mark ? `${b}${mark}` : cmd === 'mathbb' ? ({ R: 'ℝ', N: 'ℕ', Z: 'ℤ', Q: 'ℚ', C: 'ℂ' }[b] ?? b) : b;
       } else if (cmd === '{' || cmd === '}' || cmd === '\\' || cmd === ' ') {
         out += cmd === '\\' ? '\n' : cmd === ' ' ? ' ' : cmd;
       } else if (SYMBOLS[cmd] !== undefined) {
