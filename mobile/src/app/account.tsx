@@ -25,7 +25,7 @@ export default function Account() {
   const [error, setError] = useState<string | null>(null);
   const [clearOnSignOut, setClearOnSignOut] = useState(true);
 
-  const wrap = async (key: string, fn: () => Promise<void>) => {
+  const wrap = async (key: string, fn: () => Promise<unknown>) => {
     setBusy(key);
     setError(null);
     try {
