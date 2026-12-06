@@ -1,6 +1,7 @@
 /**
- * Fair-use quotas. Consumption is idempotent per requestId (retries never
- * double-count) and can be refunded when every provider failed.
+ * Fair-use quotas. Each requestId can be spent once: a repeated id is refused
+ * ('duplicate') rather than served free, and a request can be refunded when every
+ * provider failed.
  *
  * - MemoryQuotaStore: per-isolate counters for local development and tests.
  * - SupabaseQuotaStore: durable counters via the `consume_ai_quota` /
@@ -11,7 +12,7 @@ import { intVar, supabaseServiceHeaders } from './env';
 
 export interface QuotaDecision {
   allowed: boolean;
-  reason?: 'user_limit' | 'global_limit';
+  reason?: 'user_limit' | 'global_limit' | 'duplicate';
   usedToday: number;
   limit: number;
 }
@@ -29,7 +30,7 @@ export class MemoryQuotaStore implements QuotaStore {
   async consume(userKey: string, requestId: string, day: string, userLimit: number, globalLimit: number): Promise<QuotaDecision> {
     const k = `${day}:${userKey}`;
     const set = this.users.get(k) ?? new Set<string>();
-    if (set.has(requestId)) return { allowed: true, usedToday: set.size, limit: userLimit };
+    if (set.has(requestId)) return { allowed: false, reason: 'duplicate', usedToday: set.size, limit: userLimit };
     if (set.size >= userLimit) return { allowed: false, reason: 'user_limit', usedToday: set.size, limit: userLimit };
     const g = this.global.get(day) ?? 0;
     if (g >= globalLimit) return { allowed: false, reason: 'global_limit', usedToday: set.size, limit: userLimit };

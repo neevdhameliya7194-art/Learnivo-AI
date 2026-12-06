@@ -224,7 +224,7 @@ Checked by eye at 390 px: map, selected idea, outline and list screens. Touch sc
 
 ## 3g. Android emulator (2026-12-06, Expo Go on Android 16)
 
-Setup: free Android SDK command-line tools in `C:UsersNeevdevandroid-sdk`, emulator 37.3.10, system image `android-36;google_apis;x86_64`, virtual Pixel 7 named `LearnivoTest` (Windows Hypervisor acceleration). The app ran in Expo Go (SDK 58) from a local Metro server; the API ran locally. `adb reverse` kept both on the computer only (nothing exposed on the network). Driven with adb taps and screenshots.
+Setup: free Android SDK command-line tools in `C:\Users\Neev\dev\android-sdk`, emulator 37.3.10, system image `android-36;google_apis;x86_64`, virtual Pixel 7 named `LearnivoTest` (Windows Hypervisor acceleration). The app ran in Expo Go (SDK 58) from a local Metro server; the API ran locally. `adb reverse` kept both on the computer only (nothing exposed on the network). Driven with adb taps and screenshots.
 
 | Check | Result |
 |---|---|
@@ -471,10 +471,31 @@ A separate reviewer (no access to my conclusions) read the study-group code and 
 | Migration `20261208040000_groups_moderation.sql` | dry run listed only this file; applied |
 | `npm run test:groups` (live) | **44/44** (new: pinning, kept report, no rejoin after removal, owner sees removal, removed student cannot see/lift it, members cannot record removals, allow back, leaving is not a removal, deleting a group with members) |
 | Browser `groups.spec.ts` (groups build) | PASS: removed student sees "The owner removed you", owner allows back, student rejoins |
-| `npm run check` | exit 0: shared 177, backend 65, app 97 |
+| `npm run check` | exit 0: shared 177, backend 65, app 97 (backend 68 after §3v) |
 | Full browser suite | 30 passed, 1 skipped (needs a groups build) |
 | Published 2026-12-07 01:52 (`npm run deploy:web`, groups off) | live `sw.js` identical to the tested build |
 | APK rebuilt 2026-12-07 01:59 | installed over the earlier build on emulator `LearnivoTest`; starts, Study library shows the saved subjects and notes (phone storage path with the new save queue) |
+
+## 3v. Security review of the API quotas (2026-12-07 ~02:00)
+
+A separate security reviewer read the API routes added tonight. Findings and fixes:
+
+| # | Finding | Severity | Fix and evidence |
+|---|---|---|---|
+| 1 | A request ID that was already recorded was answered "allowed" without checking any limit (AI requests, research searches and audio). A client resending one ID could use AI without limit. Existed since the first quota code | High | Migration `20261208050000_quota_single_use.sql`: a repeated ID is refused (`duplicate`); the API answers **409 `duplicate_request`** before calling any provider. The app always makes a fresh ID, so students are not affected |
+| 2 | Audio reserved only 10 s before transcription, so many uploads sent at once could all pass the check and go far over the allowance | Medium | The reservation is now everything the student has left (at least 10 s), under one lock per day for all students; it is settled to the real length afterwards. A parallel upload is refused while one is in flight |
+| 3 | If saving the real audio length failed, the finished transcript was thrown away and the reservation refunded | Low | The length is saved after the transcript exists; a failure is logged and the transcript is still returned |
+| 4 | Voice uploads were read up to 24 MB before the 3 MB check | Low | The size limit now depends on `purpose`, so a voice upload stops at 3 MB while it streams in |
+
+Known trade-off: if the API were killed between reserving and settling (no error path runs), that student's remaining audio time for the day stays reserved until the 05:30 IST reset.
+
+| Check | Result |
+|---|---|
+| Backend unit tests | **68 passed** (3 new + 2 updated). With the old server code, 5 of them fail (reused ID served, parallel upload allowed, transcript lost on settle failure) |
+| Migration | dry run listed only `20261208050000_quota_single_use.sql`; applied to `learnivo` |
+| API redeployed | version `c5bf25ea` |
+| `npm run test:api-live` | **20/20** (new: "a reused request ID is refused" → HTTP 409; usage 0 → 2, the refused repeat not counted; lecture clip leaves 1775 s, so the reservation was settled to the real length). A first run had 19/20: the free vision model answered "busy" (provider 429) on the second photo in a row; passed on the re-run |
+| `npm run test:supabase` / `npm run test:groups` | 35/35 and 44/44, 0 test users left |
 
 ## 4. Security checks
 

@@ -32,7 +32,7 @@
 
 ## API (backend/src/app.ts)
 
-All routes return JSON errors of the form `{ error: { code, message }, requestId }`, with meaningful 400/401/403/413/415/422/429/5xx statuses. Every response carries `X-Request-Id`. CORS is limited to `ALLOWED_ORIGINS`.
+All routes return JSON errors of the form `{ error: { code, message }, requestId }`, with meaningful 400/401/403/409/413/415/422/429/5xx statuses. Every response carries `X-Request-Id`. CORS is limited to `ALLOWED_ORIGINS`.
 
 | Method & path | Auth | Purpose |
 |---|---|---|
@@ -45,7 +45,7 @@ All routes return JSON errors of the form `{ error: { code, message }, requestId
 | `POST /api/ai/assignment` | user/guest | `action: "plan"` (brief, optional marking scheme and word limit → outline, research plan) or `"feedback"` (brief, marking scheme, draft ≤24,000 chars → marks and comments per criterion). Feedback is accepted only if every criterion is marked within its maximum; plans with links or DOIs are rejected. Never writes assignment text |
 | `POST /api/research/search` | user/guest | Search words (3–200 chars, optional from-year) → up to 10 merged works from Crossref and OpenAlex plus which index answered. Separate daily search allowance (`consume_research_quota`), refunded if both indexes fail. Sends only the words, no identity |
 | `POST /api/ai/doubt` | user/guest | Photo as a JPEG/PNG/WebP data URL (≤ 4 MB, real type checked from the file signature), mode `solve`/`hint`, optional note (≤ 500 chars, untrusted) → legible flag, question as read, topic, steps, final answer (empty in hint mode), confidence, unclear parts, self-checks. Sent only to providers approved for private material (Groq vision model, one bounded retry). The photo is not stored or logged |
-| `POST /api/ai/transcribe?purpose=voice\|lecture&requestId=…&language=xx` | user/guest | Raw audio bytes (WebM, Ogg, M4A, MP3, WAV or FLAC, real type checked from the file signature; voice ≤ 3 MB, lecture ≤ 24 MB) → text, duration, language, timed segments, seconds left today. Sent only to Groq Whisper; audio is not stored or logged. Separate daily audio allowance in seconds (429 `audio_limit`) |
+| `POST /api/ai/transcribe?purpose=voice\|lecture&requestId=…&language=xx` | user/guest | Raw audio bytes (WebM, Ogg, M4A, MP3, WAV or FLAC, real type checked from the file signature; voice ≤ 3 MB, lecture ≤ 24 MB) → text, duration, language, timed segments, seconds left today. Sent only to Groq Whisper; audio is not stored or logged. Separate daily audio allowance in seconds (429 `audio_limit`): the rest of the day's time is held while a recording is transcribed, then settled to its real length |
 | `POST /api/ai/presentation` | user/guest | Topic, slide count (3–15), optional talk length, audience and source text (the student's own note, ≤ 24,000 characters, marked untrusted) → deck title, subtitle and slides of title + ≤ 6 points + speaker notes. Rejected if any text has links/DOIs or the deck is far shorter than asked. The .pptx is built on the device |
 | `POST /api/ai/research` | user/guest | Question + up to 8 chosen sources (label, title, year, authors, abstract) → reading-guide points tagged `source`/`inference` with labels. Rejected if any label wasn't sent, if no point is grounded in a source, or if the text contains links/DOIs |
 | `POST /api/ai/written` | user/guest | Marks one written answer (question, marks, optional marking points). Points marked above their maximum are rejected; the app rescales and totals the marks itself |
@@ -59,7 +59,7 @@ Input limits live in `packages/shared/src/schemas.ts` (`LIMITS`). Examples: mess
 1. Authenticate the user (or guest, in local dev only).
 2. Validate input with zod.
 3. Classify the task to a model tier (fast, general or reasoning).
-4. Atomically reserve quota: per-user daily cap and global daily cap. The request ID makes this idempotent.
+4. Atomically reserve quota: per-user daily cap and global daily cap. Each request ID can be spent once; a repeated ID is refused with 409 `duplicate_request` (no provider call), so it can never bypass the caps.
 5. Filter providers: configured, free-only, and private-doc policy.
 6. Call the provider with a timeout and abort-on-cancel.
 7. Fall back (to the same provider's other models, then the next provider) only on 429, timeouts, 5xx or a retired model, and only before any streamed text was sent.

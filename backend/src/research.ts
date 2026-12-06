@@ -60,7 +60,7 @@ export async function searchScholarly(env: Env, query: string, fromYear: number 
 // ---------- Daily search allowance (separate from AI quota) ----------
 
 export interface ResearchQuota {
-  consume(userKey: string, requestId: string, day: string, limit: number): Promise<{ allowed: boolean; used: number }>;
+  consume(userKey: string, requestId: string, day: string, limit: number): Promise<{ allowed: boolean; used: number; reason?: string }>;
   refund(userKey: string, requestId: string, day: string): Promise<void>;
 }
 
@@ -69,8 +69,8 @@ class MemoryResearchQuota implements ResearchQuota {
   async consume(userKey: string, requestId: string, day: string, limit: number) {
     const k = `${day}:${userKey}`;
     const set = this.m.get(k) ?? new Set<string>();
-    if (set.has(requestId)) return { allowed: true, used: set.size };
-    if (set.size >= limit) return { allowed: false, used: set.size };
+    if (set.has(requestId)) return { allowed: false, used: set.size, reason: 'duplicate' };
+    if (set.size >= limit) return { allowed: false, used: set.size, reason: 'user_limit' };
     set.add(requestId);
     this.m.set(k, set);
     return { allowed: true, used: set.size };

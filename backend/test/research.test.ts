@@ -78,13 +78,17 @@ describe('research search', () => {
     expect(((await third.json()) as { error: { code: string } }).error.code).toBe('research_limit');
   });
 
-  it('does not count a retried request twice', async () => {
+  it('refuses a reused request id instead of searching again for free', async () => {
     indexes();
     const guest = '3b6d7a52-2f8f-4f6e-9a7b-0e4c5d6e7f83';
     const e = env({ DAILY_GUEST_RESEARCH_LIMIT: '1' });
     const id = rid();
     expect((await post('/api/research/search', { requestId: id, query: 'paging' }, e, guest)).status).toBe(200);
-    expect((await post('/api/research/search', { requestId: id, query: 'paging' }, e, guest)).status).toBe(200);
+    const calls = fetchMock.mock.calls.length;
+    const again = await post('/api/research/search', { requestId: id, query: 'paging' }, e, guest);
+    expect(again.status).toBe(409);
+    expect(((await again.json()) as { error: { code: string } }).error.code).toBe('duplicate_request');
+    expect(fetchMock.mock.calls.length).toBe(calls);
   });
 
   it('rejects bad queries without calling anything', async () => {

@@ -36,7 +36,7 @@ Each entry: context → decision → consequences. Newest decisions are appended
 ## ADR-006 · Quotas and fair use
 - **Decision:**
   - Per-user (40/day), guest (15/day) and global (800/day) caps, set by Worker vars.
-  - With Supabase, counters live in Postgres and are updated atomically by service-role-only RPCs (`consume_ai_quota`, idempotent per request ID; `refund_ai_quota` when all providers fail).
+  - With Supabase, counters live in Postgres and are updated atomically by service-role-only RPCs (`consume_ai_quota`, single use per request ID: a repeat is refused, not served free, since 2026-12-07; `refund_ai_quota` when all providers fail).
   - Without Supabase, an in-memory counter is used (local dev only).
   - Every AI request is bounded by `LIMITS`.
 - **Consequences:** shared free quotas can't be drained by one user. The students' daily allowance is shown in Privacy & AI usage.
@@ -86,9 +86,9 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Sync:** a new `mindmaps` collection, allowed by migration `20261206170000_mind_maps.sql`.
 
 ## ADR-019 · Local Android builds run from a short folder outside OneDrive
-- **Context:** the project lives in OneDrive (`C:UsersNeevOneDriveNeevLearnivo-AI`). Native Android compilation creates object paths of 280+ characters (react-native-worklets, and React Native's generated code for react-native-gesture-handler). Windows' 260-character limit made Ninja fail with "mkdir … No such file or directory". A drive-letter alias (`subst`) did not help, because the build tools resolve it back to the long path. Turning on Windows long paths would need an admin registry change and a newer CMake.
-- **Decision:** `npm run build:apk` (scripts/build-apk.mjs) mirrors the source to `C:lv` with robocopy (excluding `.git`, `node_modules`, build output and local secrets), runs `npm ci` when the lockfile changes, `expo prebuild` and `gradlew assembleRelease`, then copies the APK to `build/`. The config plugin `mobile/plugins/withShortCmakePaths.js` passes `-DCMAKE_OBJECT_PATH_MAX=250` to the app's CMake build so CMake hashes over-long object folder names (a limit of 200 was too tight for the hashed name to fit). No system settings are changed. The native `android/` folder stays generated and git-ignored; Expo Go keeps working.
-- **Consequences:** the release APK is signed with the debug key (testing only). Builds use ~3 GB in `C:lv` plus the Gradle cache in the user profile.
+- **Context:** the project lives in OneDrive (`C:\Users\Neev\OneDrive\Neev\Learnivo-AI`). Native Android compilation creates object paths of 280+ characters (react-native-worklets, and React Native's generated code for react-native-gesture-handler). Windows' 260-character limit made Ninja fail with "mkdir … No such file or directory". A drive-letter alias (`subst`) did not help, because the build tools resolve it back to the long path. Turning on Windows long paths would need an admin registry change and a newer CMake.
+- **Decision:** `npm run build:apk` (scripts/build-apk.mjs) mirrors the source to `C:\lv` with robocopy (excluding `.git`, `node_modules`, build output and local secrets), runs `npm ci` when the lockfile changes, `expo prebuild` and `gradlew assembleRelease`, then copies the APK to `build/`. The config plugin `mobile/plugins/withShortCmakePaths.js` passes `-DCMAKE_OBJECT_PATH_MAX=250` to the app's CMake build so CMake hashes over-long object folder names (a limit of 200 was too tight for the hashed name to fit). No system settings are changed. The native `android/` folder stays generated and git-ignored; Expo Go keeps working.
+- **Consequences:** the release APK is signed with the debug key (testing only). Builds use ~3 GB in `C:\lv` plus the Gradle cache in the user profile.
 
 ## ADR-020 · Website hosted as static files on Cloudflare Workers
 - **Context:** the web app is a static Expo export with a service worker. Current wrangler turns `pages project create` into a Workers deploy; Cloudflare now recommends Workers static assets for new sites.

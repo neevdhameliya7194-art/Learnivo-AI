@@ -168,7 +168,7 @@ npx --workspace mobile eas-cli build --platform android --profile preview
 
 **Option B: local build on this PC (free, no account; verified 2026-12-06).**
 
-Needs Java 17 or 21 (`JAVA_HOME`) and the Android SDK. This PC has Microsoft OpenJDK 21 and the SDK in `C:UsersNeevdevandroid-sdk` (the script finds it there; elsewhere, set `ANDROID_HOME`). Android Studio is not required.
+Needs Java 17 or 21 (`JAVA_HOME`) and the Android SDK. This PC has Microsoft OpenJDK 21 and the SDK in `C:\Users\Neev\dev\android-sdk` (the script finds it there; elsewhere, set `ANDROID_HOME`). Android Studio is not required.
 
 ```powershell
 npm run build:apk
@@ -177,7 +177,7 @@ npm run build:apk
 The APK appears in `buildlearnivo-ai-<version>.apk` (about 66 MB, for 64-bit phones and the emulator; add `-- --all-abis` for old 32-bit phones). The first build takes 15–25 minutes, later ones about 10.
 
 What the script does, and why:
-- Windows limits paths to 260 characters, and building inside OneDrive goes over it. So the script copies the source (not secrets such as `supabase/.db-password` or `backend/.dev.vars`) to `C:lv` (change with `LEARNIVO_BUILD_DIR`), builds there and copies the APK back. `C:lv` is only a build cache and can be deleted at any time.
+- Windows limits paths to 260 characters, and building inside OneDrive goes over it. So the script copies the source (not secrets such as `supabase/.db-password` or `backend/.dev.vars`) to `C:\lv` (change with `LEARNIVO_BUILD_DIR`), builds there and copies the APK back. `C:\lv` is only a build cache and can be deleted at any time.
 - The config plugin `mobile/plugins/withShortCmakePaths.js` sets `CMAKE_OBJECT_PATH_MAX=250` so CMake shortens over-long object folder names (ADR-019).
 
 The APK is signed with the standard **debug key**: fine for installing on your own and testers' phones, not for the Play Store. A Play Store upload needs a private upload key (`eas credentials` or a keystore kept outside Git) and the AAB from Option A's `production` profile.

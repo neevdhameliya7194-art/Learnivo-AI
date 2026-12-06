@@ -155,6 +155,7 @@ async function gate(c: Ctx, requestId: string, task: TaskKind, mode: string | un
   const user = c.get('user');
   const limits = limitsFor(c.env, user.isGuest);
   const decision = await quotaStore(c.env).consume(user.key, requestId, quotaDay(), limits.user, limits.global);
+  if (decision.reason === 'duplicate') return { ok: false, res: apiError(c, 409, 'duplicate_request', 'This request was already sent. Please try again.') };
   if (!decision.allowed) {
     const retry = Math.ceil((new Date(nextResetIso()).getTime() - Date.now()) / 1000);
     const msg = decision.reason === 'global_limit' ? 'Learnivo has reached today’s shared free AI capacity. Offline tools still work; AI resets at 05:30 IST.' : `You’ve used your ${limits.user} free AI requests for today. They reset at 05:30 IST. Offline tools still work.`;
@@ -364,6 +365,7 @@ app.post('/api/research/search', requireAuth, jsonLimit, async (c) => {
   const quota = researchQuota(c.env);
   const day = quotaDay();
   const q = await quota.consume(user.key, requestId, day, limit);
+  if (q.reason === 'duplicate') return apiError(c, 409, 'duplicate_request', 'This request was already sent. Please try again.');
   if (!q.allowed) {
     const retry = Math.ceil((new Date(nextResetIso()).getTime() - Date.now()) / 1000);
     return apiError(c, 429, 'research_limit', `You’ve used your ${limit} research searches for today. They reset at 05:30 IST. Your saved research still works.`, { retryAfterSeconds: retry });
@@ -428,11 +430,14 @@ app.post('/api/ai/doubt', requireAuth, doubtLimit, async (c) => {
  * Speech to text for a spoken tutor question (purpose=voice, ≤ 3 MB) or a lecture recording
  * (purpose=lecture, ≤ 24 MB). Raw audio bytes in the body; the format is read from the bytes.
  * Uses a separate daily allowance in audio seconds. The audio is not stored or logged.
+ * The size limit is applied while the body streams in, so a voice upload stops at 3 MB.
  */
+const lectureAudioLimit = bodyLimit({ maxSize: AUDIO_LIMITS.lectureBytes + 1024, onError: (c) => apiError(c, 413, 'audio_too_large', 'That recording is too large (over 24 MB). Split it into shorter parts.') });
+const voiceAudioLimit = bodyLimit({ maxSize: AUDIO_LIMITS.voiceBytes, onError: (c) => apiError(c, 413, 'audio_too_large', 'Spoken questions can be up to about a minute.') });
 app.post(
   '/api/ai/transcribe',
   requireAuth,
-  bodyLimit({ maxSize: AUDIO_LIMITS.lectureBytes + 1024, onError: (c) => apiError(c, 413, 'audio_too_large', 'That recording is too large (over 24 MB). Split it into shorter parts.') }),
+  (c, next) => (c.req.query('purpose') === 'lecture' ? lectureAudioLimit : voiceAudioLimit)(c, next),
   async (c) => {
     const purpose = c.req.query('purpose');
     const requestId = c.req.query('requestId') ?? '';
@@ -451,7 +456,9 @@ app.post(
     const limits = audioLimits(c.env, user.isGuest);
     const day = quotaDay();
     const quota = audioQuota(c.env);
+    // The provider bills at least 10 seconds per request; the rest of today's time is held until settled.
     const q = await quota.consume(user.key, requestId, day, 10, limits.user, limits.global);
+    if (q.reason === 'duplicate') return apiError(c, 409, 'duplicate_request', 'This request was already sent. Please try again.');
     if (!q.allowed) {
       const retry = Math.ceil((new Date(nextResetIso()).getTime() - Date.now()) / 1000);
       return apiError(
@@ -464,20 +471,9 @@ app.post(
         { retryAfterSeconds: retry },
       );
     }
+    let r: Awaited<ReturnType<typeof transcribe>>;
     try {
-      const r = await transcribe(c.env, audio, format, { ...(language ? { language } : {}), signal: c.req.raw.signal, timeoutMs: purpose === 'voice' ? 30_000 : 150_000 });
-      // The provider bills at least 10 seconds per request.
-      const seconds = Math.max(10, Math.ceil(r.durationSec));
-      await quota.settle(user.key, requestId, day, seconds);
-      logEvent({ level: 'info', requestId, route: 'transcribe', purpose, model: r.model, seconds, bytes: audio.length, format });
-      const res: TranscribeResponse = {
-        text: r.text.slice(0, 200_000),
-        durationSec: Math.round(r.durationSec * 10) / 10,
-        language: r.language,
-        segments: r.segments,
-        remainingSeconds: Math.max(0, limits.user - (q.used - 10 + seconds)),
-      };
-      return c.json(res);
+      r = await transcribe(c.env, audio, format, { ...(language ? { language } : {}), signal: c.req.raw.signal, timeoutMs: purpose === 'voice' ? 30_000 : 150_000 });
     } catch (e) {
       await quota.refund(user.key, requestId, day).catch(() => undefined);
       const status = e instanceof SttError ? e.status : 502;
@@ -488,6 +484,22 @@ app.post(
       if (status === 400) return apiError(c, 422, 'unreadable_audio', 'The speech-to-text service could not read this recording. Try another file or record again.');
       return apiError(c, 503, 'providers_unavailable', 'Speech to text is temporarily unavailable. Your time was not counted. Please try again.');
     }
+    // The transcript exists now: a failure to record the real length must not throw it away.
+    const seconds = Math.max(10, Math.ceil(r.durationSec));
+    try {
+      await quota.settle(user.key, requestId, day, seconds);
+    } catch (e) {
+      logEvent({ level: 'warn', requestId, route: 'transcribe', msg: 'audio settle failed', error: String(e).slice(0, 120) });
+    }
+    logEvent({ level: 'info', requestId, route: 'transcribe', purpose, model: r.model, seconds, bytes: audio.length, format });
+    const res: TranscribeResponse = {
+      text: r.text.slice(0, 200_000),
+      durationSec: Math.round(r.durationSec * 10) / 10,
+      language: r.language,
+      segments: r.segments,
+      remainingSeconds: Math.max(0, limits.user - (q.used - (q.reserved ?? 10) + seconds)),
+    };
+    return c.json(res);
   },
 );
 
