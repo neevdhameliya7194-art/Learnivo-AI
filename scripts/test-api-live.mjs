@@ -144,6 +144,13 @@ try {
     const gpts = gj?.data?.points ?? [];
     check('research guide: cites only given sources, no links', gr.ok && gpts.length >= 2 && gpts.every((p) => p.sources.every((l) => labels.includes(l))) && !gpts.some((p) => ['http://', 'https://', 'doi.org'].some((x) => p.text.toLowerCase().includes(x))), `${Date.now() - t} ms, ${gj?.meta?.model ?? gr.status}, ${gpts.filter((p) => p.kind === 'source').length} from sources, ${gpts.filter((p) => p.kind === 'inference').length} inference`);
   } else check('research guide: sources with abstracts available', false, 'no abstracts returned');
+  // Presentation draft (validated slides with speaker notes; the .pptx is built on the device)
+  t = Date.now();
+  const pr = await fetch(`${API}/api/ai/presentation`, { method: 'POST', headers: auth, body: JSON.stringify({ requestId: rid(), topic: 'Deadlocks in operating systems', slideCount: 6, minutes: 10 }) });
+  const pj = await pr.json().catch(() => null);
+  const slides = pj?.data?.slides ?? [];
+  const allText = slides.flatMap((x) => [x.title, ...x.bullets, x.notes ?? '']).join(' ').toLowerCase();
+  check('presentation draft: 4+ slides, points and notes, no links', pr.ok && slides.length >= 4 && slides.every((x) => x.bullets.length >= 1 && x.bullets.length <= 6) && slides.some((x) => (x.notes ?? '').length > 20) && !['http://', 'https://', 'doi.org'].some((x) => allText.includes(x)), `${Date.now() - t} ms, ${pj?.meta?.model ?? pr.status}, ${slides.length} slides: ${slides.map((x) => x.title).join(' | ').slice(0, 160)}`);
 
   // 3. PDF extraction, small and 40 pages (free plan CPU limit check)
   for (const pages of [1, 40]) {
