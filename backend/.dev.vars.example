@@ -26,3 +26,11 @@ SUPABASE_URL=
 SUPABASE_SERVICE_ROLE_KEY=
 # Leave empty unless the project still uses the legacy JWT secret.
 SUPABASE_JWT_SECRET=
+
+# --- Research search (optional) ---
+# Crossref needs no key. OpenAlex works without one but then shares a tiny daily budget with
+# everyone on the same network; a free personal key (https://openalex.org/settings/api) gives its own.
+OPENALEX_API_KEY=
+# Searches per student per day (separate from the AI allowance). Defaults: 40 signed in, 15 guests.
+DAILY_RESEARCH_LIMIT=
+DAILY_GUEST_RESEARCH_LIMIT=

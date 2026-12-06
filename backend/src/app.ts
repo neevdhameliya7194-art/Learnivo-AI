@@ -18,6 +18,7 @@ import {
   AiMindMapSchema,
   AiNotesSchema,
   AiQuizSchema,
+  AiResearchSynthesisSchema,
   AiRubricFeedbackSchema,
   AiWrittenMarkSchema,
   AssignmentRequestSchema,
@@ -26,6 +27,9 @@ import {
   extractJson,
   GenerateRequestSchema,
   LIMITS,
+  ResearchSearchRequestSchema,
+  type ResearchSearchResponse,
+  ResearchSynthesisRequestSchema,
   type UsageStatus,
   WrittenMarkRequestSchema,
 } from '@learnivo/shared';
@@ -36,9 +40,10 @@ import { requireAuth, type AppVars } from './middleware/auth';
 import { eligibleCandidates, loadProviders, type Candidate, type TaskKind } from './ai/providers';
 import { completeWithFallback, NoProviderError, streamWithFallback } from './ai/router';
 import type { LlmMessage } from './ai/client';
-import { buildAssignmentMessages, buildChatMessages, buildCodeMessages, buildGenerateMessages, buildWrittenMarkMessages } from './prompts';
+import { buildAssignmentMessages, buildChatMessages, buildCodeMessages, buildGenerateMessages, buildResearchMessages, buildWrittenMarkMessages } from './prompts';
 import { limitsFor, nextResetIso, quotaDay, quotaStore } from './quota';
 import { extractPdfPages } from './documents';
+import { researchLimit, researchQuota, searchScholarly } from './research';
 
 type AppEnv = { Bindings: Env; Variables: AppVars };
 type Ctx = Context<AppEnv>;
@@ -269,8 +274,8 @@ for (const kind of ['notes', 'quiz', 'flashcards', 'mindmap'] as const) {
  * One validated JSON answer from the AI (same pipeline as /generate): gate and quota,
  * fallback only on transient errors or output that fails `accept`, refund on failure.
  */
-async function structured<T>(c: Ctx, o: { requestId: string; route: string; schema: ZodType<T>; accept?: (data: T) => boolean; messages: LlmMessage[]; maxTokens: number }) {
-  const g = await gate(c, o.requestId, 'json', 'general', true); // student drafts and answers are private
+async function structured<T>(c: Ctx, o: { requestId: string; route: string; schema: ZodType<T>; accept?: (data: T) => boolean; messages: LlmMessage[]; maxTokens: number; privateSource?: boolean }) {
+  const g = await gate(c, o.requestId, 'json', 'general', o.privateSource ?? true); // student drafts and answers are private
   if (!g.ok) return g.res;
   const check = (text: string) => {
     const r = o.schema.safeParse(extractJson(text));
@@ -332,6 +337,53 @@ app.post('/api/ai/written', requireAuth, jsonLimit, async (c) => {
     accept: (d) => d.points.every((p) => p.marks <= p.maxMarks),
     messages: buildWrittenMarkMessages(req),
     maxTokens: 2000,
+  });
+});
+
+/**
+ * Research search: real works from Crossref and OpenAlex. Counts against a separate daily search
+ * allowance (not AI quota), refunded if both indexes fail. Only the search words leave the server.
+ */
+app.post('/api/research/search', requireAuth, jsonLimit, async (c) => {
+  const body = await parseBody(c, ResearchSearchRequestSchema);
+  if (!body.ok) return body.res;
+  const { requestId, query, fromYear } = body.data;
+  const user = c.get('user');
+  const limit = researchLimit(c.env, user.isGuest);
+  const quota = researchQuota(c.env);
+  const day = quotaDay();
+  const q = await quota.consume(user.key, requestId, day, limit);
+  if (!q.allowed) {
+    const retry = Math.ceil((new Date(nextResetIso()).getTime() - Date.now()) / 1000);
+    return apiError(c, 429, 'research_limit', `You’ve used your ${limit} research searches for today. They reset at 05:30 IST. Your saved research still works.`, { retryAfterSeconds: retry });
+  }
+  const r = await searchScholarly(c.env, query, fromYear, c.req.raw.signal);
+  if (!Object.values(r.indexes).includes('ok')) {
+    await quota.refund(user.key, requestId, day).catch(() => undefined);
+    logEvent({ level: 'warn', requestId, route: 'research_search', errors: r.errors });
+    return apiError(c, 502, 'research_unavailable', 'The research indexes (Crossref and OpenAlex) didn’t answer. Please try again in a minute.');
+  }
+  logEvent({ level: 'info', requestId, route: 'research_search', results: r.sources.length, indexes: r.indexes });
+  const res: ResearchSearchResponse = { sources: r.sources, indexes: r.indexes, remainingToday: Math.max(0, limit - q.used) };
+  return c.json(res);
+});
+
+/** Research summary: AI reads only the chosen sources' metadata and abstracts and must cite them by label. */
+app.post('/api/ai/research', requireAuth, jsonLimit, async (c) => {
+  const body = await parseBody(c, ResearchSynthesisRequestSchema);
+  if (!body.ok) return body.res;
+  const req = body.data;
+  const labels = new Set(req.sources.map((s) => s.label));
+  if (labels.size !== req.sources.length) return apiError(c, 400, 'invalid_request', 'Invalid request: source labels must be unique.');
+  return structured(c, {
+    requestId: req.requestId,
+    route: 'research_summary',
+    schema: AiResearchSynthesisSchema,
+    // Every cited label must be one we sent; at least one point must be grounded in a source.
+    accept: (d) => d.points.every((p) => p.sources.every((l) => labels.has(l))) && d.points.some((p) => p.kind === 'source' && p.sources.length > 0),
+    messages: buildResearchMessages(req),
+    maxTokens: 2500,
+    privateSource: false, // published abstracts and a study question, not a private document
   });
 });
 
