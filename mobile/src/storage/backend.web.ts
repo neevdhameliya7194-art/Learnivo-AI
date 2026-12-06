@@ -20,6 +20,7 @@ function txDone(tx: IDBTransaction): Promise<void> {
 }
 
 let dbPromise: Promise<IDBDatabase> | null = null;
+let openDb: IDBDatabase | null = null;
 
 function open(): Promise<IDBDatabase> {
   if (!dbPromise) {
@@ -30,11 +31,35 @@ function open(): Promise<IDBDatabase> {
         if (!db.objectStoreNames.contains('records')) db.createObjectStore('records', { keyPath: ['collection', 'id'] });
         if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta');
       };
-      req.onsuccess = () => resolve(req.result);
+      req.onsuccess = () => {
+        openDb = req.result;
+        resolve(req.result);
+      };
       req.onerror = () => reject(req.error);
     });
   }
   return dbPromise;
+}
+
+/**
+ * Runs a write. Once the database is open, the transaction is created synchronously (before this
+ * returns), so writes requested while the page is being closed still start; awaiting open() first
+ * would defer them past the point where the browser may stop running the page.
+ */
+function write(stores: string | string[], fill: (tx: IDBTransaction) => void): Promise<void> {
+  const start = (db: IDBDatabase) => {
+    const tx = db.transaction(stores, 'readwrite');
+    fill(tx);
+    return txDone(tx);
+  };
+  if (openDb) {
+    try {
+      return start(openDb);
+    } catch (e) {
+      return Promise.reject(e);
+    }
+  }
+  return open().then(start);
 }
 
 const idbBackend: StorageBackend = {
@@ -47,39 +72,33 @@ const idbBackend: StorageBackend = {
     const tx = db.transaction('records', 'readonly');
     return promisify(tx.objectStore('records').getAll() as IDBRequest<StoredRow[]>);
   },
-  async putMany(rows) {
-    if (!rows.length) return;
-    const db = await open();
-    const tx = db.transaction('records', 'readwrite');
-    const store = tx.objectStore('records');
-    for (const r of rows) store.put(r);
-    await txDone(tx);
+  putMany(rows) {
+    if (!rows.length) return Promise.resolve();
+    return write('records', (tx) => {
+      const store = tx.objectStore('records');
+      for (const r of rows) store.put(r);
+    });
   },
-  async deleteMany(keys) {
-    if (!keys.length) return;
-    const db = await open();
-    const tx = db.transaction('records', 'readwrite');
-    const store = tx.objectStore('records');
-    for (const k of keys) store.delete([k.collection, k.id]);
-    await txDone(tx);
+  deleteMany(keys) {
+    if (!keys.length) return Promise.resolve();
+    return write('records', (tx) => {
+      const store = tx.objectStore('records');
+      for (const k of keys) store.delete([k.collection, k.id]);
+    });
   },
   async getMeta(key) {
     const db = await open();
     const v = await promisify(db.transaction('meta', 'readonly').objectStore('meta').get(key));
     return typeof v === 'string' ? v : null;
   },
-  async setMeta(key, value) {
-    const db = await open();
-    const tx = db.transaction('meta', 'readwrite');
-    tx.objectStore('meta').put(value, key);
-    await txDone(tx);
+  setMeta(key, value) {
+    return write('meta', (tx) => tx.objectStore('meta').put(value, key));
   },
-  async clear() {
-    const db = await open();
-    const tx = db.transaction(['records', 'meta'], 'readwrite');
-    tx.objectStore('records').clear();
-    tx.objectStore('meta').clear();
-    await txDone(tx);
+  clear() {
+    return write(['records', 'meta'], (tx) => {
+      tx.objectStore('records').clear();
+      tx.objectStore('meta').clear();
+    });
   },
 };
 

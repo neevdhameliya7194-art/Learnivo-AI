@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { onboard } from './helpers';
+import { audit, onboard, type Finding } from './helpers';
 
 /**
  * Study groups are hidden in normal builds. The full flow runs only against a build exported with
@@ -66,6 +66,7 @@ test.describe('study groups between two students', () => {
     test.setTimeout(240_000);
     const a = await student(browser, 'a');
     const b = await student(browser, 'b');
+    const findings: Finding[] = [];
 
     // A starts a group and shares a note from the sample library.
     await a.goto('/groups');
@@ -78,6 +79,9 @@ test.describe('study groups between two students', () => {
     await a.getByTestId('group-share-item').first().click();
     await expect(a.getByText('Shared with the group')).toBeVisible();
     await expect(a.getByTestId('group-shared')).toHaveCount(1);
+    await a.getByTestId('group-share-open').last().click();
+    await audit(a, '/groups/[id] (owner, share picker)', 'light', findings);
+    await a.getByTestId('group-share-open').last().click();
     const title = (await a.getByTestId('group-shared').first().locator('div').first().innerText()).split('\n')[0]!.trim();
 
     // A wrong code is refused in plain language; the right one lets B in.
@@ -86,6 +90,7 @@ test.describe('study groups between two students', () => {
     await b.getByTestId('groups-code').fill('ABCD-EFGH');
     await b.getByTestId('groups-join').click();
     await expect(b.getByTestId('groups-error')).toContainText('No group has that code');
+    await audit(b, '/groups (with error)', 'light', findings);
     await b.getByTestId('groups-code').fill(code.toLowerCase());
     await b.getByTestId('groups-join').click();
     await expect(b.getByText('Sem 5 OS revision').last()).toBeVisible();
@@ -99,12 +104,14 @@ test.describe('study groups between two students', () => {
     // B reports it; A sees and closes the report, then removes B.
     await b.getByTestId('group-report-open').last().click();
     await b.getByTestId('group-report-reason').last().fill('wrong answer in part 2');
+    await audit(b, '/groups/[id] (member, report form)', 'light', findings);
     await b.getByTestId('group-report-send').last().click();
     await expect(b.getByText('Report sent to the group owner')).toBeVisible();
 
     await a.reload();
     await expect(a.getByTestId('group-report')).toContainText('wrong answer in part 2');
     await expect(a.getByTestId('group-report')).toContainText(title.slice(0, 20));
+    await audit(a, '/groups/[id] (owner, report to review)', 'light', findings);
     await a.getByTestId('group-resolve').click();
     await expect(a.getByTestId('group-report')).toHaveCount(0);
     a.on('dialog', (d) => void d.accept());
@@ -121,5 +128,7 @@ test.describe('study groups between two students', () => {
     const del = a.getByRole('button', { name: 'Delete', exact: true });
     if (await del.isVisible().catch(() => false)) await del.click();
     await expect(a.getByText('No groups yet')).toBeVisible();
+    await audit(a, '/groups (empty)', 'light', findings);
+    expect(findings).toEqual([]);
   });
 });
