@@ -86,6 +86,11 @@ try {
   check('A can save a mock exam', r.status === 201, String(r.status));
   const mb = await j(await rest(B.token, 'sync_records?select=id&collection=eq.mocks'));
   check('B cannot read A\'s mock exam', Array.isArray(mb) && mb.length === 0, JSON.stringify(mb).slice(0, 80));
+  // Mind maps (migration 20261206170000_mind_maps.sql)
+  r = await rest(A.token, 'sync_records', { method: 'POST', body: JSON.stringify({ collection: 'mindmaps', id: 'mm-test', payload: { title: 'Deadlocks', nodes: [{ id: 'n0', label: 'Deadlocks', parentId: null }] } }) });
+  check('A can save a mind map', r.status === 201, String(r.status));
+  const mmb = await j(await rest(B.token, 'sync_records?select=id&collection=eq.mindmaps'));
+  check('B cannot read A\'s mind map', Array.isArray(mmb) && mmb.length === 0, JSON.stringify(mmb).slice(0, 80));
   r = await rest(A.token, 'sync_records', { method: 'POST', body: JSON.stringify({ collection: 'not-a-type', id: 'bad', payload: {} }) });
   check('unknown record types are still refused', r.status === 400, String(r.status));
   // Backend API
