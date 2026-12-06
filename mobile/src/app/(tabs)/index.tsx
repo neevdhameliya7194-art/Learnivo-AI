@@ -22,7 +22,8 @@ import { LogoMark } from '@/components/Logo';
 import { Badge, Card, EmptyState, ProgressBar, Row, Screen, SectionHeader, Stack, T, SrOnly } from '@/components/ui/core';
 import { AI_STATUS_LABEL, AI_STATUS_SHORT, useAiStatus } from '@/hooks/useAiStatus';
 import { byUpdatedDesc, useCollection } from '@/hooks/useCollection';
-import { currentMissions, dueCards, streak, todayKey } from '@/services/learning';
+import { useToday } from '@/hooks/useToday';
+import { currentMissions, dueCards, streak } from '@/services/learning';
 import { prereqLinks } from '@/services/prereqs';
 import { live, useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -50,18 +51,19 @@ export default function Home() {
   const tasks = useCollection('tasks');
   const xpEvents = useCollection('xp');
 
-  // Recompute derived learning state whenever data changes.
+  const today = useToday();
+  const timeZone = useDb((s) => s.profile.timeZone);
+  // Recompute derived learning state whenever data or the date changes.
   const derived = useMemo(() => {
     const evidence = Object.values(data.evidence).filter((e) => !e.deletedAt);
     const mastery = computeAllMastery(evidence.map((e) => ({ ...e })), new Date());
     const rec = recommendNext(mastery, prereqLinks(live(data.topics)));
     const weak = rec[0]?.topicKey.split('/').pop() ?? null;
-    return { due: dueCards().length, streak: streak(), missions: currentMissions(weak), rec };
-  }, [data]);
+    return { due: dueCards(new Date(), data, timeZone).length, streak: streak(data, timeZone), missions: currentMissions(weak, today), rec };
+  }, [data, today, timeZone]);
 
   const xp = totalXp(xpEvents);
   const lvl = levelProgress(xp);
-  const today = todayKey();
   const upcoming = tasks
     .filter((t) => !t.done && t.due && t.due <= addDaysToKey(today, 7))
     .sort((a, b) => (a.due ?? '').localeCompare(b.due ?? ''))

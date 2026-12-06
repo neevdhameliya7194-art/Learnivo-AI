@@ -110,6 +110,11 @@ export function dueCards(now = new Date(), data: { cards: Record<string, Card>; 
   return live(data.cards).filter((c) => decks[c.deckId] && !decks[c.deckId]!.deletedAt && isDueOn(c.srs, now, timeZone));
 }
 
+/** Cards due by the end of `day` (YYYY-MM-DD in the student's time zone); the same rule as isDueOn. */
+export function dueCardsOn(day: string, data: { cards: Record<string, Card>; decks: Record<string, Deck> }, timeZone?: string): Card[] {
+  return live(data.cards).filter((c) => data.decks[c.deckId] && !data.decks[c.deckId]!.deletedAt && localDateKey(new Date(c.srs.due), timeZone) <= day);
+}
+
 export function todayActivity() {
   const s = getState();
   const tz = s.profile.timeZone;
@@ -137,9 +142,8 @@ export function streak(data: ActivityData = getState().data, tz = getState().pro
   return computeStreak(activeDays(data, tz), localDateKey(new Date(), tz));
 }
 
-export function currentMissions(weakTopic?: string | null) {
+export function currentMissions(weakTopic?: string | null, today = todayKey()) {
   const s = getState();
-  const today = todayKey();
   return dailyMissions(
     {
       dueCards: dueCards().length,

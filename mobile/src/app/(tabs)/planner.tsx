@@ -6,7 +6,8 @@ import { addDaysToKey, planToday } from '@learnivo/shared';
 import { Badge, Button, Card, EmptyState, Row, Screen, SectionHeader, Stack, T, SrOnly } from '@/components/ui/core';
 import { xpToast } from '@/components/ui/feedback';
 import { useCollection } from '@/hooks/useCollection';
-import { dueCards, setTaskDone, todayKey } from '@/services/learning';
+import { useToday } from '@/hooks/useToday';
+import { dueCardsOn, setTaskDone } from '@/services/learning';
 import { useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
@@ -21,9 +22,9 @@ export default function Planner() {
   const cardsMap = useDb((s) => s.data.cards);
   const decksMap = useDb((s) => s.data.decks);
   const timeZone = useDb((s) => s.profile.timeZone);
-  const today = todayKey();
+  const today = useToday();
   const [selected, setSelected] = useState(today);
-  const due = useMemo(() => dueCards(new Date(), { cards: cardsMap, decks: decksMap }, timeZone).length, [cardsMap, decksMap, timeZone]);
+  const due = useMemo(() => dueCardsOn(today, { cards: cardsMap, decks: decksMap }, timeZone).length, [today, cardsMap, decksMap, timeZone]);
 
   const plan = useMemo(() => planToday({ todayKey: today, dailyMinutes, dueReviews: due, tasks: tasks.map((t) => ({ id: t.id, title: t.title, due: t.due, estMinutes: t.estMinutes, priority: t.priority, done: t.done })) }), [tasks, due, today, dailyMinutes]);
 

@@ -6,7 +6,7 @@ import { addDaysToKey, isValidDateKey } from '@learnivo/shared';
 import { Button, Chip, Input, Row, Screen, Segmented, Stack, T, Toggle } from '@/components/ui/core';
 import { confirm, toast } from '@/components/ui/feedback';
 import { useCollection, useRecord } from '@/hooks/useCollection';
-import { todayKey } from '@/services/learning';
+import { useToday } from '@/hooks/useToday';
 import { cancelReminder, localDateTime, remindersSupported, requestReminderPermission, scheduleReminder } from '@/services/notifications';
 import { getState } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -18,7 +18,7 @@ export default function TaskEditor() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const existing = useRecord('tasks', id);
   const subjects = useCollection('subjects', { sort: (a, b) => a.name.localeCompare(b.name) });
-  const today = todayKey();
+  const today = useToday();
   const [title, setTitle] = useState(existing?.title ?? '');
   const [due, setDue] = useState(existing?.due ?? today);
   const [dueTime, setDueTime] = useState(existing?.dueTime ?? '');

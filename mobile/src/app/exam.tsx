@@ -6,7 +6,7 @@ import { addDaysToKey, isValidDateKey, planExam, type ExamTopicInput } from '@le
 import { Badge, Button, Card, Chip, EmptyState, IconButton, Input, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
 import { confirm, toast } from '@/components/ui/feedback';
 import { useCollection } from '@/hooks/useCollection';
-import { todayKey } from '@/services/learning';
+import { useToday } from '@/hooks/useToday';
 import { getState, useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
@@ -19,7 +19,7 @@ const CONF_LABEL = ['', 'Lost', 'Shaky', 'Okay', 'Good', 'Confident'];
 
 export default function ExamRescue() {
   const { c } = useTheme();
-  const today = todayKey();
+  const today = useToday();
   const defaultDaily = useDb((s) => s.profile.dailyMinutes);
   const plans = useCollection('exams', { sort: (a, b) => a.examDate.localeCompare(b.examDate) });
   const [draft, setDraft] = useState<Draft | null>(null);

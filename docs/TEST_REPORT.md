@@ -509,6 +509,8 @@ Remaining risk (not fixed): the length of a recording is only known after transc
 | Browser `planner-due.spec.ts` | the Planner tab's "Review N due flashcards" drops by one after grading a card, without reloading (guards the same compiler issue now that the Planner is compiled) |
 | `npm run check` | exit 0: shared 187, backend 68, app 102 |
 | Full browser suite | 32 passed, 1 skipped (needs a groups build) |
+| Published 2026-12-07 ~02:35 (`npm run deploy:web`, groups off) | live `sw.js` identical to the tested build |
+| Date rollover (`mobile/test/today.test.tsx`, 3) | `useToday()` switches to the new date at 00:00 IST without remounting and follows a time-zone change at once; `dueCardsOn` matches the due rule. Home, Planner, Exam Rescue and Task screens now use it, so a tab left open overnight no longer shows yesterday as Today. `npm run check`: app 105; browser suite 32 passed |
 
 ## 4. Security checks
 
