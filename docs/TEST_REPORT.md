@@ -408,6 +408,17 @@ Published with the owner's approval to https://learnivo.neevora.workers.dev with
 | `npm run check` (fresh route types) | exit 0: shared 167, backend 65, app 85 |
 | Published 2026-12-07 (migration `20261208020000_placement.sql` applied after a dry run showing only that file; website redeployed; no API change) | `npm run test:supabase` PASS 35/35 (new: A can save DSA progress; B cannot read it). Live site serves `/placement` and `/placement/dsa` (HTTP 200) |
 
+## 3r. Study groups (2026-12-07, switched off in published builds)
+
+| Check | Result |
+|---|---|
+| Live database rules (`npm run test:groups`, three throwaway `@example.test` students, always deleted): create with limits; outsiders cannot see the group, members, items or reports; wrong-code limit; join by code; members share and read; non-members cannot insert; only author or owner removes; item cap and group move blocked by the trigger; reports visible only to the owner; owner resolves; owner removes a member, who then loses access; blocks are private to the blocker; new invite code invalidates the old one; owner cannot leave, can delete (cascade) | PASS 35/35 (migration applied after a dry run showing only that file) |
+| `packages/shared` (`test/groups.test.ts`, 5): well-formed note/quiz/deck accepted; empty, oversized, wrong answer index, duplicate options, 3 options, empty card, 501 cards and unknown kinds refused; unknown fields dropped; invite codes normalised (no 0/O/1/I); display names refuse emails and phone numbers | PASS (shared total 172/172) |
+| App tests (`mobile/test/groups.test.ts`, 8): switched off by default; sharing needs an account; note/quiz/deck payloads built from the library pass the schema and carry no review history; deleted records refused; copied note credited and kept after restart; copied quiz gets unique ids and copied deck fresh schedules; malformed content refused without saving; database errors shown in plain language | PASS (app total 93/93) |
+| Browser (`tests/e2e/groups.spec.ts`): normal build → `/groups` says "Coming soon" and the tools hub lists it as Planned · V2.0. Build with `EXPO_PUBLIC_GROUPS=1` + `E2E_GROUPS=1`: two throwaway students (sessions placed in the browser, no typed passwords) → A creates a group and shares a sample note; B's wrong code refused in plain language, right code (typed in lower case) joins; B copies the note (credited) and reports it; A sees the report with the reason and closes it, removes B; B then gets "Group not found"; A deletes the group. Test users deleted afterwards (0 left) | PASS (both builds) |
+| `npm run check` (fresh route types) | exit 0: shared 172, backend 65, app 93 |
+| Not done | axe accessibility scan of the group screens; real-phone test; load/abuse testing beyond the database limits |
+
 ## 4. Security checks
 
 | Check | Result |

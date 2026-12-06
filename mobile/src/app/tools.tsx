@@ -28,6 +28,7 @@ import {
 import { useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import { Badge, Card, Input, Row, Screen, SectionHeader, T } from '@/components/ui/core';
+import { groupsEnabled } from '@/services/config';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 
@@ -67,9 +68,11 @@ const AVAILABLE: Tool[] = [
   { name: 'Learnivo Brain', desc: 'Opt-in memory you can read, edit and delete', icon: Brain, href: '/memory', keywords: 'memory personal' },
 ];
 
-const PLANNED: Tool[] = [
-  { name: 'Study groups', desc: 'Private groups with shared notes and quizzes', icon: Users, release: 'V2.0' },
-];
+const GROUPS: Tool = { name: 'Study groups', desc: 'Private, invite-only groups to share notes, quizzes and flashcards', icon: Users, href: '/groups', keywords: 'group groups friends classmates share community invite' };
+
+/** Study groups stay listed as planned until the owner switches them on (EXPO_PUBLIC_GROUPS=1). */
+const toolLists = (): { available: Tool[]; planned: Tool[] } =>
+  groupsEnabled() ? { available: [...AVAILABLE, GROUPS], planned: [] } : { available: AVAILABLE, planned: [{ ...GROUPS, desc: 'Private groups with shared notes and quizzes', href: undefined, release: 'V2.0' }] };
 
 function matches(t: Tool, q: string) {
   const s = `${t.name} ${t.desc} ${t.keywords ?? ''}`.toLowerCase();
@@ -85,8 +88,9 @@ export default function Tools() {
   const { width } = useWindowDimensions();
   const [q, setQ] = useState('');
   const cols = width >= 1100 ? 3 : width >= 640 ? 2 : 1;
-  const avail = AVAILABLE.filter((t) => matches(t, q));
-  const planned = PLANNED.filter((t) => matches(t, q));
+  const lists = toolLists();
+  const avail = lists.available.filter((t) => matches(t, q));
+  const planned = lists.planned.filter((t) => matches(t, q));
 
   const grid = (list: Tool[]) => (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>

@@ -22,3 +22,4 @@ export * from './doubt';
 export * from './audio';
 export * from './aptitude';
 export * from './placement';
+export * from './groups';

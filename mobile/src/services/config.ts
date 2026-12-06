@@ -24,3 +24,9 @@ export function apiBaseUrl(): string {
 export const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
 export const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '';
 export const cloudConfigured = (): boolean => !!SUPABASE_URL && !!SUPABASE_ANON_KEY;
+
+/**
+ * Private study groups are built and tested but stay hidden until the owner approves turning a
+ * community feature on (CLAUDE.md §9 M9). Set EXPO_PUBLIC_GROUPS=1 for a build that shows them.
+ */
+export const groupsEnabled = (): boolean => process.env.EXPO_PUBLIC_GROUPS === '1' && cloudConfigured();
