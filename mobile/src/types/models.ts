@@ -272,7 +272,7 @@ export interface StudyTask extends Base {
 }
 
 export interface StudySession extends Base {
-  kind: 'tutor' | 'review' | 'quiz' | 'notes' | 'task' | 'code' | 'document' | 'mock' | 'assignment' | 'written' | 'research' | 'slides' | 'doubt' | 'lecture' | 'placement' | 'focus';
+  kind: 'tutor' | 'review' | 'quiz' | 'notes' | 'task' | 'code' | 'document' | 'mock' | 'assignment' | 'written' | 'research' | 'slides' | 'doubt' | 'lecture' | 'placement' | 'focus' | 'practice';
   minutes: number;
   at: string;
   day: string;

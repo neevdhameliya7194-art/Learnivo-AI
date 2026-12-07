@@ -17,10 +17,12 @@ export interface TodayActivity {
   quizzesCompleted: number;
   tasksCompleted: number;
   tutorQuestions: number;
+  /** Lab practice questions answered today. */
+  practiceAnswers?: number;
 }
 
 export interface Mission {
-  id: 'review' | 'quiz' | 'task' | 'ask';
+  id: 'review' | 'quiz' | 'task' | 'practice' | 'ask';
   title: string;
   target: number;
   progress: number;
@@ -46,6 +48,8 @@ export function dailyMissions(state: MissionState, today: TodayActivity): Missio
     out.push(mk('quiz', state.weakTopic ? `Take a quiz on ${state.weakTopic}` : 'Complete one quiz', 1, today.quizzesCompleted, '/study?tab=quizzes'));
   }
   if (state.pendingTasksToday > 0) out.push(mk('task', 'Finish one planned task', 1, today.tasksCompleted, '/planner'));
+  // Fillers when the student has little set up yet: problem-solving first, then a concept question.
+  if (out.length < 3) out.push(mk('practice', 'Solve 3 lab practice questions', 3, today.practiceAnswers ?? 0, '/lab/practice'));
   if (out.length < 3) out.push(mk('ask', 'Ask the tutor one concept question', 1, today.tutorQuestions, '/tutor'));
   return out.slice(0, 3);
 }
