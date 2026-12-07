@@ -878,6 +878,18 @@ Before this work the whole browser suite was run again on the previous commit: *
 
 Not tested: on a phone.
 
+## 3ba. Dynamic programming lab (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 573, backend 85, app 154 |
+| Unit tests (new, 12): LCS of ABCBDAB and BDCABA is BCBA, length 4 (CLRS), and every answer is a subsequence of both strings; knapsack with weights 1, 3, 4, 5 and values 1, 4, 5, 7 at capacity 7 gives 9 with items 2 and 3; **60 random knapsacks equal brute force over every subset**; kitten → sitting is 3, intention → execution is 5, and replaying the listed edits really produces the target; matrix chain 30, 35, 15, 5, 10, 20, 25 gives 15125 with ((A1 (A2 A3)) ((A4 A5) A6)) (CLRS); input mistakes | PASS |
+| Practice: four new topics covered by the 60-seed test (now 27 topics, 1,620 questions) | PASS |
+| Browser (`tests/e2e/dp.spec.ts`, API blocked): all four tabs with examples, typed input and a mistake that keeps the last answer; a practice set on the four topics answered with the engine's answers | PASS; **0 accessibility findings** in light and dark (8 audits) |
+| Lab list tests updated for 37 simulations in 13 subjects | PASS |
+
+Not tested: on a phone.
+
 ## 4. Security checks
 
 | Check | Result |
