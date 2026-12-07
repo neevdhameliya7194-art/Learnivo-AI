@@ -68,6 +68,15 @@ test('lab practice: a mixed set is marked, explained and recorded as evidence', 
   await expect(page.getByTestId('practice-outcome').nth(1)).toContainText(`missed (answer ${set[1]!.answer}), with a hint`);
   await both(page, '/lab/practice results', findings);
 
+  // Back on the setup screen the record shows what was tried, and offers the weakest topics.
+  await page.getByTestId('practice-change').click();
+  await expect(page.getByTestId('practice-stat').first()).toContainText('not enough answers yet (1)');
+  await expect(page.getByTestId('practice-weakest-list')).toContainText('Next: ');
+  await both(page, '/lab/practice record', findings);
+  await page.getByTestId('practice-weakest').click();
+  const weakNames = new Set(set.map((q) => q.name));
+  expect(weakNames.has((await page.getByTestId('practice-name').textContent()) ?? '')).toBe(true);
+
   // The answers are now evidence in Knowledge DNA.
   await page.goto('/progress');
   await expect(page.getByText(new RegExp(set[0]!.name, 'i')).first()).toBeVisible();
