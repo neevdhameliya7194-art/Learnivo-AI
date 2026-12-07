@@ -77,18 +77,20 @@
 7. M7: ~~timed mock exams~~ **done locally 2026-12-06**. Mock-exam migration applied to the live database and live-tested 2026-12-06. Mind maps done locally 2026-12-06 (TEST_REPORT §3f); mind-map migration applied to the live database and live-tested 2026-12-06. ~~Assignment guidance and written-answer rubrics~~ **done locally 2026-12-07** (ADR-021). Migration applied, API + website republished and APK rebuilt 2026-12-07. Image doubts done and published 2026-12-07 (ADR-025).
 8. M8: voice tutor, lecture notes, research with citations, presentations and the visual lab are done and live-tested (ADR-022–026; status per module in FEATURE_MATRIX). Camera, microphone and reminders pass on the emulator APK (2026-12-07); left: a real phone.
 9. M9: placement prep published; study groups **switched on by the owner 2026-12-07** (website and APK, ADR-028). Not built yet: an open discussion feed and a platform-wide admin console (would need more moderation tooling first).
-10. Next engineering candidates: typeset maths (now readable Unicode), a domain-based email sender before launch, reading audio length from file headers to close the remaining audio-quota gap (§3v), more built-in learning-order links. Done 2026-12-07: dark-mode scan of the group screens (0 findings), Knowledge DNA learning order (ADR-029).
+10. Next engineering candidates: typeset maths (now readable Unicode), a domain-based email sender before launch, more built-in learning-order links. Done 2026-12-07: dark-mode scan of the group screens (0 findings), Knowledge DNA learning order (ADR-029).
 
 ## Known defects / limitations
+
+- Groq's free vision model allows about 7,000 input tokens a minute for the whole app, so only two or three photo doubts fit in one minute; the API waits up to 20 s and retries once (ADR-030).
 
 - XP is device-authoritative (ADR-008). Fine without leaderboards.
 - Math renders as readable text/Unicode, not typeset LaTeX. Since 2026-12-07 matrices ([1 2; 3 4]), cases, aligned steps, binomials, floor/ceiling and more operator names are converted too, with fewer unneeded brackets (TEST_REPORT §3t).
 - Android reminders are inexact alarms: Android may deliver them up to ~45 min late (TEST_REPORT §3h).
-- Fixed 2026-12-07 (live): a reused request ID skipped the daily AI, research and audio limits; parallel audio uploads could exceed the audio allowance (TEST_REPORT §3v). If the API is killed mid-transcription, that student's remaining audio time stays held until the daily reset. Still open: one very long, low-bitrate upload is only counted after it is transcribed, so it can use much of the shared daily speech time (no cost; §3v).
+- Fixed 2026-12-07 (live): a reused request ID skipped the daily AI, research and audio limits; parallel audio uploads could exceed the audio allowance (TEST_REPORT §3v). If the API is killed mid-transcription, that student's remaining audio time stays held until the daily reset. Closed 2026-12-07: the API now reads a recording's length from its headers and refuses one longer than the time left before sending it (ADR-030). A deliberately forged header could still mislead it.
 - Fixed 2026-12-07: on the web, finishing onboarding or changing a setting and leaving the page at once could lose it (TEST_REPORT §3s).
 - Fixed 2026-12-07 (published): guests now see "Sign in for AI" instead of "AI online"; segmented labels wrap to two lines instead of truncating; switch off-track uses the slate colour.
 - Web has no background reminders (browser limitation). Native uses local notifications.
-- Documents are not synced across devices (by design for now, ADR-007).
+- Documents sync across devices only when switched on per document, text only, up to 5 MB per student (ADR-031).
 - With only OpenRouter or Gemini configured (no Groq), document Q&A stays offline-extractive, because private passages are never sent to providers that may train on data.
 - The `glob`/`minimatch` moderate advisories wait for an Expo tooling update.
 - Old `npm run dev` windows left running can rewrite `mobile/.expo/types/router.d.ts` with stale routes, which breaks `tsc`. Close them and start one `npm run dev`.

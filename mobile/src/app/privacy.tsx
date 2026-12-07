@@ -62,7 +62,7 @@ export default function Privacy() {
           <ShieldCheck size={20} color={c.accent} />
           <Stack style={{ flex: 1 }}>
             <T variant="small">• Your library (notes, cards, quizzes, tasks, progress) is stored on this device. If you sign in, it is also synced to your private Learnivo account.</T>
-            <T variant="small">• Imported documents never leave this device, except a PDF’s file being read once by the Learnivo server to extract its text (not stored).</T>
+            <T variant="small">• Imported documents stay on this device, except a PDF’s file being read once by the Learnivo server to extract its text (not stored). If you switch on “Keep on my other devices” for a document, its text (not the file) is kept in your private cloud copy, up to 5 MB; switching it off or deleting the document removes that text from the cloud.</T>
             <T variant="small">• When you use AI, your question (plus selected document passages, recent chat and any memory you enabled) is sent to one AI provider listed below. Learnivo logs only usage counts and timings, not your text.</T>
             <T variant="small">• No ads, no tracking, no selling data. Learnivo is free for students.</T>
           </Stack>

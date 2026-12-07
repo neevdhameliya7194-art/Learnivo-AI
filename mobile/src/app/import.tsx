@@ -49,7 +49,7 @@ export default function ImportScreen() {
         <Row style={{ alignItems: 'flex-start' }}>
           <ShieldCheck size={20} color={c.accent} />
           <T variant="small" tone="muted" style={{ flex: 1 }}>
-            Your documents stay private on this device. For PDFs, the file is sent once to the Learnivo server only to read its text and is not stored there. Only import material you are allowed to use.
+            Your documents stay private on this device unless you switch on sync for one (then its text, not the file, is kept in your private cloud copy). For PDFs, the file is sent once to the Learnivo server only to read its text and is not stored there. Only import material you are allowed to use.
           </T>
         </Row>
       </Card>

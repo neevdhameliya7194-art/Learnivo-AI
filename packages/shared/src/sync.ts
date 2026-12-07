@@ -65,6 +65,11 @@ export interface OutboxOp {
   nextAttemptAt: string;
   createdAt: string;
   lastError?: string;
+  /**
+   * Remove the cloud copy only: pushed as a deleted row with no content at this version, even if
+   * the local record is kept (a document no longer synced) or already gone.
+   */
+  tombstone?: { version: number; at: string };
 }
 
 /** Collapse multiple pending ops for the same record into the latest one. */

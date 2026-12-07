@@ -47,6 +47,8 @@ export interface DocumentRec extends Base {
   hash: string;
   scanned: boolean;
   subjectId?: string | null;
+  /** Opted in to sync: its text is kept in the student's private cloud copy and on their other devices. */
+  cloud?: boolean;
 }
 
 export interface ChunkRec extends Base {

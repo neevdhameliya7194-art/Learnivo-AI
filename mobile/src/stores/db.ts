@@ -7,14 +7,21 @@ import { create } from 'zustand';
 import { compactOutbox, DEFAULT_TIME_ZONE, type OutboxOp } from '@learnivo/shared';
 import { storage } from '@/storage/backend';
 import type { StoredRow } from '@/storage/types';
-import { COLLECTIONS, type Base, type CollectionName, type Models, type Profile, type Settings } from '@/types/models';
+import { COLLECTIONS, type Base, type ChunkRec, type CollectionName, type DocumentRec, type Models, type Profile, type Settings } from '@/types/models';
 import { nowIso, uuid } from '@/utils/ids';
 
 export type Data = { [K in CollectionName]: Record<string, Models[K]> };
 export type NewRecord<K extends CollectionName> = Omit<Models[K], keyof Base> & Partial<Base>;
 
-/** Kept on this device only (large/private). Cross-device document sync is planned via private Storage. */
-export const LOCAL_ONLY: CollectionName[] = ['chunks', 'documents'];
+/**
+ * Documents and their text are private and can be large, so they stay on this device unless the
+ * student switches sync on for that document (ADR-031). Everything else syncs when signed in.
+ */
+export function syncsRecord(col: CollectionName, rec: Base, data: Data): boolean {
+  if (col === 'documents') return (rec as DocumentRec).cloud === true;
+  if (col === 'chunks') return data.documents[(rec as ChunkRec).documentId]?.cloud === true;
+  return true;
+}
 
 export const DEFAULT_PROFILE: Profile = {
   name: '',
@@ -66,6 +73,10 @@ interface DbState {
   update: <K extends CollectionName>(col: K, id: string, patch: Partial<Models[K]>) => Models[K] | undefined;
   remove: <K extends CollectionName>(col: K, id: string) => void;
   purge: <K extends CollectionName>(col: K, ids: string[]) => void;
+  /** Raises the version of many records at once without queuing uploads (the caller queues what it needs). */
+  bumpVersions: <K extends CollectionName>(col: K, ids: string[]) => Models[K][];
+  /** Adds hand-made outbox operations (e.g. cloud-only tombstones). */
+  enqueueOps: (ops: OutboxOp[]) => void;
   /** Apply records from the server without re-queuing them for upload. */
   applyRemote: <K extends CollectionName>(col: K, records: Models[K][]) => void;
   setProfile: (patch: Partial<Profile>) => void;
@@ -184,14 +195,14 @@ function writeMetaNow(): Promise<void> {
   );
 }
 
-function outboxOp(collection: CollectionName, recordId: string, op: 'upsert' | 'delete'): OutboxOp {
+export function outboxOp(collection: CollectionName, recordId: string, op: 'upsert' | 'delete'): OutboxOp {
   const now = nowIso();
   return { opId: uuid(), collection, recordId, op, attempts: 0, nextAttemptAt: now, createdAt: now };
 }
 
 export const useDb = create<DbState>()((set, get) => {
   const enqueue = (col: CollectionName, rec: Base, op: 'upsert' | 'delete') => {
-    if (LOCAL_ONLY.includes(col) || rec.demo) return;
+    if (rec.demo || !syncsRecord(col, rec, get().data)) return;
     set((s) => ({ outbox: compactOutbox([...s.outbox, outboxOp(col, rec.id, op)]) }));
   };
 
@@ -292,6 +303,26 @@ export const useDb = create<DbState>()((set, get) => {
         return { data: { ...s.data, [col]: next } };
       });
       for (const id of ids) queueDelete(col, id);
+    },
+
+    bumpVersions: (col, ids) => {
+      const now = nowIso();
+      const prev = get().data[col];
+      const recs = ids.map((id) => prev[id]).filter((r): r is Models[typeof col] => !!r).map((r) => ({ ...r, version: r.version + 1, updatedAt: now }) as Models[typeof col]);
+      if (!recs.length) return [];
+      set((s) => {
+        const next = { ...s.data[col] } as Record<string, Models[typeof col]>;
+        for (const r of recs) next[r.id] = r;
+        return { data: { ...s.data, [col]: next } };
+      });
+      for (const r of recs) queuePut(col, r);
+      return recs;
+    },
+
+    enqueueOps: (ops) => {
+      if (!ops.length) return;
+      set((s) => ({ outbox: compactOutbox([...s.outbox, ...ops]) }));
+      persistMeta(get);
     },
 
     applyRemote: (col, records) => {
