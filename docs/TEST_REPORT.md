@@ -963,6 +963,18 @@ Not tested: on a phone.
 
 Not tested: on a phone.
 
+## 3bh. Channel capacity and sampling lab (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 619, backend 85, app 155 |
+| Unit tests (new, 5): the textbook telephone line (3 kHz, 35 dB as ratio 3162) gives 34.88 kbps; dB and ratio inputs agree; Nyquist 3 kHz with 4 levels gives 12 kbps; PCM voice gives 8 kHz sampling and 64 kbps; frequency units and bad inputs | PASS |
+| Practice: one new topic covered by the 60-seed test (now 36 topics, 2,160 questions) | PASS |
+| Browser (`tests/e2e/capacity.spec.ts`, API blocked): Shannon default and two examples including dB, a wrong unit that keeps the last answer, Nyquist with a non-power-of-2 note and a refused level count, PCM voice and CD audio, five practice questions answered with "kbps" | PASS; **0 accessibility findings** in light and dark (6 audits) |
+| Lab list tests updated for 44 simulations in 14 subjects | PASS |
+
+Not tested: on a phone.
+
 ## 4. Security checks
 
 | Check | Result |

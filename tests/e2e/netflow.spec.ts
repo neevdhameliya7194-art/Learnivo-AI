@@ -19,7 +19,7 @@ test('link delays and sliding window: three protocols, units, mistakes and pract
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-tag-computer-networks').click();
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 3 of 43');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 4 of 44');
   await page.getByTestId('lab-link').click();
   await expect(page).toHaveURL(/\/lab\/netflow$/);
 
