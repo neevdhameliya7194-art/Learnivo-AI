@@ -70,7 +70,7 @@ npx supabase test db
 
 ## 3. API on Cloudflare Workers
 
-**Live since 2026-12-06:** https://learnivo-api.neevora.workers.dev (Cloudflare account the owner's personal account, free Workers plan, owner approved). Secrets set: `GROQ_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`. Guests off; 40 AI requests per student per day, 800 per day in total. Check it any time with `npm run test:api-live -- https://learnivo-api.neevora.workers.dev` (uses 3 AI requests and one throwaway account).
+**Live since 2026-12-06:** https://learnivo-api.neevora.workers.dev (Cloudflare account the owner's personal account, free Workers plan, owner approved). Secrets set: `GROQ_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `OPENALEX_API_KEY` (free key, added by the owner 2026-12-07). Guests off; 40 AI requests per student per day, 800 per day in total. Check it any time with `npm run test:api-live -- https://learnivo-api.neevora.workers.dev` (uses 3 AI requests and one throwaway account).
 
 
 Free plan: https://developers.cloudflare.com/workers/platform/pricing/ (daily request limits apply).
