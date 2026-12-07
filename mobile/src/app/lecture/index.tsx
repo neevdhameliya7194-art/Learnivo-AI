@@ -243,7 +243,7 @@ export default function LecturesScreen() {
             The audio is sent once to Groq’s speech-to-text service and is not
             kept by Learnivo; only the text is saved. Up to 24 MB per file
             (about 90 minutes recorded here). Speech to text has its own daily
-            allowance: 30 minutes when signed in, 5 as a guest.
+            allowance of 30 minutes per account. Needs sign-in.
           </T>
         </Stack>
       </Card>

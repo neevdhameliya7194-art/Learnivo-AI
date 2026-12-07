@@ -4,12 +4,14 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 import { audit, onboard, type Finding } from './helpers';
 
 /**
- * Study groups are hidden in normal builds. The full flow runs only against a build exported with
- * EXPO_PUBLIC_GROUPS=1 and with E2E_GROUPS=1 set for Playwright. It creates two throwaway confirmed
+ * Study groups are shown only in builds exported with EXPO_PUBLIC_GROUPS=1 (switched on 2026-12-07).
+ * The full flow runs against such a build; the hidden-mode test runs against a build without it. It creates two throwaway confirmed
  * students (*@example.test) on the real Supabase project, signs them in by placing their session in
  * the browser (nobody types a password), and always deletes them afterwards (which deletes the group).
  */
-const FLAGGED = process.env.E2E_GROUPS === '1';
+// A groups build: E2E_GROUPS=1, or EXPO_PUBLIC_GROUPS=1 in mobile/.env (what npm run test:e2e exports with).
+const envGroups = () => (fs.existsSync('mobile/.env') ? fs.readFileSync('mobile/.env', 'utf8').match(/^EXPO_PUBLIC_GROUPS=(.*)$/m)?.[1]?.trim() : undefined);
+const FLAGGED = process.env.E2E_GROUPS === '1' || (process.env.E2E_GROUPS !== '0' && (process.env.EXPO_PUBLIC_GROUPS ?? envGroups()) === '1');
 
 const settle = (page: Page) => page.waitForTimeout(900);
 
