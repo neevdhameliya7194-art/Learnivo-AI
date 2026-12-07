@@ -4,6 +4,7 @@ import { BASE_NAME, convertBase, fromTwosComplement, ieee754Single, twosCompleme
 import { Card, Chip, Input, Row, Screen, Stack, T } from '@/components/ui/core';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
+import { PractiseLink } from '@/components/lab/PractiseLink';
 
 type Mode = 'convert' | 'twos' | 'ieee';
 const MODES: { value: Mode; label: string }[] = [
@@ -224,6 +225,7 @@ export default function NumbersLab() {
           ))}
         </Row>
         {mode === 'convert' ? <Convert /> : mode === 'twos' ? <Twos /> : <Ieee />}
+        <PractiseLink topics="twos,base" />
       </Stack>
     </Screen>
   );

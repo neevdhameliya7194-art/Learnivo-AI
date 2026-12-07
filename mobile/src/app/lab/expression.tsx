@@ -4,6 +4,7 @@ import { evalFix, fixTokens, infixTokens, infixToPostfix, postfixToTree, prefixT
 import { Card, Chip, Input, Row, Screen, Stack, T } from '@/components/ui/core';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
+import { PractiseLink } from '@/components/lab/PractiseLink';
 
 type Mode = 'convert' | 'postfix' | 'prefix';
 const MODES: { value: Mode; label: string }[] = [
@@ -188,6 +189,7 @@ export default function ExpressionLab() {
           ))}
         </Row>
         {mode === 'convert' ? <Convert /> : <Evaluate key={mode} form={mode} />}
+        <PractiseLink topics="postfix" />
       </Stack>
     </Screen>
   );

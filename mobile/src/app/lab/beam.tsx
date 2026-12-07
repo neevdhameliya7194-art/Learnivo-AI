@@ -6,6 +6,7 @@ import { MonoTable } from '@/components/lab/MonoTable';
 import { Card, Chip, Input, Row, Screen, Stack, T } from '@/components/ui/core';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
+import { PractiseLink } from '@/components/lab/PractiseLink';
 
 const EXAMPLES: { label: string; kind: BeamKind; length: string; a: string; b: string; loads: string }[] = [
   { label: 'Point load', kind: 'simple', length: '6', a: '', b: '', loads: 'P 10 at 2' },
@@ -212,6 +213,7 @@ export default function BeamLab() {
             </T>
           </Stack>
         </Card>
+        <PractiseLink topics="beam" />
       </Stack>
     </Screen>
   );

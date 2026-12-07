@@ -811,6 +811,8 @@ Not tested: on a phone.
 | Unit tests (new, 6): **all 13 topics × 60 seeds give a complete question whose own answer is marked correct** (780 questions), with no NaN/undefined and no answer inside the hint; repeatable and varied; sets from chosen topics, no topic twice in a row; number marking (tolerance, fractions, units, minus signs, thousands separators, unreadable text); text marking (spacing, case, leading zeros only where they do not matter); three answers checked against hand formulas | PASS |
 | Browser (`tests/e2e/practice.spec.ts`, API blocked): mixed set of 5 with an empty answer, a right answer, a hint plus a wrong answer, "show the answer", results 3 of 5 with +10 XP, the topic then appears in Knowledge DNA; a single-topic set; link from a worked answer to its lab | PASS; **0 accessibility findings** in light and dark (8 audits) |
 
+Added the same day: a "Practise this topic" card on eleven lab screens opens practice with that screen's topics chosen (third browser test; the 16 lab browser tests re-run, all PASS).
+
 Not tested: on a phone.
 
 ## 4. Security checks

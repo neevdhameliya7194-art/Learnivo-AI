@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { booth, boothBits, checkBooth, COA_LIMITS, type BoothResult } from '@learnivo/shared';
 import { Badge, Card, Chip, Input, Row, Screen, Stack, T } from '@/components/ui/core';
 import { space } from '@/theme/tokens';
+import { PractiseLink } from '@/components/lab/PractiseLink';
 
 const EXAMPLES = [
   { label: '7 × −3', m: '7', q: '-3' },
@@ -123,6 +124,7 @@ export default function BoothLab() {
             </T>
           </Stack>
         </Card>
+        <PractiseLink topics="booth" />
       </Stack>
     </Screen>
   );

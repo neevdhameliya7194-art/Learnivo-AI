@@ -4,6 +4,7 @@ import { SPLIT_SHOWN, parseCidr, splitEqual, subnetInfo, toIp, maskOf, vlsm, typ
 import { Badge, Card, Chip, Input, Row, Screen, Stack, T } from '@/components/ui/core';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
+import { PractiseLink } from '@/components/lab/PractiseLink';
 
 type Mode = 'one' | 'equal' | 'vlsm';
 const MODES: { value: Mode; label: string }[] = [
@@ -212,6 +213,7 @@ export default function SubnetLab() {
             </Card>
           </>
         ) : null}
+        <PractiseLink topics="subnet" />
       </Stack>
     </Screen>
   );

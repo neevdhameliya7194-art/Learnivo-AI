@@ -4,6 +4,7 @@ import { OS_LIMITS, parseProcesses, SCHED_INFO, schedule, type Proc, type SchedA
 import { Card, Chip, Input, Row, Screen, Stack, T } from '@/components/ui/core';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
+import { PractiseLink } from '@/components/lab/PractiseLink';
 
 const START = '0 8 3\n1 4 1\n2 9 4\n3 5 2';
 const ALGOS: SchedAlgorithm[] = ['fcfs', 'sjf', 'srtf', 'rr', 'priority', 'priority_p'];
@@ -178,6 +179,7 @@ export default function SchedulingLab() {
             </T>
           </Stack>
         </Card>
+        <PractiseLink topics="cpu" />
       </Stack>
     </Screen>
   );

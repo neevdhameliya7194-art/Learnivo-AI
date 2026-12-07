@@ -4,6 +4,7 @@ import { CRC_LIMITS, HAMMING_MAX_DATA, crcCheck, crcEncode, hammingCheck, hammin
 import { Badge, Card, Chip, Input, Row, Screen, Segmented, Stack, T } from '@/components/ui/core';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
+import { PractiseLink } from '@/components/lab/PractiseLink';
 
 type Mode = 'crc-send' | 'crc-check' | 'ham-send' | 'ham-check';
 const MODES: { value: Mode; label: string }[] = [
@@ -245,6 +246,7 @@ export default function ErrorsLab() {
             </Stack>
           </Card>
         ) : null}
+        <PractiseLink topics="crc" />
       </Stack>
     </Screen>
   );
