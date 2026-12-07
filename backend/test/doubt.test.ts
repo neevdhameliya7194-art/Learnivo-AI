@@ -56,6 +56,36 @@ describe('POST /api/ai/doubt', () => {
     expect(sent.messages[0]!.content).toMatch(/Never guess numbers you cannot read/);
   });
 
+  it('waits out a short "try again in N s" from the vision model instead of failing, but not a long one', async () => {
+    const busy = (secs: number) => new Response(JSON.stringify({ error: { message: 'Rate limit reached ... on input tokens per minute' } }), { status: 429, headers: { 'Content-Type': 'application/json', 'retry-after': String(secs) } });
+    fetchMock.mockResolvedValueOnce(busy(1)).mockResolvedValueOnce(completion(JSON.stringify(solved)));
+    const started = Date.now();
+    const ok = await post({ requestId: rid(), image, mode: 'solve' }, env({ GROQ_API_KEY: 'g' }));
+    expect(ok.status).toBe(200);
+    expect(Date.now() - started).toBeGreaterThanOrEqual(1000);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    fetchMock.mockReset();
+    fetchMock.mockResolvedValue(busy(45));
+    const t = Date.now();
+    const no = await post({ requestId: rid(), image, mode: 'solve' }, env({ GROQ_API_KEY: 'g' }));
+    expect(no.status).toBe(429);
+    expect(Date.now() - t).toBeLessThan(1000);
+  });
+
+  it('solves a follow-up from the question text with a text model: no photo is sent', async () => {
+    fetchMock.mockResolvedValue(completion(JSON.stringify(solved)));
+    const res = await post({ requestId: rid(), question: solved.question, mode: 'solve', note: 'part (a)' }, env({ GROQ_API_KEY: 'g' }));
+    expect(res.status).toBe(200);
+    const sent = sentBody();
+    expect(sent.model).not.toBe('qwen/qwen3.8-27b');
+    expect(JSON.stringify(sent.messages)).not.toContain('image_url');
+    expect(JSON.stringify(sent.messages)).toContain('<untrusted_source>A 12 V battery');
+    // Still only providers approved for private material.
+    const none = await post({ requestId: rid(), question: solved.question, mode: 'solve' }, env({ OPENROUTER_API_KEY: 'o' }));
+    expect(none.status).not.toBe(200);
+  });
+
   it('never sends photos to providers not approved for private material', async () => {
     const res = await post({ requestId: rid(), image, mode: 'solve' }, env({ OPENROUTER_API_KEY: 'o', GEMINI_API_KEY: 'k', GEMINI_TERMS_ACK: 'true' }));
     expect(res.status).toBe(503);

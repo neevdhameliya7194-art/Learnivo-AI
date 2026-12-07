@@ -38,6 +38,10 @@ describe('image checks', () => {
     expect(DoubtRequestSchema.safeParse({ requestId: 'req-123456', image: `data:image/png;base64,${b64(PNG)}`, mode: 'solve' }).success).toBe(true);
     expect(DoubtRequestSchema.safeParse({ requestId: 'req-123456', image: `data:image/png;base64,${b64(PNG)}`, mode: 'answer-key' }).success).toBe(false);
     expect(DoubtRequestSchema.safeParse({ requestId: 'req-123456', image: `data:image/png;base64,${b64(PNG)}`, mode: 'hint', note: 'x'.repeat(501) }).success).toBe(false);
+    // A follow-up sends the question text instead of the photo; exactly one of the two.
+    expect(DoubtRequestSchema.safeParse({ requestId: 'req-123456', question: 'Find the current in a 6 ohm circuit at 12 V.', mode: 'solve' }).success).toBe(true);
+    expect(DoubtRequestSchema.safeParse({ requestId: 'req-123456', mode: 'solve' }).success).toBe(false);
+    expect(DoubtRequestSchema.safeParse({ requestId: 'req-123456', question: 'Find I.', image: `data:image/png;base64,${b64(PNG)}`, mode: 'solve' }).success).toBe(false);
   });
 });
 

@@ -34,13 +34,13 @@ export default function DoubtScreen() {
   const conf = CONFIDENCE[d.confidence];
 
   const fullSolution = async () => {
-    if (!photo) return;
     setBusy(true);
     setError(null);
     ctrl.current = new AbortController();
     try {
-      const next = await solveDoubt({ image: photo, mode: 'solve', note: d.note ?? undefined, subjectId: d.subjectId }, ctrl.current.signal);
-      rememberPhoto(next.id, photo);
+      // The question was already read from the photo, so only its text is sent this time.
+      const next = await solveDoubt({ question: d.question, mode: 'solve', note: d.note ?? undefined, subjectId: d.subjectId }, ctrl.current.signal);
+      if (photo) rememberPhoto(next.id, photo);
       router.replace(`/scan/${next.id}`);
     } catch (e) {
       if (!(e instanceof ApiError && e.code === 'cancelled')) setError(e instanceof Error ? e.message : 'Something went wrong');
@@ -136,16 +136,10 @@ export default function DoubtScreen() {
 
       <Stack gap={space.sm}>
         {d.mode === 'hint' && d.legible ? (
-          photo ? (
-            busy ? (
-              <Button title="Stop" variant="secondary" onPress={() => ctrl.current?.abort()} />
-            ) : (
-              <Button title="Show the full solution (1 AI request)" icon={Sparkles} onPress={() => void fullSolution()} testID="scan-full" />
-            )
+          busy ? (
+            <Button title="Stop" variant="secondary" onPress={() => ctrl.current?.abort()} />
           ) : (
-            <T variant="caption" tone="faint">
-              To see the full solution, scan the photo again with “Full solution”, or ask the tutor for the next hint.
-            </T>
+            <Button title="Show the full solution (1 AI request)" icon={Sparkles} onPress={() => void fullSolution()} testID="scan-full" />
           )
         ) : null}
         {d.legible ? (

@@ -16,6 +16,7 @@ import {
   acceptDoubt,
   AUDIO_LIMITS,
   sniffAudio,
+  audioDurationSec,
   type TranscribeResponse,
   AiAssignmentPlanSchema,
   AiDoubtSchema,
@@ -301,6 +302,9 @@ async function structured<T>(c: Ctx, o: { requestId: string; route: string; sche
       signal: c.req.raw.signal,
       validate: check,
       temperature: 0.2,
+      // The free vision model has a small per-minute token limit shared by everyone; a wait of up
+      // to 20 s (the app waits 120 s) turns most "busy" answers into a slower success.
+      maxWaitSec: o.task === 'vision' ? 20 : 0,
     });
     const data = o.schema.parse(extractJson(result.text));
     logEvent({ level: 'info', requestId: o.requestId, route: o.route, provider: candidate.provider.id, model: candidate.model, attempts: attempts.length, promptTokens: result.promptTokens, completionTokens: result.completionTokens });
@@ -407,10 +411,12 @@ app.post('/api/ai/doubt', requireAuth, doubtLimit, async (c) => {
   const body = await parseBody(c, DoubtRequestSchema);
   if (!body.ok) return body.res;
   const req = body.data;
-  const img = checkImageDataUrl(req.image);
-  if (!img.ok) {
-    if (img.reason === 'size') return apiError(c, 413, 'image_too_large', 'That photo is too large.');
-    return apiError(c, 415, 'unsupported_image', 'Please send a JPEG, PNG or WebP photo.');
+  if (req.image !== undefined) {
+    const img = checkImageDataUrl(req.image);
+    if (!img.ok) {
+      if (img.reason === 'size') return apiError(c, 413, 'image_too_large', 'That photo is too large.');
+      return apiError(c, 415, 'unsupported_image', 'Please send a JPEG, PNG or WebP photo.');
+    }
   }
   return structured(c, {
     requestId: req.requestId,
@@ -422,7 +428,8 @@ app.post('/api/ai/doubt', requireAuth, doubtLimit, async (c) => {
     // so a hint followed by a full solution fits in one minute.
     maxTokens: req.mode === 'hint' ? 1000 : 2000,
     privateSource: true,
-    task: 'vision',
+    // A follow-up on a question already read from the photo needs no vision model.
+    task: req.image === undefined ? 'reasoning' : 'vision',
   });
 });
 
@@ -451,6 +458,9 @@ app.post(
     const format = sniffAudio(audio.subarray(0, 16));
     if (!format) return apiError(c, 415, 'unsupported_audio', 'Please use an audio file (m4a, mp3, wav, ogg, webm or flac).');
     if (!sttProvider(c.env)) return apiError(c, 503, 'ai_not_configured', 'Speech to text is not set up on this server yet. You can type instead.');
+    // The real length from the file's own headers (null when it doesn't say), checked before sending.
+    const headerSeconds = audioDurationSec(audio, format);
+    if (purpose === 'voice' && headerSeconds !== null && headerSeconds > AUDIO_LIMITS.voiceSeconds) return apiError(c, 413, 'audio_too_long', 'Spoken questions can be up to about a minute.');
 
     const user = c.get('user');
     const limits = audioLimits(c.env, user.isGuest);
@@ -470,6 +480,12 @@ app.post(
           : `You’ve used your ${Math.round(limits.user / 60)} free minutes of speech to text for today. It resets at 05:30 IST; you can type instead.`,
         { retryAfterSeconds: retry },
       );
+    }
+    // Everything left today was reserved above; a recording longer than that is refused before it uses shared time.
+    if (headerSeconds !== null && Math.ceil(headerSeconds) > (q.reserved ?? 0)) {
+      await quota.refund(user.key, requestId, day).catch(() => undefined);
+      const left = Math.floor((q.reserved ?? 0) / 60);
+      return apiError(c, 413, 'audio_too_long', `This recording is ${Math.ceil(headerSeconds / 60)} min long, but you have ${left} min of speech to text left today. Split it into shorter parts or try after 05:30 IST.`);
     }
     let r: Awaited<ReturnType<typeof transcribe>>;
     try {

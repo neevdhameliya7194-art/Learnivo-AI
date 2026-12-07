@@ -18,6 +18,8 @@ export class ProviderError extends Error {
     readonly status: number,
     readonly retryable: boolean,
     readonly provider: string,
+    /** Seconds the provider asked us to wait (HTTP Retry-After on a 429), when it said. */
+    readonly retryAfterSec?: number,
   ) {
     super(message);
   }
@@ -68,7 +70,8 @@ async function doFetch(c: Candidate, init: RequestInit & { url: string }, timeou
       } catch {
         detail = '';
       }
-      throw new ProviderError(`${c.provider.id} HTTP ${res.status}${detail ? `: ${detail}` : ''}`, res.status, isRetryableStatus(res.status) || isModelUnavailable(res.status, detail), c.provider.id);
+      const retryAfter = Number(res.headers.get('retry-after'));
+      throw new ProviderError(`${c.provider.id} HTTP ${res.status}${detail ? `: ${detail}` : ''}`, res.status, isRetryableStatus(res.status) || isModelUnavailable(res.status, detail), c.provider.id, Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : undefined);
     }
     return res;
   } catch (e) {

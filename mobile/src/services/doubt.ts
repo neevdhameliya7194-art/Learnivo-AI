@@ -56,10 +56,15 @@ export async function preparePhoto(photo: { uri: string; width: number; height: 
   return { dataUrl: `data:image/jpeg;base64,${out.base64}`, width: out.width, height: out.height, bytes };
 }
 
-/** Sends the photo for a solution or hint (one AI request) and saves the text result. */
-export async function solveDoubt(input: { image: PreparedImage; mode: DoubtMode; note?: string; subjectId?: string | null }, signal?: AbortSignal): Promise<DoubtRec> {
+/**
+ * Sends the photo for a solution or hint (one AI request) and saves the text result. A follow-up
+ * on a question already read from a photo sends that question's text instead of the photo: it
+ * works after a restart and doesn't use the small shared allowance of the photo-reading model.
+ */
+export async function solveDoubt(input: ({ image: PreparedImage } | { question: string }) & { mode: DoubtMode; note?: string; subjectId?: string | null }, signal?: AbortSignal): Promise<DoubtRec> {
   const note = input.note?.trim().slice(0, DOUBT_LIMITS.noteChars) || undefined;
-  const req: DoubtRequest = { requestId: uuid(), image: input.image.dataUrl, mode: input.mode, ...(note ? { note } : {}) };
+  const source = 'image' in input ? { image: input.image.dataUrl } : { question: input.question.slice(0, DOUBT_LIMITS.questionChars) };
+  const req: DoubtRequest = { requestId: uuid(), ...source, mode: input.mode, ...(note ? { note } : {}) };
   let res: { data: AiDoubt; meta: { provider: string } };
   try {
     res = await postJson<{ data: AiDoubt; meta: { provider: string } }>('/api/ai/doubt', req, signal, 120_000);

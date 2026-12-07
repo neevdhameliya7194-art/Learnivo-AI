@@ -55,6 +55,46 @@ describe('POST /api/ai/transcribe', () => {
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
+  it('reads the length from the file header and refuses a recording longer than the time left, without sending it', async () => {
+    // A real WAV header: 100 bytes per second of audio, so 400 s of audio is 40 kB.
+    const longWav = (seconds: number, byteRate = 100) => {
+      const data = seconds * byteRate;
+      const b = new Uint8Array(44 + data);
+      const v = new DataView(b.buffer);
+      b.set([...'RIFF'].map((c) => c.charCodeAt(0)), 0);
+      v.setUint32(4, 36 + data, true);
+      b.set([...'WAVEfmt '].map((c) => c.charCodeAt(0)), 8);
+      v.setUint32(16, 16, true);
+      v.setUint16(20, 1, true);
+      v.setUint16(22, 1, true);
+      v.setUint32(24, byteRate, true);
+      v.setUint32(28, byteRate, true);
+      v.setUint16(32, 1, true);
+      v.setUint16(34, 8, true);
+      b.set([...'data'].map((c) => c.charCodeAt(0)), 36);
+      v.setUint32(40, data, true);
+      return b;
+    };
+    fetchMock.mockImplementation(async () => whisper(200));
+    const g = guest();
+    const e = env({ DAILY_GUEST_AUDIO_SECONDS: '300' });
+    const tooLong = await post(`purpose=lecture&requestId=${rid()}`, longWav(400), e, g);
+    expect(tooLong.status).toBe(413);
+    const err = ((await tooLong.json()) as { error: { code: string; message: string } }).error;
+    expect(err.code).toBe('audio_too_long');
+    expect(err.message).toContain('7 min long');
+    expect(err.message).toContain('5 min of speech to text left');
+    expect(fetchMock).not.toHaveBeenCalled();
+    // Nothing was held: a recording that fits still goes through in full.
+    const fits = await post(`purpose=lecture&requestId=${rid()}`, longWav(200), e, g);
+    expect(fits.status).toBe(200);
+    expect(((await fits.json()) as { remainingSeconds: number }).remainingSeconds).toBe(100);
+    // Spoken tutor questions are capped at 90 s by their header too.
+    const longVoice = await post(`purpose=voice&requestId=${rid()}`, longWav(120, 20), e);
+    expect(longVoice.status).toBe(413);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it('refuses a reused request id, and holds the rest of the allowance while a recording is transcribed', async () => {
     const g = guest();
     const e = env({ DAILY_GUEST_AUDIO_SECONDS: '60' });

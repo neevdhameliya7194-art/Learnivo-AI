@@ -165,6 +165,10 @@ try {
   t = Date.now();
   const hr = await fetch(`${API}/api/ai/doubt`, { method: 'POST', headers: auth, body: JSON.stringify({ requestId: rid(), mode: 'hint', image: `data:image/jpeg;base64,${photo}` }) });
   const hj = await hr.json().catch(() => null);
+  t = Date.now();
+  const fr = await fetch(`${API}/api/ai/doubt`, { method: 'POST', headers: auth, body: JSON.stringify({ requestId: rid(), mode: 'solve', question: String(dd?.question ?? 'A 12 V battery drives 4 ohm and 2 ohm resistors in series. (a) Find the current. (b) Find the voltage across the 2 ohm resistor.') }) });
+  const fj = await fr.json().catch(() => null);
+  check('image doubt follow-up: solved from the question text by a text model (photo not re-sent)', fr.ok && /\b2\s*(\\,|\\;|~)?\s*(\\(text|mathrm)\{\s*)?A\b/.test(String(fj?.data?.finalAnswer ?? '')) && !/qwen/.test(String(fj?.meta?.model ?? '')), `${Date.now() - t} ms, ${fj?.meta?.model ?? fr.status}, answer: ${String(fj?.data?.finalAnswer ?? JSON.stringify(fj?.error ?? '')).replace(/\s+/g, ' ').slice(0, 90)}`);
   check('image doubt hint: no final answer given away', hr.ok && hj?.data?.steps?.length >= 1 && hj.data.steps.length <= 2 && !hj.data.finalAnswer, `${Date.now() - t} ms, ${hj?.data?.steps?.length ?? `${hr.status} ${hj?.error?.code ?? hj?.code ?? ""}`} hint step(s)`);
   const bad = await fetch(`${API}/api/ai/doubt`, { method: 'POST', headers: auth, body: JSON.stringify({ requestId: rid(), mode: 'solve', image: `data:image/png;base64,${Buffer.from('%PDF-1.7 not an image at all, just text padding').toString('base64')}` }) });
   check('image doubt: non-image refused', bad.status === 415, String(bad.status));
@@ -177,6 +181,16 @@ try {
   check('speech to text: lecture clip transcribed with timestamps', tr.ok && /deadlock/i.test(tj?.text ?? '') && tj.segments?.length >= 2 && tj.durationSec > 15, `${Date.now() - t} ms, ${tj?.segments?.length ?? tr.status} segments, ${tj?.remainingSeconds ?? '?'} s left today`);
   const ta = await fetch(`${API}/api/ai/transcribe?purpose=voice&requestId=${rid()}`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/octet-stream' }, body: '%PDF-1.7 this is not audio. ' + 'x'.repeat(2048) });
   check('speech to text: non-audio refused', ta.status === 415, String(ta.status));
+  // A 31-minute WAV (written at 100 bytes per second, so only 186 kB) is longer than the 30-minute daily allowance:
+  // the API reads that from the header and refuses before sending anything to the provider.
+  {
+    const secs = 31 * 60, rate = 100, b = Buffer.alloc(44 + secs * rate);
+    b.write('RIFF', 0); b.writeUInt32LE(36 + secs * rate, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
+    b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write('data', 36); b.writeUInt32LE(secs * rate, 40);
+    const tl = await fetch(`${API}/api/ai/transcribe?purpose=lecture&requestId=${rid()}`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/octet-stream' }, body: b });
+    const tj = await tl.json().catch(() => null);
+    check('speech to text: a recording longer than the time left is refused before sending', tl.status === 413 && tj?.error?.code === 'audio_too_long', `${tl.status} ${tj?.error?.message ?? ''}`);
+  }
 
   // 3. PDF extraction, small and 40 pages (free plan CPU limit check)
   for (const pages of [1, 40]) {
