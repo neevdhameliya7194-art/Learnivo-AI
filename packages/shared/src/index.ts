@@ -41,6 +41,7 @@ export * from './academics';
 export * from './aptitude';
 export * from './automata';
 export * from './coa';
+export * from './beam';
 export * from './oslab';
 export * from './pastPapers';
 export * from './placement';

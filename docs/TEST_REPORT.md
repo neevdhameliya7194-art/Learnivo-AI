@@ -782,6 +782,18 @@ Not tested: on a phone.
 
 Not tested: on a phone.
 
+## 3as. Beam lab (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 499, backend 85, app 154 |
+| Unit tests (new, 14) against closed-form answers: Pab/L for a point load; wL/2 and wL²/8 for a full uniform load; wL/6, wL/3 and wL²/(9√3) at L/√3 for a triangular load; ∓M/L and a jump of M for a couple; an overhang (hogging over the support, contraflexure at 6.75 m); an unloaded overhang gives no false crossings; **for mixed loads the shear and moment close to zero at the right end and dM/dx = V along the curve**; cantilevers fixed at either end; load parsing and seven error messages | PASS |
+| Browser (`tests/e2e/beam.spec.ts`, API blocked): six examples, switching the fixed end, typed loads, four kinds of mistake that keep the last beam | PASS; **0 accessibility findings** in light and dark (6 audits) |
+| Diagrams looked at in a 420 px wide screenshot (overhang example) | Sketch, shear and moment curves drawn to scale, no clipping |
+| Lab list test updated for 28 simulations in 12 subjects | PASS |
+
+Not tested: on a phone.
+
 ## 4. Security checks
 
 | Check | Result |
