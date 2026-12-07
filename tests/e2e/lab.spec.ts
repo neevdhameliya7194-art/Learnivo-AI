@@ -98,3 +98,64 @@ test('visual lab: matrices, logic circuits and the perceptron', async ({ page })
 
   expect(findings).toEqual([]);
 });
+
+test('visual lab: shortest paths on a typed graph and DC circuits', async ({ page }) => {
+  const findings: Finding[] = [];
+  await onboard(page);
+
+  // Dijkstra on the sample weighted graph.
+  await page.goto('/lab/graphs');
+  await page.getByRole('tab', { name: 'Shortest path' }).click();
+  await page.getByTestId('lab-end').click();
+  await expect(page.getByTestId('lab-note')).toHaveText('Done. Shortest distances from A: A 0, B 4, C 2, D 9, E 5, F 11, G 9.');
+  await page.getByTestId('dijkstra-to-F').click();
+  await expect(page.getByTestId('dijkstra-path')).toHaveText('A → B → D → F (total 11)');
+  await audit(page, '/lab/graphs (shortest path)', 'light', findings);
+
+  // A graph the student types: a bad edge is explained, a good one is solved.
+  await page.getByTestId('graph-source-mine').click();
+  await page.getByTestId('graph-edges').fill('A->B');
+  await expect(page.getByText('“A->B” isn’t an edge. Write it like A-B 4.')).toBeVisible();
+  await page.getByTestId('graph-edges').fill('A-B 7, A-C 9, A-F 14, B-C 10, B-D 15, C-D 11, C-F 2, D-E 6, E-F 9, X-Y 1');
+  await page.getByTestId('lab-end').click();
+  await expect(page.getByTestId('lab-note')).toContainText('Not reachable: X, Y.');
+  await page.getByTestId('dijkstra-to-E').click();
+  await expect(page.getByTestId('dijkstra-path')).toHaveText('A → C → F → E (total 20)');
+  await page.getByTestId('dijkstra-to-X').click();
+  await expect(page.getByTestId('dijkstra-path')).toHaveText('X cannot be reached from A.');
+  // Traversals use the typed graph too.
+  await page.getByRole('tab', { name: 'Breadth-first' }).click();
+  await page.getByTestId('lab-end').click();
+  await expect(page.getByTestId('graph-visited')).toHaveText('Visited: A → B → C → F → D → E');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await audit(page, '/lab/graphs (my graph)', 'dark', findings);
+  await page.emulateMedia({ colorScheme: 'light' });
+
+  // DC circuits, from the lab hub.
+  await page.goto('/lab');
+  await page.getByTestId('lab-dc').click();
+  await expect(page).toHaveURL(/\/lab\/circuits$/);
+  await expect(page.getByTestId('circuit-summary')).toHaveText('R1 + (R2 ∥ R3): total 22 Ω, 545 mA from the source');
+  await expect(page.getByTestId('circuit-results')).toHaveCount(0); // results come at the end of the steps
+  await page.getByTestId('lab-end').click();
+  await expect(page.getByTestId('circuit-row-R1')).toContainText('5.45 V');
+  await expect(page.getByTestId('circuit-row-R2')).toContainText('327 mA');
+  await expect(page.getByTestId('circuit-results')).toContainText('Kirchhoff’s current law');
+  await audit(page, '/lab/circuits', 'light', findings);
+
+  await page.getByTestId('circuit-ex-divider').click();
+  await page.getByTestId('lab-end').click();
+  await expect(page.getByTestId('circuit-row-R2')).toContainText('3.4 V');
+  await page.getByTestId('circuit-net').fill('10 * 20');
+  await expect(page.getByText(/Use \+ for series and \|\| for parallel\./)).toBeVisible();
+  await page.getByTestId('circuit-net').fill('100 || 100');
+  await page.getByTestId('circuit-volts').fill('0');
+  await expect(page.getByText('Use a source voltage above 0 and up to 1000 V.')).toBeVisible();
+  await page.getByTestId('circuit-volts').fill('10');
+  await expect(page.getByTestId('circuit-summary')).toHaveText('R1 ∥ R2: total 50 Ω, 200 mA from the source');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await audit(page, '/lab/circuits', 'dark', findings);
+  await page.emulateMedia({ colorScheme: 'light' });
+
+  expect(findings).toEqual([]);
+});

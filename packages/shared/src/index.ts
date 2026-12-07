@@ -17,6 +17,8 @@ export * from './mock';
 export * from './mindmap';
 export * from './assignment';
 export * from './visuallab';
+export * from './graphlab';
+export * from './circuits';
 export * from './research';
 export * from './presentation';
 export * from './doubt';

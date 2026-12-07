@@ -242,6 +242,8 @@ export function binarySearchFrames(input: readonly number[], target: number): Se
 export interface LabGraph {
   nodes: { id: string; x: number; y: number }[];
   edges: [string, string][];
+  /** Edge weights in the same order as `edges` (1 when missing). */
+  weights?: number[];
 }
 
 /** A small undirected sample graph laid out on a 0..1 grid. */
