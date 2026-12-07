@@ -53,6 +53,7 @@ export * from './mst';
 export * from './netflow';
 export * from './thermo';
 export * from './fluid';
+export * from './huffman';
 export * from './labPractice';
 export * from './oslab';
 export * from './pastPapers';
