@@ -681,6 +681,16 @@ Not tested: on a phone.
 
 Not tested: on a phone.
 
+## 3aj. Focus timer (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 350, backend 85, app 146 |
+| Unit tests (new): shared, 11 (wall-clock end, pause/resume, finished period reported once and followed by a break that began when the focus ended, opening hours later logs one period and waits, short periods without XP, stopping early from 5 minutes, length limits, clock text and spoken label, summary for today and 7 days); app service, 8 (limits; logged once with +10 XP then break then waiting; next round; survives a restart; paused time not counted; ending early; short session; a task finished with the timer not logged twice; XP stops at the daily cap while time is still logged) | PASS |
+| Browser (`tests/e2e/focus.spec.ts`, API blocked, Playwright's controllable clock): task created in the planner; All tools → Focus timer; custom length refused; start on the task; 10 minutes in, pause for an hour (clock frozen); reload keeps the paused timer; resume and finish → "Focus session complete", +10 XP, "25 min of focus logged", today's total and weekly goal updated, break running; task marked done without extra minutes; after the break "Nothing starts by itself"; next round ended at 12 minutes → logged without XP; a 2-minute attempt logs nothing; Home shortcut; axe on idle, running (light and dark) and result | PASS, 0 findings |
+
+Not tested: the end-of-period notification on a phone; behaviour when the phone kills the app during a session (the saved end time should still be honoured on the next open, as in the restart unit test).
+
 ## 4. Security checks
 
 | Check | Result |

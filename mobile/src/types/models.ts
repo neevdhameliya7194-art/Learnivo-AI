@@ -1,4 +1,4 @@
-import type { AiInterviewReport, AiResumeReview, CheckedPoint, InterviewTopicId, InterviewTurn, CitationStyle, DeckSlide, DeckTheme, DoubtMode, EvidenceEvent, ExamTopicInput, MindNode, MockQuestion, OutlineSection, PaperQuestion, QuizQuestion, Rating, ResearchSource, RubricCriterion, RubricFeedback, SrsState, TranscriptSegment, TutorMode, WrittenMark, XpEvent as SharedXpEvent } from '@learnivo/shared';
+import type { AiInterviewReport, AiResumeReview, CheckedPoint, InterviewTopicId, InterviewTurn, CitationStyle, DeckSlide, DeckTheme, DoubtMode, EvidenceEvent, ExamTopicInput, FocusTimer, MindNode, MockQuestion, OutlineSection, PaperQuestion, QuizQuestion, Rating, ResearchSource, RubricCriterion, RubricFeedback, SrsState, TranscriptSegment, TutorMode, WrittenMark, XpEvent as SharedXpEvent } from '@learnivo/shared';
 
 /** Fields every stored record has. `demo` marks clearly-labelled sample content. */
 export interface Base {
@@ -272,7 +272,7 @@ export interface StudyTask extends Base {
 }
 
 export interface StudySession extends Base {
-  kind: 'tutor' | 'review' | 'quiz' | 'notes' | 'task' | 'code' | 'document' | 'mock' | 'assignment' | 'written' | 'research' | 'slides' | 'doubt' | 'lecture' | 'placement';
+  kind: 'tutor' | 'review' | 'quiz' | 'notes' | 'task' | 'code' | 'document' | 'mock' | 'assignment' | 'written' | 'research' | 'slides' | 'doubt' | 'lecture' | 'placement' | 'focus';
   minutes: number;
   at: string;
   day: string;
@@ -437,4 +437,6 @@ export interface Settings {
   aiDisclosureSeen: boolean;
   guestId: string;
   lastSyncAt: string | null;
+  /** The running focus timer, kept here so it survives a reload. */
+  focus?: FocusTimer | null;
 }

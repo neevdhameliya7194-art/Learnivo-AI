@@ -124,12 +124,13 @@ export function reviewCardAction(card: Card, rating: Rating) {
   return { srs, xp };
 }
 
-export function setTaskDone(task: StudyTask, done: boolean) {
+/** `timeAlreadyLogged`: the work was timed by the focus timer, so the task's estimate is not logged again. */
+export function setTaskDone(task: StudyTask, done: boolean, opts: { timeAlreadyLogged?: boolean } = {}) {
   const s = getState();
   s.update('tasks', task.id, { done, doneAt: done ? nowIso() : null });
   if (!done) return 0;
   let xp = awardXp('session', `task:${task.id}`);
-  xp += logSession('task', task.estMinutes);
+  xp += opts.timeAlreadyLogged ? checkWeeklyGoal() : logSession('task', task.estMinutes);
   xp += checkMissionReward();
   return xp;
 }
