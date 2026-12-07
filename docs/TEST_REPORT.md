@@ -649,6 +649,16 @@ Not tested: on a real phone or the APK (rebuilt at the end of this session).
 
 Not tested: a real university paper PDF with two-column layout or tables; on a phone.
 
+## 3ag. Normalisation lab (2026-12-07)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 300, backend 85, app 138 |
+| Unit tests (new, 14): input forms (letters together, R(...), named attributes, ; and => separators) and plain-word errors; closure with steps; candidate keys for textbook relations (A, E, BC, CD for A→BC, CD→E, B→D, E→A); minimal cover (redundant dependency and extra left attribute removed, equal to the original by closure); highest normal form 1NF/2NF/3NF/BCNF each with its reason; 3NF synthesis (key relation added when missing); BCNF decomposition (lost dependency reported; every result relation verified to be in BCNF and all attributes kept) | PASS |
+| Browser (`tests/e2e/dblab.spec.ts`, API blocked): Lab → Normalisation; the four examples; closure of typed sets (not a key / candidate key / superkey / unknown attribute); 3NF and BCNF decomposition with the lost dependency named; typed relation with minimal cover; a mistake keeps the last valid answer; axe light and dark | PASS, 0 findings |
+
+Not tested: on a phone. Not covered: 4NF/5NF, multivalued dependencies.
+
 ## 4. Security checks
 
 | Check | Result |
