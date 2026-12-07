@@ -3,7 +3,7 @@
  * learning-session XP once for a finished set. No AI and no internet.
  */
 import { computeMastery, PRACTICE_TOPICS, topicKeyOf, type EvidenceEvent, type PracticeQuestion, type PracticeTopic } from '@learnivo/shared';
-import { awardXp, recordEvidence } from '@/services/learning';
+import { awardXp, checkMissionReward, logSession, recordEvidence } from '@/services/learning';
 
 export const PRACTICE_SET_SIZE = 5;
 
@@ -28,7 +28,14 @@ export function recordPracticeAnswer(q: PracticeQuestion, correct: boolean, hint
   return recordEvidence(topicKeyOf(q.subject, q.name), correct, 'practice', { difficulty: q.difficulty, hinted });
 }
 
-/** +10 XP once per finished set (the daily cap for sessions applies). */
-export function finishPracticeSet(seed: number): number {
-  return awardXp('session', `labpractice:${seed}`);
+/**
+ * A finished set: +10 XP once (the daily cap for sessions applies), the time actually spent is
+ * logged as study time (1 to 30 minutes), and the daily missions are checked.
+ * Returns all XP earned by finishing.
+ */
+export function finishPracticeSet(seed: number, startedAt: number, now = Date.now()): number {
+  const xp = awardXp('session', `labpractice:${seed}`);
+  if (!xp) return 0; // already finished once: nothing is logged twice
+  const minutes = Math.max(1, Math.min(30, Math.round((now - startedAt) / 60_000)));
+  return xp + logSession('practice', minutes) + checkMissionReward();
 }

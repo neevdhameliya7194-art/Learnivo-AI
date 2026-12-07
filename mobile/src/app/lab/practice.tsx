@@ -30,6 +30,7 @@ export default function LabPractice() {
   const [hinted, setHinted] = useState(false);
   const [outcomes, setOutcomes] = useState<Outcome[]>([]);
   const [xp, setXp] = useState(0);
+  const [startedAt, setStartedAt] = useState(0);
   const evidence = useCollection('evidence');
   const stats = useMemo(() => practiceStats(evidence), [evidence]);
   const tried = stats.filter((s) => s.attempts > 0);
@@ -42,6 +43,7 @@ export default function LabPractice() {
   const start = (again = false, chosen: PracticeTopic[] = topics) => {
     const next = fixedSeed !== null ? fixedSeed + (again ? seed - fixedSeed + 1 : 0) : (Date.now() % 1_000_000_000) + 1;
     setSeed(next);
+    setStartedAt(Date.now());
     setTopics(chosen);
     setQuestions(practiceSet(next, PRACTICE_SET_SIZE, chosen));
     setIndex(0);
@@ -67,7 +69,7 @@ export default function LabPractice() {
   };
   const next = () => {
     if (!questions) return;
-    if (index + 1 >= questions.length) setXp((v) => v + finishPracticeSet(seed));
+    if (index + 1 >= questions.length) setXp((v) => v + finishPracticeSet(seed, startedAt));
     setIndex(index + 1);
     setTyped('');
     setProblem(null);

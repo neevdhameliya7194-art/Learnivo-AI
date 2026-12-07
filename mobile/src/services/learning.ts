@@ -159,6 +159,7 @@ export function todayActivity() {
     quizzesCompleted: live(s.data.attempts).filter((a) => onToday(a.at)).length,
     tasksCompleted: live(s.data.tasks).filter((t) => t.doneAt && onToday(t.doneAt)).length,
     tutorQuestions: live(s.data.messages).filter((m) => m.role === 'user' && onToday(m.createdAt)).length,
+    practiceAnswers: live(s.data.evidence).filter((e) => e.source === 'practice' && onToday(e.at)).length,
   };
 }
 

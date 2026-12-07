@@ -77,6 +77,10 @@ test('lab practice: a mixed set is marked, explained and recorded as evidence', 
   const weakNames = new Set(set.map((q) => q.name));
   expect(weakNames.has((await page.getByTestId('practice-name').textContent()) ?? '')).toBe(true);
 
+  // Practice counts towards today's missions on Home.
+  await page.goto('/');
+  await expect(page.getByText('Solve 3 lab practice questions')).toBeVisible();
+
   // The answers are now evidence in Knowledge DNA.
   await page.goto('/progress');
   await expect(page.getByText(new RegExp(set[0]!.name, 'i')).first()).toBeVisible();

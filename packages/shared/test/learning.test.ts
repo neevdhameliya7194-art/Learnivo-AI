@@ -261,4 +261,15 @@ describe('quiz scoring and missions', () => {
     expect(m.find((x) => x.id === 'review')!.done).toBe(true);
     expect(m.find((x) => x.id === 'quiz')!.done).toBe(false);
   });
+  it('fills spare missions with lab practice, then a tutor question', () => {
+    const none = { dueCards: 0, weakTopic: null, pendingTasksToday: 0, hasDecks: false, hasQuizzes: false };
+    const fresh = dailyMissions(none, { cardsReviewed: 0, quizzesCompleted: 0, tasksCompleted: 0, tutorQuestions: 0 });
+    expect(fresh.map((x) => x.id)).toEqual(['practice', 'ask']);
+    expect(fresh[0]).toMatchObject({ title: 'Solve 3 lab practice questions', target: 3, progress: 0, done: false, route: '/lab/practice' });
+    const after = dailyMissions(none, { cardsReviewed: 0, quizzesCompleted: 0, tasksCompleted: 0, tutorQuestions: 1, practiceAnswers: 5 });
+    expect(after[0]).toMatchObject({ progress: 3, done: true });
+    expect(after.every((x) => x.done)).toBe(true);
+    // With decks and quizzes there is one spare place, which practice takes.
+    expect(dailyMissions({ ...none, hasDecks: true, hasQuizzes: true }, { cardsReviewed: 0, quizzesCompleted: 0, tasksCompleted: 0, tutorQuestions: 0 }).map((x) => x.id)).toEqual(['review', 'quiz', 'practice']);
+  });
 });
