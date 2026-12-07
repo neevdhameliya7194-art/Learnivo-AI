@@ -37,6 +37,10 @@ test('Floyd–Warshall lab: every stage, paths, a negative cycle, two-way edges 
   await expect(page.getByTestId('floyd-path')).toHaveText('A → B → C → D: distance 6');
   await expect(page.getByTestId('floyd-stage')).toHaveCount(5);
 
+  // Warshall's transitive closure of the same graph: a cycle through all four nodes.
+  await expect(page.getByTestId('floyd-connected')).toHaveText('Strongly connected: every node can reach every other node.');
+  await expect(page.getByTestId('floyd-closure-added')).toContainText('Added by the closure (9): A back to itself, A to C');
+
   // A negative cycle is reported instead of a meaningless matrix being presented as distances.
   await page.getByTestId('floyd-example-2').click();
   await expect(page.getByTestId('floyd-title')).toHaveText('Negative cycle: no shortest paths');
@@ -51,6 +55,14 @@ test('Floyd–Warshall lab: every stage, paths, a negative cycle, two-way edges 
   await page.getByTestId('floyd-edges').fill('A->B');
   await expect(page.getByText('"A->B" is not an edge with a whole-number weight. Write it like A->B 3.')).toBeVisible();
   await expect(page.getByTestId('floyd-path')).toHaveText('A → B → C: distance 5');
+
+  // A chain is not strongly connected, and the closure adds exactly one pair.
+  await page.getByTestId('floyd-oneway').click();
+  await page.getByTestId('floyd-edges').fill('A->B 1, B->C 1');
+  await expect(page.getByTestId('floyd-closure-added')).toHaveText('Added by the closure (1): A to C.');
+  await expect(page.getByTestId('floyd-connected')).toHaveText('Not strongly connected: at least one node cannot reach another.');
+  await expect(page.getByTestId('floyd-reach')).toContainText('0');
+  await both(page, '/lab/floyd closure', findings);
 
   // Practise.
   await page.getByTestId('practise-link').click();

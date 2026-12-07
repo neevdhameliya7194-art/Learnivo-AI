@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { floydPath, floydWarshall, FLOYD_LIMITS, parseDirected, showDist, type DirectedGraph } from '@learnivo/shared';
+import { floydPath, floydWarshall, FLOYD_LIMITS, parseDirected, showDist, transitiveClosure, type DirectedGraph } from '@learnivo/shared';
 import { MonoTable } from '@/components/lab/MonoTable';
 import { PractiseLink } from '@/components/lab/PractiseLink';
 import { Card, Chip, Input, Row, Screen, Stack, T } from '@/components/ui/core';
@@ -23,6 +23,7 @@ export default function FloydLab() {
   const key = (x: DirectedGraph) => x.edges.map((e) => `${e.from}>${e.to}:${e.w}`).join(',');
   if (parsed.graph && key(parsed.graph) !== key(g)) setG(parsed.graph);
   const r = useMemo(() => floydWarshall(g), [g]);
+  const c = useMemo(() => transitiveClosure(g), [g]);
   const [fromText, setFrom] = useState('1');
   const [toText, setTo] = useState('3');
   const from = g.nodes.includes(fromText) ? fromText : g.nodes[0]!;
@@ -105,6 +106,25 @@ export default function FloydLab() {
             </Stack>
           </Card>
         ))}
+
+        <Card testID="floyd-closure">
+          <Stack gap={space.sm}>
+            <T variant="h3">Transitive closure (Warshall)</T>
+            <T variant="small" tone="muted">
+              Ignoring the weights: 1 where a path of one or more edges runs from the row node to the column node, 0 where none does.
+            </T>
+            <MonoTable header={header} rows={c.reach.map((row, i) => [g.nodes[i]!, ...row.map((v) => `${v ? 1 : 0}${NB}`)])} label="The transitive closure: 1 where the row node can reach the column node" testID="floyd-reach" />
+            <T variant="small" testID="floyd-closure-added" accessibilityLiveRegion="polite">
+              {c.added.length === 0 ? 'The closure adds nothing: every reachable pair is already an edge.' : `Added by the closure (${c.added.length}): ${c.added.join(', ')}.`}
+            </T>
+            <T variant="smallStrong" testID="floyd-connected">
+              {c.stronglyConnected ? 'Strongly connected: every node can reach every other node.' : 'Not strongly connected: at least one node cannot reach another.'}
+            </T>
+            <T variant="caption" tone="faint">
+              {'Same three loops as Floyd–Warshall with “or” and “and” in place of “smaller of” and “+”: T[i][j] = T[i][j] or (T[i][k] and T[k][j]). A 1 on the diagonal means the node lies on a cycle. Some books also put 1 on the whole diagonal (a path of no edges).'}
+            </T>
+          </Stack>
+        </Card>
 
         <Card>
           <Stack gap={space.xs}>

@@ -987,6 +987,16 @@ Not tested: on a phone.
 
 Not tested: on a real phone; typing and practice on the emulator (rendering only).
 
+## 3bj. Transitive closure in the Floyd–Warshall lab (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 620, backend 85, app 155 |
+| Unit test (new, 1): a chain, a cycle, and **on 80 random directed graphs every row of the closure equals a depth-first search from that node** | PASS |
+| Browser (`tests/e2e/floyd.spec.ts`, API blocked): the 4-node example is strongly connected with 9 added pairs; a typed chain adds exactly "A to C" and is not strongly connected | PASS; **0 accessibility findings** in light and dark (6 audits in the file) |
+
+Not tested: on a phone. The full browser suite was not re-run after this change (only `floyd.spec.ts`); the change touches only the Floyd lab's files.
+
 ## 4. Security checks
 
 | Check | Result |

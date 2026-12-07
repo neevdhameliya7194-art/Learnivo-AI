@@ -98,3 +98,29 @@ export function floydPath(r: FloydResult, from: string, to: string): string[] | 
   }
   return path;
 }
+
+export interface ClosureResult {
+  /** reach[i][j] is true when a path of one or more edges runs from node i to node j. */
+  reach: boolean[][];
+  /** Every node can reach every other node. */
+  stronglyConnected: boolean;
+  /** Pairs added by the closure that are not edges themselves, like "A to C". */
+  added: string[];
+}
+
+/** Warshall's algorithm: the transitive closure of the graph, ignoring the weights. */
+export function transitiveClosure(g: DirectedGraph): ClosureResult {
+  const n = g.nodes.length;
+  const at = new Map(g.nodes.map((id, i) => [id, i]));
+  const direct: boolean[][] = Array.from({ length: n }, () => Array<boolean>(n).fill(false));
+  for (const e of g.edges) direct[at.get(e.from)!]![at.get(e.to)!] = true;
+  const reach = direct.map((r) => [...r]);
+  for (let k = 0; k < n; k++)
+    for (let i = 0; i < n; i++)
+      if (reach[i]![k]) for (let j = 0; j < n; j++) if (reach[k]![j]) reach[i]![j] = true;
+  const added: string[] = [];
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < n; j++) if (reach[i]![j] && !direct[i]![j]) added.push(i === j ? `${g.nodes[i]} back to itself` : `${g.nodes[i]} to ${g.nodes[j]}`);
+  const stronglyConnected = reach.every((r, i) => r.every((v, j) => v || i === j));
+  return { reach, stronglyConnected, added };
+}

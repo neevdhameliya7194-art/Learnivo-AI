@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { floydPath, floydWarshall, parseDirected, showDist } from '../src/floyd';
+import { floydPath, floydWarshall, parseDirected, showDist, transitiveClosure } from '../src/floyd';
 
 const run = (text: string, twoWay = false) => floydWarshall(parseDirected(text, twoWay).graph!);
 
@@ -58,6 +58,36 @@ describe('Floyd–Warshall', () => {
     expect(one.dist[0]).toEqual([0, 2, Infinity]);
     expect(floydPath(one, 'A', 'C')).toBeNull();
     expect([showDist(Infinity), showDist(-4), showDist(7)]).toEqual(['∞', '−4', '7']);
+  });
+  it('transitive closure: a chain, a cycle, and depth-first search on 80 random graphs', () => {
+    const chain = transitiveClosure(parseDirected('A->B 1, B->C 1').graph!);
+    expect(chain.reach).toEqual([[false, true, true], [false, false, true], [false, false, false]]);
+    expect(chain.added).toEqual(['A to C']);
+    expect(chain.stronglyConnected).toBe(false);
+    const cycle = transitiveClosure(parseDirected('A->B 1, B->C -3, C->A 1').graph!);
+    expect(cycle.reach.flat().every(Boolean)).toBe(true);
+    expect(cycle.stronglyConnected).toBe(true);
+    expect(cycle.added).toContain('A back to itself');
+    let seed = 99;
+    const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+    for (let t = 0; t < 80; t++) {
+      const n = 2 + Math.floor(rnd() * 5);
+      const nodes = 'ABCDEF'.slice(0, n).split('');
+      const edges: { from: string; to: string; w: number }[] = [];
+      for (const a of nodes) for (const b of nodes) if (a !== b && rnd() < 0.3) edges.push({ from: a, to: b, w: 1 });
+      const got = transitiveClosure({ nodes, edges }).reach;
+      for (let i = 0; i < n; i++) {
+        const seen = new Set<string>();
+        const stack = edges.filter((e) => e.from === nodes[i]).map((e) => e.to);
+        while (stack.length) {
+          const x = stack.pop()!;
+          if (seen.has(x)) continue;
+          seen.add(x);
+          for (const e of edges) if (e.from === x) stack.push(e.to);
+        }
+        expect(got[i]).toEqual(nodes.map((x) => seen.has(x)));
+      }
+    }
   });
   it('explains input mistakes', () => {
     expect(parseDirected('').error).toBe('Type at least one edge, like A->B 3.');
