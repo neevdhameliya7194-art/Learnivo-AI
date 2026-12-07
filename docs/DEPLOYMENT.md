@@ -119,7 +119,7 @@ npx --workspace backend wrangler rollback
 
 ## 4. Website and installable PWA (free iPhone option)
 
-**Live since 2026-12-06:** https://learnivo.neevora.workers.dev (Cloudflare, free plan; static files only).
+**Main address since 2026-12-07:** https://learnivo-ai.pages.dev (Cloudflare Pages project `learnivo-ai`, free plan; static files only). The first address, https://learnivo.neevora.workers.dev (since 2026-12-06), keeps serving the same build: `npm run deploy:web` publishes to both. The Pages project was created with `npx wrangler pages project create learnivo-ai --production-branch main --force` (without `--force`, wrangler turns Pages commands into a Workers deploy, and a workers.dev address always contains the account name). The name `learnivo` was taken on pages.dev.
 
 To publish a new version after changes:
 
@@ -129,7 +129,7 @@ npm run deploy:web
 
 `scripts/deploy-web.mjs` builds the site against the published API (`LEARNIVO_API_URL` in `mobile/.env`), adds `mobile/dist/_headers` (security headers and a Content Security Policy that only allows this site, the API and the Supabase project), then runs `wrangler deploy` with `mobile/wrangler.jsonc` (Worker `learnivo`, static assets, single-page-app fallback so links like `/mindmap/…` open the app). Cloudflare now hosts Pages-style sites as Workers static assets; static file requests are free and unlimited.
 
-The website address must also be allowed in two places (already done for the address above):
+The website address must also be allowed in two places (done for both addresses above on 2026-12-07; `site_url`, used in sign-in emails, is the Pages address):
 
 - the API's `ALLOWED_ORIGINS` in `backend/wrangler.jsonc`, then `npx wrangler deploy` in `backend/`;
 - Supabase sign-in addresses: `site_url` and `additional_redirect_urls` in `supabase/config.jsonc`, then `npx supabase config push` (it shows the changes and asks first).
