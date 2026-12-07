@@ -890,6 +890,18 @@ Not tested: on a phone.
 
 Not tested: on a phone.
 
+## 3bb. Minimum spanning tree lab (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 577, backend 85, app 154 |
+| Unit tests (new, 4): Kruskal and Prim on the CLRS nine-node graph both give 37, with the exact order of edges; **on 60 random graphs Kruskal, and Prim from every start node, equal brute force over every set of n − 1 edges**; a graph in two pieces is reported as not connected | PASS |
+| Practice: one new topic covered by the 60-seed test (now 28 topics, 1,680 questions) | PASS |
+| Browser (`tests/e2e/mst.spec.ts`, API blocked): Kruskal stepped, Prim from two starts, a second example, a graph that is not connected under both algorithms, a mistake that keeps the last graph, a typed graph, a practice question | PASS; **0 accessibility findings** in light and dark (4 audits) |
+| Lab list tests updated for 38 simulations in 13 subjects | PASS |
+
+Not tested: on a phone.
+
 ## 4. Security checks
 
 | Check | Result |

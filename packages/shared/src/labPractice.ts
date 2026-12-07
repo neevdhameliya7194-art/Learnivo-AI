@@ -14,11 +14,13 @@ import { editDistance, knapsack, lcs, matrixChain } from './dp';
 import { crcEncode, parseCidr, subnetInfo } from './netlab';
 import { allocate, effectiveAccessTime, FIT_INFO, translate, type FitAlgorithm } from './memlab';
 import { analyseStress, fmtStress } from './mohr';
+import { kruskal } from './mst';
+import { parseGraph } from './graphlab';
 import { DISK_INFO, diskSchedule, PAGE_INFO, pageReplacement, schedule, SCHED_INFO, type DiskAlgorithm, type PageAlgorithm, type Proc, type SchedAlgorithm } from './oslab';
 import { convolve, routh, showPoly } from './signals';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -42,6 +44,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'knapsack', name: '0/1 knapsack', subject: 'Algorithms', href: '/lab/dp', difficulty: 3 },
   { id: 'edit', name: 'Edit distance', subject: 'Algorithms', href: '/lab/dp', difficulty: 2 },
   { id: 'mcm', name: 'Matrix-chain multiplication', subject: 'Algorithms', href: '/lab/dp', difficulty: 3 },
+  { id: 'mst', name: 'Minimum spanning tree', subject: 'Algorithms', href: '/lab/mst', difficulty: 2 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
   { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
   { id: 'rlc', name: 'Series AC circuits', subject: 'Basic Electrical Engineering', href: '/lab/ac', difficulty: 2 },
@@ -486,6 +489,27 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(out.best),
       hint: 'Multiplying a p × q matrix by a q × r matrix costs p × q × r. For each chain from i to j, try every split k: m[i, j] = m[i, k] + m[k+1, j] + pᵢ₋₁ × pₖ × pⱼ, and keep the smallest. Do the short chains first.',
       working: [...out.steps, `Best order: ${out.order}, ${out.best} multiplications.`],
+    };
+  },
+  mst(r) {
+    const ids = ['A', 'B', 'C', 'D', 'E'];
+    // A path through every node keeps the graph connected; three or four chords make the choice real.
+    const pairs: [number, number][] = [[0, 1], [1, 2], [2, 3], [3, 4]];
+    const chords: [number, number][] = [[0, 2], [0, 3], [0, 4], [1, 3], [1, 4], [2, 4]];
+    const extra = int(r, 3, 4);
+    while (pairs.length < 4 + extra) pairs.push(chords.splice(int(r, 0, chords.length - 1), 1)[0]!);
+    const pool = Array.from({ length: 14 }, (_, i) => i + 1);
+    const text = pairs.map(([a, b]) => `${ids[a]}-${ids[b]} ${pool.splice(int(r, 0, pool.length - 1), 1)[0]}`).join(', ');
+    const out = kruskal(parseGraph(text).graph!);
+    return {
+      prompt: ['An undirected graph has these edges and weights:', text.replace(/-/g, '–'), 'Find the total weight of its minimum spanning tree.'],
+      ask: 'Total weight',
+      kind: 'number',
+      value: out.total,
+      tolerance: 0,
+      answer: String(out.total),
+      hint: 'Kruskal: sort the edges by weight and take each one unless it closes a cycle, until you have 4 edges for the 5 nodes. Prim from any node gives the same total.',
+      working: out.frames.map((f, i) => `${i + 1}. ${f.note}`),
     };
   },
   conv(r) {
