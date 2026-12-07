@@ -737,6 +737,18 @@ Not tested: on a phone.
 
 Not tested: on a phone.
 
+## 3ao. Statistics and probability labs (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 441, backend 85, app 154 |
+| Unit tests (new, 17): summary of the classic eight values with exact step text; odd counts, several modes, one value; number parsing; a textbook regression (r = 0.7746, y = 2.2 + 0.6x); perfect lines; product of slopes = r²; a variable with no spread; binomial(10, 0.5) exactly, edges p = 0 and 1, n = 1000 sums to 1; Poisson(2); Φ against table values to 9 places and continuity where the two erf formulas meet; normal probabilities with steps; Bayes with three machines (25/69, 28/69, 16/69) and the medical test (1/6); five Bayes error messages | PASS |
+| Browser (`tests/e2e/statlab.spec.ts`, API blocked): both screens from the Lab list; summary figures and working; a bad value keeps the last answer; regression lines, prediction, extrapolation note, undefined r; binomial with an invalid k; Poisson; normal between, below and above; Bayes examples and priors that do not add up | PASS, 2 tests; **0 accessibility findings** in light and dark (10 audits) |
+| Lab list test updated for 23 simulations in 10 subjects | PASS |
+| Looked at screenshots (400 px wide, light and dark) | Figures wrap cleanly; Bayes rows fit |
+
+Not tested: on a phone.
+
 ## 4. Security checks
 
 | Check | Result |
