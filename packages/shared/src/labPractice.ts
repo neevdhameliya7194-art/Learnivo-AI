@@ -10,6 +10,7 @@ import { analyseBeam, fmtBeam } from './beam';
 import { booth, cacheLayout, showSize, simulateCache } from './coa';
 import { infixTokens, infixToPostfix } from './exprlab';
 import { buildHeap, HASH_INFO, hashInsert, type HashMethod } from './dslab';
+import { editDistance, knapsack, lcs, matrixChain } from './dp';
 import { crcEncode, parseCidr, subnetInfo } from './netlab';
 import { allocate, effectiveAccessTime, FIT_INFO, translate, type FitAlgorithm } from './memlab';
 import { analyseStress, fmtStress } from './mohr';
@@ -17,7 +18,7 @@ import { DISK_INFO, diskSchedule, PAGE_INFO, pageReplacement, schedule, SCHED_IN
 import { convolve, routh, showPoly } from './signals';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -37,6 +38,10 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'hash', name: 'Hashing with open addressing', subject: 'Data Structures', href: '/lab/hashing', difficulty: 2 },
   { id: 'heap', name: 'Building a heap', subject: 'Data Structures', href: '/lab/heap', difficulty: 2 },
   { id: 'avl', name: 'AVL tree insertion', subject: 'Data Structures', href: '/lab/avl', difficulty: 3 },
+  { id: 'lcs', name: 'Longest common subsequence', subject: 'Algorithms', href: '/lab/dp', difficulty: 2 },
+  { id: 'knapsack', name: '0/1 knapsack', subject: 'Algorithms', href: '/lab/dp', difficulty: 3 },
+  { id: 'edit', name: 'Edit distance', subject: 'Algorithms', href: '/lab/dp', difficulty: 2 },
+  { id: 'mcm', name: 'Matrix-chain multiplication', subject: 'Algorithms', href: '/lab/dp', difficulty: 3 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
   { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
   { id: 'rlc', name: 'Series AC circuits', subject: 'Basic Electrical Engineering', href: '/lab/ac', difficulty: 2 },
@@ -416,6 +421,71 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: levelOrder(out.root).join(' '),
       hint: `After each insertion, walk back up to the root and find the first node whose balance factor is +2 or −2. ${(['LL', 'RR', 'LR', 'RL'] as const).map((k) => `${k}: ${AVL_CASES[k].fix}`).join('. ')}.`,
       working: [...out.frames.slice(1).map((f, i) => `${i + 1}. ${f.note}`), `Level order: ${levelOrder(out.root).join(', ')}`],
+    };
+  },
+  lcs(r) {
+    const word = (n: number) => Array.from({ length: n }, () => pick(r, ['A', 'B', 'C', 'D'])).join('');
+    const a = word(int(r, 5, 6));
+    const b = word(int(r, 4, 6));
+    const out = lcs(a, b);
+    const t = out.table.map((row) => row.map((c) => c.v).join(' '));
+    return {
+      prompt: [`X = ${a} and Y = ${b}.`, 'Find the length of their longest common subsequence.'],
+      ask: 'Length of the LCS',
+      kind: 'number',
+      value: out.length,
+      tolerance: 0,
+      answer: String(out.length),
+      hint: 'Fill a table with one row per letter of X and one column per letter of Y. If the letters match, the cell is the diagonal cell + 1; otherwise it is the larger of the cell above and the cell to the left.',
+      working: [`Table rows (first row and column are zeros), for X down the side and Y across the top:`, ...t.map((row, i) => `${i === 0 ? '∅' : a[i - 1]}: ${row}`), `Bottom-right cell: ${out.length}${out.length ? `. One LCS is ${out.lcs}.` : '.'}`],
+    };
+  },
+  knapsack(r) {
+    const n = 4;
+    const weights = Array.from({ length: n }, () => int(r, 1, 6));
+    const values = Array.from({ length: n }, () => int(r, 2, 15));
+    const capacity = int(r, 6, 10);
+    const out = knapsack(weights, values, capacity);
+    return {
+      prompt: [`A knapsack holds a weight of ${capacity}. Each item is taken whole or not at all (0/1 knapsack).`, ...weights.map((w, i) => `Item ${i + 1}: weight ${w}, value ${values[i]}`)],
+      ask: 'Largest total value',
+      kind: 'number',
+      value: out.best,
+      tolerance: 0,
+      answer: String(out.best),
+      hint: 'Build a table with one row per item and one column per capacity. Each cell is the larger of: the cell above (leave the item), and the item value + the cell above at (capacity − item weight), if the item fits.',
+      working: [...out.table.map((row, i) => `Row ${i}: ${row.map((c) => c.v).join(' ')}`), ...out.steps, out.taken.length ? `Take item${out.taken.length === 1 ? '' : 's'} ${out.taken.join(', ')}: weight ${out.weight}, value ${out.best}.` : 'Nothing fits: value 0.'],
+    };
+  },
+  edit(r) {
+    const pairs = [['kitten', 'sitting'], ['sunday', 'saturday'], ['flaw', 'lawn'], ['horse', 'ros'], ['cat', 'cut'], ['table', 'bleat'], ['spark', 'park'], ['night', 'thing'], ['stack', 'attack'], ['graph', 'giraffe'], ['heap', 'help'], ['queue', 'quiet'], ['array', 'tray'], ['loop', 'pool'], ['merge', 'emerge'], ['binary', 'brainy']] as const;
+    const [x, y] = pick(r, pairs);
+    const [a, b] = r() < 0.5 ? [x, y] : [y, x];
+    const out = editDistance(a, b);
+    return {
+      prompt: [`Find the edit distance from "${a}" to "${b}".`, 'Insert, delete and replace each cost 1.'],
+      ask: 'Edit distance',
+      kind: 'number',
+      value: out.distance,
+      tolerance: 0,
+      answer: String(out.distance),
+      hint: 'Fill a table whose first row and column count 0, 1, 2, … If the letters match, copy the diagonal cell; otherwise take 1 + the smallest of the diagonal, above and left cells.',
+      working: [...out.table.map((row, i) => `${i === 0 ? '∅' : a[i - 1]}: ${row.map((c) => c.v).join(' ')}`), ...out.ops.filter((o) => !o.startsWith('Keep')), `Distance: ${out.distance}`],
+    };
+  },
+  mcm(r) {
+    const n = pick(r, [3, 4]);
+    const dims = Array.from({ length: n + 1 }, () => pick(r, [2, 3, 4, 5, 6, 10]));
+    const out = matrixChain(dims);
+    return {
+      prompt: [`Matrices ${Array.from({ length: n }, (_, i) => `A${i + 1} (${dims[i]} × ${dims[i + 1]})`).join(', ')} are to be multiplied in the cheapest order.`],
+      ask: 'Fewest scalar multiplications',
+      kind: 'number',
+      value: out.best,
+      tolerance: 0,
+      answer: String(out.best),
+      hint: 'Multiplying a p × q matrix by a q × r matrix costs p × q × r. For each chain from i to j, try every split k: m[i, j] = m[i, k] + m[k+1, j] + pᵢ₋₁ × pₖ × pⱼ, and keep the smallest. Do the short chains first.',
+      working: [...out.steps, `Best order: ${out.order}, ${out.best} multiplications.`],
     };
   },
   conv(r) {

@@ -48,6 +48,7 @@ export * from './memlab';
 export * from './signals';
 export * from './dslab';
 export * from './avl';
+export * from './dp';
 export * from './labPractice';
 export * from './oslab';
 export * from './pastPapers';
