@@ -50,6 +50,7 @@ export * from './dslab';
 export * from './avl';
 export * from './dp';
 export * from './mst';
+export * from './netflow';
 export * from './labPractice';
 export * from './oslab';
 export * from './pastPapers';

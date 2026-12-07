@@ -902,6 +902,18 @@ Not tested: on a phone.
 
 Not tested: on a phone.
 
+## 3bc. Link delays and sliding window lab (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 586, backend 85, app 154 |
+| Unit tests (new, 9): 1000-bit frames at 1 Mbps over 2000 km give Tt 1 ms, Tp 10 ms, a = 10 and stop-and-wait efficiency 1/21; Go-Back-N and Selective Repeat with N = 7 give 7/21 with 3 and 4 sequence bits; efficiency capped at 1; CSMA/CD minimum frame 250 bits for 10 Mbps over 2.5 km and 512 bits for the classic Ethernet round trip; units, powers of ten and four kinds of input mistake; time and rate formatting | PASS |
+| Practice: one new topic covered by the 60-seed test (now 29 topics, 1,740 questions) | PASS |
+| Browser (`tests/e2e/netflow.spec.ts`, API blocked): four examples across the three protocols, a window larger than the link needs, three kinds of mistake that keep the last answer, a practice set of five answered with the engine's answers | PASS; **0 accessibility findings** in light and dark (4 audits) |
+| Lab list tests updated for 39 simulations in 13 subjects | PASS |
+
+Not tested: on a phone.
+
 ## 4. Security checks
 
 | Check | Result |

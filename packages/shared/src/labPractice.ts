@@ -15,12 +15,13 @@ import { crcEncode, parseCidr, subnetInfo } from './netlab';
 import { allocate, effectiveAccessTime, FIT_INFO, translate, type FitAlgorithm } from './memlab';
 import { analyseStress, fmtStress } from './mohr';
 import { kruskal } from './mst';
+import { analyseArq, analyseLink, fmtRate } from './netflow';
 import { parseGraph } from './graphlab';
 import { DISK_INFO, diskSchedule, PAGE_INFO, pageReplacement, schedule, SCHED_INFO, type DiskAlgorithm, type PageAlgorithm, type Proc, type SchedAlgorithm } from './oslab';
 import { convolve, routh, showPoly } from './signals';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -30,6 +31,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'translate', name: 'Paging address translation', subject: 'Operating Systems', href: '/lab/memory', difficulty: 2 },
   { id: 'eat', name: 'TLB effective access time', subject: 'Operating Systems', href: '/lab/memory', difficulty: 1 },
   { id: 'subnet', name: 'IP subnetting', subject: 'Computer Networks', href: '/lab/subnet', difficulty: 2 },
+  { id: 'saw', name: 'Stop-and-wait and sliding window', subject: 'Computer Networks', href: '/lab/netflow', difficulty: 2 },
   { id: 'crc', name: 'CRC', subject: 'Computer Networks', href: '/lab/errors', difficulty: 2 },
   { id: 'booth', name: "Booth's multiplication", subject: 'Computer Organisation', href: '/lab/booth', difficulty: 3 },
   { id: 'cache_bits', name: 'Cache address bits', subject: 'Computer Organisation', href: '/lab/cache', difficulty: 2 },
@@ -510,6 +512,38 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(out.total),
       hint: 'Kruskal: sort the edges by weight and take each one unless it closes a cycle, until you have 4 edges for the 5 nodes. Prim from any node gives the same total.',
       working: out.frames.map((f, i) => `${i + 1}. ${f.note}`),
+    };
+  },
+  saw(r) {
+    const bits = pick(r, [1000, 2000, 4000, 8000]);
+    const rate = pick(r, [50e3, 100e3, 500e3, 1e6, 2e6]);
+    const km = pick(r, [100, 200, 500, 1000, 2000, 3000, 6000]);
+    const link = analyseLink({ bits, rate, distance: km * 1000, speed: 2e8 });
+    const what = pick(r, ['saw', 'saw', 'window'] as const);
+    const base = [`Frames of ${bits} bits are sent at ${fmtRate(rate)} over a ${km} km link. The signal travels at 2 × 10⁸ m/s.`, 'Acknowledgements are negligibly short and no frames are lost.'];
+    if (what === 'window') {
+      return {
+        prompt: [...base, 'A sliding window protocol is used.'],
+        ask: 'Smallest window size (frames) that keeps the sender busy all the time',
+        kind: 'number',
+        value: link.fullWindow,
+        tolerance: 0,
+        answer: String(link.fullWindow),
+        hint: 'Find Tt = frame size ÷ bit rate and Tp = distance ÷ speed, then a = Tp ÷ Tt. The sender must keep sending for Tt + 2·Tp, which is 1 + 2a frames. Round up.',
+        working: [...link.steps, `Window = ⌈1 + 2a⌉ = ⌈${Number((1 + 2 * link.a).toPrecision(4))}⌉ = ${link.fullWindow}.`],
+      };
+    }
+    const out = analyseArq(link, rate, 'saw', 1);
+    const value = Math.round(out.efficiency * 10000) / 100;
+    return {
+      prompt: [...base, 'Stop-and-wait ARQ is used.'],
+      ask: 'Efficiency (link utilisation) in %',
+      kind: 'number',
+      value,
+      tolerance: 0.06,
+      answer: `${value}%`,
+      hint: 'Find Tt = frame size ÷ bit rate and Tp = distance ÷ speed. Efficiency = Tt ÷ (Tt + 2·Tp) = 1 ÷ (1 + 2a), where a = Tp ÷ Tt.',
+      working: [...link.steps, ...out.steps.slice(0, 2)],
     };
   },
   conv(r) {
