@@ -659,6 +659,17 @@ Not tested: a real university paper PDF with two-column layout or tables; on a p
 
 Not tested: on a phone. Not covered: 4NF/5NF, multivalued dependencies.
 
+## 3ah. Computer-networks lab (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 319, backend 85, app 138 |
+| Unit tests (new, 19): address forms (prefix, mask, class default) and plain-word errors; 192.168.10.70/26 and 172.16.45.14/20 with working; /0, /31, /32, network and broadcast roles, address kinds; equal split (rounding up to a power of two, at most 64 listed, refusal past /30); VLSM for 100/50/25/10 hosts in a /24 with leftover, overflow explained; generator as bits or polynomial; CRC textbook answers (1101011011 ÷ 10011 → 1110; 1001 ÷ 1011 → 110), every single-bit error detected; Hamming 1011 → 0110011, Forouzan order, odd parity, the 12-bit Wikipedia example, **every single-bit error in four codewords corrected in both orders and both parities** | PASS |
+| Browser (`tests/e2e/netlab.spec.ts`, API blocked): both screens from the Lab list; all values above on screen; a mistake keeps the last valid answer; equal subnets and VLSM; CRC sender and receiver (accepted, then rejected after a flipped bit); Hamming encode in both parities and orders, error found in position 5 and corrected; axe light and dark on four states | PASS, 0 findings |
+| Looked at screenshots (400 px wide) | The long division lines up as on paper (leading spaces were being collapsed by the browser at first; fixed with non-breaking spaces) |
+
+Not tested: on a phone.
+
 ## 4. Security checks
 
 | Check | Result |
