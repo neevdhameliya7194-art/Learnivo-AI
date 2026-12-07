@@ -32,8 +32,8 @@ export default function GraphsLab() {
           value={mode}
           onChange={setMode}
           options={[
-            { value: 'bfs', label: 'Breadth-first' },
-            { value: 'dfs', label: 'Depth-first' },
+            { value: 'bfs', label: 'BFS' },
+            { value: 'dfs', label: 'DFS' },
             { value: 'dijkstra', label: 'Shortest path' },
             { value: 'bst', label: 'Search tree' },
           ]}

@@ -47,7 +47,7 @@ export default function CircuitsLab() {
             </Row>
             <Input
               label="Resistor network (ohms)"
-              hint="Use + for series and || for parallel, with brackets. Parallel is worked out first. 4.7k = 4700 Ω, 1M = 1 000 000 Ω. Up to 12 resistors."
+              hint="Use + for series and || for parallel, with brackets. Parallel is worked out first. 4.7k = 4700 Ω, 1M = one million Ω. Up to 12 resistors."
               value={text}
               onChangeText={(t) => update(t, volts)}
               autoCapitalize="none"
