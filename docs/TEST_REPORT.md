@@ -975,6 +975,16 @@ Not tested: on a phone.
 
 Not tested: on a phone.
 
+## 3bi. Full browser suite and Android APK after the night's labs (2026-12-08, 04:00–04:20)
+
+| Check | Result |
+|---|---|
+| Full Playwright suite (`npx playwright test`, 87 tests, commit 980332e) | 85 passed, 1 skipped (intended: study groups switched on in this build), **1 failed on the first run**: `pwa.spec.ts` "no student data or API responses in the offline cache" timed out after 90 s waiting for the service worker to take control. The APK build was started on the same laptop while that test ran |
+| The same file rerun alone after the build finished (`npx playwright test tests/e2e/pwa.spec.ts`) | PASS, 4 of 4, the failed test in 1.9 s. Treated as a timing failure under load, not a defect; if it recurs with the machine idle it needs a look |
+| `npm run build:apk` | PASS: `build/learnivo-ai-0.1.0.apk`, 71.8 MB, written 04:18, includes all 44 labs and 36 practice topics |
+
+Not tested: the new APK was not installed on a phone or emulator in this run.
+
 ## 4. Security checks
 
 | Check | Result |
