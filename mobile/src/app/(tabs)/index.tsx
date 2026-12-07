@@ -7,6 +7,7 @@ import {
   Code2,
   FileUp,
   Flame,
+  Hourglass,
   LayoutGrid,
   Layers,
   LifeBuoy,
@@ -15,7 +16,7 @@ import {
   Target,
   TrendingUp,
 } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 import { addDaysToKey, computeAllMastery, levelProgress, recommendNext, totalXp } from '@learnivo/shared';
 import { LogoMark } from '@/components/Logo';
@@ -23,6 +24,7 @@ import { Badge, Card, EmptyState, ProgressBar, Row, Screen, SectionHeader, Stack
 import { AI_STATUS_LABEL, AI_STATUS_SHORT, useAiStatus } from '@/hooks/useAiStatus';
 import { byUpdatedDesc, useCollection } from '@/hooks/useCollection';
 import { useToday } from '@/hooks/useToday';
+import { syncFocus } from '@/services/focus';
 import { currentMissions, dueCards, streak } from '@/services/learning';
 import { prereqLinks } from '@/services/prereqs';
 import { live, useDb } from '@/stores/db';
@@ -45,6 +47,10 @@ export default function Home() {
   const data = useDb((s) => s.data);
   const status = useAiStatus();
   const [q, setQ] = useState('');
+  // A focus session that ran out while the app was closed is logged as soon as Home opens.
+  useEffect(() => {
+    syncFocus();
+  }, []);
   const notes = useCollection('notes', { sort: byUpdatedDesc });
   const docs = useCollection('documents', { sort: byUpdatedDesc });
   const convs = useCollection('conversations', { sort: byUpdatedDesc });
@@ -266,7 +272,7 @@ export default function Home() {
           { label: 'Create study pack', icon: Sparkles, go: () => router.push('/create') },
           { label: 'Exam Rescue', icon: LifeBuoy, go: () => router.push('/exam') },
           { label: 'Code mentor', icon: Code2, go: () => router.push('/code') },
-          { label: 'Flashcards', icon: Layers, go: () => router.push('/review') },
+          { label: 'Focus timer', icon: Hourglass, go: () => router.push('/focus') },
           { label: 'All tools', icon: LayoutGrid, go: () => router.push('/tools') },
         ].map((t) => (
           <Pressable key={t.label} accessibilityRole="button" accessibilityLabel={t.label} onPress={t.go} style={({ pressed }) => [styles.tool, { backgroundColor: c.card, borderColor: c.border }, pressed && { backgroundColor: c.cardAlt }]}>

@@ -127,6 +127,17 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Consequences:** suggestions cover only names on the list; other topics need the student's own links. Mastery itself is unchanged: links only change what is recommended next.
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
+## ADR-043 · Focus timer: wall-clock state, honest logging, nothing starts by itself
+- **Context:** students already use separate Pomodoro apps while studying; inside Learnivo the time can count towards the weekly goal, link to a planner task and lead to a next action. The specification asks that engagement reward learning, not screen time, with no coercive mechanics.
+- **Decision:** `/focus` (Home quick tools and All tools). Presets 25/5, 50/10, 15/3 or custom (focus 5–120 min, break 1–30). Optional label or a planner task.
+  - **State** is a small object in local settings (`settings.focus`) with the wall-clock end time, so the timer is right after a reload, a locked phone or the app being closed. `advance(timer, now)` in `packages/shared/src/focus.ts` is pure and safe to call any number of times; Home and the focus screen call it.
+  - **Logging rules** (shown on the screen): a period that runs to the end is logged in full as a `focus` study session and, from 15 minutes, earns the existing "learning session" +10 XP once (event key `focus:<id>`, inside the existing 6-a-day cap). Ending early logs whole minutes done from 5 up, with no XP. Paused time and breaks are never counted.
+  - **No auto-chaining:** after the break the timer waits ("Nothing starts by itself"). No streak pressure, no sounds, no penalties.
+  - **Task link:** a task finished from the result card is marked done without logging its estimate again (`setTaskDone(..., { timeAlreadyLogged: true })`).
+  - **Notification** at the end of a period only on the phone app and only if the student has already turned reminders on; the web says to keep the tab open.
+- **Not synced:** the running timer stays on the device; the logged sessions sync like all study sessions (no migration needed, session kinds are not constrained in the database).
+- **Not covered:** background sound, lock-screen controls, blocking other apps, a floating timer on other screens.
+
 ## ADR-042 · Digital-logic lab: Boolean simplifier with K-map, and number systems
 - **Context:** K-map simplification and base/two's-complement/IEEE 754 conversions are standard digital-logic and computer-organisation questions with exact answers; general AI assistants regularly produce a non-minimal or simply wrong expression.
 - **Decision:** two more lab screens backed by `packages/shared/src/digital.ts`, no AI and no internet.

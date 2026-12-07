@@ -1,5 +1,6 @@
 export * from './dates';
 export * from './dblab';
+export * from './focus';
 export * from './digital';
 export * from './srs';
 export * from './mastery';
