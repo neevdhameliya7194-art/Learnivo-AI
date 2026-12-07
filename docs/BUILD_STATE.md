@@ -107,6 +107,5 @@
 | Google sign-in for students | Done for testing. Before launch: publish the Google consent screen (may need Google verification), decide on a Supabase custom domain (paid) |
 | Android APK on a real phone | The APK is built locally (`build/learnivo-ai-0.1.0.apk`, debug-signed, for testing). Owner installs it and tries the camera (photo doubts), microphone (voice, lectures) and notifications, which the emulator cannot fully test |
 | GitHub | Code pushed 2026-12-07 to the private repo github.com/neevdhameliya7194-art/Learnivo-AI (branch master, no CI workflows) |
-| OpenAlex key (optional) | Free key from openalex.org raises the research limit; works without it |
 | iOS build / Sign in with Apple / TestFlight | Paid Apple Developer membership. Not purchased |
 | Public deployment / store listing | Explicit approval, per DEPLOYMENT.md |
