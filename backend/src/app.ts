@@ -28,6 +28,8 @@ import {
   PageScanRequestSchema,
   acceptInterviewReport,
   acceptResumeReview,
+  AiPaperSchema,
+  PaperExtractRequestSchema,
   AiResumeReviewSchema,
   ResumeReviewRequestSchema,
   acceptInterviewTurn,
@@ -62,7 +64,7 @@ import { requireAuth, type AppVars } from './middleware/auth';
 import { eligibleCandidates, loadProviders, type Candidate, type TaskKind } from './ai/providers';
 import { completeWithFallback, NoProviderError, streamWithFallback } from './ai/router';
 import type { LlmMessage } from './ai/client';
-import { buildAssignmentMessages, buildChatMessages, buildCodeMessages, buildDoubtMessages, buildMockInterviewMessages, buildPageScanMessages, buildGenerateMessages, buildPresentationMessages, buildResearchMessages, buildResumeReviewMessages, buildWrittenMarkMessages } from './prompts';
+import { buildAssignmentMessages, buildChatMessages, buildCodeMessages, buildDoubtMessages, buildMockInterviewMessages, buildPageScanMessages, buildPaperExtractMessages, buildGenerateMessages, buildPresentationMessages, buildResearchMessages, buildResumeReviewMessages, buildWrittenMarkMessages } from './prompts';
 import { limitsFor, nextResetIso, quotaDay, quotaStore } from './quota';
 import { extractPdfPages } from './documents';
 import { audioLimits, audioQuota, SttError, sttProvider, transcribe } from './audio';
@@ -382,6 +384,25 @@ app.post('/api/ai/interview', requireAuth, jsonLimit, async (c) => {
     accept: (t) => acceptInterviewTurn(t, req),
     messages,
     maxTokens: 500,
+    privateSource: true,
+  });
+});
+
+/**
+ * Past-paper analyser: the questions in one exam paper, each with a topic and the printed marks.
+ * The app checks every question against the paper text and does all the counting. Papers come
+ * from the student's own documents, so only providers approved for private material are used.
+ */
+app.post('/api/ai/paper', requireAuth, jsonLimit, async (c) => {
+  const body = await parseBody(c, PaperExtractRequestSchema);
+  if (!body.ok) return body.res;
+  const req = body.data;
+  return structured(c, {
+    requestId: req.requestId,
+    route: 'paper_extract',
+    schema: AiPaperSchema,
+    messages: buildPaperExtractMessages(req),
+    maxTokens: 4000,
     privateSource: true,
   });
 });
