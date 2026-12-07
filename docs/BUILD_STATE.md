@@ -76,7 +76,7 @@
 6. ~~Accessibility audit~~ **Automated pass done 2026-12-06** (0 violations; colours retuned, see tokens.ts). Left: TalkBack/VoiceOver on a phone.
 7. M7: ~~timed mock exams~~ **done locally 2026-12-06**. Mock-exam migration applied to the live database and live-tested 2026-12-06. Mind maps done locally 2026-12-06 (TEST_REPORT §3f); mind-map migration applied to the live database and live-tested 2026-12-06. ~~Assignment guidance and written-answer rubrics~~ **done locally 2026-12-07** (ADR-021). Migration applied, API + website republished and APK rebuilt 2026-12-07. Image doubts done and published 2026-12-07 (ADR-025).
 8. M8: voice tutor, lecture notes, research with citations, presentations and the visual lab are done and live-tested (ADR-022–026; status per module in FEATURE_MATRIX). Camera, microphone and reminders pass on the emulator APK (2026-12-07); left: a real phone.
-9. M9: placement prep published; study groups **switched on by the owner 2026-12-07** (website and APK, ADR-028). Not built yet: an open discussion feed and a platform-wide admin console (would need more moderation tooling first).
+9. M9: placement prep published (timed aptitude mocks with section cut-offs added 2026-12-07, ADR-033); weekly goal and mastery milestone XP added the same day; study groups **switched on by the owner 2026-12-07** (website and APK, ADR-028). Not built yet: an open discussion feed and a platform-wide admin console (would need more moderation tooling first).
 10. Next engineering candidates: typeset maths (now readable Unicode), a domain-based email sender before launch, more built-in learning-order links. Done 2026-12-07: dark-mode scan of the group screens (0 findings), Knowledge DNA learning order (ADR-029).
 
 ## Known defects / limitations

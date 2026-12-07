@@ -3,7 +3,13 @@
  * idempotent XP, study sessions, spaced repetition and missions.
  */
 import {
+  computeMastery,
   computeStreak,
+  defaultWeeklyGoal,
+  milestoneKey,
+  reachedMilestones,
+  weeklyGoalKey,
+  weeklyProgress,
   dailyMissions,
   isDueOn,
   localDateKey,
@@ -47,12 +53,40 @@ export function awardXp(kind: XpKind, eventKey: string): number {
   return result.event.amount;
 }
 
-export function recordEvidence(topicKey: string, correct: boolean, source: EvidenceSource, opts: { difficulty?: 1 | 2 | 3; hinted?: boolean } = {}) {
+/** Records one answer as Knowledge DNA evidence. Returns XP from any mastery milestone it reaches. */
+export function recordEvidence(topicKey: string, correct: boolean, source: EvidenceSource, opts: { difficulty?: 1 | 2 | 3; hinted?: boolean } = {}): number {
   getState().create('evidence', { topicKey, correct, source, at: nowIso(), ...opts });
+  return checkMilestones(topicKey);
 }
 
-export function logSession(kind: StudySession['kind'], minutes: number) {
+/**
+ * Mastery milestone XP (+75 at Proficient and again at Mastered), once per topic and level ever:
+ * the event key has no date, so a topic that fades and recovers earns nothing twice.
+ */
+export function checkMilestones(topicKey: string): number {
+  const result = computeMastery(topicKey, live(getState().data.evidence), new Date());
+  return reachedMilestones(result).reduce((xp, level) => xp + awardXp('mastery_milestone', milestoneKey(topicKey, level)), 0);
+}
+
+/** Logs study time. Returns XP from the weekly goal if this session completes it. */
+export function logSession(kind: StudySession['kind'], minutes: number): number {
   getState().create('sessions', { kind, minutes: Math.max(1, Math.round(minutes)), at: nowIso(), day: todayKey() });
+  return checkWeeklyGoal();
+}
+
+export function weeklyGoalMinutes(profile = getState().profile): number {
+  return profile.weeklyGoalMinutes ?? defaultWeeklyGoal(profile.dailyMinutes);
+}
+
+/** This week's progress; screens pass the sessions and profile they subscribed to (ADR-029). */
+export function weekProgress(sessions: Record<string, StudySession> = getState().data.sessions, profile = getState().profile, today = todayKey()) {
+  return weeklyProgress(live(sessions), weeklyGoalMinutes(profile), today);
+}
+
+/** +150 XP once per week (Monday to Sunday) when the study minutes reach the goal. */
+export function checkWeeklyGoal(): number {
+  const p = weekProgress();
+  return p.met ? awardXp('weekly_goal', weeklyGoalKey(p.weekStart)) : 0;
 }
 
 export function completeQuiz(quiz: Quiz, answers: (number | null)[], durationSec: number) {
@@ -60,13 +94,13 @@ export function completeQuiz(quiz: Quiz, answers: (number | null)[], durationSec
   const score = scoreQuiz(quiz.questions, answers);
   const attempt = s.create('attempts', { quizId: quiz.id, answers, correct: score.correct, total: score.total, percent: score.percent, at: nowIso(), durationSec });
   const key = topicKeyFor(quiz.subjectId, quiz.topicName ?? quiz.title);
-  quiz.questions.forEach((q, i) => {
-    if (answers[i] === null || answers[i] === undefined) return;
-    recordEvidence(key, score.perQuestion[i]!.correct, 'quiz', { difficulty: q.difficulty === 'easy' ? 1 : q.difficulty === 'hard' ? 3 : 2 });
-  });
   let xp = awardXp('quiz', `quiz:${attempt.id}`);
   if (score.percent >= 90) xp += awardXp('quiz_bonus', `quiz90:${attempt.id}`);
-  logSession('quiz', durationSec / 60);
+  quiz.questions.forEach((q, i) => {
+    if (answers[i] === null || answers[i] === undefined) return;
+    xp += recordEvidence(key, score.perQuestion[i]!.correct, 'quiz', { difficulty: q.difficulty === 'easy' ? 1 : q.difficulty === 'hard' ? 3 : 2 });
+  });
+  xp += logSession('quiz', durationSec / 60);
   xp += checkMissionReward();
   return { attempt, score, xp };
 }
@@ -78,14 +112,13 @@ export function reviewCardAction(card: Card, rating: Rating) {
   s.update('cards', card.id, { srs });
   s.create('reviews', { cardId: card.id, deckId: card.deckId, rating, at: now.toISOString(), intervalDays: srs.intervalDays });
   const deck = s.data.decks[card.deckId];
-  recordEvidence(topicKeyFor(deck?.subjectId, deck?.topicName ?? deck?.title), rating !== 'again', 'flashcard', { difficulty: rating === 'hard' ? 3 : 2 });
+  let xp = recordEvidence(topicKeyFor(deck?.subjectId, deck?.topicName ?? deck?.title), rating !== 'again', 'flashcard', { difficulty: rating === 'hard' ? 3 : 2 });
   // Every 10 reviews in a day completes a "review set".
   const today = todayKey();
   const reviewsToday = live(s.data.reviews).filter((r) => localDateKey(new Date(r.at), s.profile.timeZone) === today).length + 1;
-  let xp = 0;
   if (reviewsToday % 10 === 0) {
     xp += awardXp('review_set', `reviewset:${today}:${reviewsToday / 10}`);
-    logSession('review', 10);
+    xp += logSession('review', 10);
   }
   xp += checkMissionReward();
   return { srs, xp };
@@ -96,7 +129,7 @@ export function setTaskDone(task: StudyTask, done: boolean) {
   s.update('tasks', task.id, { done, doneAt: done ? nowIso() : null });
   if (!done) return 0;
   let xp = awardXp('session', `task:${task.id}`);
-  logSession('task', task.estMinutes);
+  xp += logSession('task', task.estMinutes);
   xp += checkMissionReward();
   return xp;
 }

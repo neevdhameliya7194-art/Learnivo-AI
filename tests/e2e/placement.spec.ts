@@ -102,3 +102,56 @@ test('placement: aptitude set → quiz player, interview answer checked offline,
 
   expect(findings).toEqual([]);
 });
+
+test('placement: timed aptitude mock with section cut-offs, and the weekly goal on Progress', async ({ page }) => {
+  const findings: Finding[] = [];
+  await page.route('**/api/**', (r) => r.abort()); // works offline
+  await onboard(page);
+  await page.goto('/placement');
+  await page.getByTestId('placement-mock').click();
+  await expect(page).toHaveURL(/\/placement\/mock$/);
+  await expect(page.getByText('No tests yet')).toBeVisible();
+  await page.getByTestId('aptmock-quick').click();
+  await page.getByTestId('aptmock-neg-0.25').click();
+  await page.getByTestId('aptmock-cutoff-40').click();
+  await expect(page.getByText(/5 questions each in Arithmetic, Money, Reasoning, one timer of 20 minutes/)).toBeVisible();
+  await audit(page, '/placement/mock', 'light', findings);
+  await page.getByTestId('aptmock-start').click();
+  await expect(page.getByRole('timer')).toHaveAccessibleName(/Time left (20:00|19:5\d)/);
+
+  // A second start while one runs offers to resume it instead.
+  await page.goto('/placement/mock');
+  await expect(page.getByTestId('aptmock-resume')).toBeVisible();
+  await page.getByTestId('aptmock-resume').click();
+
+  // Answer one question, then submit: every section is below a 40% cut-off.
+  await page.getByRole('radio').first().click();
+  await page.getByTestId('mock-submit').click();
+  await expect(page.getByRole('heading', { name: 'Mock exam results' })).toBeVisible();
+  await expect(page.getByTestId('aptmock-sections')).toContainText('Section cut-off 40%');
+  await expect(page.getByTestId('aptmock-sections')).toContainText('Not cleared');
+  for (const s of ['Arithmetic', 'Money', 'Reasoning']) await expect(page.getByTestId(`aptmock-section-${s}`)).toContainText('/5 marks');
+  await expect(page.getByText('By section', { exact: true })).toBeVisible();
+  await audit(page, '/mock/[id] (aptitude results)', 'light', findings);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await audit(page, '/mock/[id] (aptitude results)', 'dark', findings);
+  await page.emulateMedia({ colorScheme: 'light' });
+
+  // Listed on the setup screen and counted on the hub.
+  await page.goto('/placement/mock');
+  await expect(page.getByTestId('aptmock-past')).toContainText('Not cleared');
+  await page.goto('/placement');
+  await expect(page.getByTestId('placement-mock')).toContainText('1 taken · 0 cleared');
+
+  // Weekly goal: shown on Progress and adjustable in 30-minute steps.
+  await page.goto('/progress');
+  const status = page.getByTestId('weekly-goal-status');
+  await expect(status).toContainText(/of \d/);
+  const before = (await status.textContent()) ?? '';
+  await page.getByTestId('weekly-goal-more').click();
+  await expect(status).not.toHaveText(before);
+  await expect(page.getByTestId('weekly-goal')).toContainText('Reaching it earns +150 XP once a week');
+  await audit(page, '/progress (weekly goal)', 'light', findings);
+
+  expect(findings).toEqual([]);
+});

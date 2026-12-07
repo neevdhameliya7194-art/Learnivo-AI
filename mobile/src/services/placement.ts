@@ -4,7 +4,10 @@
  * with graduated hints (self-marked; code is never run), and a roadmap that fills the planner.
  */
 import {
+  APTITUDE_MOCK_PRESETS,
   aptitudeCategoryName,
+  aptitudeMockQuestions,
+  type AptitudeMockPreset,
   aptitudeSet,
   dsaProblem,
   interviewQuestion,
@@ -13,7 +16,7 @@ import {
   type Roadmap,
 } from '@learnivo/shared';
 import { getState, live } from '@/stores/db';
-import type { DsaProgress } from '@/types/models';
+import type { DsaProgress, MockExam } from '@/types/models';
 import { createWritten } from './assignment';
 import { awardXp, logSession, recordEvidence, todayKey, topicKeyFor } from './learning';
 
@@ -24,6 +27,35 @@ export function startAptitude(opts: { categories: AptitudeCategory[]; count: num
   const names = opts.categories.length ? opts.categories.map(aptitudeCategoryName) : ['Mixed'];
   const title = `Aptitude · ${names.length > 2 ? `${names.slice(0, 2).join(', ')} +${names.length - 2}` : names.join(', ')}`;
   return getState().create('quizzes', { title, subjectId: null, topicName: 'Aptitude', questions, origin: 'offline', sourceDocId: null }).id;
+}
+
+/**
+ * Starts a timed aptitude paper (Arithmetic, Money, Reasoning sections) in the mock-exam player.
+ * Only one mock can run at a time, so an unfinished one is returned instead of starting another.
+ */
+export function startAptitudeMock(opts: { preset: AptitudeMockPreset; negative: number; cutoff: number; seed?: number; now?: Date }): MockExam {
+  const running = live(getState().data.mocks).find((m) => m.status === 'active');
+  if (running) return running;
+  const preset = APTITUDE_MOCK_PRESETS.find((p) => p.id === opts.preset) ?? APTITUDE_MOCK_PRESETS[0];
+  const questions = aptitudeMockQuestions(opts.seed ?? Math.floor(Math.random() * 2 ** 31), preset.perSection);
+  const now = opts.now ?? new Date();
+  return getState().create('mocks', {
+    title: `Aptitude mock · ${preset.label} (${questions.length} questions)`,
+    kind: 'aptitude',
+    cutoff: opts.cutoff,
+    quizIds: [],
+    questions,
+    minutes: preset.minutes,
+    negative: opts.negative,
+    startedAt: now.toISOString(),
+    endsAt: new Date(now.getTime() + preset.minutes * 60_000).toISOString(),
+    answers: questions.map(() => null),
+    flagged: questions.map(() => false),
+    status: 'active',
+    submittedAt: null,
+    autoSubmitted: false,
+    result: null,
+  });
 }
 
 /**
@@ -65,9 +97,10 @@ export function markDsaSolved(problemId: string): { xp: number } {
   if (p.status === 'solved') return { xp: 0 };
   const prob = dsaProblem(problemId)!;
   getState().update('dsa', p.id, { status: 'solved', solvedAt: new Date().toISOString() });
-  recordEvidence(topicKeyFor(null, `DSA: ${prob.pattern}`), true, 'self', { difficulty: prob.difficulty === 'easy' ? 1 : prob.difficulty === 'hard' ? 3 : 2, hinted: p.hintsShown > 0 });
-  logSession('placement', 20);
-  return { xp: awardXp('session', `dsa:${problemId}`) };
+  let xp = awardXp('session', `dsa:${problemId}`);
+  xp += recordEvidence(topicKeyFor(null, `DSA: ${prob.pattern}`), true, 'self', { difficulty: prob.difficulty === 'easy' ? 1 : prob.difficulty === 'hard' ? 3 : 2, hinted: p.hintsShown > 0 });
+  xp += logSession('placement', 20);
+  return { xp };
 }
 
 export function reopenDsa(problemId: string) {

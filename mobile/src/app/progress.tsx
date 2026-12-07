@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
-import { ArrowRight, BarChart3, Flame, Info, Sparkles, Trophy } from 'lucide-react-native';
+import { ArrowRight, Award, BarChart3, Flame, Info, Minus, Plus, Sparkles, Target, Trophy } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { addDaysToKey, computeAllMastery, HALF_LIFE_DAYS, levelProgress, MIN_ATTEMPTS, recommendNext, totalXp, XP_RULES, type MasteryLevel } from '@learnivo/shared';
+import { addDaysToKey, clampWeeklyGoal, computeAllMastery, HALF_LIFE_DAYS, levelProgress, MASTERY_MILESTONES, MIN_ATTEMPTS, recommendNext, totalXp, WEEKLY_GOAL_LIMITS, XP_RULES, type MasteryLevel } from '@learnivo/shared';
 import { Badge, Button, Card, Chip, EmptyState, ProgressBar, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
 import { useCollection } from '@/hooks/useCollection';
-import { useDb } from '@/stores/db';
-import { streak, todayKey } from '@/services/learning';
+import { xpToast } from '@/components/ui/feedback';
+import { getState, useDb } from '@/stores/db';
+import { checkWeeklyGoal, streak, todayKey, weekProgress } from '@/services/learning';
 import { addPrereq, knownTopicKeys, possiblePrereqs, prereqLinks, removePrereq } from '@/services/prereqs';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
@@ -46,6 +47,26 @@ export default function Progress() {
     return days.map((d) => ({ day: d, minutes: sessions.filter((s) => s.day === d).reduce((m, s) => m + s.minutes, 0) }));
   }, [sessions, today]);
   const maxMin = Math.max(30, ...week.map((w) => w.minutes));
+  const profile = useDb((s) => s.profile);
+  const goal = useMemo(() => weekProgress(activity.sessions, profile, today), [activity.sessions, profile, today]);
+  const setGoal = (minutes: number) => {
+    getState().setProfile({ weeklyGoalMinutes: clampWeeklyGoal(minutes) });
+    xpToast(checkWeeklyGoal(), XP_RULES.weekly_goal.label);
+  };
+  // Milestone XP events carry the topic and level in their key: mastery:<topic>:<level>.
+  const milestones = useMemo(
+    () =>
+      xpEvents
+        .filter((e) => e.kind === 'mastery_milestone')
+        .map((e) => {
+          const rest = e.eventKey.slice('mastery:'.length);
+          const cut = rest.lastIndexOf(':');
+          const level = rest.slice(cut + 1);
+          return { id: e.id, topicKey: rest.slice(0, cut), label: MASTERY_MILESTONES.find((m) => m.level === level)?.label ?? level, day: e.day };
+        })
+        .sort((a, b) => b.day.localeCompare(a.day)),
+    [xpEvents],
+  );
   const avgQuiz = attempts.length ? Math.round(attempts.reduce((s, a) => s + a.percent, 0) / attempts.length) : null;
 
   const xpByKind = useMemo(() => {
@@ -75,6 +96,31 @@ export default function Progress() {
         </T>
       </Card>
 
+      <Card testID="weekly-goal">
+        <Row>
+          <Target size={18} color={c.accent} />
+          <T variant="smallStrong" style={{ flex: 1 }}>
+            Weekly goal
+          </T>
+          <T variant="caption" tone="faint">
+            Mon–Sun
+          </T>
+        </Row>
+        <T variant="bodyStrong" testID="weekly-goal-status">
+          {goal.met ? `Reached: ${minutesLabel(goal.minutes)} of ${minutesLabel(goal.goal)} this week` : `${minutesLabel(goal.minutes)} of ${minutesLabel(goal.goal)} this week`}
+        </T>
+        <ProgressBar value={goal.fraction} label={`Weekly goal: ${Math.round(goal.fraction * 100)}%`} />
+        <T variant="caption" tone="faint">
+          {goal.met
+            ? `+${XP_RULES.weekly_goal.amount} XP earned for this week. A new week starts on Monday.`
+            : `${minutesLabel(goal.goal - goal.minutes)} to go, ${goal.daysLeft === 0 ? 'today is the last day' : `${goal.daysLeft} day${goal.daysLeft === 1 ? '' : 's'} left after today`}. Reaching it earns +${XP_RULES.weekly_goal.amount} XP once a week. Missing it costs nothing.`}
+        </T>
+        <Row wrap gap={space.xs}>
+          <Button title="Lower by 30 min" icon={Minus} size="sm" variant="secondary" disabled={goal.goal <= WEEKLY_GOAL_LIMITS.min} onPress={() => setGoal(goal.goal - WEEKLY_GOAL_LIMITS.step)} testID="weekly-goal-less" />
+          <Button title="Raise by 30 min" icon={Plus} size="sm" variant="secondary" disabled={goal.goal >= WEEKLY_GOAL_LIMITS.max} onPress={() => setGoal(goal.goal + WEEKLY_GOAL_LIMITS.step)} testID="weekly-goal-more" />
+        </Row>
+      </Card>
+
       <SectionHeader title="Study time · last 7 days" />
       <Card>
         <Row style={{ alignItems: 'flex-end', height: 120, gap: space.sm }} >
@@ -88,7 +134,7 @@ export default function Progress() {
           ))}
         </Row>
         <T variant="caption" tone="faint">
-          {minutesLabel(week.reduce((s, w) => s + w.minutes, 0))} this week · {reviews.length} card reviews all-time
+          {minutesLabel(week.reduce((s, w) => s + w.minutes, 0))} in the last 7 days · {reviews.length} card reviews all-time
         </T>
       </Card>
 
@@ -137,6 +183,28 @@ export default function Progress() {
               <Button title="Practise this" size="sm" variant="secondary" onPress={() => router.push({ pathname: '/create', params: { topic: prettyTopic(r.topicKey).split(' › ').pop() ?? r.topicKey } })} />
             </Card>
           ))}
+        </>
+      ) : null}
+
+      {milestones.length ? (
+        <>
+          <SectionHeader title="Mastery milestones" />
+          <Card testID="milestones">
+            {milestones.map((m) => (
+              <Row key={m.id}>
+                <Award size={18} color={c.accent} />
+                <T variant="small" style={{ flex: 1 }}>
+                  {`${prettyTopic(m.topicKey)}: ${m.label}`}
+                </T>
+                <T variant="caption" tone="faint">
+                  {m.day}
+                </T>
+              </Row>
+            ))}
+            <T variant="caption" tone="faint">
+              {`Each topic earns +${XP_RULES.mastery_milestone.amount} XP once at Proficient (70%) and once at Mastered (85%), only after enough answers to measure it.`}
+            </T>
+          </Card>
         </>
       ) : null}
 

@@ -540,6 +540,16 @@ Remaining risk (not fixed): the length of a recording is only known after transc
 
 **Not covered:** physical phones and screen readers.
 
+## 3y. Weekly goal, mastery milestones, aptitude mocks (2026-12-07, offline)
+
+| Check | Result |
+|---|---|
+| `packages/shared` unit tests (`test/goals.test.ts`, 8): Monday week start across month/year ends and a leap year; default and limits of the goal; only this week's minutes count; milestones need measured mastery and both can come at once; every aptitude preset has the right sections, no repeated prompts, 4 distinct options; same seed gives the same paper; section marks with −⅓ (Money 47% misses a 60% cut-off) agree with the total; blank paper clears nothing | PASS (shared total 229/229) |
+| App unit tests (`mobile/test/goals.test.ts`, 6): goal default and change; +150 once a week, also after a restart and after lowering the goal; Proficient and Mastered once each per topic even after fading and recovering; flashcard evidence reaches them at the documented weights; aptitude mock starts in the mock player, a second start returns the running paper, autosave survives a restart, XP once, cut-off result, evidence per section | PASS (app total 119/119; existing quiz, review and mock tests unchanged) |
+| `npm run check` | PASS: shared 229, backend 71, app 119 |
+| Browser (`tests/e2e/placement.spec.ts`, new test, API blocked): hub → aptitude mock → Quick, −¼, 40% → timer 20:00 → resume offered instead of a second paper → submit → section card "Not cleared", three section rows, "By section"; listed as not cleared; hub shows "1 taken · 0 cleared"; Progress weekly goal changes in 30-minute steps; axe light and dark | PASS (full suite: 35 passed, 1 skipped), 0 accessibility findings (after giving the goal buttons visible text that matches their spoken name) |
+| Phone-width screenshots (390 px) | Checked by eye; fixed the list wording of missed sections |
+
 ## 4. Security checks
 
 | Check | Result |

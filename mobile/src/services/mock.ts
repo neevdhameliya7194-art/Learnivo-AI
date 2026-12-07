@@ -76,14 +76,14 @@ export function submitMock(id: string, opts: { auto: boolean; now?: Date }) {
     autoSubmitted: opts.auto,
     result: { correct: score.correct, wrong: score.wrong, skipped: score.skipped, marks: score.marks, percent: score.percent },
   });
+  let xp = mockEarnsXp(score) ? awardXp('mock_exam', `mock:${id}`) : 0;
   // Timed, hint-free answers are good evidence; skipped questions say nothing.
   mock.questions.forEach((q, i) => {
     const p = score.perQuestion[i]!;
     if (p.chosen === null) return;
-    recordEvidence(q.topicKey, p.correct, 'quiz', { difficulty: q.difficulty === 'easy' ? 1 : q.difficulty === 'hard' ? 3 : 2 });
+    xp += recordEvidence(q.topicKey, p.correct, 'quiz', { difficulty: q.difficulty === 'easy' ? 1 : q.difficulty === 'hard' ? 3 : 2 });
   });
-  let xp = mockEarnsXp(score) ? awardXp('mock_exam', `mock:${id}`) : 0;
-  logSession('mock', (Date.parse(submittedAt) - Date.parse(mock.startedAt)) / 60_000);
+  xp += logSession('mock', (Date.parse(submittedAt) - Date.parse(mock.startedAt)) / 60_000);
   xp += checkMissionReward();
   return { mock: getState().data.mocks[id]!, score, xp };
 }
