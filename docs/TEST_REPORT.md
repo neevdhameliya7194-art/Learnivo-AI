@@ -771,6 +771,17 @@ Not tested: on a phone.
 
 Not tested: on a phone.
 
+## 3ar. Computer organisation labs (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 485, backend 85, app 154 |
+| Unit tests (new, 12): Booth 7 × −3 register by register; **every pair of operands that fits in 3 to 6 bits gives m × q** (about 5,000 products); 12- and 16-bit cases; choosing and refusing bit widths; size parsing; the Stallings 16 MB / 64 KB / 4 B cache in direct, 2-way and fully associative form (tag 8/9/22) and its address 16339C; impossible layouts; the Patterson and Hennessy 8-line trace (3 hits, 5 misses); the same references in direct, 2-way and fully associative caches (5, 4, 3 misses); FIFO against LRU; byte addresses sharing a block; reference lists | PASS |
+| Browser (`tests/e2e/coa.spec.ts`, API blocked): both screens from the Lab list; examples, typed values, all three mappings, both replacement rules, and six kinds of mistake that keep the last answer | PASS; **0 accessibility findings** in light and dark (10 audits) |
+| Lab list test updated for 27 simulations in 11 subjects | PASS |
+
+Not tested: on a phone.
+
 ## 4. Security checks
 
 | Check | Result |
