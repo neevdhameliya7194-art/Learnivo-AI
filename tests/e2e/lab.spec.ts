@@ -14,6 +14,23 @@ test('visual lab: hub, sorting, binary search and graph traversal step correctly
   await expect(page).toHaveURL(/\/lab$/);
   await audit(page, '/lab', 'light', findings);
 
+  // The list is grouped by subject and can be searched and filtered.
+  await expect(page.getByTestId('labs-count')).toHaveText('21 simulations in 9 subjects');
+  await expect(page.getByRole('heading', { name: 'Operating systems', exact: true })).toBeVisible();
+  await page.getByTestId('labs-search').fill('k-map');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 21');
+  await expect(page.getByTestId('lab-boolean')).toBeVisible();
+  await expect(page.getByTestId('lab-sorting')).toHaveCount(0);
+  await page.getByTestId('labs-search').fill('quantum teleport');
+  await expect(page.getByTestId('labs-empty')).toHaveText('Nothing in the lab matches “quantum teleport”.');
+  await audit(page, '/lab (no match)', 'light', findings);
+  await page.getByTestId('labs-search').fill('');
+  await page.getByTestId('labs-tag-operating-systems').click();
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 4 of 21');
+  await expect(page.getByTestId('lab-cpu')).toBeVisible();
+  await expect(page.getByTestId('lab-sorting')).toHaveCount(0);
+  await page.getByTestId('labs-tag-all').click();
+
   // Sorting: step forward, then jump to the end.
   await page.getByTestId('lab-sorting').click();
   await page.getByTestId('sort-input').fill('5, 1, 4, 2');

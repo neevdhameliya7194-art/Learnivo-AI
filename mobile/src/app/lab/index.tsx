@@ -1,8 +1,9 @@
 import { router, type Href } from 'expo-router';
 import { ArrowDownUp, Binary, Braces, Brain, FileCode2, CalendarClock, Cpu, Database, Globe, Grid2x2, Grid3x3, HardDrive, Hash, Layers, Network, Repeat, Sigma, TrendingUp, ScanLine, ShieldCheck, Zap } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
+import { useState } from 'react';
 import { View } from 'react-native';
-import { Badge, Card, Row, Screen, Stack, T } from '@/components/ui/core';
+import { Card, Chip, Input, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 
@@ -30,29 +31,71 @@ const SIMS: { title: string; desc: string; icon: LucideIcon; href: Href; tags: s
   { title: 'A single neuron', desc: 'Weighted sum and activation, and a perceptron learning AND, OR and failing on XOR', icon: Brain, href: '/lab/neuron', tags: 'AI / ML' },
 ];
 
+// Subjects in the order they first appear; simulations of one subject are shown together.
+const SUBJECTS = [...new Set(SIMS.map((s) => s.tags))];
+const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+function matches(s: (typeof SIMS)[number], q: string) {
+  const text = `${s.title} ${s.desc} ${s.tags}`.toLowerCase();
+  return q
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((w) => text.includes(w));
+}
+
 export default function LabScreen() {
   const { c } = useTheme();
+  const [q, setQ] = useState('');
+  const [subject, setSubject] = useState<string | null>(null);
+  const shown = SIMS.filter((s) => (!subject || s.tags === subject) && matches(s, q));
+  const groups = SUBJECTS.map((tag) => ({ tag, sims: shown.filter((s) => s.tags === tag) })).filter((g) => g.sims.length);
+
   return (
     <Screen title="Engineering visual lab" subtitle="Interactive simulations that run on your device. No AI, no internet needed." back>
       <Stack gap={space.md}>
-        {SIMS.map((s) => (
-          <Card key={s.title} onPress={() => router.push(s.href)} testID={`lab-${s.title.toLowerCase().split(/[ :]/)[0]}`}>
-            <Row gap={space.md} style={{ alignItems: 'flex-start' }}>
-              <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-                <s.icon size={22} color={c.accent} />
-              </View>
-              <View style={{ flex: 1, gap: 4 }}>
-                <Row wrap>
-                  <T variant="h3">{s.title}</T>
-                  <Badge label={s.tags} tone="secondary" />
+        <Input value={q} onChangeText={setQ} placeholder="Search the lab, e.g. K-map, subnet, FIRST" accessibilityLabel="Search the lab" autoCapitalize="none" autoCorrect={false} testID="labs-search" />
+        <Row wrap gap={space.xs}>
+          <Chip label={`All (${SIMS.length})`} selected={!subject} onPress={() => setSubject(null)} testID="labs-tag-all" />
+          {SUBJECTS.map((tag) => (
+            <Chip key={tag} label={tag} selected={subject === tag} onPress={() => setSubject(subject === tag ? null : tag)} testID={`labs-tag-${slug(tag)}`} />
+          ))}
+        </Row>
+        <T variant="caption" tone="muted" accessibilityLiveRegion="polite" testID="labs-count">
+          {shown.length === SIMS.length ? `${SIMS.length} simulations in ${SUBJECTS.length} subjects` : `Showing ${shown.length} of ${SIMS.length}`}
+        </T>
+        {groups.map((g) => (
+          <Stack key={g.tag} gap={space.sm}>
+            <SectionHeader title={g.tag} />
+            {g.sims.map((s) => (
+              <Card key={s.title} onPress={() => router.push(s.href)} testID={`lab-${s.title.toLowerCase().split(/[ :]/)[0]}`}>
+                <Row gap={space.md} style={{ alignItems: 'flex-start' }}>
+                  <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+                    <s.icon size={22} color={c.accent} />
+                  </View>
+                  <View style={{ flex: 1, gap: 4 }}>
+                    <T variant="h3">{s.title}</T>
+                    <T variant="small" tone="muted">
+                      {s.desc}
+                    </T>
+                  </View>
                 </Row>
-                <T variant="small" tone="muted">
-                  {s.desc}
-                </T>
-              </View>
-            </Row>
-          </Card>
+              </Card>
+            ))}
+          </Stack>
         ))}
+        {shown.length ? null : (
+          <Card>
+            <Stack gap={space.xs}>
+              <T variant="bodyStrong" testID="labs-empty">
+                Nothing in the lab matches “{q.trim()}”.
+              </T>
+              <T variant="small" tone="muted">
+                Try a shorter word, or choose All. For topics the lab does not cover, ask the AI tutor.
+              </T>
+            </Stack>
+          </Card>
+        )}
         <T variant="small" tone="muted">
           Every step is calculated by tested code in the app, not generated by AI, so what you see is exactly what the algorithm does.
         </T>
