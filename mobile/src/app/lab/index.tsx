@@ -1,5 +1,5 @@
 import { router, type Href } from 'expo-router';
-import { ArrowDownUp, BarChart3, Binary, Braces, Brain, Dices, FileCode2, CalendarClock, Cpu, Database, Globe, Grid2x2, Grid3x3, HardDrive, Hash, Layers, Network, Repeat, FileArchive, Droplets, Flame, Timer, Waypoints, Table2, GitFork, KeyRound, ListTree, Activity, Scale, Boxes, CircleDot, AudioWaveform, Target, ChevronRight, Ruler, MemoryStick, X, ArrowLeftRight, Sigma, Workflow, TrendingUp, ScanLine, ShieldCheck, Zap } from 'lucide-react-native';
+import { ArrowDownUp, BarChart3, Binary, Braces, Brain, Dices, FileCode2, CalendarClock, Cpu, Database, Globe, Grid2x2, Grid3x3, HardDrive, Hash, Layers, Network, Repeat, Route, FileArchive, Droplets, Flame, Timer, Waypoints, Table2, GitFork, KeyRound, ListTree, Activity, Scale, Boxes, CircleDot, AudioWaveform, Target, ChevronRight, Ruler, MemoryStick, X, ArrowLeftRight, Sigma, Workflow, TrendingUp, ScanLine, ShieldCheck, Zap } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -29,6 +29,7 @@ const SIMS: { title: string; desc: string; icon: LucideIcon; href: Href; tags: s
   { title: 'AVL trees', desc: 'Insert values one at a time with balance factors on every node and each LL, RR, LR and RL rotation shown as its own step', icon: GitFork, href: '/lab/avl', tags: 'DSA' },
   { title: 'Dynamic programming', desc: 'Longest common subsequence, 0/1 knapsack, edit distance and matrix-chain multiplication, with the filled table and the traceback', icon: Table2, href: '/lab/dp', tags: 'DSA' },
   { title: 'Minimum spanning tree', desc: 'Kruskal and Prim on your own weighted graph, one edge at a time, with cycles skipped and the total weight', icon: Waypoints, href: '/lab/mst', tags: 'DSA' },
+  { title: 'Floyd–Warshall shortest paths', desc: 'All-pairs shortest paths on a directed graph: the distance matrix after each intermediate node, the path between any two nodes, and negative cycles', icon: Route, href: '/lab/floyd', tags: 'DSA' },
   { title: 'Huffman coding', desc: 'The greedy merges, the code for every symbol, total bits against a fixed-length code, and the entropy, from frequencies or a typed message', icon: FileArchive, href: '/lab/huffman', tags: 'DSA' },
   { title: 'Finite automata', desc: 'Trace a string through a DFA, NFA or ε-NFA; convert to a DFA by subset construction; minimise a DFA by partition refinement, step by step', icon: Workflow, href: '/lab/automata', tags: 'Automata and compilers' },
   { title: 'Grammars and LL(1)', desc: 'FIRST and FOLLOW sets, the predictive parsing table with its conflicts, left-recursion removal, left factoring, and a parse with the stack at every step', icon: FileCode2, href: '/lab/grammar', tags: 'Automata and compilers' },

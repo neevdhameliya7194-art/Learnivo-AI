@@ -15,6 +15,7 @@ import { editDistance, knapsack, lcs, matrixChain } from './dp';
 import { crcEncode, parseCidr, subnetInfo } from './netlab';
 import { allocate, effectiveAccessTime, FIT_INFO, translate, type FitAlgorithm } from './memlab';
 import { analyseStress, fmtStress } from './mohr';
+import { floydPath, floydWarshall, parseDirected } from './floyd';
 import { huffman } from './huffman';
 import { kruskal } from './mst';
 import { analyseArq, analyseLink, fmtRate } from './netflow';
@@ -24,7 +25,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -46,11 +47,12 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'heap', name: 'Building a heap', subject: 'Data Structures', href: '/lab/heap', difficulty: 2 },
   { id: 'avl', name: 'AVL tree insertion', subject: 'Data Structures', href: '/lab/avl', difficulty: 3 },
   { id: 'lcs', name: 'Longest common subsequence', subject: 'Algorithms', href: '/lab/dp', difficulty: 2 },
-  { id: 'knapsack', name: '0/1 knapsack', subject: 'Algorithms', href: '/lab/dp', difficulty: 3 },
+  { id: 'knapsack', name: '0-1 knapsack', subject: 'Algorithms', href: '/lab/dp', difficulty: 3 },
   { id: 'edit', name: 'Edit distance', subject: 'Algorithms', href: '/lab/dp', difficulty: 2 },
   { id: 'mcm', name: 'Matrix-chain multiplication', subject: 'Algorithms', href: '/lab/dp', difficulty: 3 },
   { id: 'mst', name: 'Minimum spanning tree', subject: 'Algorithms', href: '/lab/mst', difficulty: 2 },
   { id: 'huffman', name: 'Huffman coding', subject: 'Algorithms', href: '/lab/huffman', difficulty: 2 },
+  { id: 'floyd', name: 'All-pairs shortest paths', subject: 'Algorithms', href: '/lab/floyd', difficulty: 3 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
   { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
   { id: 'gaswork', name: 'Work in a gas process', subject: 'Thermodynamics', href: '/lab/thermo', difficulty: 2 },
@@ -662,6 +664,31 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       hint: 'Join the two smallest frequencies into one node, again and again, until one tree is left. The length of a code is the depth of its leaf. Total = sum of frequency × length; it also equals the sum of the weights of all the joined nodes.',
       working: [...out.steps.map((s, i) => `${i + 1}. ${s}`), `Code lengths: ${out.codes.map((c) => `${c.symbol} ${c.bits}`).join(', ')}.`, `Total = ${out.codes.map((c) => `${c.weight}×${c.bits}`).join(' + ')} = ${out.cost} bits.`],
     };
+  },
+  floyd(r) {
+    const ids = ['A', 'B', 'C', 'D'];
+    // A ring keeps every node reachable; extra edges make the shortest route a real choice.
+    for (;;) {
+      const parts = ids.map((id, i) => `${id}->${ids[(i + 1) % 4]} ${int(r, 1, 9)}`);
+      for (const [a, b] of [[0, 2], [1, 3], [2, 0], [3, 1], [1, 0], [3, 2]] as const) if (r() < 0.5) parts.push(`${ids[a]}->${ids[b]} ${int(r, 2, 15)}`);
+      const g = parseDirected(parts.join(', ')).graph!;
+      const out = floydWarshall(g);
+      const from = int(r, 0, 3);
+      const to = (from + int(r, 2, 3)) % 4;
+      const path = floydPath(out, ids[from]!, ids[to]!)!;
+      if (path.length < 3) continue;
+      const value = out.dist[from]![to]!;
+      return {
+        prompt: ['A directed graph has these edges and weights:', parts.join(', ').replace(/->/g, ' → '), `Find the length of the shortest path from ${ids[from]} to ${ids[to]}.`],
+        ask: 'Shortest distance',
+        kind: 'number',
+        value,
+        tolerance: 0,
+        answer: String(value),
+        hint: 'Start from the matrix of direct edges. Allow A as a stop on the way, then B, then C, then D: each time, D[i][j] becomes D[i][k] + D[k][j] if that is smaller.',
+        working: [...out.stages.slice(1).flatMap((s) => (s.updates.length ? s.updates.map((u) => `Through ${s.via}: ${u}`) : [`Through ${s.via}: nothing gets shorter.`])), `Shortest path: ${path.join(' → ')}, length ${value}.`],
+      };
+    }
   },
   conv(r) {
     const x = Array.from({ length: pick(r, [3, 4]) }, () => int(r, -2, 4));

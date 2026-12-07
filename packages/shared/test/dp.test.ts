@@ -121,3 +121,11 @@ describe('string checks', () => {
     expect(checkDpString('ABC', 'the first string')).toBeNull();
   });
 });
+
+import { PRACTICE_TOPICS } from '../src/labPractice';
+
+describe('practice topic names', () => {
+  it('never contain "/", which separates subject from topic in the evidence key', () => {
+    for (const t of PRACTICE_TOPICS) expect(`${t.name}${t.subject}`).not.toContain('/');
+  });
+});
