@@ -1,4 +1,4 @@
-import type { AiInterviewReport, AiResumeReview, CheckedPoint, InterviewTopicId, InterviewTurn, CitationStyle, DeckSlide, DeckTheme, DoubtMode, EvidenceEvent, ExamTopicInput, MindNode, MockQuestion, OutlineSection, QuizQuestion, Rating, ResearchSource, RubricCriterion, RubricFeedback, SrsState, TranscriptSegment, TutorMode, WrittenMark, XpEvent as SharedXpEvent } from '@learnivo/shared';
+import type { AiInterviewReport, AiResumeReview, CheckedPoint, InterviewTopicId, InterviewTurn, CitationStyle, DeckSlide, DeckTheme, DoubtMode, EvidenceEvent, ExamTopicInput, MindNode, MockQuestion, OutlineSection, PaperQuestion, QuizQuestion, Rating, ResearchSource, RubricCriterion, RubricFeedback, SrsState, TranscriptSegment, TutorMode, WrittenMark, XpEvent as SharedXpEvent } from '@learnivo/shared';
 
 /** Fields every stored record has. `demo` marks clearly-labelled sample content. */
 export interface Base {
@@ -329,6 +329,27 @@ export interface InterviewRec extends Base {
   scoredQuestions?: number;
 }
 
+/** Past question papers of one subject, each read once by AI; counting is done on the device. */
+export interface PaperSetRec extends Base {
+  title: string;
+  papers: {
+    documentId: string;
+    title: string;
+    /** Exam session printed on the paper, e.g. "May 2024". */
+    session?: string | null;
+    status: 'pending' | 'done' | 'failed';
+    error?: string | null;
+    /** Questions confirmed against the paper text. */
+    questions: PaperQuestion[];
+    /** Questions the AI listed that could not be confirmed and were left out. */
+    dropped?: number;
+    /** True when the paper was longer than one request can read, so its end was not analysed. */
+    truncated?: boolean;
+    provider?: string | null;
+    at?: string;
+  }[];
+}
+
 /** A resume being improved in Placement Prep: the text, an optional target, and the latest AI review. */
 export interface ResumeRec extends Base {
   title: string;
@@ -377,12 +398,13 @@ export interface Models {
   dsa: DsaProgress;
   interviews: InterviewRec;
   resumes: ResumeRec;
+  papers: PaperSetRec;
 }
 
 export type CollectionName = keyof Models;
 
 export const COLLECTIONS: CollectionName[] = [
-  'subjects', 'topics', 'notes', 'documents', 'chunks', 'decks', 'cards', 'reviews', 'quizzes', 'attempts', 'tasks', 'sessions', 'evidence', 'memory', 'xp', 'conversations', 'messages', 'exams', 'mocks', 'mindmaps', 'assignments', 'written', 'research', 'presentations', 'doubts', 'lectures', 'dsa', 'interviews', 'resumes',
+  'subjects', 'topics', 'notes', 'documents', 'chunks', 'decks', 'cards', 'reviews', 'quizzes', 'attempts', 'tasks', 'sessions', 'evidence', 'memory', 'xp', 'conversations', 'messages', 'exams', 'mocks', 'mindmaps', 'assignments', 'written', 'research', 'presentations', 'doubts', 'lectures', 'dsa', 'interviews', 'resumes', 'papers',
 ];
 
 /** Append-only collections: synced as union-by-id, never edited. */

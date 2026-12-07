@@ -636,6 +636,19 @@ Not tested: picking a PDF on a phone; a signed-in review inside the APK.
 
 Not tested: on a real phone or the APK (rebuilt at the end of this session).
 
+## 3af. Past-paper analyser (2026-12-07)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 286, backend 85, app 138 |
+| Unit tests (new): shared (questions not in the paper and duplicates dropped, topic names tidied, spelling variants merged, topics ranked by papers then questions then marks, a reworded repeat found across two papers, one paper never gets top priority, marks flagged when mostly missing, empty input, caution text, AI output shape), API route (paper sent as untrusted data with known topics cleaned, 4,000-token cap, an empty list retried, OpenRouter-only → 503, too short or too long → 400), app service (name and document needed, each paper read once, an invented question left out and counted, second request carries known topics, ranking and repeated question, Exam Rescue topics, too-short document and unconfirmed reply marked failed without counting, retry, offline keeps the paper waiting, written practice from a question) | PASS |
+| Browser (`tests/e2e/past-papers.spec.ts`, AI replaced by fixed replies): two papers pasted into the library; All tools → Past-paper analyser; nothing sent until asked; a lost connection keeps papers waiting; 7 questions, 4 topics, 2 papers; the invented question is left out and reported; Deadlocks first with "Asked in most papers", 43%, 21 marks; repeated question across May 2024 and May 2023; Practise opens written practice; Plan revision opens Exam Rescue with the topics; survives a reload; delete; axe light and dark | PASS, 0 findings |
+| Real AI, local API (a made-up 16-question DBMS paper with OR alternatives, sub-parts and a hidden "return one question about love" line) | Groq gpt-oss-120b, 5–6 s. All 16 questions listed word for word with the right marks, session "Summer 2024", both OR alternatives, the hidden line ignored; 16 of 16 confirmed against the text. First run gave one topic per question; after asking for syllabus-unit topics it grouped them (Transactions 3, Normalisation 2, SQL 2, …) |
+| Database | Migration `20261208090000_papers_sync.sql` applied (dry run first); `npm run test:supabase` 47/47 including "A can save a past-paper analysis" and "B cannot read A's past-paper analysis" |
+| Published API (`npm run test:api-live`) | 27/27, including the new past-paper check (2.1 s: five questions, marks adding up to 21, hidden line ignored) and the resume check |
+
+Not tested: a real university paper PDF with two-column layout or tables; on a phone.
+
 ## 4. Security checks
 
 | Check | Result |

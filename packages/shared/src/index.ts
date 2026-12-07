@@ -30,6 +30,7 @@ export * from './audio';
 export * from './audioDuration';
 export * from './aptitude';
 export * from './oslab';
+export * from './pastPapers';
 export * from './placement';
 export * from './groups';
 export * from './aptitudeMock';

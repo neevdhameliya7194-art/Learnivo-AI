@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { AlertTriangle, CalendarPlus, LifeBuoy, Plus, Save, Timer, Trash2, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -22,7 +22,19 @@ export default function ExamRescue() {
   const today = useToday();
   const defaultDaily = useDb((s) => s.profile.dailyMinutes);
   const plans = useCollection('exams', { sort: (a, b) => a.examDate.localeCompare(b.examDate) });
-  const [draft, setDraft] = useState<Draft | null>(null);
+  // Opened from the past-paper analyser: start a new plan with those topics.
+  const params = useLocalSearchParams<{ title?: string; topics?: string }>();
+  const [draft, setDraft] = useState<Draft | null>(() => {
+    if (!params.topics) return null;
+    try {
+      const list = (JSON.parse(params.topics) as ExamTopicInput[]).filter((t) => typeof t?.name === 'string' && t.name.trim()).slice(0, 20);
+      if (!list.length) return null;
+      const topics = list.map((t) => ({ name: t.name.trim().slice(0, 80), priority: ([1, 2, 3].includes(t.priority) ? t.priority : 2) as 1 | 2 | 3, confidence: 3 as const }));
+      return { title: (params.title ?? '').slice(0, 80), examDate: addDaysToKey(today, 14), dailyMinutes: String(defaultDaily), topics };
+    } catch {
+      return null;
+    }
+  });
   const [newTopic, setNewTopic] = useState('');
   const [viewId, setViewId] = useState<string | null>(null);
 
