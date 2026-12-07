@@ -8,8 +8,10 @@
  *    `npm run dev` and the browser tests keep using the API on this PC.
  * 2. Adds dist/_headers: security headers and a Content Security Policy that only allows
  *    this site, the Learnivo API and the Supabase project.
- * 3. Deploys mobile/dist with mobile/wrangler.jsonc (Worker "learnivo", static files only).
- *    Cloudflare now hosts Pages sites as Workers; requests for static files are free.
+ * 3. Publishes mobile/dist to Cloudflare Pages project "learnivo-ai" (main address:
+ *    https://learnivo-ai.pages.dev) and to the older Worker "learnivo" (mobile/wrangler.jsonc,
+ *    https://learnivo.neevora.workers.dev), so both addresses keep serving the same build.
+ *    Static files are free on both.
  *
  * Needs `npx wrangler login` (already done on this PC). Nothing secret is in the build:
  * only the public API address and the Supabase publishable key.
@@ -78,4 +80,7 @@ writeFileSync(join(ROOT, 'mobile', 'dist', '_headers'), headers);
 console.log('▶ Deploying the website (mobile/wrangler.jsonc)');
 // Explicit config path, so the API's backend/wrangler.jsonc can never be picked up by mistake.
 run('npx', ['wrangler', 'deploy', '--config', 'wrangler.jsonc'], join(ROOT, 'mobile'));
-console.log('\n✔ Published. The address is printed above (https://learnivo.<subdomain>.workers.dev).');
+console.log('▶ Deploying the website to Cloudflare Pages (project learnivo-ai)');
+// Explicit project name, so no wrangler config file decides where this goes.
+run('npx', ['wrangler', 'pages', 'deploy', 'dist', '--project-name', 'learnivo-ai', '--branch', 'main', '--commit-dirty=true'], join(ROOT, 'mobile'));
+console.log('\n✔ Published: https://learnivo-ai.pages.dev (also https://learnivo.neevora.workers.dev).');

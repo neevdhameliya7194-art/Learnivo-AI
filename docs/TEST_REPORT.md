@@ -565,6 +565,20 @@ Remaining risk (not fixed): the length of a recording is only known after transc
 | Android emulator (Android 16): first release APK | **Bug found:** a display formula grew to fill the screen. The stretched SVG brackets and root signs fed their own height back into the layout on Android (not on the web). Fixed by drawing each SVG absolutely positioned inside its box, so it no longer affects the box's size. Checked in Expo Go: quadratic formula, sum with limits, matrix and an inline fraction in a bullet all render correctly. Web tests rerun: pass |
 | Android emulator: rebuilt release APK | Quadratic formula, sum with limits, matrix and an inline fraction in a bullet render correctly. The accessibility dump shows the spoken labels (for example "A equals 2 by 2 matrix: row 1: 1, 2; row 2: 3, 4; end matrix"). The notes list preview now shows formulas as readable text instead of raw LaTeX (new `notePreview`, unit-tested) |
 
+## 3aa. Second website address on Cloudflare Pages (2026-12-07)
+
+| Check | Result |
+|---|---|
+| Pages project `learnivo-ai` created; `npm run deploy:web` now publishes to Pages and to the existing Worker | https://learnivo-ai.pages.dev live; its `sw.js` matches the local build (md5 d75d1486…) |
+| Security headers on the Pages site | Content Security Policy and `X-Frame-Options: DENY` served from `_headers` |
+| Opening a deep link directly (`/note/abc`) | 200, the app loads and routes it |
+| API allows the new address (`ALLOWED_ORIGINS`, API redeployed) | Preflight answers `Access-Control-Allow-Origin: https://learnivo-ai.pages.dev`; in the page, a call to `/api/health` returns 200 |
+| Supabase sign-in addresses (`npx supabase config diff`, then `config push --yes`) | Exactly two changes applied: new redirect address added, `site_url` set to the Pages address. Email (SMTP) and Google settings left unchanged |
+| Google sign-in from the new site (built-in browser) | Google's sign-in page opens with the return address `https://learnivo-ai.pages.dev/auth/callback`; not signed in (owner's account) |
+| Offline support | Service worker registered on the new address |
+
+Not tested on the new address: a complete sign-in, AI replies after sign-in, and installing it as an app on a phone.
+
 ## 4. Security checks
 
 | Check | Result |

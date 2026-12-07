@@ -9,7 +9,7 @@
   "vars": {
     "ALLOW_GUEST": "false",
     // Browser origins allowed to call the API (the phone apps send no Origin): the published website and local previews.
-    "ALLOWED_ORIGINS": "https://learnivo.neevora.workers.dev,http://localhost:8081,http://localhost:4173",
+    "ALLOWED_ORIGINS": "https://learnivo-ai.pages.dev,https://learnivo.neevora.workers.dev,http://localhost:8081,http://localhost:4173",
     "DAILY_USER_LIMIT": "40",
     "DAILY_GUEST_LIMIT": "15",
     "DAILY_GLOBAL_LIMIT": "800",
