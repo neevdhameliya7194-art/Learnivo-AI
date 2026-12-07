@@ -827,6 +827,18 @@ Not tested: on a phone.
 
 Not tested: on a phone.
 
+## 3aw. Mohr's circle lab (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 520, backend 85, app 154 |
+| Unit tests (new, 5): the textbook state −20 / 90 / 60 MPa (σ1 116.4, σ2 −46.4, θp 66.3° and −23.7°, τmax 81.4); **for five states the principal planes carry no shear and exactly σ1 and σ2, the maximum-shear plane carries the radius and the centre stress, and σ on perpendicular planes always sums to σx + σy**; uniaxial tension on a 30° plane (75 and −43.3); pure shear, equal stresses and out-of-plane maximum shear; checks and formatting | PASS |
+| Practice: the new topic is covered by the 60-seed test (now 15 topics, 900 questions) | PASS |
+| Browser (`tests/e2e/mohr.spec.ts`, API blocked): four examples, an inclined plane, equal stresses, two kinds of mistake that keep the last answer | PASS; **0 accessibility findings** in light and dark (6 audits) |
+| Circle looked at in a 420 px wide screenshot (80 / −40 / −25 MPa, plane at 20°) | Points and rotation direction correct |
+
+Not tested: on a phone.
+
 ## 4. Security checks
 
 | Check | Result |
