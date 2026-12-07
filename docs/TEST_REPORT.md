@@ -726,6 +726,17 @@ Not tested: on a phone; sync of these two collections between two real devices (
 
 Not tested: on a phone.
 
+## 3an. Grammar lab (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 424, backend 85, app 154 |
+| Unit tests (new, 18): reading spaced, tight and mixed grammars, `::=`, continuation lines, seven error messages; FIRST and FOLLOW for the expression grammar and two standard exercises with vanishing chains; the full LL(1) table; FIRST/FIRST conflicts of a left-recursive grammar; dangling else stays FIRST/FOLLOW after factoring; textbook removal of direct and indirect left recursion; refusals; fresh names; repeated left factoring; parse of id + id * id with exact stack rows; rejections with reasons; aⁿbⁿ | PASS |
+| Browser (`tests/e2e/grammar.spec.ts`, API blocked): from the Lab list; sets, 13 table entries and an accepted parse for the LL(1) grammar; a rejected string and an unknown symbol; left-recursive grammar reported with 4 conflicts then removed to the LL(1) grammar; dangling else factored and still not LL(1); a tight grammar; a mistake keeps the last valid grammar | PASS; **0 accessibility findings** in light and dark (4 audits) |
+| Looked at a screenshot (400 px wide) | Sets and table lines fit; the parse table scrolls sideways |
+
+Not tested: on a phone.
+
 ## 4. Security checks
 
 | Check | Result |
