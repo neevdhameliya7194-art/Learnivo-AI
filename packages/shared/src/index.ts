@@ -15,6 +15,7 @@ export * from './mathLayout';
 export * from './pageScan';
 export * from './mockInterview';
 export * from './localgen';
+export * from './mathlab';
 export * from './schemas';
 export * from './sync';
 export * from './quiz';

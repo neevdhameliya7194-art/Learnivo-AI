@@ -691,6 +691,17 @@ Not tested: on a phone.
 
 Not tested: the end-of-period notification on a phone; behaviour when the phone kills the app during a session (the saved end time should still be honoured on the next open, as in the restart unit test).
 
+## 3ak. Engineering-maths lab (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 376, backend 85, app 146 |
+| Unit tests (new, 26): exact fractions; equations with terms on both sides, subscripts, augmented matrix, error messages; unique solution with the exact row operations; zero pivot swap; decimals as fractions; no solution (0 = 1); infinitely many with free parameters; a 4×4 solution substituted back exactly; inverse and determinant (including a row swap's sign and a singular matrix); expression parser precedence, implied multiplication, functions, constants and errors; tidy derivatives (3x^2 - 2, cos(x), 1/x, 2cos(2x)); **derivative equals a numerical derivative for 18 functions and its printed form parses back to the same function**; Newton–Raphson 2.094551, bisection and regula falsi rows, secant √2, refusals; textbook ∫₀⁶ dx/(1+x²) = 1.4108 / 1.3662 / 1.3571; Simpson exact for cubics; Euler, modified Euler and RK4 for y′ = x + y against the exact solution | PASS |
+| Browser (`tests/e2e/mathlab.spec.ts`, API blocked): both screens from the Lab list; three example systems; augmented matrix; a mistake keeps the last valid answer; inverse 2×2 in fractions and a singular matrix; four root methods with refusals and a syntax error; three integration rules with the n check; three ODE methods with the step check; axe light and dark on five states | PASS, 0 findings |
+| Looked at screenshots (400 px wide) | Tables line up; matrices show the bar before the right-hand side |
+
+Not tested: on a phone (BigInt needs the Hermes engine the app already uses; verified only on the web build).
+
 ## 4. Security checks
 
 | Check | Result |

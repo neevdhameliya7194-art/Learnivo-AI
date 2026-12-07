@@ -1,5 +1,5 @@
 import { router, type Href } from 'expo-router';
-import { ArrowDownUp, Binary, Brain, CalendarClock, Cpu, Database, Globe, Grid2x2, Grid3x3, HardDrive, Hash, Layers, Network, ScanLine, ShieldCheck, Zap } from 'lucide-react-native';
+import { ArrowDownUp, Binary, Brain, CalendarClock, Cpu, Database, Globe, Grid2x2, Grid3x3, HardDrive, Hash, Layers, Network, Sigma, TrendingUp, ScanLine, ShieldCheck, Zap } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { View } from 'react-native';
 import { Badge, Card, Row, Screen, Stack, T } from '@/components/ui/core';
@@ -18,6 +18,8 @@ const SIMS: { title: string; desc: string; icon: LucideIcon; href: Href; tags: s
   { title: 'IP subnetting', desc: 'Network, broadcast, host range and mask for any IPv4 address; equal subnets and VLSM by hosts needed, with the working', icon: Globe, href: '/lab/subnet', tags: 'Computer networks' },
   { title: 'Error detection: CRC and Hamming code', desc: 'CRC by modulo-2 long division for sender and receiver; Hamming code encoding and single-bit error correction', icon: ScanLine, href: '/lab/errors', tags: 'Computer networks' },
   { title: 'Matrices', desc: 'Multiplication one cell at a time, transpose and determinant with working', icon: Grid3x3, href: '/lab/matrix', tags: 'Maths' },
+  { title: 'Linear equations', desc: 'Gauss–Jordan elimination in exact fractions: one, none or infinitely many solutions, rank, inverse and determinant, with every row operation', icon: Sigma, href: '/lab/linear', tags: 'Maths' },
+  { title: 'Numerical methods', desc: 'Bisection, regula falsi, Newton–Raphson and secant; trapezoidal and Simpson’s rules; Euler, modified Euler and Runge–Kutta, with iteration tables', icon: TrendingUp, href: '/lab/numerical', tags: 'Maths' },
   { title: 'Logic circuits', desc: 'Gates and truth tables, a full adder and ripple-carry addition', icon: Cpu, href: '/lab/logic', tags: 'Digital logic' },
   { title: 'Boolean simplifier and K-map', desc: 'Simplify an expression or minterms with don’t-cares: Karnaugh map, groups with reasons, simplest SOP and POS', icon: Grid2x2, href: '/lab/kmap', tags: 'Digital logic' },
   { title: 'Number systems', desc: 'Binary, octal, decimal and hexadecimal conversion with working, two’s complement and IEEE 754 floating point', icon: Hash, href: '/lab/numbers', tags: 'Digital logic' },
