@@ -1,5 +1,5 @@
 import { router, type Href } from 'expo-router';
-import { ArrowDownUp, BarChart3, Binary, Braces, Brain, Dices, FileCode2, CalendarClock, Cpu, Database, Globe, Grid2x2, Grid3x3, HardDrive, Hash, Layers, Network, Repeat, Waypoints, Table2, GitFork, KeyRound, ListTree, Activity, Scale, Boxes, CircleDot, AudioWaveform, Target, ChevronRight, Ruler, MemoryStick, X, ArrowLeftRight, Sigma, Workflow, TrendingUp, ScanLine, ShieldCheck, Zap } from 'lucide-react-native';
+import { ArrowDownUp, BarChart3, Binary, Braces, Brain, Dices, FileCode2, CalendarClock, Cpu, Database, Globe, Grid2x2, Grid3x3, HardDrive, Hash, Layers, Network, Repeat, Timer, Waypoints, Table2, GitFork, KeyRound, ListTree, Activity, Scale, Boxes, CircleDot, AudioWaveform, Target, ChevronRight, Ruler, MemoryStick, X, ArrowLeftRight, Sigma, Workflow, TrendingUp, ScanLine, ShieldCheck, Zap } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -20,6 +20,7 @@ const SIMS: { title: string; desc: string; icon: LucideIcon; href: Href; tags: s
   { title: 'Memory management', desc: 'First, best, worst and next fit with fragmentation explained; paging bit fields, page-table size and logical to physical address translation; effective access time with a TLB', icon: Boxes, href: '/lab/memory', tags: 'Operating systems' },
   { title: 'IP subnetting', desc: 'Network, broadcast, host range and mask for any IPv4 address; equal subnets and VLSM by hosts needed, with the working', icon: Globe, href: '/lab/subnet', tags: 'Computer networks' },
   { title: 'Error detection: CRC and Hamming code', desc: 'CRC by modulo-2 long division for sender and receiver; Hamming code encoding and single-bit error correction', icon: ScanLine, href: '/lab/errors', tags: 'Computer networks' },
+  { title: 'Link delays and sliding window', desc: 'Transmission and propagation delay, efficiency and throughput of stop-and-wait, Go-Back-N and Selective Repeat, sequence-number bits and the CSMA/CD minimum frame', icon: Timer, href: '/lab/netflow', tags: 'Computer networks' },
   { title: 'Matrices', desc: 'Multiplication one cell at a time, transpose and determinant with working', icon: Grid3x3, href: '/lab/matrix', tags: 'Maths' },
   { title: 'Expressions and stacks', desc: 'Infix to postfix and prefix with the stack at every symbol, the expression tree, and evaluation of postfix and prefix', icon: Braces, href: '/lab/expression', tags: 'DSA' },
   { title: 'Recurrence relations', desc: 'The master theorem for T(n) = a·T(n/b) + f(n), with log factors, and subtract-and-conquer recurrences, showing which case applies and why', icon: Repeat, href: '/lab/recurrence', tags: 'DSA' },
