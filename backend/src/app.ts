@@ -26,6 +26,11 @@ import {
   acceptPageText,
   AiPageTextSchema,
   PageScanRequestSchema,
+  acceptInterviewReport,
+  acceptInterviewTurn,
+  AiInterviewReportSchema,
+  AiInterviewTurnSchema,
+  MockInterviewRequestSchema,
   AiFlashcardsSchema,
   AiMindMapSchema,
   AiNotesSchema,
@@ -54,7 +59,7 @@ import { requireAuth, type AppVars } from './middleware/auth';
 import { eligibleCandidates, loadProviders, type Candidate, type TaskKind } from './ai/providers';
 import { completeWithFallback, NoProviderError, streamWithFallback } from './ai/router';
 import type { LlmMessage } from './ai/client';
-import { buildAssignmentMessages, buildChatMessages, buildCodeMessages, buildDoubtMessages, buildPageScanMessages, buildGenerateMessages, buildPresentationMessages, buildResearchMessages, buildWrittenMarkMessages } from './prompts';
+import { buildAssignmentMessages, buildChatMessages, buildCodeMessages, buildDoubtMessages, buildMockInterviewMessages, buildPageScanMessages, buildGenerateMessages, buildPresentationMessages, buildResearchMessages, buildWrittenMarkMessages } from './prompts';
 import { limitsFor, nextResetIso, quotaDay, quotaStore } from './quota';
 import { extractPdfPages } from './documents';
 import { audioLimits, audioQuota, SttError, sttProvider, transcribe } from './audio';
@@ -341,6 +346,40 @@ app.post('/api/ai/assignment', requireAuth, assignmentLimit, async (c) => {
     accept: (d) => d.criteria.every((x) => ids.has(x.id) && x.marks <= (max.get(x.id) ?? 0)) && ids.size === new Set(d.criteria.map((x) => x.id)).size,
     messages: buildAssignmentMessages(req),
     maxTokens: 3000,
+  });
+});
+
+/**
+ * Mock interview (Placement Prep): the next interviewer question, or the final practice scorecard.
+ * The app holds the transcript and decides when the interview ends; the server checks each turn
+ * (topic chosen, one follow-up at a time, no extra or repeated questions) and the scorecard
+ * (every main question and competency once). Answers can be personal (HR questions), so only
+ * providers approved for private material are used.
+ */
+app.post('/api/ai/interview', requireAuth, jsonLimit, async (c) => {
+  const body = await parseBody(c, MockInterviewRequestSchema);
+  if (!body.ok) return body.res;
+  const req = body.data;
+  const messages = buildMockInterviewMessages(req);
+  if (req.phase === 'report') {
+    return structured(c, {
+      requestId: req.requestId,
+      route: 'interview_report',
+      schema: AiInterviewReportSchema,
+      accept: (r) => acceptInterviewReport(r, req.questionCount),
+      messages,
+      maxTokens: 2500,
+      privateSource: true,
+    });
+  }
+  return structured(c, {
+    requestId: req.requestId,
+    route: 'interview_turn',
+    schema: AiInterviewTurnSchema,
+    accept: (t) => acceptInterviewTurn(t, req),
+    messages,
+    maxTokens: 500,
+    privateSource: true,
   });
 });
 

@@ -1,4 +1,4 @@
-import type { CheckedPoint, CitationStyle, DeckSlide, DeckTheme, DoubtMode, EvidenceEvent, ExamTopicInput, MindNode, MockQuestion, OutlineSection, QuizQuestion, Rating, ResearchSource, RubricCriterion, RubricFeedback, SrsState, TranscriptSegment, TutorMode, WrittenMark, XpEvent as SharedXpEvent } from '@learnivo/shared';
+import type { AiInterviewReport, CheckedPoint, InterviewTopicId, InterviewTurn, CitationStyle, DeckSlide, DeckTheme, DoubtMode, EvidenceEvent, ExamTopicInput, MindNode, MockQuestion, OutlineSection, QuizQuestion, Rating, ResearchSource, RubricCriterion, RubricFeedback, SrsState, TranscriptSegment, TutorMode, WrittenMark, XpEvent as SharedXpEvent } from '@learnivo/shared';
 
 /** Fields every stored record has. `demo` marks clearly-labelled sample content. */
 export interface Base {
@@ -314,6 +314,21 @@ export interface Message extends Base {
   error?: string | null;
 }
 
+/** A mock interview with the AI interviewer (Placement Prep). */
+export interface InterviewRec extends Base {
+  title: string;
+  topics: InterviewTopicId[];
+  /** Main questions; at most one follow-up comes after each, except the last. */
+  questionCount: number;
+  role?: string | null;
+  /** Interviewer turns carry the question in `text` and their short reaction in `reply`. */
+  turns: (InterviewTurn & { reply?: string; at: string })[];
+  status: 'active' | 'done';
+  report?: (AiInterviewReport & { provider?: string | null; at: string }) | null;
+  /** Main questions the scorecard covers (fewer when the student ended early). */
+  scoredQuestions?: number;
+}
+
 export interface ExamPlan extends Base {
   title: string;
   examDate: string;
@@ -350,12 +365,13 @@ export interface Models {
   doubts: DoubtRec;
   lectures: LectureRec;
   dsa: DsaProgress;
+  interviews: InterviewRec;
 }
 
 export type CollectionName = keyof Models;
 
 export const COLLECTIONS: CollectionName[] = [
-  'subjects', 'topics', 'notes', 'documents', 'chunks', 'decks', 'cards', 'reviews', 'quizzes', 'attempts', 'tasks', 'sessions', 'evidence', 'memory', 'xp', 'conversations', 'messages', 'exams', 'mocks', 'mindmaps', 'assignments', 'written', 'research', 'presentations', 'doubts', 'lectures', 'dsa',
+  'subjects', 'topics', 'notes', 'documents', 'chunks', 'decks', 'cards', 'reviews', 'quizzes', 'attempts', 'tasks', 'sessions', 'evidence', 'memory', 'xp', 'conversations', 'messages', 'exams', 'mocks', 'mindmaps', 'assignments', 'written', 'research', 'presentations', 'doubts', 'lectures', 'dsa', 'interviews',
 ];
 
 /** Append-only collections: synced as union-by-id, never edited. */
