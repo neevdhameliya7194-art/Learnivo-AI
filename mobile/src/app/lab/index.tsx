@@ -1,5 +1,5 @@
 import { router, type Href } from 'expo-router';
-import { ArrowDownUp, BarChart3, Binary, Braces, Brain, Dices, FileCode2, CalendarClock, Cpu, Database, Globe, Grid2x2, Grid3x3, HardDrive, Hash, Layers, Network, Repeat, ArrowLeftRight, Sigma, Workflow, TrendingUp, ScanLine, ShieldCheck, Zap } from 'lucide-react-native';
+import { ArrowDownUp, BarChart3, Binary, Braces, Brain, Dices, FileCode2, CalendarClock, Cpu, Database, Globe, Grid2x2, Grid3x3, HardDrive, Hash, Layers, Network, Repeat, MemoryStick, X, ArrowLeftRight, Sigma, Workflow, TrendingUp, ScanLine, ShieldCheck, Zap } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -28,6 +28,8 @@ const SIMS: { title: string; desc: string; icon: LucideIcon; href: Href; tags: s
   { title: 'Numerical methods', desc: 'Bisection, regula falsi, Newton–Raphson and secant; trapezoidal and Simpson’s rules; Euler, modified Euler and Runge–Kutta, with iteration tables', icon: TrendingUp, href: '/lab/numerical', tags: 'Maths' },
   { title: 'Statistics', desc: 'Mean, median, mode, variance, standard deviation and quartiles of your data; correlation coefficient and both regression lines, with the working', icon: BarChart3, href: '/lab/statistics', tags: 'Probability and statistics' },
   { title: 'Probability', desc: 'Binomial, Poisson and normal probabilities with the working, and Bayes’ theorem in exact fractions', icon: Dices, href: '/lab/probability', tags: 'Probability and statistics' },
+  { title: "Booth's multiplication", desc: "Signed multiplication in two's complement: A, Q and Q₋₁ after every add, subtract and arithmetic shift, with the rule used in each cycle", icon: X, href: '/lab/booth', tags: 'Computer organisation' },
+  { title: 'Cache mapping', desc: 'Tag, index and offset bits for direct, set-associative and fully associative caches, an address split, and a hit and miss run with LRU or FIFO', icon: MemoryStick, href: '/lab/cache', tags: 'Computer organisation' },
   { title: 'Logic circuits', desc: 'Gates and truth tables, a full adder and ripple-carry addition', icon: Cpu, href: '/lab/logic', tags: 'Digital logic' },
   { title: 'Boolean simplifier and K-map', desc: 'Simplify an expression or minterms with don’t-cares: Karnaugh map, groups with reasons, simplest SOP and POS', icon: Grid2x2, href: '/lab/kmap', tags: 'Digital logic' },
   { title: 'Number systems', desc: 'Binary, octal, decimal and hexadecimal conversion with working, two’s complement and IEEE 754 floating point', icon: Hash, href: '/lab/numbers', tags: 'Digital logic' },
@@ -72,7 +74,7 @@ export default function LabScreen() {
           <Stack key={g.tag} gap={space.sm}>
             <SectionHeader title={g.tag} />
             {g.sims.map((s) => (
-              <Card key={s.title} onPress={() => router.push(s.href)} testID={`lab-${s.title.toLowerCase().split(/[ :]/)[0]}`}>
+              <Card key={s.title} onPress={() => router.push(s.href)} testID={`lab-${s.title.toLowerCase().split(/[ :']/)[0]}`}>
                 <Row gap={space.md} style={{ alignItems: 'flex-start' }}>
                   <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
                     <s.icon size={22} color={c.accent} />
