@@ -1,5 +1,5 @@
 import { router, type Href } from 'expo-router';
-import { ArrowDownUp, Binary, Brain, Cpu, Grid3x3, Network, Zap } from 'lucide-react-native';
+import { ArrowDownUp, Binary, Brain, CalendarClock, Cpu, Grid3x3, HardDrive, Layers, Network, ShieldCheck, Zap } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { View } from 'react-native';
 import { Badge, Card, Row, Screen, Stack, T } from '@/components/ui/core';
@@ -10,6 +10,10 @@ const SIMS: { title: string; desc: string; icon: LucideIcon; href: Href; tags: s
   { title: 'Sorting', desc: 'Bubble, insertion, selection, merge and quick sort, step by step, with comparison counts', icon: ArrowDownUp, href: '/lab/sorting', tags: 'DSA' },
   { title: 'Binary search', desc: 'Watch the range halve until the value is found or ruled out', icon: Binary, href: '/lab/search', tags: 'DSA' },
   { title: 'Graphs and trees', desc: 'Breadth-first and depth-first traversal, Dijkstra shortest paths on your own graph, and binary search tree insertion', icon: Network, href: '/lab/graphs', tags: 'DSA' },
+  { title: 'CPU scheduling', desc: 'FCFS, SJF, SRTF, round robin and priority: Gantt chart, waiting and turnaround times, with each decision explained', icon: CalendarClock, href: '/lab/scheduling', tags: 'Operating systems' },
+  { title: 'Page replacement', desc: 'FIFO, LRU, optimal and second chance: frames after every reference, faults and hits, Belady’s anomaly', icon: Layers, href: '/lab/paging', tags: 'Operating systems' },
+  { title: 'Deadlock: Banker’s algorithm', desc: 'Need matrix, safe sequence step by step, and whether a request can be granted', icon: ShieldCheck, href: '/lab/bankers', tags: 'Operating systems' },
+  { title: 'Disk scheduling', desc: 'FCFS, SSTF, SCAN, C-SCAN, LOOK and C-LOOK: head movement chart and total, with working', icon: HardDrive, href: '/lab/disk', tags: 'Operating systems' },
   { title: 'Matrices', desc: 'Multiplication one cell at a time, transpose and determinant with working', icon: Grid3x3, href: '/lab/matrix', tags: 'Maths' },
   { title: 'Logic circuits', desc: 'Gates and truth tables, a full adder and ripple-carry addition', icon: Cpu, href: '/lab/logic', tags: 'Digital logic' },
   { title: 'DC circuits', desc: 'Resistors in series and parallel: total resistance, then every voltage, current and power with Ohm’s and Kirchhoff’s laws', icon: Zap, href: '/lab/circuits', tags: 'Circuits' },
@@ -22,7 +26,7 @@ export default function LabScreen() {
     <Screen title="Engineering visual lab" subtitle="Interactive simulations that run on your device. No AI, no internet needed." back>
       <Stack gap={space.md}>
         {SIMS.map((s) => (
-          <Card key={s.title} onPress={() => router.push(s.href)} testID={`lab-${s.title.toLowerCase().split(' ')[0]}`}>
+          <Card key={s.title} onPress={() => router.push(s.href)} testID={`lab-${s.title.toLowerCase().split(/[ :]/)[0]}`}>
             <Row gap={space.md} style={{ alignItems: 'flex-start' }}>
               <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
                 <s.icon size={22} color={c.accent} />

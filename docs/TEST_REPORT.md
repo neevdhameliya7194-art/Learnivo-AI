@@ -624,6 +624,18 @@ Not tested: a full interview on a phone with the microphone, and reading questio
 
 Not tested: picking a PDF on a phone; a signed-in review inside the APK.
 
+## 3ae. Operating-systems lab (2026-12-07)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 278, backend 82, app 134 |
+| Unit tests (new, 19): each scheduling algorithm against its textbook answer (FCFS 17, SJF 7, SRTF 6.5, RR 5.67, priority 8.2), the round-robin arrival rule, preemption and idle time, every algorithm does each burst exactly once and never before arrival, input mistakes; page faults 15/12/9 (FIFO/LRU/optimal), Belady's anomaly 9 → 10, second chance clears bits and skips once, optimal never worse; Banker's Need matrix, safe sequence P1 P3 P4 P0 P2, a granted request, one that must wait, one refused as unsafe, one above Need, an unsafe state, table mistakes; disk totals 640/236/236/382/299/322, every request served once in both directions, no sweep when nothing is behind, input mistakes | PASS |
+| Browser (`tests/e2e/oslab.spec.ts`, API blocked to prove it is offline): the four screens opened from the lab list; the textbook answers above shown on screen; quantum and input mistakes explained while the last valid result stays; step player on page replacement; request checks; head direction switch; axe in light and dark on all four screens | PASS, 0 findings |
+| Existing lab tests (`tests/e2e/lab.spec.ts`) | PASS (3/3) |
+| Looked at on a phone-width screen (390 px) | Gantt chart and tables scroll sideways inside their cards; the disk chart fits the card |
+
+Not tested: on a real phone or the APK (rebuilt at the end of this session).
+
 ## 4. Security checks
 
 | Check | Result |
