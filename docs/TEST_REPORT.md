@@ -950,6 +950,19 @@ Not tested: on a phone.
 
 Not tested: on a phone.
 
+## 3bg. Floyd–Warshall lab, and a topic-name fix (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 614, backend 85, app 155 |
+| Unit tests (new, 5): the CLRS five-node graph gives the textbook matrix and the paths 1→5→4→3 and 3→2→4→1; **on 60 random directed graphs every row equals Bellman–Ford from that source, and every reported path adds up to the reported distance**; a negative cycle is detected; two-way edges; unreachable nodes; seven kinds of input | PASS |
+| Practice: one new topic covered by the 60-seed test (now 35 topics, 2,100 questions) | PASS |
+| Browser (`tests/e2e/floyd.spec.ts`, API blocked): all six stages of the textbook graph, two chosen paths, a second example, a negative cycle, two-way edges, a mistake that keeps the last answer, two practice questions | PASS; **0 accessibility findings** in light and dark (4 audits) |
+| **Defect found by the existing practice test and fixed:** the new practice topic "0/1 knapsack" was shown on the Progress screen as "Algorithms › 0 › 1 Knapsack", because "/" separates subject from topic in the evidence key. The topic is now named "0-1 knapsack", and a unit test fails if any practice topic name or subject contains "/". The same screen showed "Booth'S Multiplication"; the title-casing now capitalises only the first letter of a word (1 new app test) | Fixed; `tests/e2e/practice.spec.ts` PASS |
+| Lab list tests updated for 43 simulations in 14 subjects | PASS |
+
+Not tested: on a phone.
+
 ## 4. Security checks
 
 | Check | Result |

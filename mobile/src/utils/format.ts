@@ -1,7 +1,8 @@
 export function prettyTopic(key: string): string {
   return key
     .split('/')
-    .map((p) => p.replace(/\b\w/g, (ch) => ch.toUpperCase()))
+    // Only the first letter of a word is capitalised, so "booth's" does not become "Booth'S".
+    .map((p) => p.replace(/(^|[\s(-])([a-z])/g, (_m, pre: string, ch: string) => pre + ch.toUpperCase()))
     .join(' › ');
 }
 
