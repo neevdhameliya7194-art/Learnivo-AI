@@ -100,6 +100,20 @@ export async function pickAndImportPdf(subjectId?: string | null): Promise<Docum
   return saveDocument({ title: asset.name.replace(/\.pdf$/i, ''), fileName: asset.name, kind: 'pdf', pages: out.pages, scanned: out.scanned, subjectId });
 }
 
+/** Picks a PDF or text file and returns its text without saving a document (used for resumes). */
+export async function pickFileText(): Promise<{ name: string; text: string } | null> {
+  const res = await DocumentPicker.getDocumentAsync({ type: ['application/pdf', 'text/plain', 'text/markdown'], copyToCacheDirectory: true, multiple: false });
+  if (res.canceled || !res.assets?.[0]) return null;
+  const asset = res.assets[0];
+  const bytes = await readBytes(asset);
+  if (bytes.byteLength > LIMITS.pdfBytes) throw new ImportError('That file is larger than 10 MB.');
+  const name = asset.name.replace(/\.(pdf|txt|md)$/i, '');
+  if (String.fromCharCode(...bytes.slice(0, 5)) !== '%PDF-') return { name, text: new TextDecoder().decode(bytes) };
+  const out = await extractPdf(bytes);
+  if (out.scanned || !out.pages.some((p) => p.text.trim())) throw new ImportError('This PDF has no readable text (it may be a scan or an image). Paste the text of your resume instead.');
+  return { name, text: out.pages.map((p) => p.text.trim()).join('\n\n') };
+}
+
 export async function pickAndImportTextFile(subjectId?: string | null): Promise<DocumentRec | null> {
   const res = await DocumentPicker.getDocumentAsync({ type: ['text/plain', 'text/markdown', 'text/*'], copyToCacheDirectory: true });
   if (res.canceled || !res.assets?.[0]) return null;
