@@ -72,7 +72,7 @@ export default function Account() {
             <Badge label={pending ? `${pending} to sync` : 'Up to date'} tone={pending ? 'warning' : 'accent'} />
           </Row>
           <T variant="caption" tone="faint">
-            Last sync: {lastSyncAt ? relativeTime(lastSyncAt) : 'not yet'} · Documents stay on this device only.
+            Last sync: {lastSyncAt ? relativeTime(lastSyncAt) : 'not yet'} · Documents sync only when you switch sync on for them (up to 5 MB of text).
           </T>
           <Button
             title="Sync now"

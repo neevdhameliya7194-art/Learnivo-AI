@@ -98,6 +98,38 @@ try {
     const other = await j(await rest(B.token, `sync_records?select=id&collection=eq.${col}`));
     check(`B cannot read A's ${label}`, Array.isArray(other) && other.length === 0, JSON.stringify(other).slice(0, 80));
   }
+  // Optional document sync (migration 20261208060000_document_sync.sql)
+  {
+    const upsert = (tok, rows) => rest(tok, 'sync_records?on_conflict=user_id,collection,id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=representation' }, body: JSON.stringify(rows) });
+    r = await upsert(A.token, [
+      { collection: 'documents', id: 'doc-test', version: 1, deleted: false, payload: { id: 'doc-test', title: 'OS notes', cloud: true } },
+      { collection: 'chunks', id: 'chunk-test', version: 1, deleted: false, payload: { id: 'chunk-test', documentId: 'doc-test', page: 1, index: 0, text: 'A private paragraph about deadlocks.' } },
+    ]);
+    check('A can sync a document and its text', r.status === 201 || r.status === 200, String(r.status));
+    const other = await j(await rest(B.token, 'sync_records?select=id&collection=in.(documents,chunks)'));
+    check("B cannot read A's synced document text", Array.isArray(other) && other.length === 0, JSON.stringify(other).slice(0, 80));
+    r = await upsert(A.token, [{ collection: 'chunks', id: 'chunk-test', version: 2, deleted: true, payload: { id: 'chunk-test', documentId: 'doc-test', text: 'A private paragraph about deadlocks.', version: 2, deletedAt: '2026-12-07T00:00:00Z' } }]);
+    const tomb = await j(await rest(A.token, 'sync_records?select=payload,deleted&collection=eq.chunks&id=eq.chunk-test'));
+    check('a deleted chunk keeps no text in the cloud, whatever the app sent', r.ok && tomb[0]?.deleted === true && !('text' in (tomb[0]?.payload ?? {})) && !('documentId' in (tomb[0]?.payload ?? {})), JSON.stringify(tomb).slice(0, 120));
+    const usage = await j(await rest(A.token, 'sync_doc_usage?select=*'));
+    check('students cannot read the document-space counter', !Array.isArray(usage) || usage.length === 0, JSON.stringify(usage).slice(0, 80));
+    // 22 chunks of 240 kB = 5.3 MB: the database refuses the one that crosses 5 MB.
+    const big = 'x'.repeat(240 * 1024);
+    let refusedAt = 0;
+    let refusal = '';
+    for (let i = 0; i < 22 && !refusedAt; i++) {
+      const rr = await upsert(A.token, [{ collection: 'chunks', id: `big-${i}`, version: 1, deleted: false, payload: { id: `big-${i}`, documentId: 'doc-test', page: i + 1, index: 0, text: big } }]);
+      if (!rr.ok) {
+        refusedAt = i + 1;
+        refusal = JSON.stringify(await j(rr));
+      }
+    }
+    check('synced document text is capped at 5 MB per student', refusedAt >= 20 && refusedAt <= 22 && /document_storage_full/.test(refusal), `refused at chunk ${refusedAt}: ${refusal.slice(0, 100)}`);
+    // Deleting synced text frees the space again.
+    r = await upsert(A.token, Array.from({ length: 3 }, (_, i) => ({ collection: 'chunks', id: `big-${i}`, version: 2, deleted: true, payload: { id: `big-${i}`, version: 2, deletedAt: '2026-12-07T00:00:00Z' } })));
+    const again = await upsert(A.token, [{ collection: 'chunks', id: 'big-after', version: 1, deleted: false, payload: { id: 'big-after', documentId: 'doc-test', page: 99, index: 0, text: big } }]);
+    check('deleting synced text frees the space', r.ok && again.ok, `${r.status} ${again.status}`);
+  }
   r = await rest(A.token, 'sync_records', { method: 'POST', body: JSON.stringify({ collection: 'not-a-type', id: 'bad', payload: {} }) });
   check('unknown record types are still refused', r.status === 400, String(r.status));
   // Backend API

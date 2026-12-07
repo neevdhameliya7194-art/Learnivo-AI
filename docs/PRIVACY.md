@@ -7,7 +7,7 @@
 | Data | Where it lives | Leaves the device? |
 |---|---|---|
 | Notes, cards, quizzes, tasks, progress, XP, memory entries, chats | On the device (IndexedDB on web, SQLite on phones) | Only if the student signs in: synced to their private Supabase rows, protected by row-level security |
-| Imported documents and their text | On the device only (never synced) | A PDF is sent **once** to the Learnivo API to read its text. The server does not store it |
+| Imported documents and their text | On the device. **Only if the student switches on "Keep on my other devices" for a document:** its extracted text (not the file) in the student's private Supabase rows, up to 5 MB per student | A PDF is sent **once** to the Learnivo API to read its text; the server does not store it. Switching sync off or deleting the document removes the text from the cloud (deleted rows keep no text; Supabase backups may hold it until they expire) |
 | Assignment briefs, drafts and written answers | On the device; synced like notes when signed in | Sent to **one** AI provider only when the student taps "Make a plan", "Get feedback" or "Mark my answer" |
 | AI questions | — | Sent to **one** AI provider per request, together with recent chat, selected passages and memory entries (only if Memory is on) |
 | Account | Supabase Auth (email, or Google/Apple identity) | — |

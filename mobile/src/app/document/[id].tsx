@@ -1,12 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { AlertTriangle, ChevronLeft, ChevronRight, FileText, MessageSquare, Search, Sparkles, Trash2 } from 'lucide-react-native';
+import { AlertTriangle, ChevronLeft, ChevronRight, Cloud, FileText, MessageSquare, Search, Sparkles, Trash2 } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Badge, Button, Card, EmptyState, IconButton, Input, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
+import { Badge, Button, Card, EmptyState, IconButton, Input, Row, Screen, SectionHeader, Stack, T, Toggle } from '@/components/ui/core';
 import { confirm, toast } from '@/components/ui/feedback';
 import { useRecord } from '@/hooks/useCollection';
-import { deleteDocument, documentChunks, searchDocument } from '@/services/documents';
-import { useDb } from '@/stores/db';
+import { useAuth } from '@/services/auth';
+import { CLOUD_DOC_BYTES, cloudBytesUsed, CloudLimitError, deleteDocument, documentChunks, documentCloudBytes, searchDocument, setDocumentCloud } from '@/services/documents';
+import { useDb, type Data } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 
@@ -15,6 +16,8 @@ export default function DocumentScreen() {
   const { id, page } = useLocalSearchParams<{ id: string; page?: string }>();
   const doc = useRecord('documents', id);
   const chunkMap = useDb((s) => s.data.chunks);
+  const docMap = useDb((s) => s.data.documents);
+  const signedIn = useAuth((s) => !!s.session);
   const chunks = useMemo(() => (doc ? documentChunks(doc.id, chunkMap) : []), [doc, chunkMap]);
   const pages = useMemo(() => [...new Set(chunks.map((ch) => ch.page))].sort((a, b) => a - b), [chunks]);
   const [current, setCurrent] = useState(() => Number(page) || 1);
@@ -27,12 +30,18 @@ export default function DocumentScreen() {
     if (page && Number(page)) setCurrent(Number(page));
   }, [page]);
 
+  // Passed in explicitly: the React Compiler memoizes on what a function receives (ADR-029).
+  const space_ = useMemo(() => {
+    if (!doc) return { mine: 0, used: 0 };
+    const data = { chunks: chunkMap, documents: docMap } as unknown as Data;
+    return { mine: documentCloudBytes(doc.id, data), used: cloudBytesUsed(data) };
+  }, [doc, chunkMap, docMap]);
   const hits = useMemo(() => (doc && submitted ? searchDocument(doc.id, submitted, 8) : []), [doc, submitted]);
 
   if (!doc) {
     return (
       <Screen title="Document" back>
-        <EmptyState icon={FileText} title="Document not found" body="Documents are stored on this device only. It may have been deleted or imported on another device." action="Import a document" onAction={() => router.replace('/import')} />
+        <EmptyState icon={FileText} title="Document not found" body="Documents stay on the device they were imported on, unless sync is switched on for them. It may have been deleted, or imported on another device." action="Import a document" onAction={() => router.replace('/import')} />
       </Screen>
     );
   }
@@ -45,11 +54,45 @@ export default function DocumentScreen() {
     .join('\n\n');
 
   return (
-    <Screen title={doc.title} subtitle={`${doc.pageCount} page${doc.pageCount === 1 ? '' : 's'} · ${doc.kind.toUpperCase()} · stored on this device`} back>
+    <Screen title={doc.title} subtitle={`${doc.pageCount} page${doc.pageCount === 1 ? '' : 's'} · ${doc.kind.toUpperCase()} · ${doc.cloud ? 'synced to your devices' : 'stored on this device'}`} back>
       <Row wrap>
         {doc.demo ? <Badge label="Sample" tone="warning" /> : <Badge label="Private" tone="muted" />}
         {doc.scanned ? <Badge label="Little text found" tone="danger" /> : null}
+        {doc.cloud ? <Badge label="Synced" tone="secondary" /> : null}
       </Row>
+      {doc.demo ? null : signedIn ? (
+        <Card>
+          <Row style={{ justifyContent: 'space-between', minHeight: 48, alignItems: 'flex-start' }}>
+            <Cloud size={18} color={c.textMuted} />
+            <View style={{ flex: 1 }}>
+              <T variant="bodyStrong">Keep on my other devices</T>
+              <T variant="caption" tone="faint" testID="document-cloud-hint">
+                {doc.cloud
+                  ? `Its text is in your private cloud copy and on your other devices. Synced documents use ${mb(space_.used)} of your ${mb(CLOUD_DOC_BYTES)}.`
+                  : `Only on this device. Switch on to sync its text (not the original file) to your private cloud copy and your other devices: about ${mb(space_.mine)} of your ${mb(CLOUD_DOC_BYTES)} (${mb(space_.used)} used).`}
+              </T>
+            </View>
+            <Toggle
+              label="Keep on my other devices"
+              value={!!doc.cloud}
+              testID="document-cloud"
+              onValueChange={async (on) => {
+                try {
+                  if (!on && !(await confirm('Stop syncing this document?', 'Its text is removed from your cloud copy and from your other devices. It stays on this device.', 'Stop syncing', true))) return;
+                  setDocumentCloud(doc.id, on);
+                  toast(on ? 'Syncing to your other devices' : 'Now only on this device');
+                } catch (e) {
+                  toast(e instanceof CloudLimitError ? e.message : 'Could not change sync for this document', 'error');
+                }
+              }}
+            />
+          </Row>
+        </Card>
+      ) : (
+        <T variant="caption" tone="faint">
+          Stored on this device only. Sign in to keep documents on your other devices.
+        </T>
+      )}
       {doc.scanned ? (
         <Card style={{ borderColor: c.warning }}>
           <Row style={{ alignItems: 'flex-start' }}>
@@ -108,12 +151,12 @@ export default function DocumentScreen() {
       </Card>
       <View style={{ height: space.md }} />
       <Button
-        title="Delete document"
+        title={doc.cloud ? 'Delete document from all devices' : 'Delete document'}
         icon={Trash2}
         variant="ghost"
         size="sm"
         onPress={async () => {
-          if (await confirm('Delete document?', `${doc.title} and its search index will be removed from this device. Notes made from it stay.`, 'Delete', true)) {
+          if (await confirm('Delete document?', `${doc.title} and its search index will be removed from ${doc.cloud ? 'this device, your other devices and your cloud copy' : 'this device'}. Notes made from it stay.`, 'Delete', true)) {
             deleteDocument(doc.id);
             toast('Document deleted');
             router.back();
@@ -122,4 +165,8 @@ export default function DocumentScreen() {
       />
     </Screen>
   );
+}
+
+function mb(bytes: number): string {
+  return bytes < 100 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1048576).toFixed(1)} MB`;
 }

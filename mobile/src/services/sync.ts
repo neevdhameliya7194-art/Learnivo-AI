@@ -10,12 +10,20 @@
  *  - Failed pushes back off exponentially; the outbox survives restarts.
  */
 import { compactOutbox, dueOps, markFailed, mergeRecord, type OutboxOp } from '@learnivo/shared';
-import { getState, LOCAL_ONLY, useDb } from '@/stores/db';
+import { getState, useDb } from '@/stores/db';
 import { APPEND_ONLY, COLLECTIONS, type Base, type CollectionName, type Models, type XpRecord } from '@/types/models';
 import { supabase } from './supabase';
 import { useAuth } from './auth';
 import { storage } from '@/storage/backend';
 import { adoptUsedDemoSubjects } from '@/data/adopt';
+import { invalidateIndex } from './documents';
+
+/** Collections whose deleted rows keep no content in the cloud (private document text). */
+const CONTENT_FREE_TOMBSTONES = new Set(['documents', 'chunks']);
+
+function emptyTombstone(id: string, version: number, at: string, createdAt?: string): Base {
+  return { id, version, createdAt: createdAt ?? at, updatedAt: at, deletedAt: at } as Base;
+}
 
 export interface RemoteRow {
   collection: string;
@@ -116,6 +124,7 @@ async function runSync(remote: SyncRemote): Promise<SyncReport> {
   adoptUsedDemoSubjects();
   const base = await loadBase();
   let cursor = (await storage.getMeta('syncCursor')) || null;
+  let documentsChanged = false;
 
   // ---- PULL ----
   for (let page = 0; page < 50; page++) {
@@ -123,8 +132,18 @@ async function runSync(remote: SyncRemote): Promise<SyncReport> {
     if (!rows.length) break;
     for (const row of rows) {
       const col = row.collection as CollectionName;
-      if (!COLLECTIONS.includes(col) || LOCAL_ONLY.includes(col)) continue;
+      if (!COLLECTIONS.includes(col)) continue;
+      if (col === 'chunks' || col === 'documents') documentsChanged = true;
       const s = getState();
+      const key0 = `${col}/${row.id}`;
+      // A cloud-only removal waiting to upload wins over older server copies (including our own
+      // earlier upload of the same record), so they can't bring deleted text back.
+      const pendingRemoval = s.outbox.find((o) => o.tombstone && o.collection === col && o.recordId === row.id);
+      if (pendingRemoval && row.version < pendingRemoval.tombstone!.version) {
+        base[key0] = row.version;
+        report.pulled++;
+        continue;
+      }
       const remoteRec = { ...row.payload, id: row.id, version: row.version, deletedAt: row.deleted ? row.payload.deletedAt ?? row.serverUpdatedAt : null } as unknown as Models[CollectionName];
       const key = `${col}/${row.id}`;
       if (APPEND_ONLY.includes(col)) {
@@ -170,6 +189,8 @@ async function runSync(remote: SyncRemote): Promise<SyncReport> {
     await storage.setMeta('syncCursor', cursor);
     if (rows.length < 500) break;
   }
+  // Search indexes are built from a document's chunks; rebuild them after chunks arrive.
+  if (documentsChanged) invalidateIndex();
 
   // ---- PUSH ----
   const s = getState();
@@ -179,9 +200,16 @@ async function runSync(remote: SyncRemote): Promise<SyncReport> {
   const keep = compacted.filter((o) => !ops.some((x) => x.opId === o.opId));
   const rows: { op: OutboxOp; row: { collection: string; id: string; payload: Base; version: number; deleted: boolean } }[] = [];
   for (const op of ops) {
+    if (op.tombstone) {
+      // Cloud copy only: works even when the record is kept here or was already removed.
+      rows.push({ op, row: { collection: op.collection, id: op.recordId, payload: emptyTombstone(op.recordId, op.tombstone.version, op.tombstone.at), version: op.tombstone.version, deleted: true } });
+      continue;
+    }
     const rec = s.data[op.collection as CollectionName]?.[op.recordId] as Base | undefined;
     if (!rec) continue; // purged locally
-    rows.push({ op, row: { collection: op.collection, id: rec.id, payload: rec, version: rec.version, deleted: !!rec.deletedAt } });
+    const deleted = !!rec.deletedAt;
+    const payload = deleted && CONTENT_FREE_TOMBSTONES.has(op.collection) ? emptyTombstone(rec.id, rec.version, rec.deletedAt!, rec.createdAt) : rec;
+    rows.push({ op, row: { collection: op.collection, id: rec.id, payload, version: rec.version, deleted } });
   }
   const failed: OutboxOp[] = [];
   const pushBatch = async (batch: typeof rows) => {
