@@ -749,6 +749,17 @@ Not tested: on a phone.
 
 Not tested: on a phone.
 
+## 3ap. Automata lab (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 457, backend 85, app 154 |
+| Unit tests (new, 16): reading machines in several notations, default start with a note, seven error messages; NFA, DFA and ε-NFA traces with messages; input reading; subset construction for two machines with exact step text and a dead state; **NFA, DFA and minimal DFA agree on every string up to length 7** for three machines; the eight-state "third symbol from the end" DFA; textbook minimisation rounds; unreachable and trap states; an already minimal DFA; transition-table markers | PASS |
+| Browser (`tests/e2e/automata.spec.ts`, API blocked): from the Lab list; NFA trace, legend, steps, already-minimal note; rejected string and unknown symbol; six-state DFA to three with rounds; ε-NFA closure, dead state, empty string, stuck machine; typed partial DFA with note, missing moves, unreachable and trap; a mistake keeps the last machine | PASS; **0 accessibility findings** in light and dark (4 audits) |
+| Lab list test updated for 24 simulations in 10 subjects | PASS |
+
+Not tested: on a phone.
+
 ## 4. Security checks
 
 | Check | Result |
