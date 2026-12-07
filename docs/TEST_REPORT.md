@@ -815,6 +815,18 @@ Added the same day: a "Practise this topic" card on eleven lab screens opens pra
 
 Not tested: on a phone.
 
+## 3av. AC circuits lab (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 514, backend 85, app 154 |
+| Unit tests (new, 9): values with prefixes and units; the 3-4-5 series circuit (Z 50 Ω, 2 A, 0.6 lagging, 120 W / 160 VAR / 200 VA); series RLC near resonance (f₀ 50.33 Hz, Q 3.162, bandwidth R/2πL), **element voltages add as phasors to the supply**, and V_L = Q × V at resonance; pure elements; parallel R/L/C with branch currents 2, 3 and 1.5 A (2.5 A, 48 Ω, 0.8 lagging); **an arbitrary parallel circuit agrees with complex admittance arithmetic**; seven refusals | PASS |
+| Practice: the new topic is covered by the 60-seed test (now 14 topics, 840 questions) | PASS |
+| Browser (`tests/e2e/ac.spec.ts`, API blocked): four examples, typed values with prefixes, three kinds of mistake that keep the last answer, link to practice | PASS; **0 accessibility findings** in light and dark (6 audits) |
+| Phasor diagram looked at in a 420 px wide screenshot (parallel example) | Drawn correctly, legend in text |
+
+Not tested: on a phone.
+
 ## 4. Security checks
 
 | Check | Result |

@@ -21,7 +21,7 @@ test('lab practice: a mixed set is marked, explained and recorded as evidence', 
   await page.goto('/lab');
   await expect(page.getByTestId('lab-practice-entry')).toBeVisible();
   await page.goto('/lab/practice?seed=4242');
-  await expect(page.getByTestId('practice-choice')).toHaveText('All 13 topics, mixed.');
+  await expect(page.getByTestId('practice-choice')).toHaveText('All 14 topics, mixed.');
   await both(page, '/lab/practice setup', findings);
   await page.getByTestId('practice-start').click();
 
