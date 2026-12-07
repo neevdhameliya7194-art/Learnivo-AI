@@ -670,6 +670,17 @@ Not tested: on a phone. Not covered: 4NF/5NF, multivalued dependencies.
 
 Not tested: on a phone.
 
+## 3ai. Digital-logic lab (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 339, backend 85, app 138 |
+| Unit tests (new, 20): expression parser (precedence, adjacency, prefix/postfix NOT, XOR, constants) and its error messages; minterm lists with Σm(...) and don't-cares; textbook minimisations (Σm(0,2,5,7,8,10,13,15) = B'D' + BD with POS (B + D')(B' + D); Σm(1,3,7,11,15) + d(0,2,5) = A'B' + CD; consensus term removed; cyclic map); **every 3-variable function and 676 four-variable functions with don't-cares give SOP and POS answers that match the truth table**; Gray-code map layout; base conversion with fractions (exact and repeating) and errors; two's complement at each width with limits and round trip; IEEE 754 for -5.75, 1, 0.15625, 0.1 (inexact), zero, subnormal, overflow, NaN | PASS |
+| Browser (`tests/e2e/digital.spec.ts`, API blocked): both screens from the Lab list; map, groups and working; tapping a cell cycles 0 → 1 → X and updates the lists; don't-cares; a mistake keeps the last valid answer; 3 variables; four expressions; conversions, two's complement at 8 and 16 bits, reading a pattern, IEEE 754 fields; axe light and dark on five states | PASS, 0 findings (first run found the map buttons' names did not contain their visible text; fixed) |
+| Looked at a screenshot (400 px wide) | Map, labels and group marks are readable; nothing clipped |
+
+Not tested: on a phone.
+
 ## 4. Security checks
 
 | Check | Result |

@@ -1,5 +1,5 @@
 import { router, type Href } from 'expo-router';
-import { ArrowDownUp, Binary, Brain, CalendarClock, Cpu, Database, Globe, Grid3x3, HardDrive, Layers, Network, ScanLine, ShieldCheck, Zap } from 'lucide-react-native';
+import { ArrowDownUp, Binary, Brain, CalendarClock, Cpu, Database, Globe, Grid2x2, Grid3x3, HardDrive, Hash, Layers, Network, ScanLine, ShieldCheck, Zap } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { View } from 'react-native';
 import { Badge, Card, Row, Screen, Stack, T } from '@/components/ui/core';
@@ -19,6 +19,8 @@ const SIMS: { title: string; desc: string; icon: LucideIcon; href: Href; tags: s
   { title: 'Error detection: CRC and Hamming code', desc: 'CRC by modulo-2 long division for sender and receiver; Hamming code encoding and single-bit error correction', icon: ScanLine, href: '/lab/errors', tags: 'Computer networks' },
   { title: 'Matrices', desc: 'Multiplication one cell at a time, transpose and determinant with working', icon: Grid3x3, href: '/lab/matrix', tags: 'Maths' },
   { title: 'Logic circuits', desc: 'Gates and truth tables, a full adder and ripple-carry addition', icon: Cpu, href: '/lab/logic', tags: 'Digital logic' },
+  { title: 'Boolean simplifier and K-map', desc: 'Simplify an expression or minterms with don’t-cares: Karnaugh map, groups with reasons, simplest SOP and POS', icon: Grid2x2, href: '/lab/kmap', tags: 'Digital logic' },
+  { title: 'Number systems', desc: 'Binary, octal, decimal and hexadecimal conversion with working, two’s complement and IEEE 754 floating point', icon: Hash, href: '/lab/numbers', tags: 'Digital logic' },
   { title: 'DC circuits', desc: 'Resistors in series and parallel: total resistance, then every voltage, current and power with Ohm’s and Kirchhoff’s laws', icon: Zap, href: '/lab/circuits', tags: 'Circuits' },
   { title: 'A single neuron', desc: 'Weighted sum and activation, and a perceptron learning AND, OR and failing on XOR', icon: Brain, href: '/lab/neuron', tags: 'AI / ML' },
 ];
