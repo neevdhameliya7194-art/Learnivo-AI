@@ -1,5 +1,5 @@
 import { router, type Href } from 'expo-router';
-import { ArrowDownUp, BarChart3, Binary, Braces, Brain, Dices, FileCode2, CalendarClock, Cpu, Database, Globe, Grid2x2, Grid3x3, HardDrive, Hash, Layers, Network, Repeat, Timer, Waypoints, Table2, GitFork, KeyRound, ListTree, Activity, Scale, Boxes, CircleDot, AudioWaveform, Target, ChevronRight, Ruler, MemoryStick, X, ArrowLeftRight, Sigma, Workflow, TrendingUp, ScanLine, ShieldCheck, Zap } from 'lucide-react-native';
+import { ArrowDownUp, BarChart3, Binary, Braces, Brain, Dices, FileCode2, CalendarClock, Cpu, Database, Globe, Grid2x2, Grid3x3, HardDrive, Hash, Layers, Network, Repeat, Flame, Timer, Waypoints, Table2, GitFork, KeyRound, ListTree, Activity, Scale, Boxes, CircleDot, AudioWaveform, Target, ChevronRight, Ruler, MemoryStick, X, ArrowLeftRight, Sigma, Workflow, TrendingUp, ScanLine, ShieldCheck, Zap } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -45,6 +45,7 @@ const SIMS: { title: string; desc: string; icon: LucideIcon; href: Href; tags: s
   { title: 'Routh–Hurwitz stability', desc: 'The Routh array for a characteristic equation, the zero-in-first-column and row-of-zeros cases, the auxiliary equation, and the roots as a check', icon: Scale, href: '/lab/routh', tags: 'Signals and control' },
   { title: 'Discrete convolution', desc: 'y[n] = x[n] * h[n] for sequences that start at any n: every product, the multiplication table and the position of n = 0', icon: Activity, href: '/lab/convolution', tags: 'Signals and control' },
   { title: 'Beams: shear force and bending moment', desc: 'Simply supported, overhanging and cantilever beams with point, uniform and varying loads and couples: reactions with the working, both diagrams, the largest moment and points of contraflexure', icon: Ruler, href: '/lab/beam', tags: 'Mechanics and structures' },
+  { title: 'Thermodynamics', desc: 'Isothermal, isobaric, isochoric, adiabatic and polytropic processes of an ideal gas with work, heat and entropy change, and Carnot, Otto and Diesel cycle efficiency', icon: Flame, href: '/lab/thermo', tags: 'Thermodynamics' },
   { title: "Mohr's circle", desc: 'Plane stress: principal stresses and their planes, maximum shear, and the stresses on any inclined plane, with the circle drawn and every step', icon: CircleDot, href: '/lab/mohr', tags: 'Mechanics and structures' },
   { title: 'A single neuron', desc: 'Weighted sum and activation, and a perceptron learning AND, OR and failing on XOR', icon: Brain, href: '/lab/neuron', tags: 'AI / ML' },
 ];
