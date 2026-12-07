@@ -536,6 +536,7 @@ Remaining risk (not fixed): the length of a recording is only known after transc
 | `npm run check` (typecheck, lint, all unit tests) | PASS: shared 221, backend 71, app 113 |
 | Browser (`tests/e2e/lab.spec.ts`, new test, API blocked): sample shortest paths and A → B → D → F (11); typed graph: bad edge explained, typed graph solved, unreachable X reported, BFS on the typed graph; lab hub → DC circuits; mixed network summary, results only at the last step, R1 5.45 V, R2 327 mA, Kirchhoff checks; divider 3.4 V; bad operator and bad voltage explained; axe light and dark | PASS 3/3 (full suite `npm run test:e2e`: 34 passed, 1 skipped), 0 accessibility findings (after removing a list role without list items and making the sideways-scrolling circuit diagram focusable) |
 | Phone-width screenshots (390 px) | Checked by eye. Fixed: edge weights overlapped lines and nodes (now drawn last on small badges), distances moved inside the nodes, table columns aligned. Wide circuits (the Ladder example) scroll sideways |
+| Release APK (`npm run build:apk`) on the Android 16 emulator, opened by app link | DC circuits: Mixed example steps to the end; results R1 5.45 V / 545 mA, R2 327 mA, R3 218 mA and both Kirchhoff checks shown; shortest path tab draws weights and distances legibly. Found and fixed: with four tabs, "Breadth-first" broke mid-word on the phone, so the tabs are now BFS / DFS (the text under the graph still spells them out) |
 
 **Not covered:** physical phones and screen readers.
 
