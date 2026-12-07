@@ -5,6 +5,7 @@ import { LegendItem, StepControls, useStepper } from '@/components/lab/StepPlaye
 import { Card, Chip, Input, Row, Screen, Stack, T } from '@/components/ui/core';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
+import { PractiseLink } from '@/components/lab/PractiseLink';
 
 const START = '7 0 1 2 0 3 0 4 2 3 0 3 2 1 2 0 1 7 0 1';
 const ALGOS: PageAlgorithm[] = ['fifo', 'lru', 'optimal', 'clock'];
@@ -132,6 +133,7 @@ export default function PagingLab() {
             </T>
           </Stack>
         </Card>
+        <PractiseLink topics="page" />
       </Stack>
     </Screen>
   );

@@ -4,6 +4,7 @@ import { cacheLayout, parseAddress, parseRefs, parseSize, showSize, simulateCach
 import { MonoTable } from '@/components/lab/MonoTable';
 import { Badge, Card, Chip, Input, Row, Screen, Segmented, Stack, T } from '@/components/ui/core';
 import { space } from '@/theme/tokens';
+import { PractiseLink } from '@/components/lab/PractiseLink';
 
 type Unit = 'address' | 'block';
 type Policy = 'LRU' | 'FIFO';
@@ -202,6 +203,7 @@ export default function CacheLab() {
             ) : null}
           </Stack>
         </Card>
+        <PractiseLink topics="cache_bits,cache_misses" />
       </Stack>
     </Screen>
   );

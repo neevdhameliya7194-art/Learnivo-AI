@@ -89,3 +89,16 @@ test('lab practice: chosen topics only, and the worked answer links to its lab',
   await page.getByTestId('practice-open-lab').click();
   await expect(page).toHaveURL(/\/lab\/booth$/);
 });
+
+test('lab screens open practice with their own topics chosen', async ({ page }) => {
+  await onboard(page);
+  await page.goto('/lab/cache');
+  await page.getByTestId('practise-link').click();
+  await expect(page).toHaveURL(/\/lab\/practice\?topic=cache_bits(%2C|,)cache_misses$/);
+  await expect(page.getByTestId('practice-choice')).toHaveText('2 topics chosen.');
+  await page.getByTestId('practice-start').click();
+  await expect(page.getByTestId('practice-name')).toHaveText(/^Cache (address bits|hits and misses)$/);
+  await page.goto('/lab/disk');
+  await page.getByTestId('practise-link').click();
+  await expect(page.getByTestId('practice-choice')).toHaveText('1 topic chosen.');
+});

@@ -5,6 +5,7 @@ import { bayes, binomial, checkBinomial, checkNormal, checkPoisson, normalProbab
 import { MonoTable } from '@/components/lab/MonoTable';
 import { Button, Card, Chip, Input, Row, Screen, Stack, T } from '@/components/ui/core';
 import { space } from '@/theme/tokens';
+import { PractiseLink } from '@/components/lab/PractiseLink';
 
 type Mode = 'binomial' | 'poisson' | 'normal' | 'bayes';
 const MODES: { value: Mode; label: string }[] = [
@@ -263,6 +264,7 @@ export default function ProbabilityLab() {
           ))}
         </Row>
         {mode === 'binomial' ? <Binomial /> : mode === 'poisson' ? <Poisson /> : mode === 'normal' ? <Normal /> : <Bayes />}
+        <PractiseLink topics="binomial" />
       </Stack>
     </Screen>
   );

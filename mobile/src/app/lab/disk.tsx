@@ -5,6 +5,7 @@ import { DISK_INFO, diskSchedule, parseDisk, type DiskAlgorithm } from '@learniv
 import { Card, Chip, Input, Row, Screen, Segmented, Stack, T } from '@/components/ui/core';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
+import { PractiseLink } from '@/components/lab/PractiseLink';
 
 const START = { requests: '98 183 37 122 14 124 65 67', head: '53', max: '199' };
 const ALGOS: DiskAlgorithm[] = ['fcfs', 'sstf', 'scan', 'cscan', 'look', 'clook'];
@@ -139,6 +140,7 @@ export default function DiskLab() {
             </T>
           </Stack>
         </Card>
+        <PractiseLink topics="disk" />
       </Stack>
     </Screen>
   );

@@ -17,9 +17,10 @@ const SUBJECTS = [...new Set(PRACTICE_TOPICS.map((t) => t.subject))];
 
 export default function LabPractice() {
   // A fixed seed in the address gives a repeatable set (used by the browser tests).
-  const params = useLocalSearchParams<{ seed?: string }>();
+  const params = useLocalSearchParams<{ seed?: string; topic?: string }>();
   const fixedSeed = params.seed && /^\d{1,9}$/.test(params.seed) ? Number(params.seed) : null;
-  const [topics, setTopics] = useState<PracticeTopic[]>([]);
+  // A lab screen can open practice with its own topics already chosen.
+  const [topics, setTopics] = useState<PracticeTopic[]>(() => PRACTICE_TOPICS.map((t) => t.id).filter((id) => (params.topic ?? '').split(',').includes(id)));
   const [seed, setSeed] = useState(0);
   const [questions, setQuestions] = useState<PracticeQuestion[] | null>(null);
   const [index, setIndex] = useState(0);
