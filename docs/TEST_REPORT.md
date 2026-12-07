@@ -938,6 +938,18 @@ Not tested: on a phone.
 
 Not tested: on a phone.
 
+## 3bf. Huffman coding lab (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 608, backend 85, app 154 |
+| Unit tests (new, 5): the CLRS table (a 45, b 13, c 12, d 16, e 9, f 5) costs 224 with lengths 1, 3, 3, 3, 4, 4; **80 random tables are prefix-free, satisfy the Kraft equality, and average between the entropy and the entropy + 1**; four equal symbols give the fixed-length code; "abracadabra" is counted and encoded in 23 bits; five kinds of input mistake | PASS |
+| Practice: one new topic covered by the 60-seed test (now 34 topics, 2,040 questions) | PASS |
+| Browser (`tests/e2e/huffman.spec.ts`, API blocked): three tables, two mistakes that keep the last answer, two messages with the encoded bits, a message with one character, a practice question | PASS; **0 accessibility findings** in light and dark (4 audits) |
+| Lab list tests updated for 42 simulations in 14 subjects | PASS |
+
+Not tested: on a phone.
+
 ## 4. Security checks
 
 | Check | Result |

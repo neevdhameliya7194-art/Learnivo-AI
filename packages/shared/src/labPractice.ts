@@ -15,6 +15,7 @@ import { editDistance, knapsack, lcs, matrixChain } from './dp';
 import { crcEncode, parseCidr, subnetInfo } from './netlab';
 import { allocate, effectiveAccessTime, FIT_INFO, translate, type FitAlgorithm } from './memlab';
 import { analyseStress, fmtStress } from './mohr';
+import { huffman } from './huffman';
 import { kruskal } from './mst';
 import { analyseArq, analyseLink, fmtRate } from './netflow';
 import { parseGraph } from './graphlab';
@@ -23,7 +24,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -49,6 +50,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'edit', name: 'Edit distance', subject: 'Algorithms', href: '/lab/dp', difficulty: 2 },
   { id: 'mcm', name: 'Matrix-chain multiplication', subject: 'Algorithms', href: '/lab/dp', difficulty: 3 },
   { id: 'mst', name: 'Minimum spanning tree', subject: 'Algorithms', href: '/lab/mst', difficulty: 2 },
+  { id: 'huffman', name: 'Huffman coding', subject: 'Algorithms', href: '/lab/huffman', difficulty: 2 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
   { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
   { id: 'gaswork', name: 'Work in a gas process', subject: 'Thermodynamics', href: '/lab/thermo', difficulty: 2 },
@@ -644,6 +646,21 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: `${f4(value)} kPa`,
       hint: 'Continuity gives both velocities: V = Q ÷ (πD²/4). Then P₂ = P₁ + ½ρ(V₁² − V₂²) + ρg(z₁ − z₂), in pascals.',
       working: out.steps.slice(0, 3),
+    };
+  },
+  huffman(r) {
+    const n = pick(r, [5, 5, 6]);
+    const symbols = Array.from({ length: n }, (_, i) => ({ symbol: String.fromCharCode(65 + i), weight: int(r, 2, 40) }));
+    const out = huffman(symbols);
+    return {
+      prompt: ['A file uses these characters, with the number of times each appears:', symbols.map((s) => `${s.symbol}: ${s.weight}`).join(', '), 'It is compressed with a Huffman code.'],
+      ask: 'Total number of bits in the compressed file',
+      kind: 'number',
+      value: out.cost,
+      tolerance: 0,
+      answer: String(out.cost),
+      hint: 'Join the two smallest frequencies into one node, again and again, until one tree is left. The length of a code is the depth of its leaf. Total = sum of frequency × length; it also equals the sum of the weights of all the joined nodes.',
+      working: [...out.steps.map((s, i) => `${i + 1}. ${s}`), `Code lengths: ${out.codes.map((c) => `${c.symbol} ${c.bits}`).join(', ')}.`, `Total = ${out.codes.map((c) => `${c.weight}×${c.bits}`).join(' + ')} = ${out.cost} bits.`],
     };
   },
   conv(r) {
