@@ -839,6 +839,18 @@ Not tested: on a phone.
 
 Not tested: on a phone.
 
+## 3ax. Memory management lab (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 529, backend 85, app 154 |
+| Unit tests (new, 9) against the Silberschatz exercises: holes 100/500/200/300/600 K with processes 212/417/112/426 K under first fit (P4 waits, external fragmentation), best fit (all placed) and worst fit; next fit continuing from the last placement; fixed partitions with internal fragmentation 559; paging bit fields for 32/30-bit addresses with 4 KB pages; logical 13 → physical 9 with 4-byte pages; a page fault and an invalid address; effective access time 140 ns at 80% and 122 ns at 98% | PASS |
+| Practice: the three new topics are covered by the 60-seed test (now 18 topics, 1,080 questions) | PASS |
+| Browser (`tests/e2e/memlab.spec.ts`, API blocked): all three tabs with the textbook answers, fixed partitions, a page fault, an invalid address, three kinds of mistake that keep the last answer | PASS; **0 accessibility findings** in light and dark (6 audits) |
+| Lab list test updated for 31 simulations in 12 subjects (5 for operating systems) | PASS |
+
+Not tested: on a phone.
+
 ## 4. Security checks
 
 | Check | Result |

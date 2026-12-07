@@ -9,16 +9,20 @@ import { analyseBeam, fmtBeam } from './beam';
 import { booth, cacheLayout, showSize, simulateCache } from './coa';
 import { infixTokens, infixToPostfix } from './exprlab';
 import { crcEncode, parseCidr, subnetInfo } from './netlab';
+import { allocate, effectiveAccessTime, FIT_INFO, translate, type FitAlgorithm } from './memlab';
 import { analyseStress, fmtStress } from './mohr';
 import { DISK_INFO, diskSchedule, PAGE_INFO, pageReplacement, schedule, SCHED_INFO, type DiskAlgorithm, type PageAlgorithm, type Proc, type SchedAlgorithm } from './oslab';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
   { id: 'page', name: 'Page replacement', subject: 'Operating Systems', href: '/lab/paging', difficulty: 2 },
   { id: 'disk', name: 'Disk scheduling', subject: 'Operating Systems', href: '/lab/disk', difficulty: 2 },
+  { id: 'fit', name: 'Memory allocation', subject: 'Operating Systems', href: '/lab/memory', difficulty: 2 },
+  { id: 'translate', name: 'Paging address translation', subject: 'Operating Systems', href: '/lab/memory', difficulty: 2 },
+  { id: 'eat', name: 'TLB effective access time', subject: 'Operating Systems', href: '/lab/memory', difficulty: 1 },
   { id: 'subnet', name: 'IP subnetting', subject: 'Computer Networks', href: '/lab/subnet', difficulty: 2 },
   { id: 'crc', name: 'CRC', subject: 'Computer Networks', href: '/lab/errors', difficulty: 2 },
   { id: 'booth', name: "Booth's multiplication", subject: 'Computer Organisation', href: '/lab/booth', difficulty: 3 },
@@ -270,6 +274,56 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
     }
     const rb = res.reactions[1]!.value;
     return { prompt, ask: 'Reaction at B (kN)', kind: 'number', value: rb, tolerance: 0.011, answer: fmtBeam(rb), hint: 'Take moments about A: R_B × span = the sum of each load × its distance from A. A uniform load acts at its middle.', working: res.steps };
+  },
+  fit(r) {
+    const algorithm = pick<FitAlgorithm>(r, ['first', 'best', 'worst']);
+    const holes = Array.from({ length: 5 }, () => int(r, 2, 12) * 50);
+    const procs = Array.from({ length: 3 }, () => int(r, 3, 18) * 25);
+    const res = allocate(holes, procs, algorithm);
+    const last = res.placements[2]!;
+    return {
+      prompt: [`Free holes, in memory order: ${holes.map((h) => `${h}K`).join(', ')} (hole 1 is the first).`, `Processes arrive in this order: ${procs.map((p, i) => `P${i + 1} = ${p}K`).join(', ')}. A hole shrinks when a process is placed in it.`, `Algorithm: ${FIT_INFO[algorithm].name}.`],
+      ask: 'Hole number that P3 is placed in (0 if it has to wait)',
+      kind: 'number',
+      value: last.hole ?? 0,
+      tolerance: 0,
+      answer: String(last.hole ?? 0),
+      hint: `${FIT_INFO[algorithm].rule} Update the hole sizes after each placement before placing the next process.`,
+      working: [...res.placements.map((p) => `${p.process} (${p.size}K): ${p.hole === null ? p.note : `hole ${p.hole}, which had ${p.before}K. ${p.note}`}`), `Holes at the end: ${res.free.map((f) => `${f}K`).join(', ')}.`],
+    };
+  },
+  translate(r) {
+    const pageSize = pick(r, [256, 512, 1024, 2048]);
+    const frames = [...Array(16).keys()].sort(() => r() - 0.5).slice(0, 6);
+    const page = int(r, 0, 5);
+    const address = page * pageSize + int(r, 1, pageSize - 1);
+    const res = translate(address, pageSize, frames);
+    return {
+      prompt: [`Page size: ${pageSize} bytes.`, `Page table (page → frame): ${frames.map((f, i) => `${i} → ${f}`).join(', ')}.`, `Logical address: ${address}.`],
+      ask: 'Physical address (decimal)',
+      kind: 'number',
+      value: res.physical!,
+      tolerance: 0,
+      answer: String(res.physical),
+      hint: 'Page number = address ÷ page size (whole part) and offset = the remainder. Look up the frame, then physical address = frame × page size + offset.',
+      working: res.steps,
+    };
+  },
+  eat(r) {
+    const hit = pick(r, [80, 85, 90, 95, 98]);
+    const tlb = pick(r, [5, 10, 20]);
+    const mem = pick(r, [50, 100, 150, 200]);
+    const res = effectiveAccessTime(hit / 100, tlb, mem);
+    return {
+      prompt: [`A paging system with a single-level page table has a TLB that is searched in ${tlb} ns, and one memory access takes ${mem} ns.`, `${hit}% of references are found in the TLB.`],
+      ask: 'Effective access time (ns)',
+      kind: 'number',
+      value: res.eat!,
+      tolerance: 0.051,
+      answer: String(Math.round(res.eat! * 100) / 100),
+      hint: 'A hit costs the TLB search plus one memory access. A miss costs the TLB search plus two memory accesses (page table, then the data). Weight the two by the hit ratio.',
+      working: res.steps!,
+    };
   },
   mohr(r) {
     const sx = int(r, -8, 12) * 10;
