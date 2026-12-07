@@ -45,7 +45,7 @@ test('visual lab: hub, sorting, binary search and graph traversal step correctly
   await page.goto('/lab/graphs');
   await page.getByTestId('lab-end').click();
   await expect(page.getByTestId('graph-visited')).toHaveText('Visited: A → B → C → D → G → E → F');
-  await page.getByRole('tab', { name: 'Depth-first' }).click();
+  await page.getByRole('tab', { name: 'DFS' }).click();
   await page.getByTestId('lab-end').click();
   await expect(page.getByTestId('graph-visited')).toHaveText('Visited: A → B → D → F → G → E → C');
   await audit(page, '/lab/graphs', 'light', findings);
@@ -124,7 +124,7 @@ test('visual lab: shortest paths on a typed graph and DC circuits', async ({ pag
   await page.getByTestId('dijkstra-to-X').click();
   await expect(page.getByTestId('dijkstra-path')).toHaveText('X cannot be reached from A.');
   // Traversals use the typed graph too.
-  await page.getByRole('tab', { name: 'Breadth-first' }).click();
+  await page.getByRole('tab', { name: 'BFS' }).click();
   await page.getByTestId('lab-end').click();
   await expect(page.getByTestId('graph-visited')).toHaveText('Visited: A → B → C → F → D → E');
   await page.emulateMedia({ colorScheme: 'dark' });
