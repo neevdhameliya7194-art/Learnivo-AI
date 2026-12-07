@@ -30,6 +30,14 @@ const ABIS = process.argv.includes('--all-abis') ? 'armeabi-v7a,arm64-v8a,x86,x8
 const sdkDefault = join(homedir(), 'dev', 'android-sdk');
 const env = { ...process.env, NODE_ENV: 'production', CI: '1' };
 if (!env.ANDROID_HOME && existsSync(sdkDefault)) env.ANDROID_HOME = sdkDefault;
+// The native "prefab" step stages files in the temp folder, and on this laptop it failed
+// there with "path not found" (2026-12-07). A short temp folder inside the build folder fixed it.
+if (isWin) {
+  const tmp = join(BUILD, 'tmp');
+  mkdirSync(tmp, { recursive: true });
+  env.TMP = env.TEMP = tmp;
+  env.JAVA_TOOL_OPTIONS = `${env.JAVA_TOOL_OPTIONS ?? ''} -Djava.io.tmpdir=${tmp}`.trim();
+}
 
 function step(msg) {
   console.log(`\n▶ ${msg}`);
@@ -78,7 +86,7 @@ if (BUILD !== ROOT) {
   const r = spawnSync(
     'robocopy',
     [ROOT, BUILD, '/MIR', '/NFL', '/NDL', '/NJH', '/NJS', '/NP',
-      '/XD', 'node_modules', '.git', 'dist', '.expo', 'android', 'ios', '.wrangler', 'build', 'test-results', 'playwright-report', 'coverage', '.temp', '.branches',
+      '/XD', 'node_modules', '.git', 'dist', '.expo', 'android', 'ios', '.wrangler', 'build', 'test-results', 'playwright-report', 'coverage', '.temp', '.branches', join(BUILD, 'tmp'),
       '/XF', '.db-password', '.dev.vars', '*.apk', '*.aab'],
     { stdio: 'inherit' },
   );

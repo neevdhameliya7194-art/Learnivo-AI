@@ -26,6 +26,12 @@ const clean = (s: string) =>
     .trim();
 
 /** Removes Markdown/LaTeX decoration so labels read as plain text. */
+/** One-line preview of a note for lists: Markdown removed, formulas as readable text. */
+export function notePreview(md: string, max = 180): string {
+  const lines = md.replace(/^\s{0,3}(#{1,6}\s+|>\s?|[-*+]\s+|\d+[.)]\s+)/gm, '').replace(/^\s*\|?[-:| ]+\|?\s*$/gm, '');
+  return plainText(lines).replace(/\|/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+}
+
 export function plainText(md: string): string {
   return clean(
     md

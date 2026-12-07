@@ -1,17 +1,20 @@
 /**
  * Renders the safe Markdown AST from @learnivo/shared with native components.
  * No HTML/WebView — links are pre-sanitised to http(s)/mailto and opened
- * externally; math is converted to readable Unicode.
+ * externally. Formulas are typeset with native views (MathView); a short inline formula
+ * stays as readable Unicode text so it wraps with the sentence, while a tall one (fraction,
+ * matrix, sum with limits) switches that paragraph to a word-by-word flow layout.
  */
 import * as Clipboard from 'expo-clipboard';
 import * as WebBrowser from 'expo-web-browser';
 import { Check, Copy } from 'lucide-react-native';
-import { memo, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, type TextStyle } from 'react-native';
-import { latexToText, parseMarkdown, type Block, type Inline } from '@learnivo/shared';
+import { memo, useMemo, useState, type ReactNode } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View, type TextStyle } from 'react-native';
+import { isTallMath, latexToSpeech, latexToText, parseMarkdown, parseMath, type Block, type Inline } from '@learnivo/shared';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius, space, type } from '@/theme/tokens';
 import { T } from './core';
+import { MathFormula } from './MathView';
 
 /** Formulas come from AI replies and other students' notes: never let one break the screen. */
 function mathText(tex: string): string {
@@ -20,6 +23,24 @@ function mathText(tex: string): string {
   } catch {
     return tex;
   }
+}
+
+/** True when an inline formula needs more than one line of height. */
+function tallInline(tex: string): boolean {
+  try {
+    return isTallMath(parseMath(tex));
+  } catch {
+    return false;
+  }
+}
+
+function hasTall(nodes: Inline[]): boolean {
+  return nodes.some((n) => (n.type === 'math' ? tallInline(n.text) : n.type === 'bold' || n.type === 'italic' || n.type === 'link' ? hasTall(n.children) : false));
+}
+
+/** The words a screen reader should hear for a run of inline content. */
+function spoken(nodes: Inline[]): string {
+  return nodes.map((n) => (n.type === 'math' ? latexToSpeech(n.text) : n.type === 'cite' ? `source page ${n.page}` : 'children' in n ? spoken(n.children) : n.text)).join('');
 }
 
 interface Props {
@@ -51,6 +72,7 @@ function BlockView({ block, onCitePress }: { block: Block; onCitePress?: (page: 
       );
     }
     case 'paragraph':
+      if (hasTall(block.children)) return <Flow nodes={block.children} onCitePress={onCitePress} />;
       return (
         <T selectable>
           <Inlines nodes={block.children} onCitePress={onCitePress} />
@@ -64,9 +86,13 @@ function BlockView({ block, onCitePress }: { block: Block; onCitePress?: (page: 
               <T tone="accent" style={{ minWidth: 18 }}>
                 {block.ordered ? `${i + 1}.` : '•'}
               </T>
-              <T selectable style={{ flex: 1 }}>
-                <Inlines nodes={item} onCitePress={onCitePress} />
-              </T>
+              {hasTall(item) ? (
+                <Flow nodes={item} onCitePress={onCitePress} style={{ flex: 1 }} />
+              ) : (
+                <T selectable style={{ flex: 1 }}>
+                  <Inlines nodes={item} onCitePress={onCitePress} />
+                </T>
+              )}
             </View>
           ))}
         </View>
@@ -74,19 +100,23 @@ function BlockView({ block, onCitePress }: { block: Block; onCitePress?: (page: 
     case 'quote':
       return (
         <View style={[styles.quote, { borderLeftColor: c.accent, backgroundColor: c.accentSoft }]}>
-          <T selectable tone="muted">
-            <Inlines nodes={block.children} onCitePress={onCitePress} />
-          </T>
+          {hasTall(block.children) ? (
+            <Flow nodes={block.children} onCitePress={onCitePress} muted />
+          ) : (
+            <T selectable tone="muted">
+              <Inlines nodes={block.children} onCitePress={onCitePress} />
+            </T>
+          )}
         </View>
       );
     case 'code':
       return <CodeBlock lang={block.lang} code={block.text} />;
     case 'math':
       return (
-        <View style={[styles.math, { backgroundColor: c.secondarySoft }]} accessibilityLabel={`Formula: ${mathText(block.text)}`}>
-          <Text selectable style={[type.body, { color: c.text, fontFamily: fonts.bodyMedium, fontSize: 17, textAlign: 'center' }]}>
-            {mathText(block.text)}
-          </Text>
+        <View style={[styles.math, { backgroundColor: c.secondarySoft }]}>
+          <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={styles.mathScroll}>
+            <MathFormula tex={block.text} display size={18} color={c.text} />
+          </ScrollView>
         </View>
       );
     case 'table':
@@ -163,6 +193,57 @@ function Inlines({ nodes, onCitePress, style }: { nodes: Inline[]; onCitePress?:
   );
 }
 
+/**
+ * A paragraph that holds a tall formula: words and formulas laid out in a wrapping row so
+ * fractions and matrices sit centred on the line. Text is not selectable here.
+ */
+function Flow({ nodes, onCitePress, style, muted }: { nodes: Inline[]; onCitePress?: (page: number) => void; style?: TextStyle; muted?: boolean }) {
+  const { c } = useTheme();
+  const color = muted ? c.textMuted : c.text;
+  const pieces: ReactNode[] = [];
+  const walk = (list: Inline[], st: TextStyle) => {
+    list.forEach((n) => {
+      switch (n.type) {
+        case 'text':
+          for (const word of n.text.match(/\S+\s*|\s+/g) ?? []) {
+            pieces.push(
+              <Text key={pieces.length} style={[type.body, { color }, st]}>
+                {word}
+              </Text>,
+            );
+          }
+          break;
+        case 'bold':
+          walk(n.children, { ...st, fontFamily: fonts.bodyBold });
+          break;
+        case 'italic':
+          walk(n.children, { ...st, fontStyle: 'italic' });
+          break;
+        case 'math':
+          pieces.push(
+            <View key={pieces.length} style={{ marginHorizontal: 2 }}>
+              <MathFormula tex={n.text} size={15} color={c.secondary} />
+            </View>,
+          );
+          break;
+        default:
+          pieces.push(
+            <Text key={pieces.length} style={[type.body, { color }, st]}>
+              <Inlines nodes={[n]} onCitePress={onCitePress} style={st} />
+            </Text>,
+          );
+      }
+    });
+  };
+  walk(nodes, {});
+  const a11y = Platform.OS === 'web' ? {} : { accessible: true, accessibilityLabel: spoken(nodes) };
+  return (
+    <View {...a11y} style={[styles.flow, style]}>
+      {pieces}
+    </View>
+  );
+}
+
 function CodeBlock({ lang, code }: { lang: string; code: string }) {
   const { c } = useTheme();
   const [copied, setCopied] = useState(false);
@@ -195,7 +276,9 @@ function CodeBlock({ lang, code }: { lang: string; code: string }) {
 
 const styles = StyleSheet.create({
   quote: { borderLeftWidth: 3, paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.sm },
-  math: { padding: space.md, borderRadius: radius.md },
+  math: { paddingVertical: space.md, borderRadius: radius.md },
+  mathScroll: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: space.md },
+  flow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
   code: { borderRadius: radius.md, borderWidth: 1, padding: space.md, gap: 6 },
   codeHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   table: { borderWidth: 1, borderRadius: radius.sm },

@@ -4,7 +4,7 @@
  * are left visible rather than dropped, so nothing is silently lost.
  */
 
-const SYMBOLS: Record<string, string> = {
+export const LATEX_SYMBOLS: Record<string, string> = {
   alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ε', varepsilon: 'ε', zeta: 'ζ', eta: 'η', theta: 'θ', iota: 'ι', kappa: 'κ', lambda: 'λ', mu: 'μ', nu: 'ν', xi: 'ξ', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', phi: 'φ', varphi: 'φ', chi: 'χ', psi: 'ψ', omega: 'ω',
   Gamma: 'Γ', Delta: 'Δ', Theta: 'Θ', Lambda: 'Λ', Pi: 'Π', Sigma: 'Σ', Phi: 'Φ', Psi: 'Ψ', Omega: 'Ω',
   times: '×', cdot: '·', div: '÷', pm: '±', mp: '∓', leq: '≤', le: '≤', geq: '≥', ge: '≥', neq: '≠', ne: '≠', approx: '≈', equiv: '≡', sim: '∼', propto: '∝',
@@ -140,8 +140,8 @@ function convert(src: string): string {
         out += mark ? `${b}${mark}` : cmd === 'mathbb' ? ({ R: 'ℝ', N: 'ℕ', Z: 'ℤ', Q: 'ℚ', C: 'ℂ' }[b] ?? b) : b;
       } else if (cmd === '{' || cmd === '}' || cmd === '\\' || cmd === ' ') {
         out += cmd === '\\' ? '\n' : cmd === ' ' ? ' ' : cmd;
-      } else if (SYMBOLS[cmd] !== undefined) {
-        out += SYMBOLS[cmd];
+      } else if (LATEX_SYMBOLS[cmd] !== undefined) {
+        out += LATEX_SYMBOLS[cmd];
       } else {
         out += `\\${cmd}`;
       }
