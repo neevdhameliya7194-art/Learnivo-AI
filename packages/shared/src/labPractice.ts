@@ -8,6 +8,7 @@ import { AVL_CASES, avlInsert, levelOrder } from './avl';
 import { aptitudeRng } from './aptitude';
 import { analyseBeam, fmtBeam } from './beam';
 import { booth, cacheLayout, showSize, simulateCache } from './coa';
+import { fmtHz, nyquist, pcm, shannon } from './comm';
 import { infixTokens, infixToPostfix } from './exprlab';
 import { bernoulli, f4, FLUIDS, pipeFlow } from './fluid';
 import { buildHeap, HASH_INFO, hashInsert, type HashMethod } from './dslab';
@@ -25,7 +26,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -36,6 +37,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'eat', name: 'TLB effective access time', subject: 'Operating Systems', href: '/lab/memory', difficulty: 1 },
   { id: 'subnet', name: 'IP subnetting', subject: 'Computer Networks', href: '/lab/subnet', difficulty: 2 },
   { id: 'saw', name: 'Stop-and-wait and sliding window', subject: 'Computer Networks', href: '/lab/netflow', difficulty: 2 },
+  { id: 'capacity', name: 'Channel capacity and bit rate', subject: 'Computer Networks', href: '/lab/capacity', difficulty: 2 },
   { id: 'crc', name: 'CRC', subject: 'Computer Networks', href: '/lab/errors', difficulty: 2 },
   { id: 'booth', name: "Booth's multiplication", subject: 'Computer Organisation', href: '/lab/booth', difficulty: 3 },
   { id: 'cache_bits', name: 'Cache address bits', subject: 'Computer Organisation', href: '/lab/cache', difficulty: 2 },
@@ -690,6 +692,30 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       };
     }
   },
+  capacity(r) {
+    const kind = pick(r, ['shannon', 'shannon', 'nyquist', 'pcm'] as const);
+    const b = pick(r, [3000, 4000, 10000, 20000, 1e6]);
+    const levels = pick(r, [2, 4, 8, 16, 64, 256]);
+    const snr = pick(r, [7, 15, 31, 63, 127, 255, 1023]);
+    const db = pick(r, [10, 20, 30, 40]);
+    const useDb = r() < 0.4;
+    const out = kind === 'shannon' ? shannon(b, useDb ? db : snr, useDb) : kind === 'nyquist' ? nyquist(b, levels) : pcm(b, levels);
+    if ('error' in out) throw new Error(out.error);
+    const value = Number((out.rate / 1000).toPrecision(4));
+    return {
+      prompt: [
+        kind === 'shannon' ? `A channel has a bandwidth of ${fmtHz(b)} and a signal-to-noise ratio of ${useDb ? `${db} dB` : snr}.` : kind === 'nyquist' ? `A noiseless channel has a bandwidth of ${fmtHz(b)} and the signal uses ${levels} levels.` : `A signal whose highest frequency is ${fmtHz(b)} is sampled at the Nyquist rate and each sample is quantised into ${levels} levels (PCM).`,
+        kind === 'shannon' ? 'Find its capacity.' : kind === 'nyquist' ? 'Find the maximum bit rate.' : 'Find the bit rate.',
+      ],
+      ask: kind === 'shannon' ? 'Capacity in kbps' : 'Bit rate in kbps',
+      kind: 'number',
+      value,
+      tolerance: value * 0.01 + 0.005,
+      answer: `${value} kbps`,
+      hint: kind === 'shannon' ? 'Shannon: C = B log₂(1 + S/N). Turn decibels into a ratio first: S/N = 10^(dB ÷ 10).' : kind === 'nyquist' ? 'Nyquist: bit rate = 2 × B × log₂ L.' : 'Sample at 2 × f_max, use log₂ L bits per sample, and multiply.',
+      working: out.steps,
+    };
+  },
   conv(r) {
     const x = Array.from({ length: pick(r, [3, 4]) }, () => int(r, -2, 4));
     const h = Array.from({ length: pick(r, [2, 3]) }, () => int(r, -1, 3));
@@ -774,7 +800,7 @@ export function checkPractice(q: PracticeQuestion, typed: string): PracticeVerdi
   const t = typed.trim();
   if (!t) return { correct: false, problem: 'Type your answer first.' };
   if (q.kind === 'number') {
-    const clean = t.replace(/[−–]/g, '-').replace(/,/g, '').replace(/\s*(kn·m|kn-m|knm|kn|kj|kpa|m|frames|cylinders|bits|ms|%)\s*$/i, '');
+    const clean = t.replace(/[−–]/g, '-').replace(/,/g, '').replace(/\s*(kn·m|kn-m|knm|kn|kj|kpa|kbps|m|frames|cylinders|bits|ms|%)\s*$/i, '');
     const frac = /^(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/.exec(clean);
     const v = frac ? Number(frac[1]) / Number(frac[2]) : /^-?(\d+\.?\d*|\.\d+)$/.test(clean) ? Number(clean) : NaN;
     if (!Number.isFinite(v)) return { correct: false, problem: 'Type a number, such as 12 or 4.25.' };

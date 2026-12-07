@@ -55,6 +55,7 @@ export * from './thermo';
 export * from './fluid';
 export * from './huffman';
 export * from './floyd';
+export * from './comm';
 export * from './labPractice';
 export * from './oslab';
 export * from './pastPapers';
