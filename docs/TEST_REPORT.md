@@ -983,7 +983,9 @@ Not tested: on a phone.
 | The same file rerun alone after the build finished (`npx playwright test tests/e2e/pwa.spec.ts`) | PASS, 4 of 4, the failed test in 1.9 s. Treated as a timing failure under load, not a defect; if it recurs with the machine idle it needs a look |
 | `npm run build:apk` | PASS: `build/learnivo-ai-0.1.0.apk`, 71.8 MB, written 04:18, includes all 44 labs and 36 practice topics |
 
-Not tested: the new APK was not installed on a phone or emulator in this run.
+| The new APK on the Android emulator (LearnivoTest): installed over the previous build, opened, then each of the night's eleven lab screens opened by deep link (capacity, floyd, huffman, fluid, thermo, netflow, mst, dp, hashing, heap, avl) | PASS: every screen rendered its title and content; the capacity lab showed "Capacity = 34.88 kbps" with its step; no React Native or Android runtime errors in the log |
+
+Not tested: on a real phone; typing and practice on the emulator (rendering only).
 
 ## 4. Security checks
 
