@@ -551,6 +551,20 @@ Remaining risk (not fixed): the length of a recording is only known after transc
 | Phone-width screenshots (390 px) | Checked by eye; fixed the list wording of missed sections |
 | Release APK on the Android 16 emulator (app links) | Aptitude mock setup (lengths, negative marking, cut-offs) and the Progress weekly goal card render and respond; no layout problems |
 
+## 3z. Typeset maths (2026-12-07, offline)
+
+| Check | Result |
+|---|---|
+| `packages/shared` unit tests (`test/mathLayout.test.ts`, 9): fractions, powers, subscripts, primes and roots; sum and limit limits above/below, integral limits beside; matrices, determinants, cases, aligned working (trailing `\\` adds no row); `\left…\right` brackets, accents, bold, ℝ and units; unary vs binary signs; unknown commands kept; 9 kinds of broken input never throw; too long or too deep input is refused (falls back to text); tall vs short formulas; spoken forms (quadratic formula, sums, limits, matrices, absolute value, transpose) | PASS |
+| App unit tests (`mobile/test/ui.test.tsx`, 2 changed/new): a display matrix is laid out (no flattened text) and read row by row; a paragraph with a tall inline formula is read as one sentence; short inline maths stays text; an unclosed brace and an unknown command still render | PASS |
+| `npm run check` | PASS: shared 239, backend 71, app 120 |
+| Browser (`tests/e2e/maths.spec.ts`, new, API blocked): a note with the quadratic formula, a sum, a matrix and determinant, cases, a bullet with an inline fraction and an unknown command. Each formula is an image with its spoken name; short inline maths stays text; `\weird` stays visible, no raw `\frac`; numerator measured above denominator; axe light and dark | PASS, 0 findings |
+| Full browser suite (`npm run test:e2e`) | 33 passed, 1 skipped, 3 timed out (research ×2, scan ×1) in an unusually slow 52-minute run. Rerun alone with the maths test: 5 passed in 29 s. Treated as machine load, not a regression (those screens were not changed) |
+| APK build | Failed three times in the native "prefab" step: a file in the Windows temp folder went missing mid-build. Clearing caches and stopping Gradle did not help. Fixed by having `scripts/build-apk.mjs` use a short temp folder inside the build folder (`C:\lv\tmp`) |
+| Phone-width screenshots (390 px, light and dark) | Checked by eye; fixed spacing after a leading minus sign (`−b`, `= −2`) and after unknown commands |
+| Android emulator (Android 16): first release APK | **Bug found:** a display formula grew to fill the screen. The stretched SVG brackets and root signs fed their own height back into the layout on Android (not on the web). Fixed by drawing each SVG absolutely positioned inside its box, so it no longer affects the box's size. Checked in Expo Go: quadratic formula, sum with limits, matrix and an inline fraction in a bullet all render correctly. Web tests rerun: pass |
+| Android emulator: rebuilt release APK | Quadratic formula, sum with limits, matrix and an inline fraction in a bullet render correctly. The accessibility dump shows the spoken labels (for example "A equals 2 by 2 matrix: row 1: 1, 2; row 2: 3, 4; end matrix"). The notes list preview now shows formulas as readable text instead of raw LaTeX (new `notePreview`, unit-tested) |
+
 ## 4. Security checks
 
 | Check | Result |

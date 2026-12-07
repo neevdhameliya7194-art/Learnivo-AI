@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { BookMarked, CloudOff, FileQuestion, FileText, FolderPlus, GitFork, Layers, ListChecks, NotebookPen, Plus, Search, Sparkles, Timer, Trash2 } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { ScrollView, TextInput, View } from 'react-native';
-import { computeMastery, isDueOn } from '@learnivo/shared';
+import { computeMastery, isDueOn, notePreview } from '@learnivo/shared';
 import { OriginBadge } from '@/components/OriginBadge';
 import { Badge, Button, Card, Chip, EmptyState, IconButton, Input, ProgressBar, Row, Screen, Stack, T } from '@/components/ui/core';
 import { confirm, toast } from '@/components/ui/feedback';
@@ -203,7 +203,7 @@ export default function Study() {
                 <OriginBadge origin={n.origin} provider={n.provider} demo={n.demo} />
               </Row>
               <T variant="small" tone="muted" numberOfLines={2}>
-                {n.body.replace(/[#*`>$|-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 180)}
+                {notePreview(n.body)}
               </T>
               <T variant="caption" tone="faint">
                 {subjectName(n.subjectId) ?? 'No subject'} · {relativeTime(n.updatedAt)}

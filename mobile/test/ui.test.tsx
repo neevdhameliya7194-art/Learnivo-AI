@@ -17,17 +17,31 @@ describe('UI components', () => {
     expect(screen.getByText(/<script>alert\(1\)<\/script>/)).toBeTruthy();
   });
 
-  it('shows display and inline maths as readable text with a spoken label', async () => {
+  it('typesets display and tall inline maths, with a spoken label for screen readers', async () => {
     await wrap(<Markdown source={String.raw`The inverse needs $\det A \neq 0$ and $\binom{n}{k}$ ways.
 
 $$
 A = \begin{bmatrix} 1 & 2 \\
 3 & 4 \end{bmatrix}
 $$`} />);
-    expect(screen.getByLabelText('Formula: A = [1 2; 3 4]')).toBeTruthy();
-    expect(screen.getByText('A = [1 2; 3 4]')).toBeTruthy();
-    expect(screen.getByText('det A ≠ 0')).toBeTruthy();
-    expect(screen.getByText('C(n, k)')).toBeTruthy();
+    // The matrix is laid out (no flattened "[1 2; 3 4]") and read out row by row.
+    expect(screen.getByLabelText('A equals 2 by 2 matrix: row 1: 1, 2; row 2: 3, 4; end matrix')).toBeTruthy();
+    expect(screen.queryByText('A = [1 2; 3 4]')).toBeNull();
+    // A paragraph with a tall formula (the binomial) is read as one sentence.
+    expect(screen.getByLabelText('The inverse needs det A is not equal to 0 and n choose k ways.')).toBeTruthy();
+  });
+
+  it('keeps short inline maths as text and shows unknown or broken LaTeX instead of failing', async () => {
+    await wrap(<Markdown source={String.raw`Complexity $O(n \log n)$ and $x^2$.
+
+$$\frac{a}{b$$
+
+$$\weird{x}$$`} />);
+    expect(screen.getByText('O(n log n)')).toBeTruthy();
+    expect(screen.getByText('x²')).toBeTruthy();
+    expect(screen.getByLabelText('a over b')).toBeTruthy(); // unclosed brace: still shown
+    expect(screen.getByLabelText('\\weird x')).toBeTruthy(); // unknown command kept, not dropped
+    expect(screen.getByText('\\weird', { includeHiddenElements: true })).toBeTruthy();
   });
 
   it('makes page citations tappable', async () => {
