@@ -27,3 +27,5 @@ export * from './audioDuration';
 export * from './aptitude';
 export * from './placement';
 export * from './groups';
+export * from './aptitudeMock';
+export * from './goals';

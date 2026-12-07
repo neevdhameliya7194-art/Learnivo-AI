@@ -1,4 +1,4 @@
-import { formatClock, mockEarnsXp, mockTimeLeft, scoreMock, type MockScore } from '@learnivo/shared';
+import { DEFAULT_CUTOFF, formatClock, mockEarnsXp, mockTimeLeft, scoreMock, sectionResults, type MockScore } from '@learnivo/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ChevronLeft, ChevronRight, CheckCircle2, Eraser, Flag, MinusCircle, RotateCcw, Send, Timer, Trash2, XCircle } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
@@ -243,7 +243,9 @@ function Results({ mock }: { mock: MockExam }) {
         ) : null}
       </Card>
 
-      <SectionHeader title="By topic" action="Knowledge DNA" onAction={() => router.push('/progress')} />
+      {mock.kind === 'aptitude' ? <Sections mock={mock} /> : null}
+
+      <SectionHeader title={mock.kind === 'aptitude' ? 'By section' : 'By topic'} action="Knowledge DNA" onAction={() => router.push('/progress')} />
       <T variant="small" tone="muted">
         Weakest first. Your answers here count towards topic mastery.
       </T>
@@ -272,7 +274,8 @@ function Results({ mock }: { mock: MockExam }) {
       </Stack>
 
       <Row wrap>
-        <Button title="New mock exam" icon={Timer} onPress={() => router.replace('/mock')} testID="new-mock" />
+        <Button title={mock.kind === 'aptitude' ? 'New aptitude test' : 'New mock exam'} icon={Timer} onPress={() => router.replace(mock.kind === 'aptitude' ? '/placement/mock' : '/mock')} testID="new-mock" />
+        {mock.kind === 'aptitude' ? <Button title="Practise topics" icon={RotateCcw} variant="secondary" onPress={() => router.push('/placement/aptitude')} /> : null}
       </Row>
 
       <SectionHeader title="Review answers" />
@@ -327,6 +330,37 @@ function Results({ mock }: { mock: MockExam }) {
         }}
       />
     </Screen>
+  );
+}
+
+/** Section cut-offs for aptitude papers: cleared only when every section reaches the cut-off. */
+function Sections({ mock }: { mock: MockExam }) {
+  const r = sectionResults(mock.questions, mock.answers, mock.negative, mock.cutoff ?? DEFAULT_CUTOFF);
+  return (
+    <Card testID="aptmock-sections">
+      <Row style={{ justifyContent: 'space-between' }}>
+        <T variant="h3">Section cut-off {r.cutoff}%</T>
+        <Badge label={r.cleared ? 'Cleared' : 'Not cleared'} tone={r.cleared ? 'accent' : 'warning'} />
+      </Row>
+      {r.sections.map((s) => (
+        <View key={s.section} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }} testID={`aptmock-section-${s.section}`}>
+          <T variant="bodyStrong" style={{ flex: 1 }}>
+            {s.section}
+          </T>
+          <T variant="small" tone="muted" style={{ flex: 1 }}>
+            {`${s.marks}/${s.total} marks`}
+          </T>
+          <T variant="smallStrong" tone={s.cleared ? 'success' : 'danger'}>
+            {`${s.percent}% · ${s.cleared ? 'cleared' : 'below cut-off'}`}
+          </T>
+        </View>
+      ))}
+      <T variant="small" tone="muted">
+        {r.cleared
+          ? 'You reached the cut-off in every section. Try a higher cut-off or negative marking next time.'
+          : `Below the cut-off in ${r.missed.length > 1 ? `${r.missed.slice(0, -1).join(', ')} and ${r.missed.at(-1)}` : r.missed[0]}. Many tests screen section by section, so a strong total does not make up for one weak section. Practise ${r.missed[0]} topics next.`}
+      </T>
+    </Card>
   );
 }
 

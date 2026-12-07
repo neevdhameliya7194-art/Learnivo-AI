@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
-import { Calculator, Code2, MessagesSquare, Route } from 'lucide-react-native';
+import { Calculator, Code2, MessagesSquare, Route, Timer } from 'lucide-react-native';
 import { View } from 'react-native';
-import { DSA_PROBLEMS, INTERVIEW_QUESTIONS } from '@learnivo/shared';
+import { DEFAULT_CUTOFF, DSA_PROBLEMS, INTERVIEW_QUESTIONS, sectionResults } from '@learnivo/shared';
 import { Card, Row, Screen, Stack, T } from '@/components/ui/core';
 import { useCollection } from '@/hooks/useCollection';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -13,6 +13,8 @@ export default function PlacementHub() {
   const quizzes = useCollection('quizzes');
   const attempts = useCollection('attempts');
   const written = useCollection('written');
+  const aptMocks = useCollection('mocks').filter((m) => m.kind === 'aptitude' && m.status === 'submitted');
+  const cleared = aptMocks.filter((m) => sectionResults(m.questions, m.answers, m.negative, m.cutoff ?? DEFAULT_CUTOFF).cleared).length;
   const solved = dsa.filter((d) => d.status === 'solved').length;
   const aptIds = new Set(quizzes.filter((q) => q.topicName === 'Aptitude').map((q) => q.id));
   const aptDone = attempts.filter((a) => aptIds.has(a.quizId));
@@ -28,6 +30,14 @@ export default function PlacementHub() {
       body: 'Percentages, interest, time and work, speed, series, probability and more. New questions every time, worked solutions, works offline.',
       stat: aptDone.length ? `${aptDone.length} set${aptDone.length === 1 ? '' : 's'} done · best ${aptBest}%` : 'Not started',
       testID: 'placement-aptitude',
+    },
+    {
+      href: '/placement/mock' as const,
+      icon: Timer,
+      title: 'Aptitude mock test',
+      body: 'A timed paper in three sections with a cut-off in each, as in campus tests. Optional negative marking.',
+      stat: aptMocks.length ? `${aptMocks.length} taken · ${cleared} cleared` : 'Not taken yet',
+      testID: 'placement-mock',
     },
     {
       href: '/placement/interview' as const,

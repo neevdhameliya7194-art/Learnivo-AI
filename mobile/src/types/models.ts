@@ -116,6 +116,10 @@ export interface MockExam extends Base {
   endsAt: string;
   answers: (number | null)[];
   flagged: boolean[];
+  /** 'aptitude': a placement aptitude paper with sections and a cut-off (packages/shared/src/aptitudeMock.ts). */
+  kind?: 'quiz' | 'aptitude';
+  /** Section cut-off in percent, for aptitude papers. */
+  cutoff?: number | null;
   status: 'active' | 'submitted';
   submittedAt?: string | null;
   /** True when the timer ran out and the app submitted it. */
@@ -365,6 +369,8 @@ export interface Profile {
   semester: string;
   goals: string[];
   dailyMinutes: number;
+  /** Study minutes a week for the weekly-goal reward; unset = five days of dailyMinutes. */
+  weeklyGoalMinutes?: number | null;
   learningStyle: 'concise' | 'detailed' | 'stepwise' | 'examples';
   onboarded: boolean;
   timeZone: string;
