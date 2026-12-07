@@ -2,7 +2,7 @@
 // streamed tutor chat, validated quiz generation, PDF text extraction (small and 40 pages),
 // usage counting, and "a reused request ID is refused (409), not served free".
 // Creates one throwaway confirmed user (*@example.test) and always deletes it.
-// Uses 5 AI requests from the daily quota. Prints no keys, tokens or passwords.
+// Uses 6 AI requests from the daily quota. Prints no keys, tokens or passwords.
 // Usage: node scripts/test-api-live.mjs https://learnivo-api.<subdomain>.workers.dev
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -168,10 +168,24 @@ try {
   t = Date.now();
   const fr = await fetch(`${API}/api/ai/doubt`, { method: 'POST', headers: auth, body: JSON.stringify({ requestId: rid(), mode: 'solve', question: String(dd?.question ?? 'A 12 V battery drives 4 ohm and 2 ohm resistors in series. (a) Find the current. (b) Find the voltage across the 2 ohm resistor.') }) });
   const fj = await fr.json().catch(() => null);
-  check('image doubt follow-up: solved from the question text by a text model (photo not re-sent)', fr.ok && /\b2\s*(\\,|\\;|~)?\s*(\\(text|mathrm)\{\s*)?A\b/.test(String(fj?.data?.finalAnswer ?? '')) && !/qwen/.test(String(fj?.meta?.model ?? '')), `${Date.now() - t} ms, ${fj?.meta?.model ?? fr.status}, answer: ${String(fj?.data?.finalAnswer ?? JSON.stringify(fj?.error ?? '')).replace(/\s+/g, ' ').slice(0, 90)}`);
+  check('image doubt follow-up: solved from the question text by a text model (photo not re-sent)', fr.ok && /\b2\s*(\\,|\\;|\\ |~)?\s*(\\(text|mathrm)\{\s*)?A\b/.test(String(fj?.data?.finalAnswer ?? '')) && !/qwen/.test(String(fj?.meta?.model ?? '')), `${Date.now() - t} ms, ${fj?.meta?.model ?? fr.status}, answer: ${String(fj?.data?.finalAnswer ?? JSON.stringify(fj?.error ?? '')).replace(/\s+/g, ' ').slice(0, 90)}`);
   check('image doubt hint: no final answer given away', hr.ok && hj?.data?.steps?.length >= 1 && hj.data.steps.length <= 2 && !hj.data.finalAnswer, `${Date.now() - t} ms, ${hj?.data?.steps?.length ?? `${hr.status} ${hj?.error?.code ?? hj?.code ?? ""}`} hint step(s)`);
   const bad = await fetch(`${API}/api/ai/doubt`, { method: 'POST', headers: auth, body: JSON.stringify({ requestId: rid(), mode: 'solve', image: `data:image/png;base64,${Buffer.from('%PDF-1.7 not an image at all, just text padding').toString('base64')}` }) });
   check('image doubt: non-image refused', bad.status === 415, String(bad.status));
+
+  // Page scan: the same photo read as a page of text, word for word, without solving it
+  t = Date.now();
+  const scanPage = () => fetch(`${API}/api/ai/page-scan`, { method: 'POST', headers: auth, body: JSON.stringify({ requestId: rid(), page: 1, image: `data:image/jpeg;base64,${photo}` }) });
+  let psr = await scanPage();
+  if (psr.status === 429) {
+    const wait = Math.min(60, Number((await j(psr))?.error?.retryAfterSeconds ?? 30));
+    console.log(`      (vision model busy after the doubt checks; waiting ${wait} s as the app does)`);
+    await new Promise((r) => setTimeout(r, wait * 1000));
+    psr = await scanPage();
+  }
+  const psj = await j(psr);
+  const pageText = String(psj?.data?.text ?? '');
+  check('page scan: page text read as written, nothing solved', psr.ok && psj?.data?.legible === true && /12\s*V battery/.test(pageText) && /R\S*2/.test(pageText) && !/=\s*2\s*A\b/.test(pageText), `${Date.now() - t} ms, ${psj?.meta?.model ?? psr.status}, ${pageText.replace(/\s+/g, ' ').slice(0, 70)}`);
 
   // Speech to text: a 24 s lecture clip spoken by the Windows voice (tests/e2e/fixtures)
   const wav = fs.readFileSync(new URL('../tests/e2e/fixtures/lecture-deadlocks.wav', import.meta.url));

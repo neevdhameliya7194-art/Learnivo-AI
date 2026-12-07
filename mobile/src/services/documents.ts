@@ -54,7 +54,7 @@ export function splitTextIntoPages(text: string): PageText[] {
   return pages;
 }
 
-function saveDocument(input: { title: string; fileName?: string | null; kind: 'pdf' | 'text'; pages: PageText[]; scanned: boolean; subjectId?: string | null }): DocumentRec {
+function saveDocument(input: { title: string; fileName?: string | null; kind: DocumentRec['kind']; pages: PageText[]; scanned: boolean; subjectId?: string | null }): DocumentRec {
   const s = getState();
   const all = input.pages.map((p) => p.text).join('\n');
   const hash = contentHash(all);
@@ -79,6 +79,12 @@ function saveDocument(input: { title: string; fileName?: string | null; kind: 'p
   invalidateIndex(id);
   logSession('document', 5);
   return doc;
+}
+
+/** Pages read by AI from photos (scan pages). Pages it could not read are kept, empty, so numbers match the photos. */
+export function saveScannedDocument(title: string, pages: PageText[], subjectId?: string | null): DocumentRec {
+  if (!pages.some((p) => p.text.trim())) throw new ImportError('No text was read from these photos, so nothing was saved. Try brighter, straighter photos.');
+  return saveDocument({ title, fileName: null, kind: 'photos', pages, scanned: false, subjectId });
 }
 
 export async function pickAndImportPdf(subjectId?: string | null): Promise<DocumentRec | null> {

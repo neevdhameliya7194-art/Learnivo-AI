@@ -41,7 +41,8 @@ export interface Note extends Base {
 export interface DocumentRec extends Base {
   title: string;
   fileName?: string | null;
-  kind: 'pdf' | 'text';
+  /** photos = text read by an AI model from photos of pages; check it against the pages. */
+  kind: 'pdf' | 'text' | 'photos';
   pageCount: number;
   charCount: number;
   hash: string;

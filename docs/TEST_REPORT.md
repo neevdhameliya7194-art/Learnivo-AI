@@ -579,6 +579,21 @@ Remaining risk (not fixed): the length of a recording is only known after transc
 
 Not tested on the new address: a complete sign-in, AI replies after sign-in, and installing it as an app on a phone.
 
+## 3ab. Scan pages into a document (2026-12-07)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 243, backend 75, app 126 |
+| Unit tests (new): shared page-scan rules (text clean-up, readable vs unreadable, page limits, summary), API route (vision model only, Groq only, 2,000-token cap, honest "cannot read", empty "readable" page retried, non-image / bad page number / oversized refused before any AI call), app service (page number sent, text cleaned, offline and no-provider messages, saved with page numbers and searchable chunks, nothing saved when no page was read, waits out "busy" and retries, does not wait out the daily allowance, Stop ends the wait) | PASS |
+| Browser (`tests/e2e/page-scan.spec.ts`, AI replaced by fixed replies): Import → Scan pages; three photos; daily allowance warning ("only 2 of these 3 pages"); page 2 unreadable, page 3 fails then is read again alone; correct a word; save; document shows "Text read by AI", headings and a typeset formula; listed in Study as PHOTOS; no photo data in storage; axe light and dark. Offline: honest message, nothing saved | PASS, 0 findings |
+| Real AI, local API: the circuit-question photo and a dense printed textbook page (headings, list, formulas, page number) | Read word for word in about 2 s each; formulas came back as LaTeX ($m \times n^2$, $P_i$) |
+| Real AI, back to back | The third page in a minute was refused as "busy" (free per-minute limit). The app now waits and continues: 4 pages through the web app in 69 s, with one automatic pause |
+| Android emulator (Expo Go, local API through adb port forwarding, real AI) | System photo picker with numbered multi-select; both pages shrunk and read; saved; page 1 shows the heading, bullet list, bold text and typeset formulas; "Ask about it" answered from the scan and cited "p.1". Two small fixes from this run: the spinner showed on the wrong button, and the list preview showed a raw "#" |
+| Published API (`npm run test:api-live`, throwaway user, deleted afterwards) | 23/23. The page-scan check first hit the per-minute limit after the doubt checks; the script now waits like the app. An older doubt check's pattern was widened to accept "2\ \text{A}" |
+| Website published to both addresses | `sw.js` on https://learnivo-ai.pages.dev and https://learnivo.neevora.workers.dev matches the local build; `/scan-pages` returns 200 |
+
+Not tested: the camera button on a real phone (the emulator has no real camera), and handwriting from a real notebook.
+
 ## 4. Security checks
 
 | Check | Result |

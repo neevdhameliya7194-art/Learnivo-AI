@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ClipboardPaste, FileText, FileType2, ShieldCheck } from 'lucide-react-native';
+import { ClipboardPaste, FileText, FileType2, ScanText, ShieldCheck } from 'lucide-react-native';
 import { useState } from 'react';
 import { Badge, Button, Card, Chip, Input, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
 import { toast } from '@/components/ui/feedback';
@@ -86,6 +86,20 @@ export default function ImportScreen() {
           Text is kept with page numbers so tutor answers can cite “p.12”. Scanned/image-only PDFs are detected and flagged.
         </T>
         <Button title="Choose PDF" icon={FileType2} loading={busy === 'pdf'} disabled={!!busy} onPress={() => void run('pdf', () => pickAndImportPdf(subjectId))} testID="import-pdf" />
+      </Card>
+
+      <Card>
+        <Row>
+          <ScanText size={22} color={c.secondary} />
+          <T variant="h3" style={{ flex: 1 }}>
+            Photos of pages
+          </T>
+          <Badge label="AI reads the text" tone="secondary" />
+        </Row>
+        <T variant="small" tone="muted">
+          For a scanned PDF, a book or handwritten notes: photograph the pages and the AI reads them one page at a time. Needs internet; uses one AI request per page.
+        </T>
+        <Button title="Scan pages" icon={ScanText} variant="secondary" disabled={!!busy} onPress={() => router.push('/scan-pages')} testID="import-scan-pages" />
       </Card>
 
       <Card>
