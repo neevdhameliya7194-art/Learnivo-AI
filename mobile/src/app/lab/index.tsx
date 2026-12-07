@@ -1,5 +1,5 @@
 import { router, type Href } from 'expo-router';
-import { ArrowDownUp, BarChart3, Binary, Braces, Brain, Dices, FileCode2, CalendarClock, Cpu, Database, Globe, Grid2x2, Grid3x3, HardDrive, Hash, Layers, Network, Repeat, Ruler, MemoryStick, X, ArrowLeftRight, Sigma, Workflow, TrendingUp, ScanLine, ShieldCheck, Zap } from 'lucide-react-native';
+import { ArrowDownUp, BarChart3, Binary, Braces, Brain, Dices, FileCode2, CalendarClock, Cpu, Database, Globe, Grid2x2, Grid3x3, HardDrive, Hash, Layers, Network, Repeat, Target, ChevronRight, Ruler, MemoryStick, X, ArrowLeftRight, Sigma, Workflow, TrendingUp, ScanLine, ShieldCheck, Zap } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -61,6 +61,18 @@ export default function LabScreen() {
   return (
     <Screen title="Engineering visual lab" subtitle="Interactive simulations that run on your device. No AI, no internet needed." back>
       <Stack gap={space.md}>
+        <Card accent onPress={() => router.push('/lab/practice')} label="Practice mode: random questions on these topics, checked at once with the working" testID="lab-practice-entry">
+          <Row>
+            <Target size={22} color={c.accent} />
+            <View style={{ flex: 1 }}>
+              <T variant="h3">Practice mode</T>
+              <T variant="small" tone="muted">
+                Random exam-style questions on these topics. Type your answer and see the full working.
+              </T>
+            </View>
+            <ChevronRight size={20} color={c.textFaint} />
+          </Row>
+        </Card>
         <Input value={q} onChangeText={setQ} placeholder="Search the lab, e.g. K-map, subnet, FIRST" accessibilityLabel="Search the lab" autoCapitalize="none" autoCorrect={false} testID="labs-search" />
         <Row wrap gap={space.xs}>
           <Chip label={`All (${SIMS.length})`} selected={!subject} onPress={() => setSubject(null)} testID="labs-tag-all" />

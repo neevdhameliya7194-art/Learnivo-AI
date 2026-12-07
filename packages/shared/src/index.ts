@@ -42,6 +42,7 @@ export * from './aptitude';
 export * from './automata';
 export * from './coa';
 export * from './beam';
+export * from './labPractice';
 export * from './oslab';
 export * from './pastPapers';
 export * from './placement';
