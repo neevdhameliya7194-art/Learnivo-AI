@@ -152,3 +152,32 @@ test('grades: courses → SGPA with working → CGPA and percentage → target p
   await expect(page.getByTestId('cgpa')).toHaveText('CGPA 8.91');
   expect(findings).toEqual([]);
 });
+
+test('home shows attendance only when a subject is at or below the limit', async ({ page }) => {
+  const findings: Finding[] = [];
+  await onboard(page);
+  await expect(page.getByTestId('home-ask')).toBeVisible();
+  await expect(page.getByTestId('home-attendance')).toHaveCount(0);
+
+  await page.goto('/attendance');
+  await page.getByTestId('att-new-name').fill('Operating Systems');
+  await page.getByTestId('att-new-attended').fill('14');
+  await page.getByTestId('att-new-total').fill('20');
+  await page.getByTestId('att-new-save').click();
+  await expect(page.getByTestId('att-percent')).toHaveText('70%');
+
+  await page.goto('/');
+  await expect(page.getByTestId('home-attendance')).toContainText('Operating Systems: 70% (needs 75%)');
+  await expect(page.getByTestId('home-attendance')).toContainText('Attend the next 4 classes without a miss to reach 75%.');
+  await both(page, '/ (attendance card)', findings);
+
+  // The card opens the tracker; once the subject is safe again the card goes away.
+  await page.getByTestId('home-attendance').click();
+  await expect(page).toHaveURL(/\/attendance$/);
+  for (let i = 0; i < 8; i++) await page.getByTestId('att-present').click();
+  await expect(page.getByTestId('att-count')).toHaveText('22 of 28 classes · need 75%');
+  await page.goto('/');
+  await expect(page.getByTestId('home-ask')).toBeVisible();
+  await expect(page.getByTestId('home-attendance')).toHaveCount(0);
+  expect(findings).toEqual([]);
+});

@@ -15,10 +15,11 @@ import {
   Sparkles,
   Target,
   TrendingUp,
+  UserCheck,
 } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
-import { addDaysToKey, computeAllMastery, levelProgress, recommendNext, totalXp } from '@learnivo/shared';
+import { addDaysToKey, attendanceStatus, computeAllMastery, levelProgress, recommendNext, totalXp } from '@learnivo/shared';
 import { LogoMark } from '@/components/Logo';
 import { Badge, Card, EmptyState, ProgressBar, Row, Screen, SectionHeader, Stack, T, SrOnly } from '@/components/ui/core';
 import { AI_STATUS_LABEL, AI_STATUS_SHORT, useAiStatus } from '@/hooks/useAiStatus';
@@ -56,6 +57,16 @@ export default function Home() {
   const convs = useCollection('conversations', { sort: byUpdatedDesc });
   const tasks = useCollection('tasks');
   const xpEvents = useCollection('xp');
+  const attendance = useCollection('attendance');
+  // Subjects at or below the required attendance, the furthest behind first. Nothing is shown when all are safe.
+  const atRisk = useMemo(
+    () =>
+      attendance
+        .map((a) => ({ a, s: attendanceStatus(a.attended, a.total, a.target) }))
+        .filter((x) => x.s.status === 'short' || x.s.status === 'unreachable' || x.s.status === 'edge')
+        .sort((p, q) => p.s.percent - p.a.target - (q.s.percent - q.a.target)),
+    [attendance],
+  );
 
   const today = useToday();
   const timeZone = useDb((s) => s.profile.timeZone);
@@ -229,6 +240,33 @@ export default function Home() {
           )}
         </Card>
       </View>
+
+      {atRisk.length ? (
+        <Card onPress={() => router.push('/attendance')} label={`Attendance needs attention in ${atRisk.length} subject${atRisk.length === 1 ? '' : 's'}. Open the attendance tracker`} testID="home-attendance">
+          <Row>
+            <UserCheck size={20} color={c.warning} />
+            <T variant="h3" style={{ flex: 1 }}>
+              Attendance needs attention
+            </T>
+            <ArrowUpRight size={18} color={c.textFaint} />
+          </Row>
+          {atRisk.slice(0, 3).map(({ a, s }) => (
+            <View key={a.id} style={{ marginTop: space.xs }}>
+              <T variant="smallStrong" numberOfLines={1}>
+                {a.name}: {s.percent}% (needs {a.target}%)
+              </T>
+              <T variant="small" tone="muted">
+                {s.message}
+              </T>
+            </View>
+          ))}
+          {atRisk.length > 3 ? (
+            <T variant="caption" tone="muted" style={{ marginTop: space.xs }}>
+              and {atRisk.length - 3} more.
+            </T>
+          ) : null}
+        </Card>
+      ) : null}
 
       {latest ? (
         <>

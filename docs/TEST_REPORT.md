@@ -794,6 +794,15 @@ Not tested: on a phone.
 
 Not tested: on a phone.
 
+## 3at. Home attendance card (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 499, backend 85, app 154 |
+| Browser (`tests/e2e/academics.spec.ts`, third test, API blocked): no card when nothing is tracked; a subject at 70% of a 75% rule shows on Home with the exact number of classes to attend; the card opens the tracker; after the subject is safe again the card is gone | PASS; **0 accessibility findings** in light and dark |
+
+Not tested: on a phone.
+
 ## 4. Security checks
 
 | Check | Result |
