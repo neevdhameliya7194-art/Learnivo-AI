@@ -702,6 +702,19 @@ Not tested: the end-of-period notification on a phone; behaviour when the phone 
 
 Not tested: on a phone (BigInt needs the Hermes engine the app already uses; verified only on the web build).
 
+## 3al. Attendance tracker and SGPA/CGPA calculator (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 390, backend 85, app 154 |
+| Unit tests (new, 14 shared): can-miss and must-attend counts with textbook cases; at-the-limit; 100% target; **every case up to 40 classes at 60/75/80/85% checked for off-by-one**; end-of-term forecast incl. unreachable; letter and numeric grades; SGPA with working; credit-weighted CGPA; SGPA needed for a target incl. impossible and already-met; three percentage rules | PASS |
+| App tests (new, 8): add/mark/undo (one step), refusals (attended > held, non-numbers, duplicate names), edit/remove, restart; semester by courses or by SGPA, six refusal messages saving nothing, edit/remove, restart | PASS |
+| Browser (`tests/e2e/academics.spec.ts`, API blocked): attendance 14/20 → "attend the next 4" → four Present → exactly 75% → Absent and Undo → required 60% → duplicate refused → second subject → reload → remove; grades with a wrong grade explained → SGPA 8.09 with working → percentage rules → second semester from marksheet → CGPA 8.71 → target 9 needs 9.45, target 10 out of reach (max 9.21) → edit → reload keeps data and rule → remove | PASS, 2 tests; **0 accessibility findings** in light and dark (7 audits) |
+| Database | Migration `20261208120000_attendance_grades_sync.sql` applied to production (dry run first); `npm run test:supabase` **51/51** including "B cannot read A's attendance count" and "B cannot read A's semester of grades" |
+| Looked at screenshots (400 px wide) | Cards, buttons and course rows fit; status is shown by text and colour |
+
+Not tested: on a phone; sync of these two collections between two real devices (they use the same sync path as the other collections, which is tested).
+
 ## 4. Security checks
 
 | Check | Result |

@@ -368,6 +368,28 @@ export interface ExamPlan extends Base {
   subjectId?: string | null;
 }
 
+/** One subject's attendance count. The arithmetic is done on the device (see shared/academics.ts). */
+export interface AttendanceRec extends Base {
+  name: string;
+  attended: number;
+  total: number;
+  /** Required attendance in percent, e.g. 75. */
+  target: number;
+  /** Classes still to be held this term, when the student knows it. */
+  remaining?: number | null;
+  /** The last class marked, so one tap can be undone. */
+  last?: 'present' | 'absent' | null;
+}
+
+/** One semester's grades: either course by course, or just the SGPA and credits from the marksheet. */
+export interface SemesterRec extends Base {
+  name: string;
+  courses: { name: string; credits: number; grade: string }[];
+  /** Used when no courses are listed. */
+  sgpa?: number | null;
+  credits?: number | null;
+}
+
 export interface Models {
   subjects: Subject;
   topics: Topic;
@@ -399,12 +421,14 @@ export interface Models {
   interviews: InterviewRec;
   resumes: ResumeRec;
   papers: PaperSetRec;
+  attendance: AttendanceRec;
+  semesters: SemesterRec;
 }
 
 export type CollectionName = keyof Models;
 
 export const COLLECTIONS: CollectionName[] = [
-  'subjects', 'topics', 'notes', 'documents', 'chunks', 'decks', 'cards', 'reviews', 'quizzes', 'attempts', 'tasks', 'sessions', 'evidence', 'memory', 'xp', 'conversations', 'messages', 'exams', 'mocks', 'mindmaps', 'assignments', 'written', 'research', 'presentations', 'doubts', 'lectures', 'dsa', 'interviews', 'resumes', 'papers',
+  'subjects', 'topics', 'notes', 'documents', 'chunks', 'decks', 'cards', 'reviews', 'quizzes', 'attempts', 'tasks', 'sessions', 'evidence', 'memory', 'xp', 'conversations', 'messages', 'exams', 'mocks', 'mindmaps', 'assignments', 'written', 'research', 'presentations', 'doubts', 'lectures', 'dsa', 'interviews', 'resumes', 'papers', 'attendance', 'semesters',
 ];
 
 /** Append-only collections: synced as union-by-id, never edited. */
@@ -439,4 +463,6 @@ export interface Settings {
   lastSyncAt: string | null;
   /** The running focus timer, kept here so it survives a reload. */
   focus?: FocusTimer | null;
+  /** How the grades screen turns a CGPA into a percentage (universities differ). */
+  percentRule?: 'x95' | 'minus075' | 'x10';
 }
