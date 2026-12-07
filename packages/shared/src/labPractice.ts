@@ -12,9 +12,10 @@ import { crcEncode, parseCidr, subnetInfo } from './netlab';
 import { allocate, effectiveAccessTime, FIT_INFO, translate, type FitAlgorithm } from './memlab';
 import { analyseStress, fmtStress } from './mohr';
 import { DISK_INFO, diskSchedule, PAGE_INFO, pageReplacement, schedule, SCHED_INFO, type DiskAlgorithm, type PageAlgorithm, type Proc, type SchedAlgorithm } from './oslab';
+import { convolve, routh, showPoly } from './signals';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -35,6 +36,8 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
   { id: 'rlc', name: 'Series AC circuits', subject: 'Basic Electrical Engineering', href: '/lab/ac', difficulty: 2 },
   { id: 'mohr', name: 'Principal stresses', subject: 'Mechanics of Solids', href: '/lab/mohr', difficulty: 2 },
+  { id: 'routh', name: 'Routh–Hurwitz stability', subject: 'Control Systems', href: '/lab/routh', difficulty: 3 },
+  { id: 'conv', name: 'Discrete convolution', subject: 'Signals and Systems', href: '/lab/convolution', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -325,6 +328,41 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       working: res.steps!,
     };
   },
+  routh(r) {
+    // Coefficients chosen so that neither special case appears: the plain array is the exercise.
+    let coeffs: number[] = [];
+    let out = routh([1, 1]);
+    for (let tries = 0; tries < 40; tries++) {
+      coeffs = [1, ...Array.from({ length: pick(r, [3, 4, 4]) }, () => int(r, 1, 9))];
+      out = routh(coeffs);
+      if (!out.auxiliary && !out.rows.some((row) => row.note)) break;
+    }
+    return {
+      prompt: ['The characteristic equation of a system is', `${showPoly(coeffs)} = 0`],
+      ask: 'Number of roots in the right half of the s-plane',
+      kind: 'number',
+      value: out.signChanges,
+      tolerance: 0,
+      answer: String(out.signChanges),
+      hint: 'Build the Routh array: the first two rows are alternate coefficients, and each later element is (b₁ × a₂ − a₁ × b₂) ÷ b₁. Count the sign changes down the first column.',
+      working: [...out.rows.map((row) => `Row for power ${row.power}: ${row.cells.join(', ')}`), `First column: ${out.rows.map((row) => row.cells[0]).join(', ')}.`, out.message],
+    };
+  },
+  conv(r) {
+    const x = Array.from({ length: pick(r, [3, 4]) }, () => int(r, -2, 4));
+    const h = Array.from({ length: pick(r, [2, 3]) }, () => int(r, -1, 3));
+    if (!x.some((v) => v !== 0)) x[0] = 1;
+    if (!h.some((v) => v !== 0)) h[0] = 1;
+    const out = convolve(x, 0, h, 0);
+    return {
+      prompt: [`x[n] = {${x.map((v) => fmtBeam(v)).join(', ')}} and h[n] = {${h.map((v) => fmtBeam(v)).join(', ')}}, both starting at n = 0.`, 'Find y[n] = x[n] * h[n].'],
+      ask: `The ${out.y.length} samples of y, separated by spaces`,
+      kind: 'text',
+      answer: out.y.map((v) => String(v)).join(' '),
+      hint: 'y[n] is the sum of every product x[k] × h[n − k]. The answer has (length of x) + (length of h) − 1 samples.',
+      working: [...out.steps, ...out.checks],
+    };
+  },
   mohr(r) {
     const sx = int(r, -8, 12) * 10;
     let sy = int(r, -8, 12) * 10;
@@ -399,6 +437,13 @@ export function checkPractice(q: PracticeQuestion, typed: string): PracticeVerdi
     const v = frac ? Number(frac[1]) / Number(frac[2]) : /^-?(\d+\.?\d*|\.\d+)$/.test(clean) ? Number(clean) : NaN;
     if (!Number.isFinite(v)) return { correct: false, problem: 'Type a number, such as 12 or 4.25.' };
     return { correct: Math.abs(v - q.value!) <= (q.tolerance ?? 0) + 1e-9 };
+  }
+  // A list of numbers: any separators, and a real minus sign, mean the same.
+  if (q.topic === 'conv') {
+    const list = (s: string) => s.replace(/[−–]/g, '-').replace(/[{}[\]()]/g, ' ').split(/[\s,;]+/).filter(Boolean).map(Number);
+    const [mine, right] = [list(t), list(q.answer)];
+    if (mine.some((v) => !Number.isFinite(v))) return { correct: false, problem: 'Type the samples as numbers separated by spaces, such as 1 3 6 5 3.' };
+    return { correct: mine.length === right.length && mine.every((v, i) => v === right[i]) };
   }
   let a = tidyText(t);
   let b = tidyText(q.answer);

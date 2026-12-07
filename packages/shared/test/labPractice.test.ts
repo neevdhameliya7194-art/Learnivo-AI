@@ -102,3 +102,14 @@ describe('lab practice marking', () => {
     expect(beam.value).toBeCloseTo((p * x) / length, 9);
   });
 });
+
+describe('lab practice: lists of samples', () => {
+  it('marks a convolution answer whatever the separators', () => {
+    const q = { ...practiceQuestion('conv', 1), answer: '1 3 -6 5' };
+    expect(checkPractice(q, '1, 3, −6, 5').correct).toBe(true);
+    expect(checkPractice(q, '{1 3 -6 5}').correct).toBe(true);
+    expect(checkPractice(q, '1 3 6 5').correct).toBe(false);
+    expect(checkPractice(q, '1 3 -6').correct).toBe(false);
+    expect(checkPractice(q, 'one three')).toEqual({ correct: false, problem: 'Type the samples as numbers separated by spaces, such as 1 3 6 5 3.' });
+  });
+});

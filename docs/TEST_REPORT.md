@@ -851,6 +851,18 @@ Not tested: on a phone.
 
 Not tested: on a phone.
 
+## 3ay. Signals and control labs (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 542, backend 85, app 154 |
+| Unit tests (new, 11): a stable cubic with the full array; s⁴ + 2s³ + 3s² + 4s + 5 (two right half-plane roots); the ε case (Nise); rows of zeros with auxiliary equations 2s² + 2 and 21s² + 63 (Dorf); **for 14 polynomials the sign-change count equals the number of right half-plane roots found numerically**; parsing and printing polynomials; real and complex roots; convolution {1,2,3} * {1,1,1} = {1,3,6,5,3}; sequences starting before n = 0; commutativity, an impulse, decimals; reading sequences | PASS |
+| Practice: two new topics covered by the 60-seed test (now 20 topics, 1,200 questions); 1 new test for marking a list of samples | PASS |
+| Browser (`tests/e2e/signals.spec.ts`, API blocked): five Routh examples, a typed polynomial, a mistake that keeps the last answer; convolution examples, typed sequences, two kinds of mistake | PASS; **0 accessibility findings** in light and dark (8 audits) |
+| Lab list test updated for 33 simulations in 13 subjects | PASS |
+
+Not tested: on a phone.
+
 ## 4. Security checks
 
 | Check | Result |
