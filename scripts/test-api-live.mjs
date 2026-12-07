@@ -187,6 +187,22 @@ try {
   const pageText = String(psj?.data?.text ?? '');
   check('page scan: page text read as written, nothing solved', psr.ok && psj?.data?.legible === true && /12\s*V battery/.test(pageText) && /R\S*2/.test(pageText) && !/=\s*2\s*A\b/.test(pageText), `${Date.now() - t} ms, ${psj?.meta?.model ?? psr.status}, ${pageText.replace(/\s+/g, ' ').slice(0, 70)}`);
 
+  // Mock interview: the interviewer opens with one main question on a chosen topic, then a scorecard
+  t = Date.now();
+  const ivSetup = { topics: ['os'], questionCount: 1 };
+  const ivr = await fetch(`${API}/api/ai/interview`, { method: 'POST', headers: auth, body: JSON.stringify({ requestId: rid(), phase: 'turn', ...ivSetup, turns: [] }) });
+  const ivj = await j(ivr);
+  const ivq = String(ivj?.data?.question ?? '');
+  check('mock interview: first question is one main OS question', ivr.ok && ivj?.data?.kind === 'main' && ivj?.data?.topic === 'os' && ivq.length > 5, `${Date.now() - t} ms, ${ivj?.meta?.model ?? ivr.status}, ${ivq.slice(0, 70)}`);
+  t = Date.now();
+  const ivTurns = [
+    { role: 'interviewer', text: ivq || 'What is a deadlock?', kind: 'main', topic: 'os' },
+    { role: 'candidate', text: 'A deadlock is when processes wait for each other forever. It needs mutual exclusion, hold and wait, no preemption and circular wait.' },
+  ];
+  const rpr = await fetch(`${API}/api/ai/interview`, { method: 'POST', headers: auth, body: JSON.stringify({ requestId: rid(), phase: 'report', ...ivSetup, turns: ivTurns }) });
+  const rpj = await j(rpr);
+  check('mock interview: scorecard covers the question and all four skills', rpr.ok && rpj?.data?.questions?.length === 1 && rpj?.data?.competencies?.length === 4, `${Date.now() - t} ms, ${rpj?.meta?.model ?? rpr.status}, ${String(rpj?.data?.questions?.[0]?.verdict ?? '')}`);
+
   // Speech to text: a 24 s lecture clip spoken by the Windows voice (tests/e2e/fixtures)
   const wav = fs.readFileSync(new URL('../tests/e2e/fixtures/lecture-deadlocks.wav', import.meta.url));
   t = Date.now();

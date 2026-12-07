@@ -26,9 +26,12 @@ import { useTheme } from "@/theme/ThemeProvider";
 export function VoiceInputButton({
   onText,
   disabled,
+  label = 'Speak your question',
 }: {
   onText: (text: string) => void;
   disabled?: boolean;
+  /** Accessible name of the microphone button. */
+  label?: string;
 }) {
   const { c } = useTheme();
   const recorder = useAudioRecorder(SPEECH_RECORDING);
@@ -130,7 +133,7 @@ export function VoiceInputButton({
   return (
     <IconButton
       icon={Mic}
-      label="Speak your question"
+      label={label}
       onPress={() => void start()}
       disabled={disabled}
       testID="voice-start"

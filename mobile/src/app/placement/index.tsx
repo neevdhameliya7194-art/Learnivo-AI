@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Calculator, Code2, MessagesSquare, Route, Timer } from 'lucide-react-native';
+import { Bot, Calculator, Code2, MessagesSquare, Route, Timer } from 'lucide-react-native';
 import { View } from 'react-native';
 import { DEFAULT_CUTOFF, DSA_PROBLEMS, INTERVIEW_QUESTIONS, sectionResults } from '@learnivo/shared';
 import { Card, Row, Screen, Stack, T } from '@/components/ui/core';
@@ -20,6 +20,7 @@ export default function PlacementHub() {
   const aptDone = attempts.filter((a) => aptIds.has(a.quizId));
   const aptBest = aptDone.length ? Math.max(...aptDone.map((a) => a.percent)) : null;
   const questions = new Set(INTERVIEW_QUESTIONS.map((q) => q.question));
+  const aiInterviews = useCollection('interviews').filter((i) => i.status === 'done').length;
   const interviewsMarked = written.filter((w) => questions.has(w.question) && w.result).length;
 
   const sections = [
@@ -46,6 +47,14 @@ export default function PlacementHub() {
       body: 'OOP, DBMS, OS, networks, DSA and HR questions. Answer by typing or speaking, then see which points you covered.',
       stat: interviewsMarked ? `${interviewsMarked} answer${interviewsMarked === 1 ? '' : 's'} marked` : `${INTERVIEW_QUESTIONS.length} questions`,
       testID: 'placement-interview',
+    },
+    {
+      href: '/placement/mock-interview' as const,
+      icon: Bot,
+      title: 'Mock interview with AI',
+      body: 'An AI interviewer asks one question at a time, follows up on vague answers, then gives you a scorecard with what a strong answer covers.',
+      stat: aiInterviews ? `${aiInterviews} done` : 'Needs internet and a sign-in',
+      testID: 'placement-mock-interview',
     },
     {
       href: '/placement/dsa' as const,
