@@ -29,6 +29,7 @@ export * from './doubt';
 export * from './audio';
 export * from './audioDuration';
 export * from './aptitude';
+export * from './oslab';
 export * from './placement';
 export * from './groups';
 export * from './aptitudeMock';
