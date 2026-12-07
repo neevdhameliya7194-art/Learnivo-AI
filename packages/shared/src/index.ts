@@ -33,6 +33,7 @@ export * from './presentation';
 export * from './doubt';
 export * from './audio';
 export * from './audioDuration';
+export * from './academics';
 export * from './aptitude';
 export * from './oslab';
 export * from './pastPapers';
