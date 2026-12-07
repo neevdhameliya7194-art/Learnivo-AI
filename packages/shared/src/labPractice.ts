@@ -19,9 +19,10 @@ import { analyseArq, analyseLink, fmtRate } from './netflow';
 import { parseGraph } from './graphlab';
 import { DISK_INFO, diskSchedule, PAGE_INFO, pageReplacement, schedule, SCHED_INFO, type DiskAlgorithm, type PageAlgorithm, type Proc, type SchedAlgorithm } from './oslab';
 import { convolve, routh, showPoly } from './signals';
+import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -49,6 +50,8 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'mst', name: 'Minimum spanning tree', subject: 'Algorithms', href: '/lab/mst', difficulty: 2 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
   { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
+  { id: 'gaswork', name: 'Work in a gas process', subject: 'Thermodynamics', href: '/lab/thermo', difficulty: 2 },
+  { id: 'cycle', name: 'Cycle efficiency', subject: 'Thermodynamics', href: '/lab/thermo', difficulty: 1 },
   { id: 'rlc', name: 'Series AC circuits', subject: 'Basic Electrical Engineering', href: '/lab/ac', difficulty: 2 },
   { id: 'mohr', name: 'Principal stresses', subject: 'Mechanics of Solids', href: '/lab/mohr', difficulty: 2 },
   { id: 'routh', name: 'Routh–Hurwitz stability', subject: 'Control Systems', href: '/lab/routh', difficulty: 3 },
@@ -546,6 +549,49 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       working: [...link.steps, ...out.steps.slice(0, 2)],
     };
   },
+  gaswork(r) {
+    const process = pick(r, ['isothermal', 'isobaric', 'adiabatic', 'polytropic'] as const);
+    const mass = pick(r, [0.5, 1, 2, 3]);
+    const p1 = pick(r, [100, 150, 200, 300]);
+    const t1 = pick(r, [300, 320, 350, 400]);
+    const x: ProcessInput = process === 'isobaric' ? { gas: GASES.air, mass, p1, t1, process, n: 1.3, end: 'T', value: t1 + pick(r, [100, 150, 200, 300]) } : { gas: GASES.air, mass, p1, t1, process, n: pick(r, [1.2, 1.25, 1.3]), end: 'P', value: p1 * pick(r, [2, 3, 4, 5]) };
+    const out = analyseProcess(x);
+    const value = Math.round(out.work * 100) / 100;
+    return {
+      prompt: [
+        `${mass} kg of air (R = 0.287 kJ/kg·K, cv = 0.718 kJ/kg·K) is at ${p1} kPa and ${t1} K.`,
+        process === 'isobaric' ? `It is heated at constant pressure to ${x.value} K.` : `It is compressed to ${x.value} kPa in ${process === 'isothermal' ? 'an isothermal' : process === 'adiabatic' ? 'a reversible adiabatic' : `a polytropic (n = ${x.n})`} process.`,
+        'Find the work done by the gas. Give a negative answer if work is done on the gas.',
+      ],
+      ask: 'Work done by the gas (kJ)',
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.5, Math.abs(value) * 0.01),
+      answer: `${sig4(value)} kJ`,
+      hint: `${PROCESS_INFO[process].name}: ${PROCESS_INFO[process].law}. ${process === 'isothermal' ? 'W = mRT ln(V₂/V₁) = mRT ln(P₁/P₂).' : process === 'isobaric' ? 'W = P(V₂ − V₁) = mR(T₂ − T₁).' : 'W = (P₁V₁ − P₂V₂) ÷ (n − 1) = mR(T₁ − T₂) ÷ (n − 1), with γ in place of n for the adiabatic process.'}`,
+      working: out.steps,
+    };
+  },
+  cycle(r) {
+    const kind = pick(r, ['carnot', 'otto', 'diesel'] as const);
+    const th = pick(r, [600, 700, 800, 900, 1000, 1200]);
+    const tl = pick(r, [280, 300, 320, 350]);
+    const ratio = kind === 'diesel' ? pick(r, [14, 16, 18, 20]) : pick(r, [6, 7, 8, 9, 10]);
+    const rc = pick(r, [1.5, 2, 2.5, 3]);
+    const out = kind === 'carnot' ? carnot(th, tl) : kind === 'otto' ? otto(ratio, 1.4) : diesel(ratio, rc, 1.4);
+    if ('error' in out) throw new Error(out.error);
+    const value = Math.round(out.efficiency * 10000) / 100;
+    return {
+      prompt: [kind === 'carnot' ? `A Carnot engine works between a source at ${th} K and a sink at ${tl} K.` : kind === 'otto' ? `An air-standard Otto cycle has a compression ratio of ${ratio}. Take γ = 1.4.` : `An air-standard Diesel cycle has a compression ratio of ${ratio} and a cut-off ratio of ${rc}. Take γ = 1.4.`, 'Find its thermal efficiency.'],
+      ask: 'Efficiency in %',
+      kind: 'number',
+      value,
+      tolerance: 0.15,
+      answer: `${value}%`,
+      hint: kind === 'carnot' ? 'η = 1 − T_L ÷ T_H, with both temperatures in kelvin.' : kind === 'otto' ? 'η = 1 − 1 ÷ r^(γ − 1).' : 'η = 1 − (1 ÷ r^(γ − 1)) × (r_c^γ − 1) ÷ (γ(r_c − 1)).',
+      working: out.steps,
+    };
+  },
   conv(r) {
     const x = Array.from({ length: pick(r, [3, 4]) }, () => int(r, -2, 4));
     const h = Array.from({ length: pick(r, [2, 3]) }, () => int(r, -1, 3));
@@ -630,7 +676,7 @@ export function checkPractice(q: PracticeQuestion, typed: string): PracticeVerdi
   const t = typed.trim();
   if (!t) return { correct: false, problem: 'Type your answer first.' };
   if (q.kind === 'number') {
-    const clean = t.replace(/[−–]/g, '-').replace(/,/g, '').replace(/\s*(kn·m|kn-m|knm|kn|cylinders|bits|ms|%)\s*$/i, '');
+    const clean = t.replace(/[−–]/g, '-').replace(/,/g, '').replace(/\s*(kn·m|kn-m|knm|kn|kj|frames|cylinders|bits|ms|%)\s*$/i, '');
     const frac = /^(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/.exec(clean);
     const v = frac ? Number(frac[1]) / Number(frac[2]) : /^-?(\d+\.?\d*|\.\d+)$/.test(clean) ? Number(clean) : NaN;
     if (!Number.isFinite(v)) return { correct: false, problem: 'Type a number, such as 12 or 4.25.' };

@@ -914,6 +914,18 @@ Not tested: on a phone.
 
 Not tested: on a phone.
 
+## 3bd. Thermodynamics lab (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 596, backend 85, app 154 |
+| Unit tests (new, 10): isothermal compression of 1 kg of air from 100 to 500 kPa at 300 K gives W = −138.6 kJ and ΔS = −0.4619 kJ/K; isobaric W = mRΔT and Q = m·cp·ΔT; isochoric W = 0; adiabatic Q = 0, W = −ΔU, ΔS = 0; polytropic keeps PVⁿ constant; **for every process, every allowed final-state choice and all five gases, state 2 obeys PV = mRT and Q = ΔU + W**; impossible inputs explained; Carnot 800 K / 300 K = 62.5%, Otto r = 8 gives 56.47%, Diesel r = 18 with cut-off 2 gives 63.16% (Çengel) | PASS |
+| Practice: two new topics covered by the 60-seed test (now 31 topics, 1,860 questions); answers typed with "kJ" and a real minus sign are accepted | PASS |
+| Browser (`tests/e2e/thermo.spec.ts`, API blocked): three processes, the final-state choice that disappears at constant pressure, two mistakes that keep the last answer, three cycles and a cycle mistake, a practice set of five | PASS; **0 accessibility findings** in light and dark (6 audits) |
+| Lab list tests updated for 40 simulations in 14 subjects | PASS |
+
+Not tested: on a phone.
+
 ## 4. Security checks
 
 | Check | Result |
