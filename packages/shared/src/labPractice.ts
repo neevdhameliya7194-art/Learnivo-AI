@@ -334,3 +334,14 @@ export function checkPractice(q: PracticeQuestion, typed: string): PracticeVerdi
   }
   return { correct: a === b };
 }
+
+/**
+ * The topics most worth practising next: measured topics below 80% mastery, the lowest first,
+ * then topics that have been tried but do not have enough answers to measure yet.
+ * Topics never tried are not guessed at, so the list is empty until the student has answered something.
+ */
+export function weakestPracticeTopics(stats: readonly { id: PracticeTopic; mastery: number | null; attempts: number }[], count = 3): PracticeTopic[] {
+  const measured = stats.filter((s) => s.mastery !== null && s.mastery < 0.8).sort((a, b) => a.mastery! - b.mastery!);
+  const started = stats.filter((s) => s.mastery === null && s.attempts > 0).sort((a, b) => b.attempts - a.attempts);
+  return [...measured, ...started].slice(0, count).map((s) => s.id);
+}

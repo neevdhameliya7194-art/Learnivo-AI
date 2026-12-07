@@ -1,9 +1,10 @@
 import { router, useLocalSearchParams, type Href } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { checkPractice, PRACTICE_TOPICS, practiceSet, type PracticeQuestion, type PracticeTopic } from '@learnivo/shared';
+import { checkPractice, PRACTICE_TOPICS, practiceSet, weakestPracticeTopics, type PracticeQuestion, type PracticeTopic } from '@learnivo/shared';
 import { Badge, Button, Card, Chip, Input, Row, Screen, Stack, T } from '@/components/ui/core';
-import { finishPracticeSet, PRACTICE_SET_SIZE, recordPracticeAnswer } from '@/services/labPractice';
+import { useCollection } from '@/hooks/useCollection';
+import { finishPracticeSet, PRACTICE_SET_SIZE, practiceStats, recordPracticeAnswer } from '@/services/labPractice';
 import { space } from '@/theme/tokens';
 
 interface Outcome {
@@ -29,15 +30,20 @@ export default function LabPractice() {
   const [hinted, setHinted] = useState(false);
   const [outcomes, setOutcomes] = useState<Outcome[]>([]);
   const [xp, setXp] = useState(0);
+  const evidence = useCollection('evidence');
+  const stats = useMemo(() => practiceStats(evidence), [evidence]);
+  const tried = stats.filter((s) => s.attempts > 0);
+  const weakest = useMemo(() => weakestPracticeTopics(stats), [stats]);
 
   const q = questions?.[index];
   const marked = q ? outcomes[index] : undefined;
   const done = !!questions && outcomes.length === questions.length && index >= questions.length;
 
-  const start = (again = false) => {
+  const start = (again = false, chosen: PracticeTopic[] = topics) => {
     const next = fixedSeed !== null ? fixedSeed + (again ? seed - fixedSeed + 1 : 0) : (Date.now() % 1_000_000_000) + 1;
     setSeed(next);
-    setQuestions(practiceSet(next, PRACTICE_SET_SIZE, topics));
+    setTopics(chosen);
+    setQuestions(practiceSet(next, PRACTICE_SET_SIZE, chosen));
     setIndex(0);
     setTyped('');
     setProblem(null);
@@ -94,6 +100,36 @@ export default function LabPractice() {
               <Button title={`Start ${PRACTICE_SET_SIZE} questions`} onPress={() => start()} testID="practice-start" />
             </Stack>
           </Card>
+          {tried.length ? (
+            <Card>
+              <Stack gap={space.sm}>
+                <T variant="h3">Your record</T>
+                {tried.map((s) => (
+                  <Row key={s.id} wrap style={{ justifyContent: 'space-between' }}>
+                    <T variant="small" style={{ flex: 1 }} testID="practice-stat">
+                      {s.name}: {s.mastery === null ? `not enough answers yet (${s.attempts})` : `${Math.round(s.mastery * 100)}% mastery from ${s.attempts} answers`}
+                    </T>
+                    <Badge label={s.mastery === null ? 'Too early to say' : s.mastery >= 0.8 ? 'Strong' : s.mastery >= 0.5 ? 'Getting there' : 'Needs practice'} tone={s.mastery === null ? 'muted' : s.mastery >= 0.8 ? 'accent' : s.mastery >= 0.5 ? 'secondary' : 'warning'} />
+                  </Row>
+                ))}
+                {weakest.length ? (
+                  <>
+                    <Button title="Practise my weakest topics" variant="secondary" onPress={() => start(false, weakest)} testID="practice-weakest" />
+                    <T variant="caption" tone="muted" testID="practice-weakest-list">
+                      Next: {weakest.map((id) => PRACTICE_TOPICS.find((t) => t.id === id)!.name).join(', ')}.
+                    </T>
+                  </>
+                ) : (
+                  <T variant="caption" tone="muted">
+                    Every topic you have tried is at 80% or above.
+                  </T>
+                )}
+                <T variant="caption" tone="faint">
+                  Mastery is worked out from your answers, with recent ones counting more. It needs at least 3 answers on a topic.
+                </T>
+              </Stack>
+            </Card>
+          ) : null}
           <Card>
             <Stack gap={space.xs}>
               <T variant="smallStrong">How it works</T>

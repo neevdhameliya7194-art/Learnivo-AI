@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkPractice, PRACTICE_TOPICS, practiceQuestion, practiceSet, type PracticeQuestion } from '../src/labPractice';
+import { checkPractice, PRACTICE_TOPICS, practiceQuestion, practiceSet, weakestPracticeTopics, type PracticeQuestion } from '../src/labPractice';
 
 describe('lab practice questions', () => {
   it('every topic gives a complete question for 60 seeds, and its own answer is marked right', () => {
@@ -33,6 +33,25 @@ describe('lab practice questions', () => {
     expect(practiceSet(42, 3, ['booth']).map((q) => q.topic)).toEqual(['booth', 'booth', 'booth']);
     expect(practiceSet(42, 5)).toEqual(practiceSet(42, 5));
     expect(practiceSet(43, 5)).not.toEqual(practiceSet(42, 5));
+  });
+});
+
+describe('weakest practice topics', () => {
+  it('lowest measured mastery first, then topics without enough answers, never untried ones', () => {
+    expect(weakestPracticeTopics([])).toEqual([]);
+    expect(weakestPracticeTopics([{ id: 'cpu', mastery: null, attempts: 0 }, { id: 'page', mastery: null, attempts: 0 }])).toEqual([]);
+    const stats = [
+      { id: 'cpu', mastery: 0.9, attempts: 6 },
+      { id: 'page', mastery: 0.55, attempts: 4 },
+      { id: 'disk', mastery: null, attempts: 1 },
+      { id: 'crc', mastery: 0.3, attempts: 5 },
+      { id: 'booth', mastery: null, attempts: 0 },
+      { id: 'beam', mastery: null, attempts: 2 },
+      { id: 'twos', mastery: 0.79, attempts: 3 },
+    ] as const;
+    expect(weakestPracticeTopics(stats)).toEqual(['crc', 'page', 'twos']);
+    expect(weakestPracticeTopics(stats, 5)).toEqual(['crc', 'page', 'twos', 'beam', 'disk']);
+    expect(weakestPracticeTopics(stats, 9)).toEqual(['crc', 'page', 'twos', 'beam', 'disk']);
   });
 });
 
