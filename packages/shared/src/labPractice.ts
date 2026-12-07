@@ -3,6 +3,7 @@
  * deterministic engines as the Lab screens. No AI. The same topic and seed always give the same
  * question, so a set can be replayed and tested.
  */
+import { analyseAc, eng } from './ac';
 import { aptitudeRng } from './aptitude';
 import { analyseBeam, fmtBeam } from './beam';
 import { booth, cacheLayout, showSize, simulateCache } from './coa';
@@ -11,7 +12,7 @@ import { crcEncode, parseCidr, subnetInfo } from './netlab';
 import { DISK_INFO, diskSchedule, PAGE_INFO, pageReplacement, schedule, SCHED_INFO, type DiskAlgorithm, type PageAlgorithm, type Proc, type SchedAlgorithm } from './oslab';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -27,6 +28,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'postfix', name: 'Infix to postfix', subject: 'Data Structures', href: '/lab/expression', difficulty: 2 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
   { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
+  { id: 'rlc', name: 'Series AC circuits', subject: 'Basic Electrical Engineering', href: '/lab/ac', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -266,6 +268,21 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
     }
     const rb = res.reactions[1]!.value;
     return { prompt, ask: 'Reaction at B (kN)', kind: 'number', value: rb, tolerance: 0.011, answer: fmtBeam(rb), hint: 'Take moments about A: R_B × span = the sum of each load × its distance from A. A uniform load acts at its middle.', working: res.steps };
+  },
+  rlc(r) {
+    const shape = pick(r, ['RL', 'RC', 'RLC'] as const);
+    const v = pick(r, [100, 120, 200, 230, 240]);
+    const res_ = int(r, 2, 12) * 5;
+    const lmH = shape === 'RC' ? null : int(r, 4, 30) * 10;
+    const cuF = shape === 'RL' ? null : int(r, 4, 30) * 10;
+    const out = analyseAc({ kind: 'series', v, f: 50, r: res_, l: lmH === null ? null : lmH / 1000, c: cuF === null ? null : cuF / 1e6 });
+    const what = pick(r, ['current', 'impedance', 'pf'] as const);
+    const prompt = [`A series circuit is connected to a ${v} V, 50 Hz supply.`, `R = ${res_} Ω${lmH === null ? '' : `, L = ${lmH} mH`}${cuF === null ? '' : `, C = ${cuF} µF`}.`];
+    const hint = 'X_L = 2πfL and X_C = 1 ÷ (2πfC). Z = √(R² + (X_L − X_C)²), I = V ÷ Z, and the power factor is R ÷ Z.';
+    const three = (x: number) => String(Number(x.toPrecision(3)));
+    if (what === 'current') return { prompt, ask: 'Current (A)', kind: 'number', value: out.i, tolerance: Math.max(0.006, out.i * 0.006), answer: three(out.i), hint, working: out.steps };
+    if (what === 'impedance') return { prompt, ask: 'Impedance (Ω)', kind: 'number', value: out.z, tolerance: Math.max(0.06, out.z * 0.006), answer: three(out.z), hint, working: out.steps };
+    return { prompt, ask: 'Power factor (a number from 0 to 1)', kind: 'number', value: out.pf, tolerance: 0.0051, answer: three(out.pf), hint, working: [...out.steps, `It is ${out.pfText}; Z = ${eng(out.z, 'Ω')}.`] };
   },
 };
 
