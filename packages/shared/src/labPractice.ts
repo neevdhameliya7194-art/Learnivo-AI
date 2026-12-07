@@ -9,10 +9,11 @@ import { analyseBeam, fmtBeam } from './beam';
 import { booth, cacheLayout, showSize, simulateCache } from './coa';
 import { infixTokens, infixToPostfix } from './exprlab';
 import { crcEncode, parseCidr, subnetInfo } from './netlab';
+import { analyseStress, fmtStress } from './mohr';
 import { DISK_INFO, diskSchedule, PAGE_INFO, pageReplacement, schedule, SCHED_INFO, type DiskAlgorithm, type PageAlgorithm, type Proc, type SchedAlgorithm } from './oslab';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -29,6 +30,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
   { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
   { id: 'rlc', name: 'Series AC circuits', subject: 'Basic Electrical Engineering', href: '/lab/ac', difficulty: 2 },
+  { id: 'mohr', name: 'Principal stresses', subject: 'Mechanics of Solids', href: '/lab/mohr', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -268,6 +270,25 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
     }
     const rb = res.reactions[1]!.value;
     return { prompt, ask: 'Reaction at B (kN)', kind: 'number', value: rb, tolerance: 0.011, answer: fmtBeam(rb), hint: 'Take moments about A: R_B × span = the sum of each load × its distance from A. A uniform load acts at its middle.', working: res.steps };
+  },
+  mohr(r) {
+    const sx = int(r, -8, 12) * 10;
+    let sy = int(r, -8, 12) * 10;
+    if (sy === sx) sy -= 30;
+    const txy = pick(r, [-1, 1]) * int(r, 1, 8) * 10;
+    const out = analyseStress({ sx, sy, txy });
+    const what = pick(r, ['s1', 's2', 'tau'] as const);
+    const value = what === 's1' ? out.s1 : what === 's2' ? out.s2 : out.tauMax;
+    return {
+      prompt: ['At a point in a loaded part the plane stress is:', `σx = ${fmtStress(sx)} MPa, σy = ${fmtStress(sy)} MPa, τxy = ${fmtStress(txy)} MPa.`],
+      ask: what === 's1' ? 'Larger principal stress σ1 (MPa)' : what === 's2' ? 'Smaller principal stress σ2 (MPa)' : 'Maximum in-plane shear stress (MPa)',
+      kind: 'number',
+      value,
+      tolerance: 0.06,
+      answer: fmtStress(Math.round(value * 100) / 100),
+      hint: 'Centre = (σx + σy) ÷ 2 and radius = √(((σx − σy) ÷ 2)² + τxy²). The principal stresses are centre ± radius, and the maximum in-plane shear is the radius.',
+      working: out.steps.slice(0, what === 'tau' ? 5 : 3),
+    };
   },
   rlc(r) {
     const shape = pick(r, ['RL', 'RC', 'RLC'] as const);

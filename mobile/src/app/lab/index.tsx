@@ -1,5 +1,5 @@
 import { router, type Href } from 'expo-router';
-import { ArrowDownUp, BarChart3, Binary, Braces, Brain, Dices, FileCode2, CalendarClock, Cpu, Database, Globe, Grid2x2, Grid3x3, HardDrive, Hash, Layers, Network, Repeat, AudioWaveform, Target, ChevronRight, Ruler, MemoryStick, X, ArrowLeftRight, Sigma, Workflow, TrendingUp, ScanLine, ShieldCheck, Zap } from 'lucide-react-native';
+import { ArrowDownUp, BarChart3, Binary, Braces, Brain, Dices, FileCode2, CalendarClock, Cpu, Database, Globe, Grid2x2, Grid3x3, HardDrive, Hash, Layers, Network, Repeat, CircleDot, AudioWaveform, Target, ChevronRight, Ruler, MemoryStick, X, ArrowLeftRight, Sigma, Workflow, TrendingUp, ScanLine, ShieldCheck, Zap } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -36,6 +36,7 @@ const SIMS: { title: string; desc: string; icon: LucideIcon; href: Href; tags: s
   { title: 'DC circuits', desc: 'Resistors in series and parallel: total resistance, then every voltage, current and power with Ohm’s and Kirchhoff’s laws', icon: Zap, href: '/lab/circuits', tags: 'Circuits' },
   { title: 'AC circuits', desc: 'Series and parallel RLC at one frequency: reactances, impedance, phase angle, power factor, P, Q and S, resonance, Q factor and bandwidth, with a phasor diagram', icon: AudioWaveform, href: '/lab/ac', tags: 'Circuits' },
   { title: 'Beams: shear force and bending moment', desc: 'Simply supported, overhanging and cantilever beams with point, uniform and varying loads and couples: reactions with the working, both diagrams, the largest moment and points of contraflexure', icon: Ruler, href: '/lab/beam', tags: 'Mechanics and structures' },
+  { title: "Mohr's circle", desc: 'Plane stress: principal stresses and their planes, maximum shear, and the stresses on any inclined plane, with the circle drawn and every step', icon: CircleDot, href: '/lab/mohr', tags: 'Mechanics and structures' },
   { title: 'A single neuron', desc: 'Weighted sum and activation, and a perceptron learning AND, OR and failing on XOR', icon: Brain, href: '/lab/neuron', tags: 'AI / ML' },
 ];
 
