@@ -549,6 +549,7 @@ Remaining risk (not fixed): the length of a recording is only known after transc
 | `npm run check` | PASS: shared 229, backend 71, app 119 |
 | Browser (`tests/e2e/placement.spec.ts`, new test, API blocked): hub → aptitude mock → Quick, −¼, 40% → timer 20:00 → resume offered instead of a second paper → submit → section card "Not cleared", three section rows, "By section"; listed as not cleared; hub shows "1 taken · 0 cleared"; Progress weekly goal changes in 30-minute steps; axe light and dark | PASS (full suite: 35 passed, 1 skipped), 0 accessibility findings (after giving the goal buttons visible text that matches their spoken name) |
 | Phone-width screenshots (390 px) | Checked by eye; fixed the list wording of missed sections |
+| Release APK on the Android 16 emulator (app links) | Aptitude mock setup (lengths, negative marking, cut-offs) and the Progress weekly goal card render and respond; no layout problems |
 
 ## 4. Security checks
 
