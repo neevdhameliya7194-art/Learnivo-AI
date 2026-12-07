@@ -1,0 +1,319 @@
+/**
+ * Lab practice: random exam-style numericals whose answers are worked out by the same
+ * deterministic engines as the Lab screens. No AI. The same topic and seed always give the same
+ * question, so a set can be replayed and tested.
+ */
+import { aptitudeRng } from './aptitude';
+import { analyseBeam, fmtBeam } from './beam';
+import { booth, cacheLayout, showSize, simulateCache } from './coa';
+import { infixTokens, infixToPostfix } from './exprlab';
+import { crcEncode, parseCidr, subnetInfo } from './netlab';
+import { DISK_INFO, diskSchedule, PAGE_INFO, pageReplacement, schedule, SCHED_INFO, type DiskAlgorithm, type PageAlgorithm, type Proc, type SchedAlgorithm } from './oslab';
+import { choose } from './statlab';
+
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam';
+
+export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
+  { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
+  { id: 'page', name: 'Page replacement', subject: 'Operating Systems', href: '/lab/paging', difficulty: 2 },
+  { id: 'disk', name: 'Disk scheduling', subject: 'Operating Systems', href: '/lab/disk', difficulty: 2 },
+  { id: 'subnet', name: 'IP subnetting', subject: 'Computer Networks', href: '/lab/subnet', difficulty: 2 },
+  { id: 'crc', name: 'CRC', subject: 'Computer Networks', href: '/lab/errors', difficulty: 2 },
+  { id: 'booth', name: "Booth's multiplication", subject: 'Computer Organisation', href: '/lab/booth', difficulty: 3 },
+  { id: 'cache_bits', name: 'Cache address bits', subject: 'Computer Organisation', href: '/lab/cache', difficulty: 2 },
+  { id: 'cache_misses', name: 'Cache hits and misses', subject: 'Computer Organisation', href: '/lab/cache', difficulty: 2 },
+  { id: 'twos', name: "Two's complement", subject: 'Digital Logic', href: '/lab/numbers', difficulty: 1 },
+  { id: 'base', name: 'Number base conversion', subject: 'Digital Logic', href: '/lab/numbers', difficulty: 1 },
+  { id: 'postfix', name: 'Infix to postfix', subject: 'Data Structures', href: '/lab/expression', difficulty: 2 },
+  { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
+  { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
+];
+
+export interface PracticeQuestion {
+  topic: PracticeTopic;
+  seed: number;
+  name: string;
+  subject: string;
+  href: string;
+  difficulty: 1 | 2 | 3;
+  /** The question; lines are shown one under another. */
+  prompt: string[];
+  /** What to type, e.g. "Average waiting time". */
+  ask: string;
+  kind: 'number' | 'text';
+  /** The right answer as it is shown. */
+  answer: string;
+  /** For number answers. */
+  value?: number;
+  tolerance?: number;
+  /** The method in one or two sentences, without the answer. */
+  hint: string;
+  working: string[];
+}
+
+type Rng = () => number;
+const int = (r: Rng, lo: number, hi: number) => lo + Math.floor(r() * (hi - lo + 1));
+const pick = <T>(r: Rng, xs: readonly T[]): T => xs[Math.floor(r() * xs.length)]!;
+const r2 = (v: number) => String(Math.round(v * 100) / 100);
+
+type Body = Pick<PracticeQuestion, 'prompt' | 'ask' | 'kind' | 'answer' | 'value' | 'tolerance' | 'hint' | 'working'>;
+
+const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
+  cpu(r) {
+    const algorithm = pick<SchedAlgorithm>(r, ['fcfs', 'sjf', 'srtf', 'rr']);
+    const procs: Proc[] = Array.from({ length: 4 }, (_, i) => ({ id: `P${i + 1}`, arrival: i === 0 ? 0 : int(r, 0, 5), burst: int(r, 2, 8), priority: 1 }));
+    const res = schedule(procs, algorithm, 2);
+    const info = SCHED_INFO[algorithm];
+    return {
+      prompt: [`Four processes are scheduled with ${info.name} (${info.short})${algorithm === 'rr' ? ', time quantum 2' : ''}.`, ...procs.map((p) => `${p.id}: arrival ${p.arrival}, burst ${p.burst}`)],
+      ask: 'Average waiting time',
+      kind: 'number',
+      value: res.avgWaiting,
+      tolerance: 0.011,
+      answer: r2(res.avgWaiting),
+      hint: `${info.rule} Draw the Gantt chart, then waiting time = completion − arrival − burst for each process.`,
+      working: [`Gantt chart: ${res.slices.map((s) => `${s.id ?? 'idle'} ${s.start}–${s.end}`).join(', ')}.`, ...res.rows.map((x) => `${x.id}: completion ${x.completion}, turnaround ${x.turnaround}, waiting ${x.waiting}.`), `Average waiting time = ${res.rows.map((x) => x.waiting).join(' + ')} over 4 = ${r2(res.avgWaiting)}.`],
+    };
+  },
+  page(r) {
+    const algorithm = pick<PageAlgorithm>(r, ['fifo', 'lru', 'optimal']);
+    const frames = pick(r, [3, 3, 4]);
+    const refs = Array.from({ length: 12 }, () => int(r, 0, frames + 2));
+    const res = pageReplacement(refs, frames, algorithm);
+    return {
+      prompt: [`Reference string: ${refs.join(' ')}`, `${frames} frames, all empty at the start, ${PAGE_INFO[algorithm].name} replacement.`],
+      ask: 'Number of page faults',
+      kind: 'number',
+      value: res.faults,
+      tolerance: 0,
+      answer: String(res.faults),
+      hint: `${PAGE_INFO[algorithm].rule} Filling an empty frame is also a fault.`,
+      working: [...res.steps.map((s, i) => `${i + 1}. Page ${s.ref}: ${s.note}`), `${res.faults} faults and ${res.hits} hits.`],
+    };
+  },
+  disk(r) {
+    const algorithm = pick<DiskAlgorithm>(r, ['fcfs', 'sstf', 'scan', 'look', 'cscan']);
+    const set = new Set<number>();
+    const head = int(r, 20, 180);
+    while (set.size < 7) {
+      const v = int(r, 0, 199);
+      if (v !== head) set.add(v);
+    }
+    const requests = [...set];
+    const sweep = algorithm !== 'fcfs' && algorithm !== 'sstf';
+    const res = diskSchedule(requests, head, 199, algorithm, true);
+    return {
+      prompt: [`A disk has cylinders 0 to 199. The head is at ${head}${sweep ? ' and is moving towards higher cylinder numbers' : ''}.`, `Requests, in arrival order: ${requests.join(', ')}`, `Algorithm: ${DISK_INFO[algorithm].name}.`],
+      ask: 'Total head movement (cylinders)',
+      kind: 'number',
+      value: res.total,
+      tolerance: 0,
+      answer: String(res.total),
+      hint: `${DISK_INFO[algorithm].rule} Add the distance of every move, including a jump back.`,
+      working: [`Order of service: ${res.path.join(' → ')}.`, `Moves: ${res.moves.map((m) => m.distance).join(' + ')} = ${res.total} cylinders.`],
+    };
+  },
+  subnet(r) {
+    const prefix = int(r, 20, 29);
+    const text = `${pick(r, [10, 172, 192])}.${int(r, 16, 31)}.${int(r, 1, 254)}.${int(r, 1, 254)}/${prefix}`;
+    const info = subnetInfo(parseCidr(text).cidr!);
+    const what = pick(r, ['network', 'broadcast', 'usable'] as const);
+    const common = { prompt: [`A host has the address ${text}.`], hint: `A /${prefix} leaves ${32 - prefix} host bits. Set them all to 0 for the network address and all to 1 for the broadcast address; usable hosts = 2^(host bits) − 2.`, working: info.steps };
+    if (what === 'usable') return { ...common, ask: 'Usable host addresses in its subnet', kind: 'number', value: info.usable, tolerance: 0, answer: String(info.usable) };
+    return { ...common, ask: what === 'network' ? 'Network address of its subnet' : 'Broadcast address of its subnet', kind: 'text', answer: what === 'network' ? info.network : info.broadcast };
+  },
+  crc(r) {
+    const gen = pick(r, ['1011', '1101', '10011', '1001']);
+    const data = `1${Array.from({ length: int(r, 4, 6) }, () => int(r, 0, 1)).join('')}`;
+    const res = crcEncode(data, gen);
+    return {
+      prompt: [`Data bits: ${data}`, `Generator: ${gen}`],
+      ask: 'Transmitted codeword (data followed by the CRC)',
+      kind: 'text',
+      answer: res.codeword,
+      hint: `Append ${gen.length - 1} zeros to the data, divide by the generator with XOR (modulo 2), and put the remainder in place of the zeros.`,
+      working: res.summary,
+    };
+  },
+  booth(r) {
+    const n = pick(r, [4, 4, 5]);
+    const hi = 2 ** (n - 1) - 1;
+    let m = int(r, -hi, hi);
+    let q = int(r, -hi, hi);
+    if (m === 0) m = 3;
+    if (q === 0) q = -3;
+    const res = booth(m, q, n);
+    return {
+      prompt: [`Multiply ${fmtBeam(m)} × ${fmtBeam(q)} with Booth's algorithm, using ${n}-bit registers.`, `M = ${res.m}, Q = ${res.q}, A starts at ${'0'.repeat(n)} and Q₋₁ at 0.`],
+      ask: `Contents of A and Q after the last cycle (${2 * n} bits)`,
+      kind: 'text',
+      answer: res.productBits,
+      hint: 'In each cycle look at Q₀ and Q₋₁: 10 means A = A − M, 01 means A = A + M, 00 or 11 means no change. Then shift A, Q and Q₋₁ right, keeping the sign bit of A.',
+      working: [...res.rows.map((row) => `${row[0] ? `Cycle ${row[0]}. ` : ''}${row[1]} → A = ${row[2]}, Q = ${row[3]}, Q₋₁ = ${row[4]}`), `AQ = ${res.productBits} = ${fmtBeam(res.product)}.`],
+    };
+  },
+  cache_bits(r) {
+    const block = 2 ** int(r, 2, 6);
+    const cache = block * 2 ** int(r, 6, 12);
+    const memory = Math.min(2 ** 32, cache * 2 ** int(r, 4, 12));
+    const ways = pick(r, [1, 1, 2, 4]);
+    const l = cacheLayout(memory, cache, block, ways).layout!;
+    return {
+      prompt: [`Main memory: ${showSize(memory)}. Cache: ${showSize(cache)}. Block size: ${showSize(block)}.`, `The cache is ${ways === 1 ? 'direct mapped' : `${ways}-way set associative`}.`],
+      ask: 'Number of tag bits',
+      kind: 'number',
+      value: l.tagBits,
+      tolerance: 0,
+      answer: String(l.tagBits),
+      hint: 'Address bits = log₂(memory). Offset bits = log₂(block size). Index bits = log₂(number of sets), where sets = lines ÷ ways. The tag is what is left.',
+      working: l.steps,
+    };
+  },
+  cache_misses(r) {
+    const lines = pick(r, [4, 8]);
+    const ways = pick(r, [1, 1, 2]);
+    const pool = Array.from({ length: 5 }, () => int(r, 0, 4 * lines - 1));
+    const refs = Array.from({ length: 9 }, () => pick(r, pool));
+    const l = cacheLayout(64, lines, 1, ways).layout!;
+    const res = simulateCache(l, refs, 'block', 'LRU');
+    return {
+      prompt: [`A cache has ${lines} one-word blocks and is ${ways === 1 ? 'direct mapped' : '2-way set associative with LRU replacement'}. It starts empty.`, `Block addresses referenced: ${refs.join(', ')}`],
+      ask: 'Number of misses',
+      kind: 'number',
+      value: res.misses,
+      tolerance: 0,
+      answer: String(res.misses),
+      hint: `${ways === 1 ? `Line = block address mod ${lines}` : `Set = block address mod ${l.sets}`}. A reference hits only if that ${ways === 1 ? 'line' : 'set'} already holds the same block.`,
+      working: [...res.rows.map((x) => `${x[0]}. Block ${x[2]} → ${ways === 1 ? 'line' : 'set'} ${x[3]}: ${x[5]}${x[6] ? ` (${x[6]})` : ''}`), `${res.hits} hits and ${res.misses} misses.`],
+    };
+  },
+  twos(r) {
+    const v = -int(r, 3, 120);
+    const bits = (256 + v).toString(2).padStart(8, '0');
+    const plain = (-v).toString(2).padStart(8, '0');
+    const flipped = [...plain].map((b) => (b === '0' ? '1' : '0')).join('');
+    return {
+      prompt: [`Write ${fmtBeam(v)} in 8-bit two's complement.`],
+      ask: '8 bits',
+      kind: 'text',
+      answer: bits,
+      hint: 'Write the positive number in 8 bits, flip every bit, then add 1.',
+      working: [`+${-v} in 8 bits is ${plain}.`, `Flip every bit: ${flipped}.`, `Add 1: ${bits}.`],
+    };
+  },
+  base(r) {
+    const v = int(r, 40, 4000);
+    const way = pick(r, ['dec-hex', 'dec-bin', 'hex-dec', 'bin-hex', 'oct-dec'] as const);
+    const hex = v.toString(16).toUpperCase();
+    if (way === 'dec-hex') return { prompt: [`Convert decimal ${v} to hexadecimal.`], ask: 'Hexadecimal', kind: 'text', answer: hex, hint: 'Divide by 16 again and again; the remainders read from last to first are the digits (10 to 15 are A to F).', working: [`${v} = ${[...hex].map((d, i) => `${parseInt(d, 16)} × 16^${hex.length - 1 - i}`).join(' + ')}.`, `So ${v} = ${hex} in hexadecimal.`] };
+    if (way === 'hex-dec') return { prompt: [`Convert hexadecimal ${hex} to decimal.`], ask: 'Decimal', kind: 'number', value: v, tolerance: 0, answer: String(v), hint: 'Multiply each digit by its power of 16 (A = 10 … F = 15) and add.', working: [`${hex} = ${[...hex].map((d, i) => `${parseInt(d, 16)} × ${16 ** (hex.length - 1 - i)}`).join(' + ')} = ${v}.`] };
+    const small = (v % 255) + 1;
+    const bin = small.toString(2);
+    if (way === 'dec-bin') return { prompt: [`Convert decimal ${small} to binary.`], ask: 'Binary', kind: 'text', answer: bin, hint: 'Divide by 2 again and again; the remainders read from last to first are the bits.', working: [`${small} = ${[...bin].map((b, i) => (b === '1' ? String(2 ** (bin.length - 1 - i)) : '')).filter(Boolean).join(' + ')}.`, `So ${small} = ${bin} in binary.`] };
+    if (way === 'bin-hex') {
+      const padded = bin.padStart(8, '0');
+      const h = small.toString(16).toUpperCase();
+      return { prompt: [`Convert binary ${bin} to hexadecimal.`], ask: 'Hexadecimal', kind: 'text', answer: h, hint: 'Group the bits in fours from the right; each group is one hexadecimal digit.', working: [`Groups of four from the right: ${padded.slice(0, 4)} ${padded.slice(4)}.`, `${padded.slice(0, 4)} = ${parseInt(padded.slice(0, 4), 2).toString(16).toUpperCase()}, ${padded.slice(4)} = ${parseInt(padded.slice(4), 2).toString(16).toUpperCase()}, so the answer is ${h}.`] };
+    }
+    const oct = v.toString(8);
+    return { prompt: [`Convert octal ${oct} to decimal.`], ask: 'Decimal', kind: 'number', value: v, tolerance: 0, answer: String(v), hint: 'Multiply each digit by its power of 8 and add.', working: [`${oct} = ${[...oct].map((d, i) => `${d} × ${8 ** (oct.length - 1 - i)}`).join(' + ')} = ${v}.`] };
+  },
+  postfix(r) {
+    const shape = pick(r, ['a+b*c-d', '(a+b)*(c-d)', 'a*(b+c)/d', 'a+b*(c^d-e)', '(a+b*c)/(d-e)', 'a^b^c+d', 'a-b-c*d', '(a+b)*c-d/e', 'a/b*c+d', 'a*b+c*(d-e)']);
+    // Different letters each time, so the shape cannot be recognised from memory.
+    const start = int(r, 0, 20);
+    const expr = shape.replace(/[a-e]/g, (ch) => String.fromCharCode(65 + start + ch.charCodeAt(0) - 97));
+    const res = infixToPostfix(infixTokens(expr).tokens!);
+    return {
+      prompt: [`Convert to postfix: ${expr.replace(/([+\-*/^])/g, ' $1 ')}`],
+      ask: 'Postfix expression',
+      kind: 'text',
+      answer: res.postfix.join(' '),
+      hint: 'Operands go straight to the output. An operator first pops operators of higher precedence (and equal precedence, unless it is ^, which groups from the right). A closing bracket pops down to its opening bracket.',
+      working: [...res.rows.map((x, i) => `${i + 1}. ${x.symbol}: ${x.action}`), `Postfix: ${res.postfix.join(' ')}`],
+    };
+  },
+  binomial(r) {
+    const n = int(r, 4, 8);
+    const k = int(r, 0, Math.min(n, 4));
+    const p = pick(r, [0.1, 0.2, 0.25, 0.3, 0.4, 0.5]);
+    const c = Number(choose(n, k));
+    const value = c * p ** k * (1 - p) ** (n - k);
+    const answer = String(Math.round(value * 10000) / 10000);
+    return {
+      prompt: [`Each item is defective with probability ${p}, independently of the others. ${n} items are picked.`, `Find the probability that exactly ${k} ${k === 1 ? 'is' : 'are'} defective.`],
+      ask: 'Probability, to 4 decimal places',
+      kind: 'number',
+      value,
+      tolerance: 0.00051,
+      answer,
+      hint: 'P(X = k) = C(n, k) × p^k × (1 − p)^(n − k).',
+      working: [`n = ${n}, k = ${k}, p = ${p}, 1 − p = ${r2(1 - p)}.`, `C(${n}, ${k}) = ${c}.`, `P(X = ${k}) = ${c} × ${p}^${k} × ${r2(1 - p)}^${n - k} = ${answer}.`],
+    };
+  },
+  beam(r) {
+    const length = pick(r, [4, 5, 6, 8, 10]);
+    const p = int(r, 2, 12) * 5;
+    const x = int(r, 1, length - 1);
+    const w = pick(r, [0, 0, 2, 4, 5]);
+    const loads = [{ type: 'point' as const, p, x }, ...(w ? [{ type: 'dist' as const, w1: w, w2: w, from: 0, to: length }] : [])];
+    const res = analyseBeam({ length, kind: 'simple', a: 0, b: length, loads });
+    const moment = r() < 0.5;
+    const prompt = [`A simply supported beam is ${length} m long, with support A at the left end and support B at the right end.`, `It carries a point load of ${p} kN at ${x} m from A${w ? ` and a uniform load of ${w} kN/m over the whole span` : ''}.`];
+    if (moment) {
+      const m = res.maxSagging!;
+      return { prompt, ask: 'Largest bending moment (kN·m)', kind: 'number', value: m.value, tolerance: 0.051, answer: fmtBeam(m.value), hint: 'Find the reactions first. The bending moment is largest where the shear force passes through zero; take moments of everything to the left of that section.', working: [...res.steps, `The shear force passes through zero at x = ${fmtBeam(m.x)} m.`, `Bending moment there = ${fmtBeam(m.value)} kN·m.`] };
+    }
+    const rb = res.reactions[1]!.value;
+    return { prompt, ask: 'Reaction at B (kN)', kind: 'number', value: rb, tolerance: 0.011, answer: fmtBeam(rb), hint: 'Take moments about A: R_B × span = the sum of each load × its distance from A. A uniform load acts at its middle.', working: res.steps };
+  },
+};
+
+export function practiceQuestion(topic: PracticeTopic, seed: number): PracticeQuestion {
+  const info = PRACTICE_TOPICS.find((t) => t.id === topic)!;
+  const body = BUILDERS[topic](aptitudeRng(seed * 31 + PRACTICE_TOPICS.indexOf(info) * 7919 + 1));
+  return { topic, seed, name: info.name, subject: info.subject, href: info.href, difficulty: info.difficulty, ...body };
+}
+
+/** A set of questions. With no topics chosen it mixes all of them, never the same topic twice in a row. */
+export function practiceSet(seed: number, count: number, topics: readonly PracticeTopic[] = []): PracticeQuestion[] {
+  const pool = topics.length ? [...topics] : PRACTICE_TOPICS.map((t) => t.id);
+  const r = aptitudeRng(seed);
+  const out: PracticeQuestion[] = [];
+  let last: PracticeTopic | null = null;
+  for (let i = 0; i < count; i++) {
+    let topic = pick(r, pool);
+    for (let tries = 0; tries < 8 && pool.length > 1 && topic === last; tries++) topic = pick(r, pool);
+    last = topic;
+    out.push(practiceQuestion(topic, seed + i * 101));
+  }
+  return out;
+}
+
+export interface PracticeVerdict {
+  /** Set when the text could not be read as an answer at all; nothing is marked. */
+  problem?: string;
+  correct: boolean;
+}
+
+const tidyText = (s: string) => s.toUpperCase().replace(/[\s,_]/g, '').replace(/[×·]/g, '*').replace(/[−–]/g, '-').replace(/÷/g, '/');
+
+export function checkPractice(q: PracticeQuestion, typed: string): PracticeVerdict {
+  const t = typed.trim();
+  if (!t) return { correct: false, problem: 'Type your answer first.' };
+  if (q.kind === 'number') {
+    const clean = t.replace(/[−–]/g, '-').replace(/,/g, '').replace(/\s*(kn·m|kn-m|knm|kn|cylinders|bits|ms|%)\s*$/i, '');
+    const frac = /^(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/.exec(clean);
+    const v = frac ? Number(frac[1]) / Number(frac[2]) : /^-?(\d+\.?\d*|\.\d+)$/.test(clean) ? Number(clean) : NaN;
+    if (!Number.isFinite(v)) return { correct: false, problem: 'Type a number, such as 12 or 4.25.' };
+    return { correct: Math.abs(v - q.value!) <= (q.tolerance ?? 0) + 1e-9 };
+  }
+  let a = tidyText(t);
+  let b = tidyText(q.answer);
+  // Leading zeros do not matter in a plain binary or hexadecimal number, but they do in a fixed-width one.
+  if (q.topic === 'base') {
+    a = a.replace(/^0(X|B)/, '').replace(/^0+(?=.)/, '');
+    b = b.replace(/^0+(?=.)/, '');
+  }
+  return { correct: a === b };
+}
