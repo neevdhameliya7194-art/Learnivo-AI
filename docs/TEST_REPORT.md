@@ -607,6 +607,8 @@ Not tested: the camera button on a real phone (the emulator has no real camera),
 | Published API (`npm run test:api-live`) | 25/25, including the opening question (one main OS question) and a one-question scorecard with all four skills |
 | Website published to both addresses | `sw.js` on https://learnivo-ai.pages.dev and https://learnivo.neevora.workers.dev matches the local build |
 
+| Android APK (`npm run build:apk`, 2026-12-07 21:51) | Built (`build/learnivo-ai-0.1.0.apk`), installed on the emulator; the link `learnivo://placement/mock-interview` opens the setup screen with topics, length and the allowance note. Not signed in there, so no live interview was run in the APK |
+
 Not tested: a full interview on a phone with the microphone, and reading questions aloud on a real device.
 
 ## 4. Security checks
