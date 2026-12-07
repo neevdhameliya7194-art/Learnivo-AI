@@ -995,6 +995,8 @@ Not tested: on a real phone; typing and practice on the emulator (rendering only
 | Unit test (new, 1): a chain, a cycle, and **on 80 random directed graphs every row of the closure equals a depth-first search from that node** | PASS |
 | Browser (`tests/e2e/floyd.spec.ts`, API blocked): the 4-node example is strongly connected with 9 added pairs; a typed chain adds exactly "A to C" and is not strongly connected | PASS; **0 accessibility findings** in light and dark (6 audits in the file) |
 
+| `npm run build:apk` again after this change | PASS: `build/learnivo-ai-0.1.0.apk` written 04:38, so the APK matches commit 1de20c0. This second build was not installed on the emulator (the 04:18 build was; see §3bi) |
+
 Not tested: on a phone. The full browser suite was not re-run after this change (only `floyd.spec.ts`); the change touches only the Floyd lab's files.
 
 ## 4. Security checks
