@@ -1,5 +1,5 @@
 import { router, type Href } from 'expo-router';
-import { ArrowDownUp, Binary, Brain, Cpu, Grid3x3, Network } from 'lucide-react-native';
+import { ArrowDownUp, Binary, Brain, Cpu, Grid3x3, Network, Zap } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { View } from 'react-native';
 import { Badge, Card, Row, Screen, Stack, T } from '@/components/ui/core';
@@ -9,9 +9,10 @@ import { space } from '@/theme/tokens';
 const SIMS: { title: string; desc: string; icon: LucideIcon; href: Href; tags: string }[] = [
   { title: 'Sorting', desc: 'Bubble, insertion, selection, merge and quick sort, step by step, with comparison counts', icon: ArrowDownUp, href: '/lab/sorting', tags: 'DSA' },
   { title: 'Binary search', desc: 'Watch the range halve until the value is found or ruled out', icon: Binary, href: '/lab/search', tags: 'DSA' },
-  { title: 'Graphs and trees', desc: 'Breadth-first and depth-first traversal, and binary search tree insertion', icon: Network, href: '/lab/graphs', tags: 'DSA' },
+  { title: 'Graphs and trees', desc: 'Breadth-first and depth-first traversal, Dijkstra shortest paths on your own graph, and binary search tree insertion', icon: Network, href: '/lab/graphs', tags: 'DSA' },
   { title: 'Matrices', desc: 'Multiplication one cell at a time, transpose and determinant with working', icon: Grid3x3, href: '/lab/matrix', tags: 'Maths' },
   { title: 'Logic circuits', desc: 'Gates and truth tables, a full adder and ripple-carry addition', icon: Cpu, href: '/lab/logic', tags: 'Digital logic' },
+  { title: 'DC circuits', desc: 'Resistors in series and parallel: total resistance, then every voltage, current and power with Ohm’s and Kirchhoff’s laws', icon: Zap, href: '/lab/circuits', tags: 'Circuits' },
   { title: 'A single neuron', desc: 'Weighted sum and activation, and a perceptron learning AND, OR and failing on XOR', icon: Brain, href: '/lab/neuron', tags: 'AI / ML' },
 ];
 

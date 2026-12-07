@@ -528,6 +528,17 @@ Remaining risk (not fixed): the length of a recording is only known after transc
 | Published 2026-12-07 | API deployed (wrangler) before the live checks; website republished (live `sw.js` identical to the tested build); APK rebuilt 09:20 (70.6 MB), installed on emulator `LearnivoTest`: starts, lecture screen shows the new allowance wording, import screen explains optional sync. Document sync inside the APK not tried (needs sign-in there) |
 | Not covered on the emulator | anything that needs an account inside the APK (signing in there would mean typing a password): AI answers, transcription, study groups. These are covered by the browser tests and the live API checks. The Learning order section needs evidence on two topics, so it was checked in the browser tests (`tests/e2e/prereqs.spec.ts`) |
 
+## 3x. Visual lab: typed graphs, shortest paths and DC circuits (2026-12-07, offline)
+
+| Check | Result |
+|---|---|
+| `packages/shared` unit tests (`test/graphlab.test.ts` 9, `test/circuits.test.ts` 10): edge-list parsing in several spellings and every error message; Dijkstra distances on the sample and on a textbook graph, settle order never decreasing, settled distances never changing, triangle rule on every edge, unreachable nodes, missing start; circuit parsing (precedence, brackets, k/M, merging), errors, hand-checked mixed network, Ohm's law per resistor and power balance on every example, series same current / parallel same voltage, divider rule, SI formatting | PASS (shared total 221/221) |
+| `npm run check` (typecheck, lint, all unit tests) | PASS: shared 221, backend 71, app 113 |
+| Browser (`tests/e2e/lab.spec.ts`, new test, API blocked): sample shortest paths and A → B → D → F (11); typed graph: bad edge explained, typed graph solved, unreachable X reported, BFS on the typed graph; lab hub → DC circuits; mixed network summary, results only at the last step, R1 5.45 V, R2 327 mA, Kirchhoff checks; divider 3.4 V; bad operator and bad voltage explained; axe light and dark | PASS 3/3 (full suite `npm run test:e2e`: 34 passed, 1 skipped), 0 accessibility findings (after removing a list role without list items and making the sideways-scrolling circuit diagram focusable) |
+| Phone-width screenshots (390 px) | Checked by eye. Fixed: edge weights overlapped lines and nodes (now drawn last on small badges), distances moved inside the nodes, table columns aligned. Wide circuits (the Ladder example) scroll sideways |
+
+**Not covered:** physical phones and screen readers.
+
 ## 4. Security checks
 
 | Check | Result |
