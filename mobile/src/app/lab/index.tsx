@@ -1,5 +1,5 @@
 import { router, type Href } from 'expo-router';
-import { ArrowDownUp, BarChart3, Binary, Braces, Brain, Dices, FileCode2, CalendarClock, Cpu, Database, Globe, Grid2x2, Grid3x3, HardDrive, Hash, Layers, Network, Repeat, Activity, Scale, Boxes, CircleDot, AudioWaveform, Target, ChevronRight, Ruler, MemoryStick, X, ArrowLeftRight, Sigma, Workflow, TrendingUp, ScanLine, ShieldCheck, Zap } from 'lucide-react-native';
+import { ArrowDownUp, BarChart3, Binary, Braces, Brain, Dices, FileCode2, CalendarClock, Cpu, Database, Globe, Grid2x2, Grid3x3, HardDrive, Hash, Layers, Network, Repeat, GitFork, KeyRound, ListTree, Activity, Scale, Boxes, CircleDot, AudioWaveform, Target, ChevronRight, Ruler, MemoryStick, X, ArrowLeftRight, Sigma, Workflow, TrendingUp, ScanLine, ShieldCheck, Zap } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -23,6 +23,9 @@ const SIMS: { title: string; desc: string; icon: LucideIcon; href: Href; tags: s
   { title: 'Matrices', desc: 'Multiplication one cell at a time, transpose and determinant with working', icon: Grid3x3, href: '/lab/matrix', tags: 'Maths' },
   { title: 'Expressions and stacks', desc: 'Infix to postfix and prefix with the stack at every symbol, the expression tree, and evaluation of postfix and prefix', icon: Braces, href: '/lab/expression', tags: 'DSA' },
   { title: 'Recurrence relations', desc: 'The master theorem for T(n) = a·T(n/b) + f(n), with log factors, and subtract-and-conquer recurrences, showing which case applies and why', icon: Repeat, href: '/lab/recurrence', tags: 'DSA' },
+  { title: 'Hashing', desc: 'Insert keys with separate chaining, linear probing, quadratic probing or double hashing, with every collision, the final table and the load factor', icon: KeyRound, href: '/lab/hashing', tags: 'DSA' },
+  { title: 'Heaps', desc: 'Build a max-heap or min-heap bottom-up, insert a value and remove the root, swap by swap, as a tree and as an array', icon: ListTree, href: '/lab/heap', tags: 'DSA' },
+  { title: 'AVL trees', desc: 'Insert values one at a time with balance factors on every node and each LL, RR, LR and RL rotation shown as its own step', icon: GitFork, href: '/lab/avl', tags: 'DSA' },
   { title: 'Finite automata', desc: 'Trace a string through a DFA, NFA or ε-NFA; convert to a DFA by subset construction; minimise a DFA by partition refinement, step by step', icon: Workflow, href: '/lab/automata', tags: 'Automata and compilers' },
   { title: 'Grammars and LL(1)', desc: 'FIRST and FOLLOW sets, the predictive parsing table with its conflicts, left-recursion removal, left factoring, and a parse with the stack at every step', icon: FileCode2, href: '/lab/grammar', tags: 'Automata and compilers' },
   { title: 'Linear equations', desc: 'Gauss–Jordan elimination in exact fractions: one, none or infinitely many solutions, rank, inverse and determinant, with every row operation', icon: Sigma, href: '/lab/linear', tags: 'Maths' },

@@ -863,6 +863,21 @@ Not tested: on a phone.
 
 Not tested: on a phone.
 
+## 3az. Hashing, heap and AVL tree labs (2026-12-08)
+
+Before this work the whole browser suite was run again on the previous commit: **75 passed, 1 skipped** (the study-groups-off case, skipped on purpose), 10.1 minutes.
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 561, backend 85, app 154 |
+| Unit tests (new, 13 with the practice checks): the textbook keys 4371, 1323, 6173, 4199, 4344, 9679, 1989 in a table of 10 with chaining, linear, quadratic and double hashing (R = 7); a full table; a quadratic probe sequence that never reaches a free slot in a table of 8; build-heap on the CLRS example (16, 14, 10, 8, 7, 9, 3, 2, 4, 1); insert and remove-root; **60 random inputs stay heaps after every operation and come out sorted when emptied**; 80 hashing practice questions each start with a collision and are marked right | PASS |
+| Unit tests, AVL (new, 6): each of the four cases on three values; the worked example 10, 20, 30, 40, 50, 25 (level order 30, 20, 40, 10, 25, 50); 1 to 15 in order gives a perfect tree of height 4 against 15 for a plain tree; **80 random inputs stay balanced in every frame, stay sorted in-order and keep height ≤ 1.45 log₂(n + 2)**; duplicates and input mistakes | PASS |
+| Practice: three new topics covered by the 60-seed test (now 23 topics, 1,380 questions) | PASS |
+| Browser (`tests/e2e/dslab.spec.ts`, API blocked): all four collision methods, a table too small, two kinds of mistake; heap build stepped, insert, remove-root, min-heap, too many values; AVL example stepped through a double rotation, sorted input, duplicates, a mistake; a practice set on the three topics answered with the engine's answers | PASS; **0 accessibility findings** in light and dark (12 audits) |
+| Lab list tests updated for 36 simulations in 13 subjects | PASS |
+
+Not tested: on a phone.
+
 ## 4. Security checks
 
 | Check | Result |
