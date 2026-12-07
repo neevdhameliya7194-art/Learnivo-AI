@@ -137,7 +137,8 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Context:** the graph labs had single-source shortest paths (Dijkstra) and spanning trees, but the all-pairs matrix question was not covered, and nothing accepted directed or negative edges.
 - **Decision:** `packages/shared/src/floyd.ts` and `/lab/floyd` under DSA, no AI and no internet, with its own small parser for directed edges (A->B 3) and an option to make every edge two-way. It shows D⁰ and the matrix after each intermediate node with the cells that got smaller marked and each improvement written out, the final matrix, and the path and distance between any two chosen nodes. One practice topic (a shortest distance on a 4-node directed graph whose best route has at least one stop).
 - **Honesty:** a negative cycle is detected from a negative diagonal entry and reported as "no shortest paths", with the path finder removed, instead of showing the matrix as if it were distances; the screen notes that a different node order changes the stages but not the final matrix.
-- **Limits:** 6 nodes (so the matrices fit a phone) and whole-number weights; no predecessor matrix display, transitive closure (Warshall) or Johnson's algorithm yet.
+- **Limits:** 6 nodes (so the matrices fit a phone) and whole-number weights; no predecessor matrix display or Johnson's algorithm yet.
+- **Added later the same day:** Warshall's transitive closure of the same graph (`transitiveClosure`), shown as a 0/1 matrix with the pairs the closure adds and whether the graph is strongly connected. The convention is stated on screen: paths of one or more edges, so a 1 on the diagonal means the node is on a cycle; books that put 1 on the whole diagonal are mentioned.
 
 ## ADR-064 · Huffman coding lab
 - **Context:** Huffman coding is the standard greedy-algorithm numerical in algorithms and in information theory papers.
