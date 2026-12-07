@@ -1,7 +1,9 @@
 /**
  * Routing with bounded fallback.
  * - Only retryable failures (429, 408, 5xx, timeout/network) move to the next candidate.
- * - At most MAX_ATTEMPTS candidates are tried, with a short backoff between them.
+ * - At most MAX_ATTEMPTS candidates are tried, with a short backoff between them. When a provider
+ *   answers 429 with a short Retry-After (within `maxWaitSec`), the next try waits that long instead:
+ *   a per-minute token limit clears in seconds, so waiting beats failing.
  * - Streams fall back ONLY before the first token is sent, so a partial answer is
  *   never silently repeated by another model.
  */
@@ -33,11 +35,14 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export async function completeWithFallback(
   candidates: Candidate[],
   messages: LlmMessage[],
-  opts: { maxTokens: number; json?: boolean; timeoutMs: number; signal?: AbortSignal; validate?: (text: string) => boolean; backoffMs?: number; temperature?: number },
+  opts: { maxTokens: number; json?: boolean; timeoutMs: number; signal?: AbortSignal; validate?: (text: string) => boolean; backoffMs?: number; temperature?: number; maxWaitSec?: number },
 ): Promise<{ result: CompletionResult; candidate: Candidate; attempts: AttemptLog[] }> {
   const attempts: AttemptLog[] = [];
+  let waitMs = 0;
   for (const [i, c] of candidates.slice(0, MAX_ATTEMPTS).entries()) {
-    if (i > 0) await sleep((opts.backoffMs ?? 250) * i);
+    if (i > 0) await sleep(Math.max(waitMs, (opts.backoffMs ?? 250) * i));
+    if (opts.signal?.aborted) break;
+    waitMs = 0;
     const started = Date.now();
     try {
       const result = await complete(c, messages, opts);
@@ -51,6 +56,7 @@ export async function completeWithFallback(
       const pe = e instanceof ProviderError ? e : new ProviderError(String(e), 500, false, c.provider.id);
       attempts.push({ provider: c.provider.id, model: c.model, status: pe.status, latencyMs: Date.now() - started, error: pe.message.slice(0, 160) });
       if (!pe.retryable) break;
+      if (pe.status === 429 && pe.retryAfterSec !== undefined && pe.retryAfterSec <= (opts.maxWaitSec ?? 0)) waitMs = Math.ceil(pe.retryAfterSec * 1000) + 250;
     }
   }
   throw new NoProviderError('All eligible AI providers failed', attempts, attempts.length > 0 && attempts.every((a) => a.status === 429));

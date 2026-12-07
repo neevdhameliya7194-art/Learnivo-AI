@@ -24,12 +24,12 @@ async function choosePhoto(page: Page) {
   await expect(page.getByTestId('scan-photo')).toBeVisible();
 }
 
-test('scan: photo → hint → full solution from the same photo → save to notes', async ({ page }) => {
+test('scan: photo → hint → full solution from the question text (photo not re-sent) → save to notes', async ({ page }) => {
   const findings: Finding[] = [];
-  const sent: { mode: string; image: string; note?: string }[] = [];
+  const sent: { mode: string; image?: string; question?: string; note?: string }[] = [];
   await page.route('**/api/health', (r) => r.fulfill({ json: { ok: true, version: 'test', time: new Date().toISOString(), aiConfigured: true, guestsAllowed: true } }));
   await page.route('**/api/ai/doubt', (r) => {
-    const body = r.request().postDataJSON() as { mode: string; image: string; note?: string };
+    const body = r.request().postDataJSON() as { mode: string; image?: string; question?: string; note?: string };
     sent.push(body);
     return r.fulfill({ json: { data: body.mode === 'hint' ? hint : solved, meta: { provider: 'Test AI' } } });
   });
@@ -55,12 +55,12 @@ test('scan: photo → hint → full solution from the same photo → save to not
   expect(sent[0]!.image).toMatch(/^data:image\/jpeg;base64,\/9j\//);
   await audit(page, '/scan/[id] (hint)', 'light', findings);
 
-  // The same photo (kept in memory) gives the full solution without re-taking it.
+  // The full solution is asked from the question text already read: the photo is not sent again.
   await page.getByTestId('scan-full').click();
   await expect(page.getByTestId('scan-answer')).toContainText('2 A');
   await expect(page.getByTestId('scan-step')).toHaveCount(3);
-  expect(sent[1]).toMatchObject({ mode: 'solve' });
-  expect(sent[1]!.image).toBe(sent[0]!.image);
+  expect(sent[1]).toMatchObject({ mode: 'solve', question, note: 'Only part (a) please' });
+  expect(sent[1]!.image).toBeUndefined();
   await audit(page, '/scan/[id] (solution)', 'light', findings);
   await page.emulateMedia({ colorScheme: 'dark' });
   await audit(page, '/scan/[id] (solution)', 'dark', findings);

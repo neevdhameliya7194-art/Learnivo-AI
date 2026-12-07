@@ -75,14 +75,21 @@ export function checkImageDataUrl(dataUrl: string, maxBytes: number = DOUBT_LIMI
   return { ok: true, mime: real, bytes };
 }
 
-export const DoubtRequestSchema = z.object({
-  requestId: z.string().min(8).max(64),
-  /** The photo as a data URL; checked with checkImageDataUrl on the server. */
-  image: z.string().min(40).max(Math.ceil((DOUBT_LIMITS.imageBytes * 4) / 3) + 64),
-  mode: z.enum(['solve', 'hint']),
-  /** What the student is stuck on, or which part of the page to solve. */
-  note: z.string().max(DOUBT_LIMITS.noteChars).optional(),
-});
+export const DoubtRequestSchema = z
+  .object({
+    requestId: z.string().min(8).max(64),
+    /** The photo as a data URL; checked with checkImageDataUrl on the server. */
+    image: z.string().min(40).max(Math.ceil((DOUBT_LIMITS.imageBytes * 4) / 3) + 64).optional(),
+    /**
+     * Instead of a photo: the question as already read from it (follow-ups such as the full solution
+     * after a hint). Solved by a text model, so the photo is not sent or read a second time.
+     */
+    question: z.string().trim().min(3).max(DOUBT_LIMITS.questionChars).optional(),
+    mode: z.enum(['solve', 'hint']),
+    /** What the student is stuck on, or which part of the page to solve. */
+    note: z.string().max(DOUBT_LIMITS.noteChars).optional(),
+  })
+  .refine((r) => (r.image === undefined) !== (r.question === undefined), { message: 'Send either a photo or the question text, not both.' });
 export type DoubtRequest = z.infer<typeof DoubtRequestSchema>;
 
 export const AiDoubtSchema = z.object({
