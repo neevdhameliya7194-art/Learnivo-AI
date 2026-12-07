@@ -17,6 +17,7 @@ export * from './schemas';
 export * from './sync';
 export * from './quiz';
 export * from './missions';
+export * from './netlab';
 export * from './mock';
 export * from './mindmap';
 export * from './assignment';
