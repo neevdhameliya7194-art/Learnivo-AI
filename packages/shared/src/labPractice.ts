@@ -9,6 +9,7 @@ import { aptitudeRng } from './aptitude';
 import { analyseBeam, fmtBeam } from './beam';
 import { booth, cacheLayout, showSize, simulateCache } from './coa';
 import { infixTokens, infixToPostfix } from './exprlab';
+import { bernoulli, f4, FLUIDS, pipeFlow } from './fluid';
 import { buildHeap, HASH_INFO, hashInsert, type HashMethod } from './dslab';
 import { editDistance, knapsack, lcs, matrixChain } from './dp';
 import { crcEncode, parseCidr, subnetInfo } from './netlab';
@@ -22,7 +23,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -52,6 +53,8 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
   { id: 'gaswork', name: 'Work in a gas process', subject: 'Thermodynamics', href: '/lab/thermo', difficulty: 2 },
   { id: 'cycle', name: 'Cycle efficiency', subject: 'Thermodynamics', href: '/lab/thermo', difficulty: 1 },
+  { id: 'reynolds', name: 'Reynolds number and head loss', subject: 'Fluid Mechanics', href: '/lab/fluid', difficulty: 2 },
+  { id: 'bernoulli', name: "Bernoulli's equation", subject: 'Fluid Mechanics', href: '/lab/fluid', difficulty: 2 },
   { id: 'rlc', name: 'Series AC circuits', subject: 'Basic Electrical Engineering', href: '/lab/ac', difficulty: 2 },
   { id: 'mohr', name: 'Principal stresses', subject: 'Mechanics of Solids', href: '/lab/mohr', difficulty: 2 },
   { id: 'routh', name: 'Routh–Hurwitz stability', subject: 'Control Systems', href: '/lab/routh', difficulty: 3 },
@@ -592,6 +595,57 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       working: out.steps,
     };
   },
+  reynolds(r) {
+    const fluid = FLUIDS[pick(r, ['water', 'oil', 'oil', 'kerosene'] as const)];
+    const dmm = pick(r, [20, 25, 40, 50, 80, 100]);
+    const v = pick(r, [0.5, 0.8, 1, 1.5, 2, 2.5]);
+    const length = pick(r, [20, 50, 100, 200]);
+    const out = pipeFlow({ rho: fluid.rho, mu: fluid.mu, d: dmm / 1000, length, v });
+    const base = `${fluid.name} (ρ = ${fluid.rho} kg/m³, μ = ${fluid.mu} Pa·s) flows at ${v} m/s through a pipe of diameter ${dmm} mm.`;
+    if (out.regime === 'laminar') {
+      const value = Number(out.hf.toPrecision(4));
+      return {
+        prompt: [base, `The pipe is ${length} m long. Take g = 9.81 m/s².`],
+        ask: 'Head loss due to friction (m of the fluid)',
+        kind: 'number',
+        value,
+        tolerance: Math.abs(value) * 0.01 + 0.005,
+        answer: `${f4(value)} m`,
+        hint: 'Find Re = ρVD ÷ μ. If it is below 2000 the flow is laminar and f = 64 ÷ Re. Then h_f = f L V² ÷ (2 g D).',
+        working: out.steps.slice(1, 4),
+      };
+    }
+    const value = Math.round(out.re);
+    return {
+      prompt: [base],
+      ask: 'Reynolds number',
+      kind: 'number',
+      value,
+      tolerance: value * 0.005 + 0.5,
+      answer: String(value),
+      hint: 'Re = ρVD ÷ μ, with the diameter in metres.',
+      working: [out.steps[1]!, 'Below about 2000 pipe flow is laminar; above about 4000 it is turbulent.'],
+    };
+  },
+  bernoulli(r) {
+    const d1 = pick(r, [150, 200, 250, 300]);
+    const d2 = pick(r, [75, 100, 125]);
+    const q = pick(r, [20, 30, 40, 50]);
+    const p1 = pick(r, [150, 200, 250, 300]);
+    const dz = pick(r, [0, 0, 2, 3, -2]);
+    const out = bernoulli({ rho: 1000, d1: d1 / 1000, d2: d2 / 1000, q: q / 1000, p1: p1 * 1000, z1: 0, z2: dz });
+    const value = Number((out.p2 / 1000).toPrecision(4));
+    return {
+      prompt: [`Water (ρ = 1000 kg/m³) flows at ${q} L/s through a pipe that narrows from ${d1} mm at section 1 to ${d2} mm at section 2.`, `The pressure at section 1 is ${p1} kPa. Section 2 is ${dz === 0 ? 'at the same height' : `${Math.abs(dz)} m ${dz > 0 ? 'higher' : 'lower'}`}. Ignore friction; g = 9.81 m/s².`],
+      ask: 'Pressure at section 2 (kPa)',
+      kind: 'number',
+      value,
+      tolerance: Math.abs(value) * 0.01 + 0.3,
+      answer: `${f4(value)} kPa`,
+      hint: 'Continuity gives both velocities: V = Q ÷ (πD²/4). Then P₂ = P₁ + ½ρ(V₁² − V₂²) + ρg(z₁ − z₂), in pascals.',
+      working: out.steps.slice(0, 3),
+    };
+  },
   conv(r) {
     const x = Array.from({ length: pick(r, [3, 4]) }, () => int(r, -2, 4));
     const h = Array.from({ length: pick(r, [2, 3]) }, () => int(r, -1, 3));
@@ -676,7 +730,7 @@ export function checkPractice(q: PracticeQuestion, typed: string): PracticeVerdi
   const t = typed.trim();
   if (!t) return { correct: false, problem: 'Type your answer first.' };
   if (q.kind === 'number') {
-    const clean = t.replace(/[−–]/g, '-').replace(/,/g, '').replace(/\s*(kn·m|kn-m|knm|kn|kj|frames|cylinders|bits|ms|%)\s*$/i, '');
+    const clean = t.replace(/[−–]/g, '-').replace(/,/g, '').replace(/\s*(kn·m|kn-m|knm|kn|kj|kpa|m|frames|cylinders|bits|ms|%)\s*$/i, '');
     const frac = /^(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/.exec(clean);
     const v = frac ? Number(frac[1]) / Number(frac[2]) : /^-?(\d+\.?\d*|\.\d+)$/.test(clean) ? Number(clean) : NaN;
     if (!Number.isFinite(v)) return { correct: false, problem: 'Type a number, such as 12 or 4.25.' };

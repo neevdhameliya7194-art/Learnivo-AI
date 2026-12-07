@@ -926,6 +926,18 @@ Not tested: on a phone.
 
 Not tested: on a phone.
 
+## 3be. Fluid mechanics lab (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 603, backend 85, app 154 |
+| Unit tests (new, 7): laminar oil flow at Re = 450 gives f = 64/Re and **the same pressure drop as the Hagen–Poiseuille formula**; turbulent water flow uses Blasius; the three regimes at their boundaries; a 200 mm to 100 mm contraction at 40 L/s drops 200 kPa to 187.8 kPa; a still column gives ρgh; **total head is equal at both sections**; impossible and sub-atmospheric results flagged; input checks | PASS |
+| Practice: two new topics covered by the 60-seed test (now 33 topics, 1,980 questions); answers typed with "m" or "kPa" are accepted | PASS |
+| Browser (`tests/e2e/fluid.spec.ts`, API blocked): laminar and turbulent pipe flow, flow typed as a discharge, a mistake that keeps the last answer, Bernoulli with a height change, a sub-atmospheric result, an impossible result, a practice set of five | PASS; **0 accessibility findings** in light and dark (6 audits) |
+| Lab list tests updated for 41 simulations in 14 subjects | PASS |
+
+Not tested: on a phone.
+
 ## 4. Security checks
 
 | Check | Result |
