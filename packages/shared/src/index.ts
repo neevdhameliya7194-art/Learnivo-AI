@@ -46,6 +46,8 @@ export * from './ac';
 export * from './mohr';
 export * from './memlab';
 export * from './signals';
+export * from './dslab';
+export * from './avl';
 export * from './labPractice';
 export * from './oslab';
 export * from './pastPapers';

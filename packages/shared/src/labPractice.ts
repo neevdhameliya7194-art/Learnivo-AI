@@ -4,10 +4,12 @@
  * question, so a set can be replayed and tested.
  */
 import { analyseAc, eng } from './ac';
+import { AVL_CASES, avlInsert, levelOrder } from './avl';
 import { aptitudeRng } from './aptitude';
 import { analyseBeam, fmtBeam } from './beam';
 import { booth, cacheLayout, showSize, simulateCache } from './coa';
 import { infixTokens, infixToPostfix } from './exprlab';
+import { buildHeap, HASH_INFO, hashInsert, type HashMethod } from './dslab';
 import { crcEncode, parseCidr, subnetInfo } from './netlab';
 import { allocate, effectiveAccessTime, FIT_INFO, translate, type FitAlgorithm } from './memlab';
 import { analyseStress, fmtStress } from './mohr';
@@ -15,7 +17,7 @@ import { DISK_INFO, diskSchedule, PAGE_INFO, pageReplacement, schedule, SCHED_IN
 import { convolve, routh, showPoly } from './signals';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -32,6 +34,9 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'twos', name: "Two's complement", subject: 'Digital Logic', href: '/lab/numbers', difficulty: 1 },
   { id: 'base', name: 'Number base conversion', subject: 'Digital Logic', href: '/lab/numbers', difficulty: 1 },
   { id: 'postfix', name: 'Infix to postfix', subject: 'Data Structures', href: '/lab/expression', difficulty: 2 },
+  { id: 'hash', name: 'Hashing with open addressing', subject: 'Data Structures', href: '/lab/hashing', difficulty: 2 },
+  { id: 'heap', name: 'Building a heap', subject: 'Data Structures', href: '/lab/heap', difficulty: 2 },
+  { id: 'avl', name: 'AVL tree insertion', subject: 'Data Structures', href: '/lab/avl', difficulty: 3 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
   { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
   { id: 'rlc', name: 'Series AC circuits', subject: 'Basic Electrical Engineering', href: '/lab/ac', difficulty: 2 },
@@ -348,6 +353,71 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       working: [...out.rows.map((row) => `Row for power ${row.power}: ${row.cells.join(', ')}`), `First column: ${out.rows.map((row) => row.cells[0]).join(', ')}.`, out.message],
     };
   },
+  hash(r) {
+    const m = pick(r, [7, 10, 11, 13]);
+    let method = pick<HashMethod>(r, ['linear', 'linear', 'quadratic', 'double']);
+    const keys: number[] = [];
+    while (keys.length < 5) {
+      const k = int(r, 10, 99);
+      if (!keys.includes(k)) keys.push(k);
+    }
+    // The last key always starts with a collision, so there is something to work out.
+    const clash = keys[int(r, 0, 3)]!;
+    keys[4] = clash + m * int(r, 1, 4);
+    if (hashInsert(keys, m, method).failed.length) method = 'linear';
+    const out = hashInsert(keys, m, method);
+    const last = out.steps[4]!;
+    return {
+      prompt: [`A hash table has ${m} slots, numbered 0 to ${m - 1}, with h(k) = k mod ${m}. Collisions are resolved by ${HASH_INFO[method].name.toLowerCase()}${method === 'double' ? `, h₂(k) = ${out.r} − (k mod ${out.r})` : ''}.`, `These keys are inserted in order: ${keys.join(', ')}.`],
+      ask: `Slot where ${keys[4]} is stored`,
+      kind: 'number',
+      value: last.slot!,
+      tolerance: 0,
+      answer: String(last.slot),
+      hint: HASH_INFO[method].rule,
+      working: out.steps.map((s, i) => `${i + 1}. ${s.note}`),
+    };
+  },
+  heap(r) {
+    const kind = pick(r, ['max', 'max', 'min'] as const);
+    const values: number[] = [];
+    const n = pick(r, [6, 7]);
+    while (values.length < n) {
+      const v = int(r, 1, 60);
+      if (!values.includes(v)) values.push(v);
+    }
+    const out = buildHeap(values, kind);
+    return {
+      prompt: [`Build a ${kind}-heap from this array with the bottom-up (heapify) method: ${values.join(', ')}.`],
+      ask: `The ${n} values of the heap array, separated by spaces`,
+      kind: 'text',
+      answer: out.heap.join(' '),
+      hint: `Start at the last parent, index ⌊n/2⌋ − 1 = ${Math.floor(n / 2) - 1}, and go back to index 0. At each one, swap it with its ${kind === 'max' ? 'larger' : 'smaller'} child while that child is ${kind === 'max' ? 'larger' : 'smaller'}, following it down.`,
+      working: [...out.steps.slice(1).map((s, i) => `${i + 1}. ${s.text} → ${s.array.join(', ')}`), `Heap: ${out.heap.join(', ')}`],
+    };
+  },
+  avl(r) {
+    // Keep drawing until the insertions need at least one rotation.
+    let values: number[] = [];
+    let out = avlInsert(values);
+    do {
+      values = [];
+      const n = pick(r, [5, 6]);
+      while (values.length < n) {
+        const v = int(r, 1, 60);
+        if (!values.includes(v)) values.push(v);
+      }
+      out = avlInsert(values);
+    } while (!out.cases.length);
+    return {
+      prompt: [`These values are inserted, in order, into an empty AVL tree: ${values.join(', ')}.`, 'Write the final tree level by level (root first, each level from left to right).'],
+      ask: `The ${values.length} values in level order, separated by spaces`,
+      kind: 'text',
+      answer: levelOrder(out.root).join(' '),
+      hint: `After each insertion, walk back up to the root and find the first node whose balance factor is +2 or −2. ${(['LL', 'RR', 'LR', 'RL'] as const).map((k) => `${k}: ${AVL_CASES[k].fix}`).join('. ')}.`,
+      working: [...out.frames.slice(1).map((f, i) => `${i + 1}. ${f.note}`), `Level order: ${levelOrder(out.root).join(', ')}`],
+    };
+  },
   conv(r) {
     const x = Array.from({ length: pick(r, [3, 4]) }, () => int(r, -2, 4));
     const h = Array.from({ length: pick(r, [2, 3]) }, () => int(r, -1, 3));
@@ -439,7 +509,7 @@ export function checkPractice(q: PracticeQuestion, typed: string): PracticeVerdi
     return { correct: Math.abs(v - q.value!) <= (q.tolerance ?? 0) + 1e-9 };
   }
   // A list of numbers: any separators, and a real minus sign, mean the same.
-  if (q.topic === 'conv') {
+  if (q.topic === 'conv' || q.topic === 'heap' || q.topic === 'avl') {
     const list = (s: string) => s.replace(/[−–]/g, '-').replace(/[{}[\]()]/g, ' ').split(/[\s,;]+/).filter(Boolean).map(Number);
     const [mine, right] = [list(t), list(q.answer)];
     if (mine.some((v) => !Number.isFinite(v))) return { correct: false, problem: 'Type the samples as numbers separated by spaces, such as 1 3 6 5 3.' };
