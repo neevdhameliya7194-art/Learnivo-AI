@@ -715,6 +715,17 @@ Not tested: on a phone (BigInt needs the Hermes engine the app already uses; ver
 
 Not tested: on a phone; sync of these two collections between two real devices (they use the same sync path as the other collections, which is tested).
 
+## 3am. Expression and recurrence labs (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 406, backend 85, app 154 |
+| Unit tests (new, 16): textbook infix → postfix and prefix; right-grouping of ^; the stack after every symbol; multi-character names and other bracket signs; 11 malformed-input messages; postfix, prefix, tree and re-converted form agree and match direct evaluation; postfix and prefix evaluation with traces; invalid expressions and division by zero; master theorem for merge sort, binary search, Strassen, Karatsuba and all log sub-cases; subtract-and-conquer | PASS |
+| Browser (`tests/e2e/exprlab.spec.ts`, API blocked): both screens from the Lab list; conversion with step text and stack; numeric value; a mistake keeps the last valid answer; unary minus explained; postfix with and without spaces, division by zero, leftover values, names; prefix; master theorem examples, typed values, log factor, an invalid b keeps the last answer; subtract form | PASS, 2 tests; **0 accessibility findings** in light and dark (8 audits) |
+| Looked at a screenshot (400 px wide) | Answers and steps fit; the stack lines are in fixed-width text |
+
+Not tested: on a phone.
+
 ## 4. Security checks
 
 | Check | Result |
