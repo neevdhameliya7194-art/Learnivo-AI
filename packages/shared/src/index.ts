@@ -4,6 +4,7 @@ export * from './exprlab';
 export * from './focus';
 export * from './grammar';
 export * from './statlab';
+export * from './txn';
 export * from './digital';
 export * from './srs';
 export * from './mastery';

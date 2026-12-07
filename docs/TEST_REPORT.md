@@ -760,6 +760,17 @@ Not tested: on a phone.
 
 Not tested: on a phone.
 
+## 3aq. Transactions lab (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 473, backend 85, app 154 |
+| Unit tests (new, 16): three notations; five error messages; serializable schedule with one edge; lost update with a cycle and not view serializable; view-but-not-conflict with blind writes; a three-transaction textbook graph; no conflicts (6 orders); a three-way cycle; aborted transactions left out; **the equivalent serial order reproduces the same reads and final writes**; not recoverable, recoverable, cascadeless and strict schedules with exact reasons; reading from a transaction that aborts; missing commits | PASS |
+| Browser (`tests/e2e/txn.spec.ts`, API blocked): from the Lab list; four examples with edges, cycle text, view verdicts, blind writes and recovery reasons; typed strict schedule; abort; no commits; a mistake keeps the last answer | PASS; **0 accessibility findings** in light and dark (4 audits) |
+| Lab list test updated for 25 simulations | PASS |
+
+Not tested: on a phone.
+
 ## 4. Security checks
 
 | Check | Result |
