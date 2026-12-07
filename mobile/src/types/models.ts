@@ -1,4 +1,4 @@
-import type { AiInterviewReport, CheckedPoint, InterviewTopicId, InterviewTurn, CitationStyle, DeckSlide, DeckTheme, DoubtMode, EvidenceEvent, ExamTopicInput, MindNode, MockQuestion, OutlineSection, QuizQuestion, Rating, ResearchSource, RubricCriterion, RubricFeedback, SrsState, TranscriptSegment, TutorMode, WrittenMark, XpEvent as SharedXpEvent } from '@learnivo/shared';
+import type { AiInterviewReport, AiResumeReview, CheckedPoint, InterviewTopicId, InterviewTurn, CitationStyle, DeckSlide, DeckTheme, DoubtMode, EvidenceEvent, ExamTopicInput, MindNode, MockQuestion, OutlineSection, QuizQuestion, Rating, ResearchSource, RubricCriterion, RubricFeedback, SrsState, TranscriptSegment, TutorMode, WrittenMark, XpEvent as SharedXpEvent } from '@learnivo/shared';
 
 /** Fields every stored record has. `demo` marks clearly-labelled sample content. */
 export interface Base {
@@ -329,6 +329,16 @@ export interface InterviewRec extends Base {
   scoredQuestions?: number;
 }
 
+/** A resume being improved in Placement Prep: the text, an optional target, and the latest AI review. */
+export interface ResumeRec extends Base {
+  title: string;
+  text: string;
+  role?: string | null;
+  /** Pasted job description, compared for keywords on the device. */
+  job?: string | null;
+  review?: (AiResumeReview & { provider?: string | null; at: string; textHash: string; applied?: number[] }) | null;
+}
+
 export interface ExamPlan extends Base {
   title: string;
   examDate: string;
@@ -366,12 +376,13 @@ export interface Models {
   lectures: LectureRec;
   dsa: DsaProgress;
   interviews: InterviewRec;
+  resumes: ResumeRec;
 }
 
 export type CollectionName = keyof Models;
 
 export const COLLECTIONS: CollectionName[] = [
-  'subjects', 'topics', 'notes', 'documents', 'chunks', 'decks', 'cards', 'reviews', 'quizzes', 'attempts', 'tasks', 'sessions', 'evidence', 'memory', 'xp', 'conversations', 'messages', 'exams', 'mocks', 'mindmaps', 'assignments', 'written', 'research', 'presentations', 'doubts', 'lectures', 'dsa', 'interviews',
+  'subjects', 'topics', 'notes', 'documents', 'chunks', 'decks', 'cards', 'reviews', 'quizzes', 'attempts', 'tasks', 'sessions', 'evidence', 'memory', 'xp', 'conversations', 'messages', 'exams', 'mocks', 'mindmaps', 'assignments', 'written', 'research', 'presentations', 'doubts', 'lectures', 'dsa', 'interviews', 'resumes',
 ];
 
 /** Append-only collections: synced as union-by-id, never edited. */

@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Bot, Calculator, Code2, MessagesSquare, Route, Timer } from 'lucide-react-native';
+import { Bot, Calculator, Code2, FileText, MessagesSquare, Route, Timer } from 'lucide-react-native';
 import { View } from 'react-native';
 import { DEFAULT_CUTOFF, DSA_PROBLEMS, INTERVIEW_QUESTIONS, sectionResults } from '@learnivo/shared';
 import { Card, Row, Screen, Stack, T } from '@/components/ui/core';
@@ -21,6 +21,7 @@ export default function PlacementHub() {
   const aptBest = aptDone.length ? Math.max(...aptDone.map((a) => a.percent)) : null;
   const questions = new Set(INTERVIEW_QUESTIONS.map((q) => q.question));
   const aiInterviews = useCollection('interviews').filter((i) => i.status === 'done').length;
+  const resumes = useCollection('resumes').length;
   const interviewsMarked = written.filter((w) => questions.has(w.question) && w.result).length;
 
   const sections = [
@@ -55,6 +56,14 @@ export default function PlacementHub() {
       body: 'An AI interviewer asks one question at a time, follows up on vague answers, then gives you a scorecard with what a strong answer covers.',
       stat: aiInterviews ? `${aiInterviews} done` : 'Needs internet and a sign-in',
       testID: 'placement-mock-interview',
+    },
+    {
+      href: '/placement/resume' as const,
+      icon: FileText,
+      title: 'Resume review',
+      body: 'A 12-point check that runs on your device, a skills match against a job description, and an optional AI review that rewrites weak lines without inventing facts.',
+      stat: resumes ? `${resumes} saved` : 'Checklist works offline',
+      testID: 'placement-resume',
     },
     {
       href: '/placement/dsa' as const,

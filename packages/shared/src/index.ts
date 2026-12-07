@@ -23,6 +23,7 @@ export * from './visuallab';
 export * from './graphlab';
 export * from './circuits';
 export * from './research';
+export * from './resume';
 export * from './presentation';
 export * from './doubt';
 export * from './audio';

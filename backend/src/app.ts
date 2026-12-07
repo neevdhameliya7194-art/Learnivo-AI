@@ -27,6 +27,9 @@ import {
   AiPageTextSchema,
   PageScanRequestSchema,
   acceptInterviewReport,
+  acceptResumeReview,
+  AiResumeReviewSchema,
+  ResumeReviewRequestSchema,
   acceptInterviewTurn,
   AiInterviewReportSchema,
   AiInterviewTurnSchema,
@@ -59,7 +62,7 @@ import { requireAuth, type AppVars } from './middleware/auth';
 import { eligibleCandidates, loadProviders, type Candidate, type TaskKind } from './ai/providers';
 import { completeWithFallback, NoProviderError, streamWithFallback } from './ai/router';
 import type { LlmMessage } from './ai/client';
-import { buildAssignmentMessages, buildChatMessages, buildCodeMessages, buildDoubtMessages, buildMockInterviewMessages, buildPageScanMessages, buildGenerateMessages, buildPresentationMessages, buildResearchMessages, buildWrittenMarkMessages } from './prompts';
+import { buildAssignmentMessages, buildChatMessages, buildCodeMessages, buildDoubtMessages, buildMockInterviewMessages, buildPageScanMessages, buildGenerateMessages, buildPresentationMessages, buildResearchMessages, buildResumeReviewMessages, buildWrittenMarkMessages } from './prompts';
 import { limitsFor, nextResetIso, quotaDay, quotaStore } from './quota';
 import { extractPdfPages } from './documents';
 import { audioLimits, audioQuota, SttError, sttProvider, transcribe } from './audio';
@@ -379,6 +382,26 @@ app.post('/api/ai/interview', requireAuth, jsonLimit, async (c) => {
     accept: (t) => acceptInterviewTurn(t, req),
     messages,
     maxTokens: 500,
+    privateSource: true,
+  });
+});
+
+/**
+ * Resume review (Placement Prep): scores, rewrites of weak lines and top fixes. A resume is
+ * personal, so only providers approved for private material are used; the app removes contact
+ * details before sending and the prompt builder removes them again.
+ */
+app.post('/api/ai/resume', requireAuth, jsonLimit, async (c) => {
+  const body = await parseBody(c, ResumeReviewRequestSchema);
+  if (!body.ok) return body.res;
+  const req = body.data;
+  return structured(c, {
+    requestId: req.requestId,
+    route: 'resume_review',
+    schema: AiResumeReviewSchema,
+    accept: acceptResumeReview,
+    messages: buildResumeReviewMessages(req),
+    maxTokens: 2500,
     privateSource: true,
   });
 });
