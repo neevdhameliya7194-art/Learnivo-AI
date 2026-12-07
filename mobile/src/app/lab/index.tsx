@@ -1,5 +1,5 @@
 import { router, type Href } from 'expo-router';
-import { ArrowDownUp, Binary, Brain, CalendarClock, Cpu, Grid3x3, HardDrive, Layers, Network, ShieldCheck, Zap } from 'lucide-react-native';
+import { ArrowDownUp, Binary, Brain, CalendarClock, Cpu, Database, Grid3x3, HardDrive, Layers, Network, ShieldCheck, Zap } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { View } from 'react-native';
 import { Badge, Card, Row, Screen, Stack, T } from '@/components/ui/core';
@@ -14,6 +14,7 @@ const SIMS: { title: string; desc: string; icon: LucideIcon; href: Href; tags: s
   { title: 'Page replacement', desc: 'FIFO, LRU, optimal and second chance: frames after every reference, faults and hits, Belady’s anomaly', icon: Layers, href: '/lab/paging', tags: 'Operating systems' },
   { title: 'Deadlock: Banker’s algorithm', desc: 'Need matrix, safe sequence step by step, and whether a request can be granted', icon: ShieldCheck, href: '/lab/bankers', tags: 'Operating systems' },
   { title: 'Disk scheduling', desc: 'FCFS, SSTF, SCAN, C-SCAN, LOOK and C-LOOK: head movement chart and total, with working', icon: HardDrive, href: '/lab/disk', tags: 'Operating systems' },
+  { title: 'Normalisation: keys and normal forms', desc: 'Candidate keys, attribute closure, minimal cover, the highest normal form with the reason, and 3NF and BCNF decomposition', icon: Database, href: '/lab/normalisation', tags: 'DBMS' },
   { title: 'Matrices', desc: 'Multiplication one cell at a time, transpose and determinant with working', icon: Grid3x3, href: '/lab/matrix', tags: 'Maths' },
   { title: 'Logic circuits', desc: 'Gates and truth tables, a full adder and ripple-carry addition', icon: Cpu, href: '/lab/logic', tags: 'Digital logic' },
   { title: 'DC circuits', desc: 'Resistors in series and parallel: total resistance, then every voltage, current and power with Ohm’s and Kirchhoff’s laws', icon: Zap, href: '/lab/circuits', tags: 'Circuits' },
