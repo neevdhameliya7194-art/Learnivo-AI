@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { AlertTriangle, ChevronLeft, ChevronRight, Cloud, FileText, MessageSquare, Search, Sparkles, Trash2 } from 'lucide-react-native';
+import { AlertTriangle, ChevronLeft, ChevronRight, Cloud, FileText, MessageSquare, ScanText, Search, Sparkles, Trash2 } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Badge, Button, Card, EmptyState, IconButton, Input, Row, Screen, SectionHeader, Stack, T, Toggle } from '@/components/ui/core';
@@ -10,6 +10,13 @@ import { CLOUD_DOC_BYTES, cloudBytesUsed, CloudLimitError, deleteDocument, docum
 import { useDb, type Data } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
+import { Markdown } from '@/components/ui/Markdown';
+
+/** Chunks keep one line per paragraph; restore paragraph breaks, keeping table rows together. */
+function photoPageMarkdown(text: string): string {
+  const lines = text.split('\n');
+  return lines.map((l, i) => (i === 0 ? '' : l.trimStart().startsWith('|') && lines[i - 1]!.trimStart().startsWith('|') ? '\n' : '\n\n') + l).join('');
+}
 
 export default function DocumentScreen() {
   const { c } = useTheme();
@@ -54,10 +61,11 @@ export default function DocumentScreen() {
     .join('\n\n');
 
   return (
-    <Screen title={doc.title} subtitle={`${doc.pageCount} page${doc.pageCount === 1 ? '' : 's'} · ${doc.kind.toUpperCase()} · ${doc.cloud ? 'synced to your devices' : 'stored on this device'}`} back>
+    <Screen title={doc.title} subtitle={`${doc.pageCount} page${doc.pageCount === 1 ? '' : 's'} · ${doc.kind === 'photos' ? 'from photos' : doc.kind.toUpperCase()} · ${doc.cloud ? 'synced to your devices' : 'stored on this device'}`} back>
       <Row wrap>
         {doc.demo ? <Badge label="Sample" tone="warning" /> : <Badge label="Private" tone="muted" />}
         {doc.scanned ? <Badge label="Little text found" tone="danger" /> : null}
+        {doc.kind === 'photos' ? <Badge label="Text read by AI" tone="secondary" /> : null}
         {doc.cloud ? <Badge label="Synced" tone="secondary" /> : null}
       </Row>
       {doc.demo ? null : signedIn ? (
@@ -93,14 +101,25 @@ export default function DocumentScreen() {
           Stored on this device only. Sign in to keep documents on your other devices.
         </T>
       )}
+      {doc.kind === 'photos' ? (
+        <Card>
+          <Row style={{ alignItems: 'flex-start' }}>
+            <ScanText size={18} color={c.secondary} />
+            <T variant="small" tone="muted" style={{ flex: 1 }} testID="document-ai-read">
+              This text was read by AI from your photos. It can misread words, numbers and formulas, so check anything important against the paper. Pages it could not read are left empty.
+            </T>
+          </Row>
+        </Card>
+      ) : null}
       {doc.scanned ? (
         <Card style={{ borderColor: c.warning }}>
           <Row style={{ alignItems: 'flex-start' }}>
             <AlertTriangle size={18} color={c.warning} />
             <T variant="small" style={{ flex: 1 }}>
-              This looks like a scanned or image-only PDF. Learnivo can only use the text it found, so answers may say “not in the document”. Text recognition (OCR) for scans is planned; for now, paste the text in Import if you have it.
+              This looks like a scanned or image-only PDF. Learnivo can only use the text it found, so answers may say “not in the document”. To use it fully, photograph the pages with Scan pages: the AI reads the text page by page.
             </T>
           </Row>
+          <Button title="Scan pages" icon={ScanText} variant="secondary" onPress={() => router.push('/scan-pages')} testID="document-scan-pages" />
         </Card>
       ) : null}
       <Row wrap>
@@ -145,9 +164,14 @@ export default function DocumentScreen() {
         <IconButton icon={ChevronRight} label="Next page" disabled={pageIdx >= pages.length - 1} onPress={() => setCurrent(pages[pageIdx + 1]!)} />
       </Row>
       <Card>
-        <T variant="body" selectable>
-          {pageText || 'No text on this page.'}
-        </T>
+        {doc.kind === 'photos' && pageText ? (
+          // Read from photos as Markdown with LaTeX: show headings, lists, tables and typeset maths.
+          <Markdown source={photoPageMarkdown(pageText)} />
+        ) : (
+          <T variant="body" selectable>
+            {pageText || 'No text on this page.'}
+          </T>
+        )}
       </Card>
       <View style={{ height: space.md }} />
       <Button

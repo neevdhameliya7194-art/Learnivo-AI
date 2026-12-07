@@ -9,6 +9,7 @@ export * from './retrieval';
 export * from './markdown';
 export * from './mathText';
 export * from './mathLayout';
+export * from './pageScan';
 export * from './localgen';
 export * from './schemas';
 export * from './sync';

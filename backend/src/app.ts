@@ -23,6 +23,9 @@ import {
   checkImageDataUrl,
   DOUBT_LIMITS,
   DoubtRequestSchema,
+  acceptPageText,
+  AiPageTextSchema,
+  PageScanRequestSchema,
   AiFlashcardsSchema,
   AiMindMapSchema,
   AiNotesSchema,
@@ -51,7 +54,7 @@ import { requireAuth, type AppVars } from './middleware/auth';
 import { eligibleCandidates, loadProviders, type Candidate, type TaskKind } from './ai/providers';
 import { completeWithFallback, NoProviderError, streamWithFallback } from './ai/router';
 import type { LlmMessage } from './ai/client';
-import { buildAssignmentMessages, buildChatMessages, buildCodeMessages, buildDoubtMessages, buildGenerateMessages, buildPresentationMessages, buildResearchMessages, buildWrittenMarkMessages } from './prompts';
+import { buildAssignmentMessages, buildChatMessages, buildCodeMessages, buildDoubtMessages, buildPageScanMessages, buildGenerateMessages, buildPresentationMessages, buildResearchMessages, buildWrittenMarkMessages } from './prompts';
 import { limitsFor, nextResetIso, quotaDay, quotaStore } from './quota';
 import { extractPdfPages } from './documents';
 import { audioLimits, audioQuota, SttError, sttProvider, transcribe } from './audio';
@@ -430,6 +433,33 @@ app.post('/api/ai/doubt', requireAuth, doubtLimit, async (c) => {
     privateSource: true,
     // A follow-up on a question already read from the photo needs no vision model.
     task: req.image === undefined ? 'reasoning' : 'vision',
+  });
+});
+
+/**
+ * Page scan: a photo of one page → its text, so photographed or scanned material becomes a
+ * document with page numbers. One page per request keeps each call within the vision model's
+ * limits and lets the app show progress. The photo is not stored or logged.
+ */
+app.post('/api/ai/page-scan', requireAuth, doubtLimit, async (c) => {
+  const body = await parseBody(c, PageScanRequestSchema);
+  if (!body.ok) return body.res;
+  const req = body.data;
+  const img = checkImageDataUrl(req.image);
+  if (!img.ok) {
+    if (img.reason === 'size') return apiError(c, 413, 'image_too_large', 'That photo is too large.');
+    return apiError(c, 415, 'unsupported_image', 'Please send a JPEG, PNG or WebP photo.');
+  }
+  return structured(c, {
+    requestId: req.requestId,
+    route: 'page-scan',
+    schema: AiPageTextSchema,
+    accept: acceptPageText,
+    messages: buildPageScanMessages(req),
+    // A dense printed page measured about 650 tokens of text; Groq counts max_tokens against the vision model's per-minute limit, so keep it modest.
+    maxTokens: 2000,
+    privateSource: true,
+    task: 'vision',
   });
 });
 

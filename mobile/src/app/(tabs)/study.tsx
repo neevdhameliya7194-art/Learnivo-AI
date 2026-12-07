@@ -176,7 +176,7 @@ export default function Study() {
                 {d.scanned ? <Badge label="Scanned · no text" tone="danger" /> : null}
               </Row>
               <T variant="caption" tone="faint">
-                {d.kind.toUpperCase()} · {d.pageCount} pages · {subjectName(d.subjectId) ?? 'No subject'} · {relativeTime(d.updatedAt)}
+                {d.kind === 'photos' ? 'PHOTOS' : d.kind.toUpperCase()} · {d.pageCount} pages · {subjectName(d.subjectId) ?? 'No subject'} · {relativeTime(d.updatedAt)}
               </T>
             </Card>
           ))}
