@@ -1080,6 +1080,21 @@ Not tested: these two labs in the APK or on a phone. The 20:51 APK has 50 labs a
 
 Not tested: these two labs in the APK or on a phone.
 
+## 3bp. Eigenvalue lab; inode and file-size lab (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 698, backend 85, app 155 |
+| Unit tests, eigenvalues (new, 7): 2 1; 1 2 gives 3 and 1 with (1, 1) and (1, −1); a 3×3 with 1, 2, 3; a rotation gives ±i; a defective matrix, a repeated eigenvalue with two vectors and the identity; a singular matrix; **400 random integer matrices: A·v = λ·v for every eigenvector shown, the eigenvalues add up to the trace and their multiplicities to n**; reading a matrix and its mistakes | PASS |
+| Unit tests, inodes (new, 5): 4 KB blocks, 4-byte pointers, 12 + 1 + 1 + 1 gives 1024 pointers per block and 4.004 TB; a 2-byte pointer triggers the pointer-width note; 1 KB blocks with 10 + 1 + 1 gives 64.26 MB; files using direct, single and double pointers with the right index blocks and disk reads; **index blocks never fall as the file grows, and the largest file fits exactly while one more byte is refused**; units and mistakes | PASS |
+| Practice: two new topics covered by the 60-seed test (now 48 topics, 2,880 questions) | PASS |
+| Browser (`tests/e2e/eigen.spec.ts`, API blocked): five examples (2×2, 3×3, repeated, defective, complex), a non-square mistake that keeps the last answer, a singular matrix, five practice questions | PASS; **0 accessibility findings** in light and dark (4 audits) |
+| Browser (`tests/e2e/inode.spec.ts`, API blocked): classic layout, a second example, a file size, a file that is too large, a zero pointer size, direct-only, five practice questions | PASS; **0 accessibility findings** in light and dark (4 audits) |
+| Lab list tests updated for 56 simulations in 14 subjects | PASS |
+| Full Playwright suite (`npx playwright test`, 99 tests) | PASS: 98 passed, 1 skipped (intended), 0 failed |
+
+Not tested: the six labs added tonight after the 20:51 APK (counter, Bellman–Ford, DFT, multiplexer, eigenvalue, inode) in the APK or on a phone.
+
 ## 4. Security checks
 
 | Check | Result |

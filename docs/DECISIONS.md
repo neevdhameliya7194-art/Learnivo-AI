@@ -127,6 +127,18 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Consequences:** suggestions cover only names on the list; other topics need the student's own links. Mastery itself is unchanged: links only change what is recommended next.
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
+## ADR-078 · Inode and file-size lab
+- **Context:** "largest file with 12 direct, one single, one double and one triple indirect pointer" is a routine operating-systems numerical; the OS labs had no file-system lab.
+- **Decision:** `packages/shared/src/inode.ts` and `/lab/inode` under Operating systems, no AI and no internet. From the block size, pointer size and the number of each kind of pointer it shows pointers per block, the data blocks each level reaches and the largest file; a second card takes a file size and gives its data blocks, index blocks, the deepest pointer used and the disk reads to reach the last byte. One practice topic.
+- **Honesty:** sizes are in binary units and the screen says so; a note appears when the pointer width, not the inode, is the real limit; the screen says real file systems add other limits.
+- **Limits:** no FAT or extent-based allocation, no bitmap or free-list sizing, no directory lookups.
+
+## ADR-077 · Eigenvalues and eigenvectors lab
+- **Context:** eigenvalues and eigenvectors of 2×2 and 3×3 matrices are in every engineering maths paper; the maths labs had matrices, linear equations and numerical methods only.
+- **Decision:** `packages/shared/src/eigen.ts` and `/lab/eigen` under Maths, no AI and no internet. It builds the characteristic equation from the trace, principal minors and determinant, finds the roots, and gives an eigenvector for every real eigenvalue in smallest whole-number form where one exists, with the trace and determinant check. Repeated, defective, singular and complex cases are named. One practice topic.
+- **Honesty:** the screen says an eigenvector is fixed only up to a multiple, that values are rounded to 4 decimals, and that for a repeated eigenvalue a book may list a different pair of vectors. Complex eigenvectors are not shown, and the screen says so.
+- **Limits:** numerical roots (snapped to exact values when they satisfy the equation), so no surds like (1 + √5)/2 in exact form; no 4×4, no diagonalisation matrix P, no Cayley–Hamilton inverse yet.
+
 ## ADR-076 · Multiplexer implementation lab
 - **Context:** "implement F with a 4:1 or 8:1 multiplexer" is a standard digital logic question, answered with an implementation table.
 - **Decision:** `packages/shared/src/mux.ts` and `/lab/mux` under Digital logic, no AI and no internet. For a function of 2 to 4 variables given as minterms and optional don't-cares, the student chooses which variable goes to the data inputs (or none, for a 2ⁿ:1 multiplexer) and sees the implementation table and each data input as 0, 1, the variable or its complement, with the reason. One practice topic; answers may be typed with a plain apostrophe.
