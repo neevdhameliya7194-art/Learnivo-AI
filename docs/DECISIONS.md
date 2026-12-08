@@ -127,6 +127,30 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Consequences:** suggestions cover only names on the list; other topics need the student's own links. Mastery itself is unchanged: links only change what is recommended next.
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
+## ADR-091 · SQL joins lab
+- **Context:** "how many rows does this left outer join return?" is a standard DBMS exam and placement question, and the DBMS labs had nothing on queries.
+- **Decision:** `packages/shared/src/joins.ts` and `/lab/joins` under DBMS. Two small typed tables (up to 5 columns and 8 rows) are joined on the column names they share: inner, left, right and full outer joins, the natural join and the cross product. The screen shows the result table with NULL padding, the SQL, the relational-algebra form, which rows found no partner, and the size of every kind of join side by side. One practice topic (size of a join).
+- **Honesty:** NULL never matches (not even NULL) and the screen says so when it matters; it also says values are compared exactly as typed and that a real database does not guarantee row order without ORDER BY.
+- **Limits:** equality on shared column names only (no free ON condition, no theta join); two tables; no selection, projection, grouping or a general SQL interpreter.
+
+## ADR-090 · Number theory lab
+- **Context:** the Euclidean algorithm, Euler totient and the Chinese remainder theorem are asked in discrete maths and again in cryptography. The RSA lab uses them but does not teach them on their own.
+- **Decision:** `packages/shared/src/numtheory.ts` and `/lab/numtheory` (card "Primes and GCD") under Discrete maths. Three parts on one screen: Euclid with every division, the lcm and the Bézout coefficients; prime factorisation with the number of divisors, their sum, the totient and the divisors themselves when there are at most 48; and the Chinese remainder theorem for two to four congruences with every step and a check. Exact whole numbers up to 1,000,000,000 (BigInt where products could overflow). Two practice topics (gcd / lcm, totient).
+- **Honesty:** the screen says Bézout coefficients are not unique; moduli that are not coprime are refused with the shared factor named, not solved silently by another method.
+- **Limits:** no general (non-coprime) CRT, no modular exponentiation here (it is in the RSA lab), no primality tests beyond trial division.
+
+## ADR-089 · Counting lab
+- **Context:** permutations and combinations are in every discrete maths, probability and aptitude paper.
+- **Decision:** `packages/shared/src/counting.ts` and `/lab/counting` under Discrete maths. For n and r: nPr, nCr, both with repetition, circular arrangements and derangements, each with when to use it, the formula and the numbers put in. A second part counts the arrangements of a word with repeated letters. All values exact (BigInt) with digit grouping. One practice topic mixing word arrangements, committees (nCr) and prizes (nPr).
+- **Honesty:** when r is bigger than n the no-repetition rows say 0 ways and why; the screen notes that circular counts treat mirror images as different.
+- **Limits:** n up to 30; no multinomial selection with constraints, no pigeonhole or generating functions.
+
+## ADR-088 · Sets lab
+- **Context:** set operations, De Morgan and inclusion-exclusion open every discrete maths course.
+- **Decision:** `packages/shared/src/sets.ts` and `/lab/sets` under Discrete maths. Two sets and an optional universal set: union, intersection, both differences, symmetric difference, complements, the subset / equal / disjoint facts, inclusion-exclusion with the numbers in, De Morgan checked on the given sets, the power set (listed up to 4 elements) and the Cartesian product (listed up to 16 pairs). One practice topic (inclusion-exclusion word problems).
+- **Honesty:** without a universal set no complement is shown, and the screen says so instead of guessing one.
+- **Limits:** two sets only (no three-set Venn regions), no drawn Venn diagram, no set-builder notation.
+
 ## ADR-087 · Relations and closures lab
 - **Context:** "is R reflexive, symmetric, transitive? find its transitive closure" is in every discrete-maths paper, and the lab list had no discrete-maths subject.
 - **Decision:** `packages/shared/src/relations.ts` and `/lab/relations` under a new subject, Discrete maths. A set of up to 8 elements and a list of pairs. It checks reflexive, irreflexive, symmetric, antisymmetric, asymmetric and transitive, each with the first counterexample when it fails; names equivalence relations (with their classes), partial orders and strict partial orders; and gives the reflexive, symmetric and transitive closures (Warshall) with the pairs added and both matrices. One practice topic.
