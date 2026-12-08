@@ -127,6 +127,30 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Consequences:** suggestions cover only names on the list; other topics need the student's own links. Mastery itself is unchanged: links only change what is recommended next.
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
+## ADR-087 · Relations and closures lab
+- **Context:** "is R reflexive, symmetric, transitive? find its transitive closure" is in every discrete-maths paper, and the lab list had no discrete-maths subject.
+- **Decision:** `packages/shared/src/relations.ts` and `/lab/relations` under a new subject, Discrete maths. A set of up to 8 elements and a list of pairs. It checks reflexive, irreflexive, symmetric, antisymmetric, asymmetric and transitive, each with the first counterexample when it fails; names equivalence relations (with their classes), partial orders and strict partial orders; and gives the reflexive, symmetric and transitive closures (Warshall) with the pairs added and both matrices. One practice topic.
+- **Honesty:** only the first counterexample is shown and the screen says so.
+- **Limits:** no Hasse diagram, no composition or inverse of relations, no functions (injective, surjective) yet.
+
+## ADR-086 · Propositional logic lab
+- **Context:** truth tables, tautologies and logical equivalence open every discrete-maths course.
+- **Decision:** `packages/shared/src/proplogic.ts` and `/lab/proplogic` under Discrete maths. A small parser accepts symbols (~ & | -> <-> xor, and the printed ¬ ∧ ∨ → ↔ ⊕) and words; it builds the truth table with one column per sub-formula in textbook row order, classifies the formula, compares it with an optional second formula (with the first row where they differ), and for an implication gives the converse, inverse and contrapositive. One practice topic.
+- **Mistake caught by the tests:** the screen was first written to `lab/logic.tsx`, which is the existing Logic circuits lab. The lab-list browser test failed at once; the original file was restored from Git unchanged and the new lab moved to `/lab/proplogic`. Rule from now on: check that a route file does not exist before writing it.
+- **Limits:** up to 5 letters; no predicate logic, no normal forms (CNF / DNF), no rules-of-inference proofs.
+
+## ADR-085 · Gradient descent lab
+- **Context:** "perform two iterations of gradient descent" for a straight line is a standard machine-learning numerical.
+- **Decision:** `packages/shared/src/gradient.ts` and `/lab/gradient` under AI / ML. Data points, starting w and b, learning rate, number of steps, and a choice of cost form ((1/2n) or (1/n), which differ by a factor of 2 in the gradients). A table of every step, the first three steps in full, the least-squares line for comparison, and a warning when the cost rises. One practice topic.
+- **Honesty:** the screen says values are rounded for display only and that this is batch gradient descent.
+- **Limits:** one feature only; no stochastic or mini-batch variants, no plot of the cost.
+
+## ADR-084 · Classification metrics lab
+- **Context:** accuracy, precision, recall and F1 from a confusion matrix are asked in every AI / ML paper and viva.
+- **Decision:** `packages/shared/src/confusion.ts` and `/lab/metrics` under AI / ML. The matrix is typed as four counts or built from two lists of actual and predicted labels. Seven measures with formula and fraction; undefined values are named instead of shown as 0; a note explains the accuracy trap on unbalanced data. One practice topic.
+- **Honesty:** the screen warns that some books draw the matrix the other way round.
+- **Limits:** two classes only; no ROC curve, no macro or micro averages.
+
 ## ADR-083 · k-nearest-neighbours lab
 - **Context:** "classify the new point with k = 3" on four to eight examples is a standard machine-learning exam question.
 - **Decision:** `packages/shared/src/knn.ts` and `/lab/knn` under AI / ML, no AI model and no internet. Training examples with 1 to 4 numbers and a class, a new point, k, Euclidean or Manhattan distance. It shows every distance with its working, the rank, the k nearest and the vote. One practice topic.
