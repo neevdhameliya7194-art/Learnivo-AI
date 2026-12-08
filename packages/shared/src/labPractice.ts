@@ -59,6 +59,12 @@ import { COCOMO_MODES, cocomo } from './swmetrics';
 import { RAID_LEVELS, raidProblem, solveRaid } from './raid';
 import { buildTrie } from './trie';
 import { showAc, solveThreePhase } from './threephase';
+import { solveTransport } from './transport';
+import { showSi, solveProjectile } from './projectile';
+import { showPerf, solvePerf } from './cpuperf';
+import { solveIndex } from './dbindex';
+import { showMac, solveAloha, solveCsma } from './mac';
+import { solveFlags, toSigned } from './flags';
 import { kruskal } from './mst';
 import { analyseArq, analyseLink, fmtRate } from './netflow';
 import { parseGraph } from './graphlab';
@@ -67,7 +73,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -140,6 +146,13 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'raid', name: 'RAID capacity', subject: 'Operating Systems', href: '/lab/raid', difficulty: 1 },
   { id: 'trie', name: 'Trie node count', subject: 'Data Structures', href: '/lab/trie', difficulty: 2 },
   { id: 'threephase', name: 'Three-phase loads', subject: 'Basic Electrical Engineering', href: '/lab/threephase', difficulty: 2 },
+  { id: 'transport', name: 'Transportation: starting cost', subject: 'Engineering Mathematics', href: '/lab/transport', difficulty: 2 },
+  { id: 'projectile', name: 'Projectile motion', subject: 'Engineering Mechanics', href: '/lab/projectile', difficulty: 1 },
+  { id: 'cpuperf', name: 'CPI and CPU time', subject: 'Computer Organisation', href: '/lab/cpuperf', difficulty: 1 },
+  { id: 'dbindex', name: 'File blocks and index levels', subject: 'Databases', href: '/lab/dbindex', difficulty: 2 },
+  { id: 'aloha', name: 'ALOHA throughput', subject: 'Computer Networks', href: '/lab/mac', difficulty: 1 },
+  { id: 'csmacd', name: 'Ethernet minimum frame', subject: 'Computer Networks', href: '/lab/mac', difficulty: 1 },
+  { id: 'flags', name: 'Carry and overflow flags', subject: 'Digital Logic', href: '/lab/flags', difficulty: 2 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
   { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
   { id: 'gaswork', name: 'Work in a gas process', subject: 'Thermodynamics', href: '/lab/thermo', difficulty: 2 },
@@ -1997,6 +2010,177 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: showAc(value).replace('−', '-'),
       hint: 'Star: Vph = VL/√3 and IL = Iph. Delta: Vph = VL and IL = √3 × Iph. Then P = √3 × VL × IL × cos φ with cos φ = R/|Z|.',
       working: kind === 'iph' ? [text('z'), text('vph'), text('iph')] : kind === 'il' ? [text('z'), text('vph'), text('iph'), text('il')] : [text('z'), text('vph'), text('iph'), text('il'), text('pf'), text('p')],
+    };
+  },
+  transport(r) {
+    // Six different costs, so that the least-cost method never meets a tie.
+    const pool = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+    const costs = [0, 1].map(() => [0, 1, 2].map(() => pool.splice(int(r, 0, pool.length - 1), 1)[0]!));
+    const demand = [int(r, 2, 8) * 5, int(r, 2, 8) * 5, int(r, 2, 8) * 5];
+    const total = demand[0]! + demand[1]! + demand[2]!;
+    const first = int(r, 2, total / 5 - 2) * 5;
+    const supply = [first, total - first];
+    const method = pick(r, ['nwcr', 'leastcost'] as const);
+    const out = solveTransport({ costs, supply, demand }, method);
+    return {
+      prompt: [
+        'A transportation problem has two sources and three destinations.',
+        `Costs from S1: ${costs[0]!.join(', ')}. Costs from S2: ${costs[1]!.join(', ')}.`,
+        `Supply: S1 = ${supply[0]}, S2 = ${supply[1]}. Demand: D1 = ${demand[0]}, D2 = ${demand[1]}, D3 = ${demand[2]}.`,
+        method === 'nwcr' ? 'What is the total cost of the starting solution given by the north-west corner rule?' : 'What is the total cost of the starting solution given by the least-cost method?',
+      ],
+      ask: 'Total cost',
+      kind: 'number',
+      value: out.total,
+      tolerance: 0,
+      answer: String(out.total),
+      hint: method === 'nwcr' ? 'Start in the top-left cell and send as much as possible; move right when a source still has stock, down when it is used up.' : 'Always send as much as possible through the cheapest cell that is still open, then cross out the source or destination that is finished.',
+      working: [...out.steps, out.costLine + '.'],
+    };
+  },
+  projectile(r) {
+    const speed = pick(r, [10, 20, 30, 40, 50] as const);
+    const angle = pick(r, [30, 45, 60] as const);
+    const out = solveProjectile({ speed, angle, height: 0, g: 10 });
+    const kind = pick(r, ['time', 'hmax', 'range'] as const);
+    const value = kind === 'time' ? out.time : kind === 'hmax' ? out.hMax : out.range;
+    const asked = {
+      time: { line: 'What is its time of flight, in seconds?', ask: 'Time of flight (s)' },
+      hmax: { line: 'What is the greatest height it reaches, in metres?', ask: 'Greatest height (m)' },
+      range: { line: 'What is its horizontal range, in metres?', ask: 'Range (m)' },
+    }[kind];
+    const text = (id: string) => out.lines.find((l) => l.id === id)!.text + '.';
+    return {
+      prompt: [`A ball is thrown from level ground at ${speed} m/s, ${angle}° above the horizontal. Take g = 10 m/s² and ignore air resistance.`, asked.line],
+      ask: asked.ask,
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.01, value * 0.006),
+      answer: showSi(value),
+      hint: 'Split the velocity: ux = u cos θ and uy = u sin θ. Then T = 2uy/g, H = uy²/(2g) and R = ux × T.',
+      working: kind === 'hmax' ? [text('uy'), text('hmax')] : kind === 'time' ? [text('uy'), text('time')] : [text('ux'), text('uy'), text('time'), text('range')],
+    };
+  },
+  cpuperf(r) {
+    const mixes = [
+      [50, 30, 20],
+      [60, 30, 10],
+      [40, 40, 20],
+      [70, 20, 10],
+      [50, 25, 25],
+    ] as const;
+    const shares = pick(r, mixes);
+    const names = ['ALU', 'Load and store', 'Branch'];
+    const classes = shares.map((percent, i) => ({ name: names[i]!, percent, cpi: i === 0 ? int(r, 1, 2) : int(r, 2, 5) }));
+    const ghz = pick(r, [1, 2, 2.5, 4] as const);
+    const millions = pick(r, [200, 500, 1000, 2000] as const);
+    const out = solvePerf({ classes, ghz, millions });
+    const kind = pick(r, ['cpi', 'time', 'mips'] as const);
+    const value = kind === 'cpi' ? out.cpi : kind === 'time' ? out.time : out.mips;
+    const asked = {
+      cpi: { line: 'What is the average CPI?', ask: 'Average CPI' },
+      time: { line: `How long does a program of ${millions} million instructions take, in seconds?`, ask: 'CPU time (s)' },
+      mips: { line: 'What is its MIPS rating?', ask: 'MIPS rating' },
+    }[kind];
+    return {
+      prompt: [`A ${ghz} GHz processor runs a program whose instructions are ${classes.map((c) => `${c.percent}% ${c.name} (CPI ${c.cpi})`).join(', ')}.`, asked.line],
+      ask: asked.ask,
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.001, value * 0.006),
+      answer: showPerf(value),
+      hint: 'Average CPI = Σ (share × CPI). CPU time = instructions × CPI ÷ clock rate. MIPS = clock rate in MHz ÷ CPI.',
+      working: kind === 'cpi' ? [out.cpiLine + '.'] : kind === 'time' ? [out.cpiLine + '.', out.cycleLine + '.', out.timeLine + '.'] : [out.cpiLine + '.', out.mipsLine + '.'],
+    };
+  },
+  dbindex(r) {
+    const blockSize = pick(r, [512, 1024, 2048, 4096] as const);
+    const recordSize = pick(r, [50, 64, 100, 128, 200] as const);
+    const records = pick(r, [10000, 20000, 50000, 100000, 500000] as const);
+    const keySize = pick(r, [4, 8, 10, 12] as const);
+    const pointerSize = pick(r, [4, 6, 8] as const);
+    const kind = pick(r, ['blocks', 'first', 'levels'] as const);
+    const out = solveIndex({ records, recordSize, blockSize, keySize, pointerSize, kind: kind === 'levels' ? 'secondary' : 'primary' });
+    const value = kind === 'blocks' ? out.blocks : kind === 'first' ? out.levels[0]! : out.levels.length;
+    const file = `A file has ${records.toLocaleString('en-US')} fixed-length records of ${recordSize} bytes, stored unspanned in blocks of ${blockSize} bytes.`;
+    const index = `An index entry holds a ${keySize}-byte key and a ${pointerSize}-byte block pointer.`;
+    const asked = {
+      blocks: { lines: [file, 'How many blocks does the file need?'], ask: 'Data blocks' },
+      first: { lines: [file, index, 'How many blocks does a primary (sparse) index on the file need?'], ask: 'Index blocks' },
+      levels: { lines: [file, index, 'How many levels does a multilevel index have if its first level is a dense secondary index on a key field?'], ask: 'Index levels' },
+    }[kind];
+    const lines = (ids: string[]) => out.indexLines.filter((l) => ids.includes(l.id)).map((l) => l.text + (l.text.endsWith('.') ? '' : '.'));
+    const fileWork = out.fileLines.slice(0, 2).map((l) => l.text + '.');
+    return {
+      prompt: asked.lines,
+      ask: asked.ask,
+      kind: 'number',
+      value,
+      tolerance: 0,
+      answer: String(value),
+      hint: 'Blocking factor = ⌊block size/record size⌋. A sparse index has one entry per data block, a dense one has one per record. Each index level needs ⌈entries/fan-out⌉ blocks.',
+      working: kind === 'blocks' ? fileWork : kind === 'first' ? [...fileWork, ...lines(['entry', 'fanout', 'entries', 'first'])] : [...lines(['entry', 'fanout', 'entries', 'first', 'levels'])],
+    };
+  },
+  aloha(r) {
+    const kind = pick(r, ['pure', 'slotted'] as const);
+    const kbps = pick(r, [100, 200, 500] as const);
+    const frameBits = pick(r, [100, 200, 1000] as const);
+    const g = pick(r, [0.25, 0.5, 1, 2] as const);
+    const framesPerSecond = (g * kbps * 1000) / frameBits;
+    const out = solveAloha({ kind, framesPerSecond, frameBits, kbps });
+    const value = out.s * 100;
+    return {
+      prompt: [
+        `Stations on a ${kind} ALOHA channel of ${kbps} kbps send ${frameBits}-bit frames. Together they generate ${framesPerSecond} frames per second.`,
+        'What is the throughput S, as a percentage?',
+      ],
+      ask: 'Throughput S (%)',
+      kind: 'number',
+      value,
+      tolerance: 0.06,
+      answer: showMac(value),
+      hint: 'Find the frame time, then G = frames per second × frame time. Pure ALOHA: S = G·e^(−2G). Slotted ALOHA: S = G·e^(−G).',
+      working: [out.lines[0]!.text + '.', out.lines[1]!.text + '.', out.lines[3]!.text + '.'],
+    };
+  },
+  csmacd(r) {
+    const mbps = pick(r, [10, 100, 1000] as const);
+    const metres = pick(r, [200, 500, 1000, 2000, 2500] as const);
+    const out = solveCsma({ mbps, metres, speed: 2e8, frameBits: 12000 });
+    return {
+      prompt: [`A CSMA/CD network runs at ${mbps} Mbps. Its two farthest stations are ${metres} m apart and the signal travels at 2 × 10⁸ m/s.`, 'What is the minimum frame size, in bits?'],
+      ask: 'Minimum frame size (bits)',
+      kind: 'number',
+      value: out.minBits,
+      tolerance: 0.5,
+      answer: String(out.minBits),
+      hint: 'The frame must last at least the round-trip time: minimum frame = 2 × Tp × bit rate, with Tp = distance/speed.',
+      working: [out.lines[0]!.text + '.', out.lines[1]!.text, out.lines[2]!.text + '.'],
+    };
+  },
+  flags(r) {
+    const op = pick(r, ['add', 'sub'] as const);
+    const a = int(r, -128, 127);
+    const b = int(r, -128, 127);
+    const out = solveFlags(8, op, a < 0 ? a + 256 : a, b < 0 ? b + 256 : b);
+    const kind = pick(r, ['v', 'c', 'read'] as const);
+    const show = (x: number) => (x < 0 ? `−${-x}` : String(x));
+    const value = kind === 'v' ? out.v : kind === 'c' ? out.c : toSigned(out.result, 8);
+    const asked = {
+      v: { line: 'What is the overflow flag V afterwards (0 or 1)?', ask: 'Overflow flag V' },
+      c: { line: `What is the carry flag C afterwards (0 or 1)?${op === 'sub' ? ' Take C = 1 to mean that no borrow was needed.' : ''}`, ask: 'Carry flag C' },
+      read: { line: 'What does the 8-bit result read as a signed (two’s complement) decimal number?', ask: 'Result as a signed number' },
+    }[kind];
+    return {
+      prompt: [`An 8-bit adder computes ${show(a)} ${op === 'add' ? '+' : '−'} (${show(b)}), with both numbers in two's complement.`, asked.line],
+      ask: asked.ask,
+      kind: 'number',
+      value,
+      tolerance: 0,
+      answer: String(value),
+      hint: 'Write both numbers in 8 bits. For subtraction add NOT B and 1. C is the carry out of the top bit; V is 1 when the carries into and out of the top bit differ.',
+      working: [...out.operandLines.map((l) => (l.endsWith('.') ? l : l + '.')), kind === 'c' ? out.flagLines[0]!.text : kind === 'v' ? out.flagLines[1]!.text : out.signedLine],
     };
   },
   conv(r) {

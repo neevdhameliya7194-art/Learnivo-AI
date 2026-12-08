@@ -18,7 +18,7 @@ test("Booth's multiplication: registers after every step", async ({ page }) => {
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-tag-computer-organisation').click();
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 3 of 87');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 4 of 93');
   await page.getByTestId('lab-booth').click();
   await expect(page).toHaveURL(/\/lab\/booth$/);
 
