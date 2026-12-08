@@ -40,6 +40,9 @@ import { analyseRelation } from './relations';
 import { countWays, groupDigits, wordArrangements } from './counting';
 import { euclid, factorise } from './numtheory';
 import { JOIN_INFO, joinTables, type RelTable } from './joins';
+import { fragmentDatagram } from './ipfrag';
+import { cyk, parseCnf } from './cyk';
+import { parseLp, showLp, solveLp } from './lp';
 import { kruskal } from './mst';
 import { analyseArq, analyseLink, fmtRate } from './netflow';
 import { parseGraph } from './graphlab';
@@ -48,7 +51,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -101,6 +104,10 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'gcd', name: 'GCD and LCM by Euclid', subject: 'Discrete Mathematics', href: '/lab/numtheory', difficulty: 1 },
   { id: 'totient', name: 'Euler totient', subject: 'Discrete Mathematics', href: '/lab/numtheory', difficulty: 2 },
   { id: 'joins', name: 'Size of a join', subject: 'Databases', href: '/lab/joins', difficulty: 2 },
+  { id: 'ipfrag', name: 'IP fragmentation', subject: 'Computer Networks', href: '/lab/ipfrag', difficulty: 2 },
+  { id: 'cyk', name: 'CYK table cell', subject: 'Theory of Computation', href: '/lab/cyk', difficulty: 3 },
+  { id: 'handshake', name: 'Handshake lemma', subject: 'Discrete Mathematics', href: '/lab/graphtheory', difficulty: 1 },
+  { id: 'lp', name: 'Linear programming optimum', subject: 'Linear Algebra', href: '/lab/lp', difficulty: 2 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
   { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
   { id: 'gaswork', name: 'Work in a gas process', subject: 'Thermodynamics', href: '/lab/thermo', difficulty: 2 },
@@ -1441,6 +1448,134 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
           `Rows of R with no partner: ${out.leftAlone.length ? out.leftAlone.join(', ') : 'none'}. Rows of S with no partner: ${out.rightAlone.length ? out.rightAlone.join(', ') : 'none'}.`,
           `${JOIN_INFO[kind].name}: ${out.count}.`,
         ],
+      };
+    }
+  },
+  ipfrag(r) {
+    for (;;) {
+      const total = 100 * int(r, 12, 60);
+      const mtu = pick(r, [576, 620, 700, 1000, 1200, 1500] as const);
+      const out = fragmentDatagram(total, 20, [mtu]).result!;
+      const count = out.final.length;
+      if (count < 2 || count > 8) continue;
+      const lastOne = out.final[count - 1]!;
+      const hop = out.hops[0]!;
+      const kind = pick(r, ['count', 'offset', 'length'] as const);
+      const start = `An IPv4 datagram with a total length of ${total} bytes (20-byte header) must cross a link whose MTU is ${mtu} bytes.`;
+      const table = out.final.map((f) => `#${f.index}: ${f.dataBytes} data bytes, total ${f.totalLength}, offset ${f.offset}, MF ${f.moreFragments ? 1 : 0}`).join('; ');
+      const q =
+        kind === 'count'
+          ? { line: 'Into how many fragments is it cut?', ask: 'Number of fragments', value: count }
+          : kind === 'offset'
+            ? { line: 'What is the value of the fragment offset field in the last fragment?', ask: 'Offset field of the last fragment', value: lastOne.offset }
+            : { line: 'What is the total length of the last fragment, in bytes?', ask: 'Total length of the last fragment', value: lastOne.totalLength };
+      return {
+        prompt: [start, q.line],
+        ask: q.ask,
+        kind: 'number',
+        value: q.value,
+        tolerance: 0,
+        answer: String(q.value),
+        hint: 'Data = total − 20. Each fragment carries at most (MTU − 20) rounded down to a multiple of 8. The offset field is the first data byte divided by 8.',
+        working: [`Data = ${total} − 20 = ${out.dataBytes} bytes.`, hop.maxDataLine, table + '.'],
+      };
+    }
+  },
+  cyk(r) {
+    const grammars = ['S -> AB | BC\nA -> BA | a\nB -> CC | b\nC -> AB | a', 'S -> AB | BB\nA -> BA | a\nB -> AA | b', 'S -> AC | AB\nC -> SB\nA -> a\nB -> b | BB'] as const;
+    const text = pick(r, grammars);
+    const g = parseCnf(text).grammar!;
+    const input = Array.from({ length: int(r, 2, 3) }, () => pick(r, ['a', 'b'] as const)).join('');
+    const out = cyk(g, input);
+    const top = out.rows[input.length - 1]![0]!;
+    const answer = top.variables.length ? [...top.variables].sort().join(', ') : 'none';
+    return {
+      prompt: [`Grammar in Chomsky normal form (start symbol ${g.start}): ${text.split('\n').join('; ')}.`, `Using the CYK algorithm, which variables generate the string ${input}?`],
+      ask: 'Variables in alphabetical order, or none',
+      kind: 'text',
+      answer,
+      hint: 'First find the variables for each single symbol. Then, for every way of splitting the string in two, look for a rule A -> BC with B generating the left part and C the right part.',
+      working: [
+        `Length 1: ${out.rows[0]!.map((c) => `${c.substring} gives ${c.variables.length ? c.variables.join(', ') : 'nothing'}`).join('; ')}.`,
+        ...out.rows.slice(1).flat().map((c) => `${c.substring}: ${c.reasons.length ? c.reasons.join('; ') : 'no rule fits, so the cell is empty'}.`),
+        `So ${input} is generated by ${answer}${out.accepted ? `, and it is in the language because ${g.start} is among them` : `, and it is not in the language because ${g.start} is not among them`}.`,
+      ],
+    };
+  },
+  handshake(r) {
+    for (;;) {
+      const kind = pick(r, ['edges', 'vertices', 'missing'] as const);
+      if (kind === 'vertices') {
+        const d = int(r, 3, 6);
+        const n = int(r, d + 1, 12);
+        if ((n * d) % 2) continue;
+        const e = (n * d) / 2;
+        return {
+          prompt: [`Every vertex of a graph has degree ${d}, and the graph has ${e} edges.`, 'How many vertices does it have?'],
+          ask: 'Number of vertices',
+          kind: 'number',
+          value: n,
+          tolerance: 0,
+          answer: String(n),
+          hint: 'The sum of the degrees is twice the number of edges. If every vertex has degree d, the sum is n × d.',
+          working: [`n × ${d} = 2 × ${e} = ${2 * e}.`, `n = ${2 * e} / ${d} = ${n}.`],
+        };
+      }
+      // A real simple graph is drawn first, so the degrees in the question always belong to some graph.
+      const n = int(r, 5, 7);
+      const deg = Array<number>(n).fill(0);
+      let e = 0;
+      for (let x = 0; x < n; x++) for (let y = x + 1; y < n; y++) if (r() < 0.5) {
+        deg[x]!++;
+        deg[y]!++;
+        e++;
+      }
+      if (deg.some((d) => d === 0) || e < 5) continue;
+      if (kind === 'edges') {
+        return {
+          prompt: [`The ${n} vertices of a simple graph have degrees ${deg.join(', ')}.`, 'How many edges does the graph have?'],
+          ask: 'Number of edges',
+          kind: 'number',
+          value: e,
+          tolerance: 0,
+          answer: String(e),
+          hint: 'Handshake lemma: the sum of all the degrees is twice the number of edges, because each edge is counted at both of its ends.',
+          working: [`Sum of degrees = ${deg.join(' + ')} = ${2 * e}.`, `Edges = ${2 * e} / 2 = ${e}.`],
+        };
+      }
+      const known = deg.slice(0, n - 1);
+      const rest = deg[n - 1]!;
+      return {
+        prompt: [`A simple graph has ${e} edges and ${n} vertices. ${n - 1} of the vertices have degrees ${known.join(', ')}.`, 'What is the degree of the remaining vertex?'],
+        ask: 'Degree of the last vertex',
+        kind: 'number',
+        value: rest,
+        tolerance: 0,
+        answer: String(rest),
+        hint: 'All the degrees together add up to twice the number of edges.',
+        working: [`Sum of all degrees = 2 × ${e} = ${2 * e}.`, `Known degrees add up to ${known.join(' + ')} = ${2 * e - rest}.`, `Remaining degree = ${2 * e} − ${2 * e - rest} = ${rest}.`],
+      };
+    }
+  },
+  lp(r) {
+    for (;;) {
+      const [a, b] = [int(r, 2, 9), int(r, 2, 9)];
+      const p = int(r, 6, 14);
+      const q = int(r, 3, p - 2);
+      const s = int(r, 3, p - 2);
+      if (a === b || q + s <= p) continue;
+      const problem = parseLp(`max ${a}x + ${b}y`, `x + y <= ${p}\nx <= ${q}\ny <= ${s}`).problem!;
+      const out = solveLp(problem);
+      if (out.status !== 'optimal' || out.best.length !== 1) continue;
+      return {
+        prompt: [`${problem.objectiveText}`, `subject to ${problem.constraints.map((c) => c.text).join(', ')}, x ≥ 0, y ≥ 0.`, 'What is the maximum value of z?'],
+        ask: 'Maximum z',
+        kind: 'number',
+        value: out.value!,
+        tolerance: 0,
+        answer: showLp(out.value!),
+        hint: 'Find the corners of the feasible region (where two boundary lines meet and every constraint holds), then work out z at each corner.',
+        working: [`Corners: ${out.corners.map((c) => `(${showLp(c.x)}, ${showLp(c.y)}) gives z = ${showLp(c.z)}`).join('; ')}.`, out.answer + '.'],
       };
     }
   },
