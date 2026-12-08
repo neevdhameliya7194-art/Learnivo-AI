@@ -72,6 +72,8 @@ export * from './kmeans';
 export * from './dtree';
 export * from './naivebayes';
 export * from './knn';
+export * from './confusion';
+export * from './gradient';
 export * from './labPractice';
 export * from './oslab';
 export * from './pastPapers';

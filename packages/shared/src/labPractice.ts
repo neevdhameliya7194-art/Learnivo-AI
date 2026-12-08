@@ -33,6 +33,8 @@ import { inodeMaxFile } from './inode';
 import { kmeans, showCoord } from './kmeans';
 import { entropy, show3 } from './dtree';
 import { knn as nearestNeighbours } from './knn';
+import { classMetrics } from './confusion';
+import { gradientDescent, showG } from './gradient';
 import { kruskal } from './mst';
 import { analyseArq, analyseLink, fmtRate } from './netflow';
 import { parseGraph } from './graphlab';
@@ -41,7 +43,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -85,6 +87,8 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'entropy', name: 'Entropy and information gain', subject: 'Machine Learning', href: '/lab/dtree', difficulty: 2 },
   { id: 'bayes', name: 'Naive Bayes probability', subject: 'Machine Learning', href: '/lab/bayes', difficulty: 2 },
   { id: 'knn', name: 'k-nearest neighbours', subject: 'Machine Learning', href: '/lab/knn', difficulty: 1 },
+  { id: 'confusion', name: 'Precision, recall and F1', subject: 'Machine Learning', href: '/lab/metrics', difficulty: 1 },
+  { id: 'gradient', name: 'One step of gradient descent', subject: 'Machine Learning', href: '/lab/gradient', difficulty: 2 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
   { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
   { id: 'gaswork', name: 'Work in a gas process', subject: 'Thermodynamics', href: '/lab/thermo', difficulty: 2 },
@@ -1201,6 +1205,50 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
           `The three nearest are ${out.nearest.map((n) => `(${n.x.join(', ')}) ${n.label}`).join(', ')}.`,
           `Votes: ${out.votes.map((v) => `${v.label} ${v.count}`).join(', ')}, so the class is ${out.predicted}.`,
         ],
+      };
+    }
+  },
+  confusion(r) {
+    const c = { tp: int(r, 5, 60), fp: int(r, 1, 30), fn: int(r, 1, 30), tn: int(r, 5, 80) };
+    const out = classMetrics(c);
+    const wanted = pick(r, ['precision', 'recall', 'f1', 'accuracy', 'specificity'] as const);
+    const m = out.metrics.find((x) => x.id === wanted)!;
+    const value = Number(m.value!.toFixed(3));
+    return {
+      prompt: [`A classifier gives TP = ${c.tp}, FP = ${c.fp}, FN = ${c.fn} and TN = ${c.tn}.`, `Find the ${m.id === 'f1' ? 'F1 score' : m.name.toLowerCase()} as a decimal, to 3 decimal places.`],
+      ask: m.name,
+      kind: 'number',
+      value,
+      tolerance: 0.002,
+      answer: String(value),
+      hint: `${m.name} = ${m.formula}.`,
+      working: [`${m.name} = ${m.formula} = ${m.working} = ${value}.`],
+    };
+  },
+  gradient(r) {
+    for (;;) {
+      const x1 = int(r, 1, 3);
+      const x2 = x1 + int(r, 1, 2);
+      const pairs: [number, number][] = [[x1, int(r, 1, 9)], [x2, int(r, 1, 9)]];
+      const rate = pick(r, [0.1, 0.05, 0.01]);
+      const w0 = pick(r, [0, 0, 1]);
+      const out = gradientDescent(pairs, { w: w0, b: 0, rate, steps: 1, form: 'half' });
+      const s = out.steps[0]!;
+      const askW = r() < 0.6;
+      const value = Number((askW ? s.newW : s.newB).toFixed(4));
+      if (Math.abs(askW ? s.dw : s.db) < 1e-9) continue;
+      return {
+        prompt: [
+          `Fit y = wx + b to the points (${pairs[0]![0]}, ${pairs[0]![1]}) and (${pairs[1]![0]}, ${pairs[1]![1]}) by gradient descent with cost J = (1/2n) Σ(ŷ − y)².`,
+          `Start from w = ${w0}, b = 0 with learning rate ${rate}. Find ${askW ? 'w' : 'b'} after one step.`,
+        ],
+        ask: `${askW ? 'w' : 'b'} after one step`,
+        kind: 'number',
+        value,
+        tolerance: 0.0006,
+        answer: String(value),
+        hint: `Work out ŷ − y for both points with the starting values. ${askW ? '∂J/∂w = (1/n) Σ(ŷ − y)x' : '∂J/∂b = (1/n) Σ(ŷ − y)'}, and the new value is the old one minus the learning rate times that gradient.`,
+        working: [`Errors ŷ − y: ${s.rows.map((row) => showG(row.error)).join(' and ')}.`, askW ? s.working[0]! : s.working[1]!, askW ? s.working[2]! : s.working[3]!],
       };
     }
   },

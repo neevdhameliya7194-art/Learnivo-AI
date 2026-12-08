@@ -68,6 +68,8 @@ const SIMS: { title: string; desc: string; icon: LucideIcon; href: Href; tags: s
   { title: 'Decision tree root', desc: 'Entropy of the class column, then the information gain, gain ratio and Gini index of every attribute in a small table, with the working', icon: GitBranch, href: '/lab/dtree', tags: 'AI / ML' },
   { title: 'Naive Bayes classifier', desc: 'Priors and conditional probabilities from a small table, their product for every class and the winner, with optional Laplace smoothing', icon: Percent, href: '/lab/bayes', tags: 'AI / ML' },
   { title: 'Nearest neighbours (kNN)', desc: 'Distance from a new point to every training example, the k closest and their vote, with Euclidean or Manhattan distance', icon: Crosshair, href: '/lab/knn', tags: 'AI / ML' },
+  { title: 'Classification metrics', desc: 'Accuracy, precision, recall, specificity and F1 from a confusion matrix typed as four counts or built from actual and predicted labels', icon: Target, href: '/lab/metrics', tags: 'AI / ML' },
+  { title: 'Gradient descent', desc: 'Fitting a straight line step by step: errors, both gradients, the update and the cost, with a warning when the learning rate is too large', icon: TrendingDown, href: '/lab/gradient', tags: 'AI / ML' },
 ];
 
 // Subjects in the order they first appear; simulations of one subject are shown together.
