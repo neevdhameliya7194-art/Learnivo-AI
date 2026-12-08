@@ -19,7 +19,7 @@ test('hashing lab: four collision methods on the textbook keys', async ({ page }
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-tag-dsa').click();
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 16 of 77');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 17 of 82');
   await page.getByTestId('lab-hashing').click();
   await expect(page).toHaveURL(/\/lab\/hashing$/);
 

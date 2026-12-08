@@ -18,7 +18,7 @@ test('relations lab: equivalence, partial order, closures of a chain, strict ord
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('antisymmetric');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 77');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 82');
   await page.getByTestId('lab-relations').click();
   await expect(page).toHaveURL(/\/lab\/relations$/);
 

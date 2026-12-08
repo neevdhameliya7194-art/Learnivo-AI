@@ -49,6 +49,11 @@ import { parseTm, runTm } from './turing';
 import { showQueueNumber, solveQueue } from './queueing';
 import { extendibleHash } from './exthash';
 import { runDsu, type DsuOp } from './unionfind';
+import { showVolts, solveOpamp } from './opamp';
+import { solveTorsion } from './torsion';
+import { solveWall } from './heat';
+import { runFenwick } from './fenwick';
+import { solveSecond } from './secondorder';
 import { kruskal } from './mst';
 import { analyseArq, analyseLink, fmtRate } from './netflow';
 import { parseGraph } from './graphlab';
@@ -57,7 +62,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -119,6 +124,11 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'queue', name: 'Single-server queue', subject: 'Probability and Statistics', href: '/lab/queueing', difficulty: 2 },
   { id: 'exthash', name: 'Extendible hashing', subject: 'Databases', href: '/lab/exthash', difficulty: 2 },
   { id: 'dsu', name: 'Disjoint sets', subject: 'Data Structures', href: '/lab/unionfind', difficulty: 1 },
+  { id: 'opamp', name: 'Op-amp amplifiers', subject: 'Basic Electrical Engineering', href: '/lab/opamp', difficulty: 1 },
+  { id: 'torsion', name: 'Torsion of a shaft', subject: 'Mechanics of Solids', href: '/lab/torsion', difficulty: 2 },
+  { id: 'heat', name: 'Heat conduction through a wall', subject: 'Thermodynamics', href: '/lab/heat', difficulty: 2 },
+  { id: 'fenwick', name: 'Fenwick tree cells', subject: 'Data Structures', href: '/lab/fenwick', difficulty: 2 },
+  { id: 'second', name: 'Second-order step response', subject: 'Control Systems', href: '/lab/secondorder', difficulty: 2 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
   { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
   { id: 'gaswork', name: 'Work in a gas process', subject: 'Thermodynamics', href: '/lab/thermo', difficulty: 2 },
@@ -1718,6 +1728,132 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
         `${count} unions, of which ${wasted} join${wasted === 1 ? 's' : ''} elements already in the same set: ${n} − ${count - wasted} = ${out.groups.length} sets.`,
         out.countLine.split('. The tallest')[0] + '.',
       ],
+    };
+  },
+  opamp(r) {
+    const kind = pick(r, ['inverting', 'noninverting', 'summing'] as const);
+    const r1 = pick(r, [1, 2, 5, 10] as const);
+    const rf = r1 * int(r, 2, 10);
+    const volts = () => (int(r, 1, 10) / 10) * (r() < 0.3 ? -1 : 1);
+    const [v1, v2] = [volts(), volts()];
+    const r2 = r1 * pick(r, [1, 2] as const);
+    const out = solveOpamp(kind, { r1: String(r1), rf: String(rf), v1: String(v1), r2: String(r2), v2: String(v2) }, '1000').result!;
+    const circuit =
+      kind === 'inverting'
+        ? `An ideal op-amp is connected as an inverting amplifier with input resistor R1 = ${r1} kΩ and feedback resistor Rf = ${rf} kΩ. The input is ${showVolts(v1)} V.`
+        : kind === 'noninverting'
+          ? `An ideal op-amp is connected as a non-inverting amplifier: Rf = ${rf} kΩ from the output to the inverting input and R1 = ${r1} kΩ from the inverting input to ground. The input is ${showVolts(v1)} V.`
+          : `An ideal op-amp is connected as an inverting summing amplifier with feedback resistor Rf = ${rf} kΩ. Input V1 = ${showVolts(v1)} V comes through R1 = ${r1} kΩ and V2 = ${showVolts(v2)} V through R2 = ${r2} kΩ.`;
+    return {
+      prompt: [circuit, 'What is the output voltage, in volts? (Assume the supply is large enough that it does not saturate.)'],
+      ask: 'Output voltage (V)',
+      kind: 'number',
+      value: out.ideal,
+      tolerance: 0.011,
+      answer: showVolts(out.ideal),
+      hint: kind === 'inverting' ? 'Gain = −Rf/R1. Mind the sign.' : kind === 'noninverting' ? 'Gain = 1 + Rf/R1.' : 'Vout = −Rf(V1/R1 + V2/R2).',
+      working: out.lines.slice(0, 2),
+    };
+  },
+  torsion(r) {
+    for (;;) {
+      const outer = pick(r, [20, 25, 30, 40, 50, 60, 80] as const);
+      const torque = 50 * int(r, 2, 60);
+      const length = pick(r, [1, 1.5, 2, 3] as const);
+      const out = solveTorsion({ shape: 'solid', outer, inner: 0, length, modulus: 80, drive: 'torque', torque, power: 0, speed: 0 });
+      if (out.tauMax < 10 || out.tauMax > 150) continue;
+      const stress = r() < 0.6;
+      const value = stress ? out.tauMax : out.thetaDeg;
+      const find = (id: string) => out.lines.find((l) => l.id === id)!.text + '.';
+      return {
+        prompt: [
+          `A solid round steel shaft of diameter ${outer} mm and length ${length} m carries a torque of ${torque} N·m. Take G = 80 GPa.`,
+          stress ? 'What is the largest shear stress in the shaft, in MPa?' : 'What is the angle of twist over its length, in degrees?',
+        ],
+        ask: stress ? 'Largest shear stress (MPa)' : 'Angle of twist (degrees)',
+        kind: 'number',
+        value,
+        tolerance: Math.max(0.011, value * 0.006),
+        answer: String(Number(value.toFixed(2))),
+        hint: stress ? 'J = πD⁴/32 and τmax = T(D/2)/J, which is 16T/(πD³) for a solid shaft. Work in N and mm to get MPa.' : 'θ = TL/(GJ) in radians, with J = πD⁴/32. Work in N and mm (G = 80,000 N/mm²), then multiply by 180/π.',
+        working: stress ? [find('j'), find('tau')] : [find('j'), find('theta')],
+      };
+    }
+  },
+  heat(r) {
+    const area = pick(r, [1, 2, 5, 10] as const);
+    const brick = { name: 'brick', thickness: pick(r, [100, 150, 200, 250] as const), k: pick(r, [0.5, 0.7, 0.8, 1.2] as const) };
+    const foam = { name: 'insulation', thickness: pick(r, [20, 40, 50, 80] as const), k: pick(r, [0.04, 0.05, 0.1] as const) };
+    const hot = int(r, 18, 40);
+    const cold = int(r, -10, 10);
+    const out = solveWall({ area, hot, cold, layers: [brick, foam], h1: 0, h2: 0 });
+    const askQ = r() < 0.6;
+    const value = askQ ? out.q : out.rows[0]!.after;
+    const minus = (x: number) => String(x).replace('-', '−');
+    return {
+      prompt: [
+        `A wall of area ${area} m² has ${brick.thickness} mm of brick (k = ${brick.k} W/m·K) and ${foam.thickness} mm of insulation (k = ${foam.k} W/m·K). The brick surface is at ${hot} °C and the insulation surface at ${minus(cold)} °C.`,
+        askQ ? 'What is the steady rate of heat flow through the wall, in watts?' : 'What is the temperature where the brick meets the insulation, in °C?',
+      ],
+      ask: askQ ? 'Heat flow rate (W)' : 'Interface temperature (°C)',
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.011, Math.abs(value) * 0.006),
+      answer: String(Number(value.toFixed(2))),
+      hint: askQ ? 'Each layer has R = L/(kA), with L in metres. The resistances add, and Q = (T₁ − T₂)/R.' : 'Find Q = (T₁ − T₂)/(R₁ + R₂) first. The drop across the brick is Q × R₁.',
+      working: [
+        ...out.rows.map((x) => `${x.name}: R = ${x.formula} = ${Number(x.r.toPrecision(5))} K/W.`),
+        out.totalLine + '.',
+        out.qLine + '.',
+        ...(askQ ? [] : [`Drop across the brick = Q × R₁ = ${Number(out.rows[0]!.drop.toFixed(2))} °C, so the interface is at ${minus(Number(value.toFixed(2)))} °C.`]),
+      ],
+    };
+  },
+  fenwick(r) {
+    const values = Array.from({ length: 8 }, () => int(r, -5, 12));
+    const out = runFenwick(values, []);
+    const cell = out.cells[pick(r, [2, 4, 6, 8] as const) - 1]!;
+    const minus = (x: number) => String(x).replace('-', '−');
+    return {
+      prompt: [`A Fenwick tree (binary indexed tree) is built over the array [${values.map(minus).join(', ')}], with positions starting at 1.`, `What value is stored in tree[${cell.i}]?`],
+      ask: `tree[${cell.i}]`,
+      kind: 'number',
+      value: cell.value,
+      tolerance: 0,
+      answer: String(cell.value),
+      hint: 'tree[i] is the sum of the last lowbit(i) elements ending at position i, where lowbit(i) is the lowest set bit of i.',
+      working: [
+        `${cell.i} is ${cell.binary} in binary, so lowbit(${cell.i}) = ${cell.lowbit}: the cell covers positions ${cell.from} to ${cell.to}.`,
+        `tree[${cell.i}] = ${values.slice(cell.from - 1, cell.to).map(minus).join(' + ')} = ${minus(cell.value)}.`,
+      ],
+    };
+  },
+  second(r) {
+    const wn = pick(r, [2, 3, 4, 5, 10] as const);
+    const zeta = pick(r, [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8] as const);
+    const a = Number((2 * zeta * wn).toFixed(4));
+    const b = wn * wn;
+    const out = solveSecond({ zeta, wn, gain: 1, from: [] });
+    const kind = pick(r, ['zeta', 'mp', 'tp', 'ts2'] as const);
+    const got = (id: string) => out.lines.find((l) => l.id === id)!;
+    const value = kind === 'zeta' ? zeta : got(kind).value;
+    const asked = {
+      zeta: { line: 'What is the damping ratio ζ?', ask: 'Damping ratio ζ' },
+      mp: { line: 'What is the maximum overshoot of its unit-step response, in percent?', ask: 'Maximum overshoot (%)' },
+      tp: { line: 'What is the peak time of its unit-step response, in seconds?', ask: 'Peak time (s)' },
+      ts2: { line: 'What is the 2% settling time of its unit-step response, in seconds? Use ts = 4/(ζωn).', ask: 'Settling time, 2% (s)' },
+    }[kind];
+    const start = [`ωn² = ${b}, so ωn = ${wn} rad/s.`, `2ζωn = ${a}, so ζ = ${a}/(2 × ${wn}) = ${zeta}.`];
+    const show = (id: string) => `${got(id).name} = ${got(id).formula} = ${got(id).text}.`;
+    return {
+      prompt: [`A system has the transfer function G(s) = ${b} / (s² + ${a}s + ${b}).`, asked.line],
+      ask: asked.ask,
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.006, value * 0.006),
+      answer: String(Number(value.toFixed(3))),
+      hint: 'Compare the denominator with s² + 2ζωn·s + ωn². Then ωd = ωn√(1 − ζ²), tp = π/ωd, Mp = e^(−ζπ/√(1 − ζ²)) and ts = 4/(ζωn).',
+      working: kind === 'zeta' ? start : kind === 'tp' ? [...start, show('wd'), show('tp')] : [...start, show(kind)],
     };
   },
   conv(r) {
