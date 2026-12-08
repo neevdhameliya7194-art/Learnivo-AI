@@ -1350,6 +1350,19 @@ Not tested: these labs in the Android app until the next APK build; anything on 
 
 Not tested: these labs in the Android app until the next APK build; anything on a real phone.
 
+## 3ch. Line coding, transistor biasing, rectifier, axial stress and function point labs (2026-12-09)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 940, backend 87, app 155 |
+| Unit tests (new, 28): one byte in all five line codes, summary lines, reading mistakes and **400 random bit strings: every code decodes back to the data and keeps its defining property**; the textbook stuffing stream, edge cases, the receiver side and **500 random streams: stuffing never leaves six 1s in a row and unstuffing returns the data**; the three textbook bias circuits (fixed 2.354 mA and 6.821 V, emitter 2.006 mA and 13.94 V, divider 0.8385 mA and 12.35 V), saturation, cut-off, reading mistakes and **600 random circuits: Kirchhoff's laws hold in the active region and every answer lies on the load line**; the textbook function point project (618 UFP, 685.98 FP), mixed complexity, reading mistakes and **400 random projects: counts add up and the adjustment stays within 35%**; rectifier cases worked by hand for all three circuits with ideal diodes and the 0.7 V drop, reading mistakes and **60 random supplies: the DC and RMS values match the rectified sine wave added up at 20,000 points**; a steel rod, a stepped bar and compression past yield worked by hand, reading mistakes and **400 random bars: segments add up, the thinnest segment has the highest stress and everything scales with the force** | PASS |
+| Practice: six new topics covered by the 60-seed test (now 94 topics, 5,640 questions) | PASS |
+| Browser (`linecode.spec.ts`, `bjt.spec.ts`, `fpoints.spec.ts`, `rectifier.spec.ts`, `axial.spec.ts`, API blocked): every example and mode, mistakes that keep the last answer, practice questions | PASS; **0 accessibility findings** in light and dark |
+| Lab list tests updated for 98 simulations in 16 subjects (Computer networks now 9, Circuits 6, Mechanics and structures 5, Software engineering 3) | PASS |
+| Full Playwright suite (`npx playwright test`, 141 tests) | **140 passed**, 1 skipped (14.7 min) |
+
+Not tested: these labs in the Android app until the next APK build; anything on a real phone.
+
 ## 4. Security checks
 
 | Check | Result |
