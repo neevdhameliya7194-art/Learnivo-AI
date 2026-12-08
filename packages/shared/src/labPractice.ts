@@ -43,6 +43,12 @@ import { JOIN_INFO, joinTables, type RelTable } from './joins';
 import { fragmentDatagram } from './ipfrag';
 import { cyk, parseCnf } from './cyk';
 import { parseLp, showLp, solveLp } from './lp';
+import { interpolate } from './interp';
+import { q as makeQ, showQ } from './mathlab';
+import { parseTm, runTm } from './turing';
+import { showQueueNumber, solveQueue } from './queueing';
+import { extendibleHash } from './exthash';
+import { runDsu, type DsuOp } from './unionfind';
 import { kruskal } from './mst';
 import { analyseArq, analyseLink, fmtRate } from './netflow';
 import { parseGraph } from './graphlab';
@@ -51,7 +57,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -107,7 +113,12 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'ipfrag', name: 'IP fragmentation', subject: 'Computer Networks', href: '/lab/ipfrag', difficulty: 2 },
   { id: 'cyk', name: 'CYK table cell', subject: 'Theory of Computation', href: '/lab/cyk', difficulty: 3 },
   { id: 'handshake', name: 'Handshake lemma', subject: 'Discrete Mathematics', href: '/lab/graphtheory', difficulty: 1 },
-  { id: 'lp', name: 'Linear programming optimum', subject: 'Linear Algebra', href: '/lab/lp', difficulty: 2 },
+  { id: 'lp', name: 'Linear programming optimum', subject: 'Engineering Mathematics', href: '/lab/lp', difficulty: 2 },
+  { id: 'interp', name: 'Interpolation', subject: 'Engineering Mathematics', href: '/lab/interpolation', difficulty: 2 },
+  { id: 'turing', name: 'Tracing a Turing machine', subject: 'Theory of Computation', href: '/lab/turing', difficulty: 2 },
+  { id: 'queue', name: 'Single-server queue', subject: 'Probability and Statistics', href: '/lab/queueing', difficulty: 2 },
+  { id: 'exthash', name: 'Extendible hashing', subject: 'Databases', href: '/lab/exthash', difficulty: 2 },
+  { id: 'dsu', name: 'Disjoint sets', subject: 'Data Structures', href: '/lab/unionfind', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
   { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
   { id: 'gaswork', name: 'Work in a gas process', subject: 'Thermodynamics', href: '/lab/thermo', difficulty: 2 },
@@ -1578,6 +1589,136 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
         working: [`Corners: ${out.corners.map((c) => `(${showLp(c.x)}, ${showLp(c.y)}) gives z = ${showLp(c.z)}`).join('; ')}.`, out.answer + '.'],
       };
     }
+  },
+  interp(r) {
+    for (;;) {
+      const quadratic = r() < 0.6;
+      const xs: number[] = [];
+      while (xs.length < (quadratic ? 3 : 2)) {
+        const x = int(r, 0, 8);
+        if (!xs.includes(x)) xs.push(x);
+      }
+      xs.sort((u, v) => u - v);
+      const [a, b, c] = [quadratic ? int(r, -2, 3) : 0, int(r, -4, 5), int(r, -5, 9)];
+      if (quadratic ? a === 0 : b === 0) continue;
+      const at = int(r, xs[0]! + 1, xs[xs.length - 1]! - 1);
+      if (xs.includes(at) || xs[xs.length - 1]! - xs[0]! < 2) continue;
+      const points = xs.map((x) => ({ x: makeQ(x), y: makeQ(a * x * x + b * x + c) }));
+      const out = interpolate(points, makeQ(at));
+      const value = Number(out.value.n) / Number(out.value.d);
+      return {
+        prompt: [`A function has the values ${points.map((p) => `f(${showQ(p.x)}) = ${showQ(p.y)}`).join(', ')}.`, `Use ${quadratic ? 'the Lagrange (or Newton) polynomial through all three points' : 'linear interpolation'} to estimate f(${at}).`],
+        ask: `f(${at})`,
+        kind: 'number',
+        value,
+        tolerance: 0.001,
+        answer: showQ(out.value),
+        hint: quadratic ? 'P(x) = Σ y_i L_i(x), where L_i(x) is the product of (x − x_j)/(x_i − x_j) over the other points.' : 'On a straight line, f(x) = y0 + (y1 − y0)(x − x0)/(x1 − x0).',
+        working: [...out.lagrange.map((t) => t.working), out.valueText + '.', `The polynomial is ${out.polynomial}.`],
+      };
+    }
+  },
+  turing(r) {
+    const machines = [
+      { what: 'adds 1 to a binary number', rules: 'q0 0 -> q0 0 R\nq0 1 -> q0 1 R\nq0 _ -> q1 _ L\nq1 1 -> q1 0 L\nq1 0 -> qa 1 S\nq1 _ -> qa 1 S' },
+      { what: 'changes the bits of a binary string', rules: 'q0 0 -> q0 0 R\nq0 1 -> q0 1 R\nq0 _ -> q1 _ L\nq1 0 -> q1 0 L\nq1 1 -> q2 1 L\nq1 _ -> qa _ R\nq2 0 -> q2 1 L\nq2 1 -> q2 0 L\nq2 _ -> qa _ R' },
+      { what: 'changes the bits of a binary string', rules: 'q0 0 -> q0 1 R\nq0 1 -> q0 0 R\nq0 _ -> qa _ L' },
+    ] as const;
+    const pickOne = pick(r, machines);
+    const m = parseTm(pickOne.rules, 'qa').machine!;
+    const input = Array.from({ length: int(r, 3, 5) }, () => pick(r, ['0', '1'] as const)).join('');
+    const out = runTm(m, input);
+    return {
+      prompt: [`A Turing machine starts in q0 on the first symbol of ${input}. Its rules, as (state, read) → (state, write, move), are: ${m.rules.map((x) => x.text).join('; ')}.`, 'What is written on the tape when it halts in qa?'],
+      ask: 'Tape contents (without blanks)',
+      kind: 'text',
+      answer: out.finalTape,
+      hint: 'Trace it one move at a time: find the rule for the current state and the symbol under the head, write, move, change state. Blank cells are _.',
+      working: [`First moves: ${out.steps.slice(0, 6).map((s) => s.id).join(' ⊢ ')} ⊢ …`, `It halts after ${out.moves} moves with ${out.finalTape} on the tape.`],
+    };
+  },
+  queue(r) {
+    const mu = int(r, 4, 12);
+    const lambda = int(r, 2, mu - 1);
+    const out = solveQueue({ model: 'mm1', lambda, mu, extra: 1 }).result!;
+    const kind = pick(r, ['l', 'lq', 'w', 'wq'] as const);
+    const isTime = kind === 'w' || kind === 'wq';
+    const value = isTime ? out[kind] * 60 : out[kind];
+    const asked = {
+      l: { line: 'What is the average number of customers in the system (waiting or being served)?', ask: 'Average number in the system, L' },
+      lq: { line: 'What is the average number of customers waiting in the queue (not counting the one being served)?', ask: 'Average number in the queue, Lq' },
+      w: { line: 'How long does a customer spend in the system on average, in minutes?', ask: 'Average time in the system, W (minutes)' },
+      wq: { line: 'How long does a customer wait in the queue before service starts on average, in minutes?', ask: 'Average wait in the queue, Wq (minutes)' },
+    }[kind];
+    const show = (id: string) => {
+      const l = out.lines.find((x) => x.id === id)!;
+      return `${l.name} = ${l.formula} = ${l.text}`;
+    };
+    return {
+      prompt: [`Customers arrive at a single counter at random, on average ${lambda} per hour. The server can serve ${mu} per hour on average (an M/M/1 queue).`, asked.line],
+      ask: asked.ask,
+      kind: 'number',
+      value,
+      tolerance: 0.01,
+      answer: showQueueNumber(value),
+      hint: 'ρ = λ/μ. L = ρ/(1 − ρ), Lq = ρ²/(1 − ρ), W = 1/(μ − λ), Wq = λ/(μ(μ − λ)). The times come out in hours.',
+      working: [show('rho') + '.', show(kind) + (isTime ? ` hours = ${showQueueNumber(value)} minutes.` : '.')],
+    };
+  },
+  exthash(r) {
+    for (;;) {
+      const keys: number[] = [];
+      const count = int(r, 5, 8);
+      while (keys.length < count) {
+        const k = int(r, 0, 31);
+        if (!keys.includes(k)) keys.push(k);
+      }
+      const out = extendibleHash(keys, 2).result;
+      if (!out || out.final.globalDepth > 4) continue;
+      const kind = pick(r, ['depth', 'buckets'] as const);
+      const value = kind === 'depth' ? out.final.globalDepth : out.final.buckets.length;
+      return {
+        prompt: [
+          `The keys ${keys.join(', ')} are inserted in this order into an empty extendible hash file. Each bucket holds 2 keys, the directory uses the last (least significant) bits of the key in binary, and the file starts as one bucket with global depth 0.`,
+          kind === 'depth' ? 'What is the global depth after the last insert?' : 'How many buckets are there after the last insert?',
+        ],
+        ask: kind === 'depth' ? 'Global depth' : 'Number of buckets',
+        kind: 'number',
+        value,
+        tolerance: 0,
+        answer: String(value),
+        hint: 'A full bucket splits. If its local depth equals the global depth, the directory doubles first. Every split adds one bucket.',
+        working: [out.countLine, out.final.summary + '.'],
+      };
+    }
+  },
+  dsu(r) {
+    const n = int(r, 6, 9);
+    const ops: DsuOp[] = [];
+    const count = int(r, 4, 7);
+    while (ops.length < count) {
+      const a = int(r, 0, n - 1);
+      const b = int(r, 0, n - 1);
+      if (a !== b) ops.push({ kind: 'union', a, b });
+    }
+    const out = runDsu(n, ops, { byRank: true, compress: true }).result!;
+    const wasted = out.steps.filter((s) => s.lines.some((l) => l.includes('already in the same set'))).length;
+    return {
+      prompt: [
+        `A disjoint-set (union-find) structure starts with ${n} separate elements, 0 to ${n - 1}. These unions are done in order: ${out.steps.map((s) => s.text).join(', ')}.`,
+        'How many sets are there at the end?',
+      ],
+      ask: 'Number of sets',
+      kind: 'number',
+      value: out.groups.length,
+      tolerance: 0,
+      answer: String(out.groups.length),
+      hint: 'Every union of two elements in different sets removes one set. A union of two elements already in the same set changes nothing.',
+      working: [
+        `${count} unions, of which ${wasted} join${wasted === 1 ? 's' : ''} elements already in the same set: ${n} − ${count - wasted} = ${out.groups.length} sets.`,
+        out.countLine.split('. The tallest')[0] + '.',
+      ],
+    };
   },
   conv(r) {
     const x = Array.from({ length: pick(r, [3, 4]) }, () => int(r, -2, 4));
