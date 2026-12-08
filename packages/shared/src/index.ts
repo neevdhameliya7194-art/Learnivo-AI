@@ -56,6 +56,8 @@ export * from './fluid';
 export * from './huffman';
 export * from './floyd';
 export * from './comm';
+export * from './crypto';
+export * from './strmatch';
 export * from './labPractice';
 export * from './oslab';
 export * from './pastPapers';
