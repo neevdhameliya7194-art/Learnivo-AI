@@ -21,7 +21,7 @@ test('lab practice: a mixed set is marked, explained and recorded as evidence', 
   await page.goto('/lab');
   await expect(page.getByTestId('lab-practice-entry')).toBeVisible();
   await page.goto('/lab/practice?seed=4242');
-  await expect(page.getByTestId('practice-choice')).toHaveText('All 40 topics, mixed.');
+  await expect(page.getByTestId('practice-choice')).toHaveText('All 42 topics, mixed.');
   await both(page, '/lab/practice setup', findings);
   await page.getByTestId('practice-start').click();
 
@@ -77,9 +77,12 @@ test('lab practice: a mixed set is marked, explained and recorded as evidence', 
   const weakNames = new Set(set.map((q) => q.name));
   expect(weakNames.has((await page.getByTestId('practice-name').textContent()) ?? '')).toBe(true);
 
-  // Practice counts towards today's missions on Home.
+  // Home's missions use the practice: the missed answers produce a recommended weak topic to
+  // quiz on (sample data alone gives the generic "Complete one quiz"). Which topic it names
+  // depends on the seed, the mastery scores and the prerequisite links; counting practice
+  // answers towards the practice mission is covered by the unit tests in learning.test.ts.
   await page.goto('/');
-  await expect(page.getByText('Solve 3 lab practice questions')).toBeVisible();
+  await expect(page.getByText(/^Take a quiz on .+/)).toBeVisible();
 
   // The answers are now evidence in Knowledge DNA.
   await page.goto('/progress');

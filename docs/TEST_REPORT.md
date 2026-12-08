@@ -1026,9 +1026,27 @@ Not tested: on a phone. The APK was rebuilt with these two labs later the same d
 | Browser (`tests/e2e/pipeline.spec.ts`, API blocked): three tabs, a second example, mistakes that keep the last answer, five practice questions | PASS; **0 accessibility findings** in light and dark (6 audits) |
 | Browser (`tests/e2e/btree.spec.ts`, API blocked): order 3 and order 5 examples, changing the order, a repeated key, three kinds of node from a block size, a block that is too small, five practice questions | PASS; **0 accessibility findings** in light and dark (4 audits) |
 | Lab list tests updated for 48 simulations in 14 subjects | PASS |
-| Full Playwright suite (`npx playwright test`, 91 tests) | 89 passed, 1 skipped (intended), **1 failed on this run**: `focus.spec.ts` timed out waiting for the planner task it had just saved to appear on the focus screen. Rerun alone it passed in 15 s, and it passed in the two full runs earlier today. The focus timer code was not changed; the test saves a task and navigates away at once, so this looks like a race in the test. Not yet fixed |
+| Full Playwright suite (`npx playwright test`, 91 tests) | 89 passed, 1 skipped (intended), **1 failed on this run**: `focus.spec.ts` timed out waiting for the planner task it had just saved to appear on the focus screen. Rerun alone it passed in 15 s, and it passed in the two full runs earlier today. The focus timer code was not changed; the test saves a task and navigates away at once, so this looks like a race in the test. Fixed later the same day (§3bm) |
 
 Not tested: on a phone.
+
+## 3bm. Focus test race fixed; APK with all 48 labs; TCP lab; topological sort lab (2026-12-08)
+
+| Check | Result |
+|---|---|
+| **Lost browser saves on reload (app bug, fixed)** | Two attendance and grades tests failed every time, also on the previous commit: a change made just before a reload or page change (8 quick taps, then leaving) was partly lost. Cause: the browser storage started its write when the page was closing but left the commit to the browser, which may never get to it. Fix in `mobile/src/storage/backend.web.ts`: every write now commits at once (`tx.commit()`). Both tests then passed 3 of 3 times each. The phone app uses SQLite and was not affected |
+| Focus timer test race | Reproduced: 2 of 8 runs failed with 4 at once. Cause: the app writes to its local database a moment after a save, and the test loaded another page straight away, so the task could be lost. The test now waits until the task is stored. **12 of 12 runs pass** with 4 at once. App code not changed |
+| `npm run build:apk` at commit 5eb8678 | PASS: `build/learnivo-ai-0.1.0.apk`, 71.9 MB, written 20:03, contains all 48 labs of that commit. Installed on the LearnivoTest emulator: `/lab/pipeline` showed "Speedup = 3.934" and `/lab/btree` showed the finished order-3 tree ([20 40] over [10] [30] [50]); no runtime errors in the log. **It does not contain the TCP and topological sort labs below**, which were wired in after it was built |
+| `npm run check` | PASS: shared 661, backend 85, app 155 |
+| Unit tests, TCP (new, 6): threshold 8 gives 1, 2, 4, 8, 9, 10, 11, 12; three duplicate ACKs at a window of 12 send Tahoe to 1 and Reno to 6; a timeout is the same in both; slow start stops at a threshold that is not a power of two; the threshold never drops below 2; **200 random runs: the window grows after every round without a loss, never more than doubles, and the threshold after a loss is half the window**; loss spellings and mistakes | PASS |
+| Unit tests, topological sort and components (new, 9): a six-node DAG by Kahn and by depth-first search; a graph with only one order; a cycle named by both methods; **300 random graphs: both methods agree on whether there is a cycle, every order found is valid, every cycle reported is made of real edges, and Kosaraju's components match plain reachability**; reading a graph and its mistakes | PASS |
+| Practice: two new topics covered by the 60-seed test (now 42 topics, 2,520 questions) | PASS |
+| Browser (`tests/e2e/tcp.spec.ts`, API blocked): Reno and Tahoe on the textbook case, a timeout, a mistake that keeps the last trace, a loss after the last round, no loss, five practice questions | PASS; **0 accessibility findings** in light and dark (4 audits) |
+| Browser (`tests/e2e/toposort.spec.ts`, API blocked): Kahn, depth-first search, a single-order graph, a cycle, strong components, a mistake that keeps the last graph, five practice questions | PASS; **0 accessibility findings** in light and dark (6 audits) |
+| Lab list tests updated for 50 simulations in 14 subjects | PASS |
+| Full Playwright suite (`npx playwright test`, 93 tests) | undefined |
+
+Not tested: the TCP and topological sort labs on the emulator or a phone; anything on a real phone.
 
 ## 4. Security checks
 
