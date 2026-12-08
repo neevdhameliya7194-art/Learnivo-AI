@@ -26,6 +26,8 @@ import { lossName, tcpTrace } from './tcp';
 import { kahn, parseTopo } from './toposort';
 import { bin, designCounter } from './counter';
 import { bellmanFord } from './bellman';
+import { dft, realSamples } from './dft';
+import { muxImplement } from './mux';
 import { kruskal } from './mst';
 import { analyseArq, analyseLink, fmtRate } from './netflow';
 import { parseGraph } from './graphlab';
@@ -34,7 +36,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -52,6 +54,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'cache_bits', name: 'Cache address bits', subject: 'Computer Organisation', href: '/lab/cache', difficulty: 2 },
   { id: 'cache_misses', name: 'Cache hits and misses', subject: 'Computer Organisation', href: '/lab/cache', difficulty: 2 },
   { id: 'tcp', name: 'TCP congestion window', subject: 'Computer Networks', href: '/lab/tcp', difficulty: 2 },
+  { id: 'mux', name: 'Multiplexer data inputs', subject: 'Digital Logic', href: '/lab/mux', difficulty: 2 },
   { id: 'counter', name: 'Counter flip-flop inputs', subject: 'Digital Logic', href: '/lab/counter', difficulty: 2 },
   { id: 'pipeline', name: 'Pipeline speedup', subject: 'Computer Organisation', href: '/lab/pipeline', difficulty: 2 },
   { id: 'btree', name: 'B-tree insertion', subject: 'Databases', href: '/lab/btree', difficulty: 2 },
@@ -79,6 +82,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'bernoulli', name: "Bernoulli's equation", subject: 'Fluid Mechanics', href: '/lab/fluid', difficulty: 2 },
   { id: 'rlc', name: 'Series AC circuits', subject: 'Basic Electrical Engineering', href: '/lab/ac', difficulty: 2 },
   { id: 'mohr', name: 'Principal stresses', subject: 'Mechanics of Solids', href: '/lab/mohr', difficulty: 2 },
+  { id: 'dft', name: '4-point DFT', subject: 'Signals and Systems', href: '/lab/dft', difficulty: 2 },
   { id: 'routh', name: 'Routh–Hurwitz stability', subject: 'Control Systems', href: '/lab/routh', difficulty: 3 },
   { id: 'conv', name: 'Discrete convolution', subject: 'Signals and Systems', href: '/lab/convolution', difficulty: 2 },
 ];
@@ -980,6 +984,41 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       };
     }
   },
+  dft(r) {
+    const xs: number[] = Array.from({ length: 4 }, () => int(r, -3, 5));
+    if (!xs.some((v) => v !== 0)) xs[0] = 1;
+    const out = dft(realSamples(xs), 4);
+    if ('error' in out) throw new Error(out.error);
+    const X = out.output;
+    const kind = pick(r, ['even', 'one'] as const);
+    const answer = kind === 'even' ? `${X[0]!.re} ${X[2]!.re}` : `${X[1]!.re} ${X[1]!.im}`;
+    return {
+      prompt: [`x[n] = {${xs.join(', ')}} for n = 0 to 3.`, kind === 'even' ? 'Find X[0] and X[2] of its 4-point DFT.' : 'Find the real and imaginary parts of X[1] of its 4-point DFT.'],
+      ask: kind === 'even' ? 'X[0] and X[2], separated by a space' : 'Real part, then imaginary part, separated by a space',
+      kind: 'text',
+      answer,
+      hint: 'For N = 4 the twiddle factors W^0 … W^3 are 1, −j, −1, j. X[k] = Σ x[n]·W^(kn), with kn taken mod 4.',
+      working: out.steps,
+    };
+  },
+  mux(r) {
+    for (;;) {
+      const ones = [0, 1, 2, 3, 4, 5, 6, 7].filter(() => int(r, 0, 1) === 1);
+      if (ones.length < 2 || ones.length > 6) continue;
+      const dataVar = pick(r, ['A', 'C'] as const);
+      const out = muxImplement({ vars: ['A', 'B', 'C'], ones, dontCares: [] }, dataVar);
+      if ('error' in out) throw new Error(out.error);
+      if (new Set(out.inputs).size < 3) continue;
+      return {
+        prompt: [`F(A, B, C) = Σm(${ones.join(', ')}) is built with a 4:1 multiplexer. ${dataVar} goes to the data inputs and ${out.selects.join(', ')} drive the select lines (${out.selects[0]} is the more significant).`, 'Find the data inputs I0, I1, I2 and I3.'],
+        ask: `I0 I1 I2 I3, each 0, 1, ${dataVar} or ${dataVar}', separated by spaces`,
+        kind: 'text',
+        answer: out.inputs.join(' '),
+        hint: `For each input, look at the two minterms it covers (${dataVar} = 0 and ${dataVar} = 1): both 0 gives 0, both 1 gives 1, only the ${dataVar} = 1 one gives ${dataVar}, only the other gives ${dataVar}'.`,
+        working: out.steps,
+      };
+    }
+  },
   conv(r) {
     const x = Array.from({ length: pick(r, [3, 4]) }, () => int(r, -2, 4));
     const h = Array.from({ length: pick(r, [2, 3]) }, () => int(r, -1, 3));
@@ -1058,7 +1097,7 @@ export interface PracticeVerdict {
   correct: boolean;
 }
 
-const tidyText = (s: string) => s.toUpperCase().replace(/[\s,_]/g, '').replace(/[×·]/g, '*').replace(/[−–]/g, '-').replace(/÷/g, '/');
+const tidyText = (s: string) => s.toUpperCase().replace(/[\s,_]/g, '').replace(/[×·]/g, '*').replace(/[−–]/g, '-').replace(/÷/g, '/').replace(/[′’]/g, "'");
 
 export function checkPractice(q: PracticeQuestion, typed: string): PracticeVerdict {
   const t = typed.trim();
@@ -1071,7 +1110,7 @@ export function checkPractice(q: PracticeQuestion, typed: string): PracticeVerdi
     return { correct: Math.abs(v - q.value!) <= (q.tolerance ?? 0) + 1e-9 };
   }
   // A list of numbers: any separators, and a real minus sign, mean the same.
-  if (q.topic === 'conv' || q.topic === 'heap' || q.topic === 'avl' || q.topic === 'kmp' || q.topic === 'btree' || q.topic === 'topo' || q.topic === 'counter' || q.topic === 'bellman') {
+  if (q.topic === 'conv' || q.topic === 'heap' || q.topic === 'avl' || q.topic === 'kmp' || q.topic === 'btree' || q.topic === 'topo' || q.topic === 'counter' || q.topic === 'bellman' || q.topic === 'dft') {
     const list = (s: string) => s.replace(/[−–]/g, '-').replace(/[{}[\]()]/g, ' ').split(/[\s,;]+/).filter(Boolean).map(Number);
     const [mine, right] = [list(t), list(q.answer)];
     if (mine.some((v) => !Number.isFinite(v))) return { correct: false, problem: 'Type the samples as numbers separated by spaces, such as 1 3 6 5 3.' };

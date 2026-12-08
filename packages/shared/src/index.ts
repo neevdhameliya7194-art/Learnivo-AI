@@ -64,6 +64,8 @@ export * from './tcp';
 export * from './toposort';
 export * from './counter';
 export * from './bellman';
+export * from './dft';
+export * from './mux';
 export * from './labPractice';
 export * from './oslab';
 export * from './pastPapers';
