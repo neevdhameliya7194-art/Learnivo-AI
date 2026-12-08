@@ -1097,6 +1097,21 @@ Not tested: these two labs in the APK or on a phone.
 
 Not tested: anything on a real phone.
 
+## 3bq. k-means lab; decision-tree root lab (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 710, backend 85, app 155 |
+| Unit tests, k-means (new, 7): the textbook eight points with starts A1, B1, C1 end as {1, 4, 8}, {3, 5, 6}, {2, 7} with centroids (3.667, 9), (7, 4.333), (1.5, 3.5); the 1-D set 2 4 10 12 3 20 30 11 25 ends at 7 and 25; a tie goes to the lower cluster with a note; **200 random sets: it converges, every point is with its nearest centroid and every centroid is the mean of its points**; reading points and starting centroids, and their mistakes | PASS |
+| Unit tests, decision tree (new, 5): play tennis gives Entropy 0.94, gains 0.247 / 0.152 / 0.048 / 0.029, Outlook split information 1.577, gain ratio 0.156 and Gini 0.343; an ID column wins on gain and Gini but loses on gain ratio; **200 random tables: gain is between 0 and the entropy, Gini after is never above Gini before**; reading a table and its mistakes | PASS |
+| Practice: two new topics covered by the 60-seed test (now 50 topics, 3,000 questions) | PASS |
+| Browser (`tests/e2e/kmeans.spec.ts`, API blocked): textbook example pass by pass, Manhattan distance, 1-D example, a tie, a missing point number and a bad value that keep the last answer, five practice questions | PASS; **0 accessibility findings** in light and dark (4 audits) |
+| Browser (`tests/e2e/dtree.spec.ts`, API blocked): play tennis with its working, a second table, a table where the three measures disagree, a short row that keeps the last answer, a typed table, five practice questions | PASS; **0 accessibility findings** in light and dark (4 audits) |
+| Lab list tests updated for 58 simulations in 14 subjects | PASS |
+| Full Playwright suite (`npx playwright test`, 101 tests) | PASS: 100 passed, 1 skipped (intended), 0 failed |
+
+Not tested: these two labs in the Android app (the APK from 22:47 has 56 labs and does not include them); anything on a real phone.
+
 ## 4. Security checks
 
 | Check | Result |
