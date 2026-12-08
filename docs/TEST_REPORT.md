@@ -1131,6 +1131,22 @@ Not tested: these two labs in the Android app (the APK from 22:47 has 56 labs an
 
 Not tested: a fallback on the live API itself (Groq answered every live request). Gemini is not in use.
 
+## 3bs. APK with 58 labs; Naive Bayes lab; kNN lab (2026-12-09)
+
+| Check | Result |
+|---|---|
+| `npm run build:apk` at commit 7ea1cdf | PASS: `build/learnivo-ai-0.1.0.apk`, 72.0 MB, written 00:02, with 58 labs. Installed on the LearnivoTest emulator; `/lab/kmeans` opened with "Settled after 4 passes" and the three clusters, `/lab/dtree` with "Root: Outlook" and Entropy 0.94; no errors in the log |
+| `npm run check` | PASS: shared 722, backend 87, app 155 |
+| Unit tests, Naive Bayes (new, 6): play tennis, Sunny / Cool / High / Strong gives 0.00529 for Yes and 0.0206 for No (79.5%); a zero factor and its repair by Laplace smoothing; an unseen value, all-zero products and a tie; reading the example; **300 random tables: shares add up to 1, smoothing leaves no zero, the winner has the largest product** | PASS |
+| Unit tests, kNN (new, 6): the tissue example (3, 7) with k = 3 is Good with squared distances 16, 25, 9, 13; Manhattan; k = 1 and k = all with a tied vote; equal distances at the boundary; negative coordinates in the working; reading mistakes; **300 random sets: no example left out is nearer than one chosen, votes add up to k** | PASS |
+| Practice: two new topics covered by the 60-seed test (now 52 topics, 3,120 questions) | PASS |
+| Browser (`tests/e2e/bayes.spec.ts`, API blocked): play tennis with the working, zero factor then Laplace, three classes, an unknown attribute that keeps the last answer, an unseen value, five practice questions | PASS; **0 accessibility findings** in light and dark (4 audits) |
+| Browser (`tests/e2e/knn.spec.ts`, API blocked): tissue example with the working, Manhattan, three classes, a tied vote, one feature, k too large and a wrong-length point that keep the last answer, five practice questions | PASS; **0 accessibility findings** in light and dark (4 audits) |
+| Lab list tests updated for 60 simulations in 14 subjects | PASS |
+| Full Playwright suite (`npx playwright test`, 103 tests) | PASS: 102 passed, 1 skipped (intended), 0 failed |
+
+Not tested: the Naive Bayes and kNN labs in the Android app (the 00:02 APK has 58 labs); anything on a real phone.
+
 ## 4. Security checks
 
 | Check | Result |
