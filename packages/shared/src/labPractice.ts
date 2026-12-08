@@ -24,6 +24,8 @@ import { amdahl, pipelineSpeedup, stallSpeedup } from './pipeline';
 import { btreeInsertAll } from './btree';
 import { lossName, tcpTrace } from './tcp';
 import { kahn, parseTopo } from './toposort';
+import { bin, designCounter } from './counter';
+import { bellmanFord } from './bellman';
 import { kruskal } from './mst';
 import { analyseArq, analyseLink, fmtRate } from './netflow';
 import { parseGraph } from './graphlab';
@@ -32,7 +34,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -50,6 +52,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'cache_bits', name: 'Cache address bits', subject: 'Computer Organisation', href: '/lab/cache', difficulty: 2 },
   { id: 'cache_misses', name: 'Cache hits and misses', subject: 'Computer Organisation', href: '/lab/cache', difficulty: 2 },
   { id: 'tcp', name: 'TCP congestion window', subject: 'Computer Networks', href: '/lab/tcp', difficulty: 2 },
+  { id: 'counter', name: 'Counter flip-flop inputs', subject: 'Digital Logic', href: '/lab/counter', difficulty: 2 },
   { id: 'pipeline', name: 'Pipeline speedup', subject: 'Computer Organisation', href: '/lab/pipeline', difficulty: 2 },
   { id: 'btree', name: 'B-tree insertion', subject: 'Databases', href: '/lab/btree', difficulty: 2 },
   { id: 'twos', name: "Two's complement", subject: 'Digital Logic', href: '/lab/numbers', difficulty: 1 },
@@ -65,6 +68,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'mst', name: 'Minimum spanning tree', subject: 'Algorithms', href: '/lab/mst', difficulty: 2 },
   { id: 'huffman', name: 'Huffman coding', subject: 'Algorithms', href: '/lab/huffman', difficulty: 2 },
   { id: 'kmp', name: 'KMP prefix table', subject: 'Algorithms', href: '/lab/strmatch', difficulty: 2 },
+  { id: 'bellman', name: 'Bellman–Ford distances', subject: 'Algorithms', href: '/lab/bellman', difficulty: 2 },
   { id: 'topo', name: 'Topological order', subject: 'Algorithms', href: '/lab/toposort', difficulty: 2 },
   { id: 'floyd', name: 'All-pairs shortest paths', subject: 'Algorithms', href: '/lab/floyd', difficulty: 3 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -923,6 +927,59 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       };
     }
   },
+  counter(r) {
+    const pool = [0, 1, 2, 3, 4, 5, 6, 7];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = int(r, 0, i);
+      [pool[i], pool[j]] = [pool[j]!, pool[i]!];
+    }
+    const seq = pool.slice(0, int(r, 4, 7));
+    if (Math.max(...seq) < 4) seq.push(7);
+    const out = designCounter(seq, 'T');
+    const row = out.rows[int(r, 0, out.rows.length - 1)]!;
+    const values = row.values.join(' ');
+    return {
+      prompt: [`A synchronous counter with T flip-flops Q2, Q1, Q0 counts ${seq.join(' → ')} and then back to ${seq[0]}.`, `Find T2, T1 and T0 for the step from ${row.present} (${bin(row.present, 3)}) to ${row.next} (${bin(row.next, 3)}).`],
+      ask: 'T2 T1 T0, separated by spaces',
+      kind: 'text',
+      answer: values,
+      hint: 'A T flip-flop toggles when T = 1. Compare each bit of the present state with the same bit of the next state: T is 1 where they differ.',
+      working: [`Present ${bin(row.present, 3)}, next ${bin(row.next, 3)}.`, ...out.names.map((q, i) => `${q}: ${bin(row.present, 3)[i]} → ${bin(row.next, 3)[i]}, so T${q.slice(1)} = ${row.values[i]}.`)],
+    };
+  },
+  bellman(r) {
+    for (;;) {
+      const names = ['S', 'A', 'B', 'C', 'D'];
+      const edges: string[] = [];
+      const seen = new Set<string>();
+      // A chain from S so that every node is reachable, then extra edges, some negative.
+      for (let i = 1; i < names.length; i++) {
+        const from = names[int(r, 0, i - 1)]!;
+        edges.push(`${from}->${names[i]} ${int(r, 1, 9)}`);
+        seen.add(`${from}>${names[i]}`);
+      }
+      for (let k = 0; k < 3; k++) {
+        const a = names[int(r, 1, 4)]!;
+        const b = names[int(r, 1, 4)]!;
+        if (a === b || seen.has(`${a}>${b}`) || seen.has(`${b}>${a}`)) continue;
+        seen.add(`${a}>${b}`);
+        edges.push(`${a}->${b} ${int(r, -4, 6)}`);
+      }
+      if (!edges.some((e) => e.includes(' -'))) continue;
+      const g = parseDirected(edges.join(', ')).graph!;
+      const out = bellmanFord(g, 'S');
+      if (out.negativeCycle) continue;
+      const ordered = ['A', 'B', 'C', 'D'].map((n) => out.dist[g.nodes.indexOf(n)]!);
+      return {
+        prompt: [`A directed graph has the edges ${edges.join(', ')}.`, 'Find the shortest distances from S to A, B, C and D with the Bellman–Ford algorithm.'],
+        ask: 'Distances to A, B, C and D, separated by spaces',
+        kind: 'text',
+        answer: ordered.join(' '),
+        hint: 'Start with d(S) = 0 and every other distance infinite. Relax every edge: if d(u) + w < d(v), lower d(v). Repeat until a whole pass changes nothing.',
+        working: out.passes.flatMap((p) => [`Pass ${p.pass}:`, ...(p.updates.length ? p.updates : ['nothing changed.'])]),
+      };
+    }
+  },
   conv(r) {
     const x = Array.from({ length: pick(r, [3, 4]) }, () => int(r, -2, 4));
     const h = Array.from({ length: pick(r, [2, 3]) }, () => int(r, -1, 3));
@@ -1014,7 +1071,7 @@ export function checkPractice(q: PracticeQuestion, typed: string): PracticeVerdi
     return { correct: Math.abs(v - q.value!) <= (q.tolerance ?? 0) + 1e-9 };
   }
   // A list of numbers: any separators, and a real minus sign, mean the same.
-  if (q.topic === 'conv' || q.topic === 'heap' || q.topic === 'avl' || q.topic === 'kmp' || q.topic === 'btree' || q.topic === 'topo') {
+  if (q.topic === 'conv' || q.topic === 'heap' || q.topic === 'avl' || q.topic === 'kmp' || q.topic === 'btree' || q.topic === 'topo' || q.topic === 'counter' || q.topic === 'bellman') {
     const list = (s: string) => s.replace(/[−–]/g, '-').replace(/[{}[\]()]/g, ' ').split(/[\s,;]+/).filter(Boolean).map(Number);
     const [mine, right] = [list(t), list(q.answer)];
     if (mine.some((v) => !Number.isFinite(v))) return { correct: false, problem: 'Type the samples as numbers separated by spaces, such as 1 3 6 5 3.' };

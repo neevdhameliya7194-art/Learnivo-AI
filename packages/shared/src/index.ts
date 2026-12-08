@@ -62,6 +62,8 @@ export * from './pipeline';
 export * from './btree';
 export * from './tcp';
 export * from './toposort';
+export * from './counter';
+export * from './bellman';
 export * from './labPractice';
 export * from './oslab';
 export * from './pastPapers';

@@ -1050,6 +1050,21 @@ Not tested: on a phone.
 
 Not tested: anything on a real phone.
 
+## 3bn. Counter design lab; Bellman–Ford and distance-vector lab (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 673, backend 85, app 155 |
+| Unit tests, counters (new, 5): 3-bit up counter with T (T2 = Q1Q0, T1 = Q0, T0 = 1); mod-6 with JK (J2 = Q1Q0, K2 = Q0, J1 = Q2′Q0, K1 = Q0, J0 = K0 = 1), self-starting; 0 1 3 7 6 4 with D; **300 random sequences × D, T and JK: simulating the designed equations follows the sequence exactly, the reported next state of every unused state is right, and the lock-out report matches following each unused state**; reading a sequence and its mistakes | PASS |
+| Unit tests, Bellman–Ford and distance vector (new, 7): the CLRS-style graph with negative edges (S 0, T 2, X 4, Y 7, Z −2, path S → Y → X → T → Z); early stop; a negative cycle; **300 random graphs agree with Floyd–Warshall, including whether a negative cycle is reachable**; four routers converge in 2 rounds; **200 random networks: the final tables equal the true shortest paths within n − 1 rounds**; a zero cost rejected | PASS |
+| Practice: two new topics covered by the 60-seed test (now 44 topics, 2,640 questions) | PASS |
+| Browser (`tests/e2e/counter.spec.ts`, API blocked): mod-6 with JK, an up counter with T, 0 2 4 6 self-starting with D but locking out with T, a mistake that keeps the last design, five practice questions | PASS; **0 accessibility findings** in light and dark (4 audits) |
+| Browser (`tests/e2e/bellman.spec.ts`, API blocked): negative edges with paths, another source, a negative cycle, a mistake, distance-vector rounds, a router switch, a zero cost, five practice questions | PASS; **0 accessibility findings** in light and dark (6 audits) |
+| Lab list tests updated for 52 simulations in 14 subjects | PASS |
+| Full Playwright suite (`npx playwright test`, 95 tests) | 93 passed, 1 skipped (intended), 1 failed: the lab list test searched for "k-map" and expected one result, but the new counter lab's description also mentions K-maps. The test now searches "karnaugh"; `lab.spec.ts` then passed (3 of 3). The whole suite was not rerun after that |
+
+Not tested: these two labs in the APK or on a phone. The current APK (20:51) has 50 labs and does not contain them.
+
 ## 4. Security checks
 
 | Check | Result |
