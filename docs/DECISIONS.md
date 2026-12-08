@@ -127,6 +127,35 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Consequences:** suggestions cover only names on the list; other topics need the student's own links. Mastery itself is unchanged: links only change what is recommended next.
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
+## ADR-105 · Second-order step response lab
+- **Context:** reading ζ and ωn off a transfer function and quoting rise time, peak time, overshoot and settling time is the most common time-response question in a control course; the Signals and control subject had Routh, convolution and the DFT only.
+- **Decision:** `packages/shared/src/secondorder.ts` and `/lab/secondorder` under Signals and control. Input is either c/(s² + as + b) or ζ, ωn and K. The lab names the kind of damping, gives the poles, and for an underdamped system the damped frequency, rise time, peak time, overshoot, peak value and both settling times with the numbers in; undamped, critically damped and overdamped systems get the quantities that make sense for them. A table samples the response at eleven times. One practice topic.
+- **Honesty:** the settling times are labelled as the usual envelope approximation (and "about" for critical and overdamped systems); the notes say the formulas assume no zeros and that some books define rise time as 10% to 90%.
+- **Limits:** standard form only (no zeros, no higher order), unit step only, no plot.
+
+## ADR-104 · Fenwick tree lab
+- **Context:** the binary indexed tree is a standard range-query structure in DSA courses and placement interviews; students find the lowest-set-bit walk hard to picture.
+- **Decision:** `packages/shared/src/fenwick.ts` and `/lab/fenwick` under DSA. Up to 16 whole numbers and 20 typed operations (sum, range, add). The tree is shown with every index in binary, its lowest set bit, the positions the cell covers and the sum it stores; each query and update lists the cells it visits and how the index moves, and the tree is shown again after updates. One practice topic (the value of a cell).
+- **Limits:** point update and prefix sum only, positions from 1; no range updates, two-dimensional trees or segment tree.
+
+## ADR-103 · Heat conduction lab
+- **Context:** the composite wall with thermal resistances is the first problem of every heat-transfer course; the Thermodynamics and fluids subject had no heat-transfer lab.
+- **Decision:** `packages/shared/src/heat.ts` and `/lab/heat` under Thermodynamics and fluids. Up to 6 named layers (thickness in mm, conductivity), an area, a temperature on each side and an optional convection coefficient on each side. Every resistance with its formula, the total, the heat flow rate with its direction, the flux, the overall coefficient U, the temperature at each surface and interface, and which element controls the heat flow. One practice topic.
+- **Honesty:** the notes say this is steady one-dimensional conduction through flat layers in perfect contact with constant conductivity, and list what is left out.
+- **Limits:** no cylinders or spheres, contact resistance, radiation, heat generation or transient conduction.
+
+## ADR-102 · Torsion of shafts lab
+- **Context:** the torsion equation is a core strength-of-materials topic for mechanical and civil students; the Mechanics subject had only beams and Mohr’s circle.
+- **Decision:** `packages/shared/src/torsion.ts` and `/lab/torsion` under Mechanics and structures. A solid or hollow round shaft with the torque given, or found from power and speed: the polar moment of area, the largest shear stress, the stress at the inner surface, the angle of twist in radians and degrees and the torsional stiffness, each with the numbers and units in. A hollow shaft is compared with the solid one of the same outer diameter (share of strength against share of material). One practice topic.
+- **Honesty:** the screen says the result holds for straight round shafts of one material below the elastic limit, and lists what is left out.
+- **Limits:** no stepped or composite shafts, stress concentration, non-circular sections or combined bending and torsion. Values are shown to five significant figures.
+
+## ADR-101 · Op-amp circuits lab
+- **Context:** the standard op-amp amplifiers are in every basic electronics course; the Circuits subject had only DC and AC circuits.
+- **Decision:** `packages/shared/src/opamp.ts` and `/lab/opamp` under Circuits. Inverting, non-inverting, follower, inverting summing (two or three inputs) and difference amplifiers: the gain or output formula with the numbers in, the currents that follow from the virtual ground or virtual short, and the output limited by the supply. Switching circuit keeps what was typed and fills only the fields the new circuit needs. One practice topic.
+- **Honesty:** when the ideal answer is beyond the supply the screen says the output saturates and that the formulas no longer hold; the notes say this is the ideal model and that a real op-amp saturates inside the supply and loses gain at high frequency.
+- **Limits:** no integrator, differentiator, comparator, finite gain, offset or frequency response; the difference amplifier assumes matched resistor pairs.
+
 ## ADR-100 · Disjoint sets (union-find) lab
 - **Context:** union-find is asked on its own and is the data structure behind Kruskal; students are asked to draw the parent array after a list of unions and finds.
 - **Decision:** `packages/shared/src/unionfind.ts` and `/lab/unionfind` under DSA. Up to 16 elements and 30 typed operations; union by rank and path compression can each be switched off, so the tall tree of the plain method can be compared with the flat one. Every find shows the path it climbs, every union says which root goes under which and why, and the parent array is shown after each operation. One practice topic (how many sets remain), chosen because its answer does not depend on a book’s tie-breaking rule.
