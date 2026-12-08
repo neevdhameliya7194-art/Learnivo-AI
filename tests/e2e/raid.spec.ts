@@ -18,7 +18,7 @@ test('RAID lab: five levels, arrays that cannot be built, XOR parity and rebuild
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('raid');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 98');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 100');
   await page.getByTestId('lab-raid').click();
   await expect(page).toHaveURL(/\/lab\/raid$/);
 

@@ -18,12 +18,12 @@ test('software metrics lab: COCOMO in three modes, cyclomatic complexity three w
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('cocomo');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 98');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 100');
   await page.getByTestId('lab-software').click();
   await expect(page).toHaveURL(/\/lab\/swmetrics$/);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('Software engineering');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 3 of 98');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 3 of 100');
   await page.getByTestId('lab-software').click();
 
   await expect(page.getByTestId('sw-answer')).toHaveText('91.33 person-months over 13.9 months');
