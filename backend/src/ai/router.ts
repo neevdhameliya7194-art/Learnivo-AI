@@ -4,6 +4,8 @@
  * - At most MAX_ATTEMPTS candidates are tried, with a short backoff between them. When a provider
  *   answers 429 with a short Retry-After (within `maxWaitSec`), the next try waits that long instead:
  *   a per-minute token limit clears in seconds, so waiting beats failing.
+ * - A provider that rejects our key (401/403) is skipped for the rest of the request and the next
+ *   provider is tried: one revoked key must not stop all AI. Other non-retryable errors stop at once.
  * - Streams fall back ONLY before the first token is sent, so a partial answer is
  *   never silently repeated by another model.
  */
@@ -31,6 +33,7 @@ export class NoProviderError extends Error {
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const keyRejected = (status: number) => status === 401 || status === 403;
 
 export async function completeWithFallback(
   candidates: Candidate[],
@@ -39,7 +42,11 @@ export async function completeWithFallback(
 ): Promise<{ result: CompletionResult; candidate: Candidate; attempts: AttemptLog[] }> {
   const attempts: AttemptLog[] = [];
   let waitMs = 0;
-  for (const [i, c] of candidates.slice(0, MAX_ATTEMPTS).entries()) {
+  const rejected = new Set<string>();
+  let i = -1;
+  for (const c of candidates) {
+    if (rejected.has(c.provider.id)) continue;
+    if (++i >= MAX_ATTEMPTS) break;
     if (i > 0) await sleep(Math.max(waitMs, (opts.backoffMs ?? 250) * i));
     if (opts.signal?.aborted) break;
     waitMs = 0;
@@ -55,6 +62,10 @@ export async function completeWithFallback(
     } catch (e) {
       const pe = e instanceof ProviderError ? e : new ProviderError(String(e), 500, false, c.provider.id);
       attempts.push({ provider: c.provider.id, model: c.model, status: pe.status, latencyMs: Date.now() - started, error: pe.message.slice(0, 160) });
+      if (keyRejected(pe.status)) {
+        rejected.add(c.provider.id);
+        continue;
+      }
       if (!pe.retryable) break;
       if (pe.status === 429 && pe.retryAfterSec !== undefined && pe.retryAfterSec <= (opts.maxWaitSec ?? 0)) waitMs = Math.ceil(pe.retryAfterSec * 1000) + 250;
     }
@@ -68,7 +79,11 @@ export async function streamWithFallback(
   opts: { maxTokens: number; timeoutMs: number; signal?: AbortSignal; backoffMs?: number },
 ): Promise<{ candidate: Candidate; tokens: AsyncGenerator<string>; attempts: AttemptLog[] }> {
   const attempts: AttemptLog[] = [];
-  for (const [i, c] of candidates.slice(0, MAX_ATTEMPTS).entries()) {
+  const rejected = new Set<string>();
+  let i = -1;
+  for (const c of candidates) {
+    if (rejected.has(c.provider.id)) continue;
+    if (++i >= MAX_ATTEMPTS) break;
     if (i > 0) await sleep((opts.backoffMs ?? 250) * i);
     const started = Date.now();
     try {
@@ -85,6 +100,10 @@ export async function streamWithFallback(
     } catch (e) {
       const pe = e instanceof ProviderError ? e : new ProviderError(e instanceof Error ? e.message : String(e), 502, true, c.provider.id);
       attempts.push({ provider: c.provider.id, model: c.model, status: pe.status, latencyMs: Date.now() - started, error: pe.message.slice(0, 160) });
+      if (keyRejected(pe.status)) {
+        rejected.add(c.provider.id);
+        continue;
+      }
       if (!pe.retryable) break;
     }
   }
