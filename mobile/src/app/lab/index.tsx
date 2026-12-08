@@ -1,5 +1,5 @@
 import { router, type Href } from 'expo-router';
-import { ArrowDownUp, BarChart3, Binary, Braces, Brain, Dices, FileCode2, CalendarClock, Cpu, Database, Globe, Grid2x2, Grid3x3, HardDrive, Hash, Layers, Network, Repeat, Lock, TextSearch, Radio, Route, FileArchive, Droplets, Flame, Timer, Waypoints, Table2, GitFork, KeyRound, ListTree, Activity, Scale, Boxes, CircleDot, AudioWaveform, Target, ChevronRight, Ruler, MemoryStick, X, ArrowLeftRight, Sigma, Workflow, TrendingUp, ScanLine, ShieldCheck, Zap } from 'lucide-react-native';
+import { ArrowDownUp, BarChart3, Binary, Braces, Brain, Dices, FileCode2, CalendarClock, Cpu, Database, Globe, Grid2x2, Grid3x3, HardDrive, Hash, Layers, Network, Repeat, Gauge, FolderTree, Lock, TextSearch, Radio, Route, FileArchive, Droplets, Flame, Timer, Waypoints, Table2, GitFork, KeyRound, ListTree, Activity, Scale, Boxes, CircleDot, AudioWaveform, Target, ChevronRight, Ruler, MemoryStick, X, ArrowLeftRight, Sigma, Workflow, TrendingUp, ScanLine, ShieldCheck, Zap } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -17,6 +17,7 @@ const SIMS: { title: string; desc: string; icon: LucideIcon; href: Href; tags: s
   { title: 'Disk scheduling', desc: 'FCFS, SSTF, SCAN, C-SCAN, LOOK and C-LOOK: head movement chart and total, with working', icon: HardDrive, href: '/lab/disk', tags: 'Operating systems' },
   { title: 'Normalisation: keys and normal forms', desc: 'Candidate keys, attribute closure, minimal cover, the highest normal form with the reason, and 3NF and BCNF decomposition', icon: Database, href: '/lab/normalisation', tags: 'DBMS' },
   { title: 'Transaction schedules', desc: 'Is a schedule conflict serializable or view serializable? Precedence graph with the reason for every edge, the equivalent serial order, and recoverable, cascadeless or strict', icon: ArrowLeftRight, href: '/lab/transactions', tags: 'DBMS' },
+  { title: 'B-trees', desc: 'Insert keys into a B-tree of order 3 to 6 with every split shown; the order of a B-tree or B+ tree node that fits a disk block', icon: FolderTree, href: '/lab/btree', tags: 'DBMS' },
   { title: 'Memory management', desc: 'First, best, worst and next fit with fragmentation explained; paging bit fields, page-table size and logical to physical address translation; effective access time with a TLB', icon: Boxes, href: '/lab/memory', tags: 'Operating systems' },
   { title: 'IP subnetting', desc: 'Network, broadcast, host range and mask for any IPv4 address; equal subnets and VLSM by hosts needed, with the working', icon: Globe, href: '/lab/subnet', tags: 'Computer networks' },
   { title: 'Error detection: CRC and Hamming code', desc: 'CRC by modulo-2 long division for sender and receiver; Hamming code encoding and single-bit error correction', icon: ScanLine, href: '/lab/errors', tags: 'Computer networks' },
@@ -42,6 +43,7 @@ const SIMS: { title: string; desc: string; icon: LucideIcon; href: Href; tags: s
   { title: 'Probability', desc: 'Binomial, Poisson and normal probabilities with the working, and Bayes’ theorem in exact fractions', icon: Dices, href: '/lab/probability', tags: 'Probability and statistics' },
   { title: "Booth's multiplication", desc: "Signed multiplication in two's complement: A, Q and Q₋₁ after every add, subtract and arithmetic shift, with the rule used in each cycle", icon: X, href: '/lab/booth', tags: 'Computer organisation' },
   { title: 'Cache mapping', desc: 'Tag, index and offset bits for direct, set-associative and fully associative caches, an address split, and a hit and miss run with LRU or FIFO', icon: MemoryStick, href: '/lab/cache', tags: 'Computer organisation' },
+  { title: 'Pipelining and speedup', desc: 'Clock cycle, speedup, efficiency and throughput from stage delays; the cost of stalls as CPI; and Amdahl’s law', icon: Gauge, href: '/lab/pipeline', tags: 'Computer organisation' },
   { title: 'Logic circuits', desc: 'Gates and truth tables, a full adder and ripple-carry addition', icon: Cpu, href: '/lab/logic', tags: 'Digital logic' },
   { title: 'Boolean simplifier and K-map', desc: 'Simplify an expression or minterms with don’t-cares: Karnaugh map, groups with reasons, simplest SOP and POS', icon: Grid2x2, href: '/lab/kmap', tags: 'Digital logic' },
   { title: 'Number systems', desc: 'Binary, octal, decimal and hexadecimal conversion with working, two’s complement and IEEE 754 floating point', icon: Hash, href: '/lab/numbers', tags: 'Digital logic' },

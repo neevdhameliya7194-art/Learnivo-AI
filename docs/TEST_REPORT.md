@@ -1012,7 +1012,23 @@ Not tested: on a phone. The full browser suite was not re-run after this change 
 | Lab list tests updated for 46 simulations in 14 subjects | PASS |
 | Full Playwright suite (`npx playwright test`, 89 tests) | 88 passed, 1 skipped (intended: study groups are switched on in this build), 0 failed, 11.1 minutes |
 
-Not tested: on a phone; the APK has not been rebuilt with these two labs.
+Not tested: on a phone. The APK was rebuilt with these two labs later the same day (§3bl).
+
+## 3bl. Rebuilt APK; pipelining lab; B-tree lab (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run build:apk` at commit d7f23cc | PASS: `build/learnivo-ai-0.1.0.apk`, 71.8 MB, written 18:19. Installed on the LearnivoTest emulator; `/lab/crypto` showed the 61 × 53 RSA answer and `/lab/strmatch` showed "Found at position 10"; no runtime errors in the log. **This APK does not contain the pipelining and B-tree labs below**, which were wired in after it was built |
+| `npm run check` | PASS: shared 646, backend 85, app 155 |
+| Unit tests, pipelining (new, 6): 10/8/10/10/7 ns with a 1 ns latch and 100 instructions gives a cycle of 11 ns and a speedup of 3.934; equal stages approach k; **speedup rises with the instruction count and never passes its limit**; 20% branches with a 3-cycle penalty gives CPI 1.6 and 3.125; Amdahl 40% × 10 gives 1.563; bad input | PASS |
+| Unit tests, B-trees (new, 8): textbook order-3, order-4 and order-5 trees; **200 random insert orders: every key present once, node sizes within the order's limits, child counts consistent, every level sorted**; block 512 / key 9 / pointers 6 and 7 gives 24 (B-tree, an exact fit), 34 (B+ internal) and 31 (B+ leaf); **36 size combinations: the answer fits and one more does not**; bad input | PASS |
+| Practice: two new topics covered by the 60-seed test (now 40 topics, 2,400 questions) | PASS |
+| Browser (`tests/e2e/pipeline.spec.ts`, API blocked): three tabs, a second example, mistakes that keep the last answer, five practice questions | PASS; **0 accessibility findings** in light and dark (6 audits) |
+| Browser (`tests/e2e/btree.spec.ts`, API blocked): order 3 and order 5 examples, changing the order, a repeated key, three kinds of node from a block size, a block that is too small, five practice questions | PASS; **0 accessibility findings** in light and dark (4 audits) |
+| Lab list tests updated for 48 simulations in 14 subjects | PASS |
+| Full Playwright suite (`npx playwright test`, 91 tests) | 89 passed, 1 skipped (intended), **1 failed on this run**: `focus.spec.ts` timed out waiting for the planner task it had just saved to appear on the focus screen. Rerun alone it passed in 15 s, and it passed in the two full runs earlier today. The focus timer code was not changed; the test saves a task and navigates away at once, so this looks like a race in the test. Not yet fixed |
+
+Not tested: on a phone.
 
 ## 4. Security checks
 

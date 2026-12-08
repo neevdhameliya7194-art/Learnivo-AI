@@ -20,6 +20,8 @@ import { floydPath, floydWarshall, parseDirected } from './floyd';
 import { huffman } from './huffman';
 import { diffieHellman, gcd, modInverse, rsa } from './crypto';
 import { prefixTable } from './strmatch';
+import { amdahl, pipelineSpeedup, stallSpeedup } from './pipeline';
+import { btreeInsertAll } from './btree';
 import { kruskal } from './mst';
 import { analyseArq, analyseLink, fmtRate } from './netflow';
 import { parseGraph } from './graphlab';
@@ -28,7 +30,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -45,6 +47,8 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'booth', name: "Booth's multiplication", subject: 'Computer Organisation', href: '/lab/booth', difficulty: 3 },
   { id: 'cache_bits', name: 'Cache address bits', subject: 'Computer Organisation', href: '/lab/cache', difficulty: 2 },
   { id: 'cache_misses', name: 'Cache hits and misses', subject: 'Computer Organisation', href: '/lab/cache', difficulty: 2 },
+  { id: 'pipeline', name: 'Pipeline speedup', subject: 'Computer Organisation', href: '/lab/pipeline', difficulty: 2 },
+  { id: 'btree', name: 'B-tree insertion', subject: 'Databases', href: '/lab/btree', difficulty: 2 },
   { id: 'twos', name: "Two's complement", subject: 'Digital Logic', href: '/lab/numbers', difficulty: 1 },
   { id: 'base', name: 'Number base conversion', subject: 'Digital Logic', href: '/lab/numbers', difficulty: 1 },
   { id: 'postfix', name: 'Infix to postfix', subject: 'Data Structures', href: '/lab/expression', difficulty: 2 },
@@ -791,6 +795,80 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       };
     }
   },
+  pipeline(r) {
+    const kind = pick(r, ['speedup', 'speedup', 'stalls', 'amdahl'] as const);
+    if (kind === 'stalls') {
+      const k = pick(r, [4, 5, 6, 8]);
+      const f = pick(r, [10, 15, 20, 25, 30]);
+      const pen = pick(r, [1, 2, 3]);
+      const out = stallSpeedup(k, f, pen);
+      if ('error' in out) throw new Error(out.error);
+      return {
+        prompt: [`A ${k}-stage pipeline has equal stages. ${f}% of instructions are branches, and each branch costs ${pen} stall cycle${pen === 1 ? '' : 's'}.`, 'Find the speedup over the same processor without a pipeline.'],
+        ask: 'Speedup',
+        kind: 'number',
+        value: out.value,
+        tolerance: 0.011,
+        answer: String(out.value),
+        hint: 'Average cycles per instruction = 1 + (fraction that stall × penalty). Speedup = number of stages ÷ that.',
+        working: out.steps,
+      };
+    }
+    if (kind === 'amdahl') {
+      const f = pick(r, [20, 25, 40, 50, 60, 75, 80, 90]);
+      const s = pick(r, [2, 4, 5, 10, 20]);
+      const out = amdahl(f, s);
+      if ('error' in out) throw new Error(out.error);
+      return {
+        prompt: [`${f}% of a program's running time is spent in a part that is made ${s} times faster.`, "Find the overall speedup (Amdahl's law)."],
+        ask: 'Overall speedup',
+        kind: 'number',
+        value: out.value,
+        tolerance: 0.011,
+        answer: String(out.value),
+        hint: 'Speedup = 1 ÷ ((1 − f) + f ÷ s), with f as a fraction.',
+        working: out.steps,
+      };
+    }
+    const k = pick(r, [4, 5]);
+    const delays = Array.from({ length: k }, () => int(r, 4, 12));
+    const latch = pick(r, [0, 1, 1, 2]);
+    const n = pick(r, [50, 100, 200, 1000]);
+    const out = pipelineSpeedup(delays, latch, n);
+    if ('error' in out) throw new Error(out.error);
+    return {
+      prompt: [`A ${k}-stage pipeline has stage delays of ${delays.join(', ')} ns${latch ? ` and a latch delay of ${latch} ns between stages` : ' and no latch delay'}.`, `Find the speedup for ${n} instructions over a processor with no pipeline (and no latches).`],
+      ask: 'Speedup',
+      kind: 'number',
+      value: out.value,
+      tolerance: 0.011,
+      answer: String(out.value),
+      hint: 'Clock cycle = slowest stage + latch. Pipelined time = (k + n − 1) cycles. Time without a pipeline = n × (sum of the stage delays).',
+      working: out.steps,
+    };
+  },
+  btree(r) {
+    // Orders 3 and 5 overflow with an odd number of keys, so the middle key is never in doubt.
+    const order = pick(r, [3, 3, 5]);
+    for (;;) {
+      const count = order === 3 ? int(r, 5, 7) : int(r, 6, 9);
+      const keys: number[] = [];
+      while (keys.length < count) {
+        const k = int(r, 1, 19) * 5;
+        if (!keys.includes(k)) keys.push(k);
+      }
+      const out = btreeInsertAll(keys, order);
+      if ('error' in out || out.height < 2) continue;
+      return {
+        prompt: [`These keys are inserted, in this order, into an empty B-tree of order ${order} (at most ${order} children and ${order - 1} keys in a node):`, keys.join(', '), 'Which key or keys are in the root at the end?'],
+        ask: 'The keys in the root, separated by spaces',
+        kind: 'text',
+        answer: out.levels[0]![0]!.join(' '),
+        hint: `Put each key into its leaf. When a node gets ${order} keys, split it and move the middle key up; if the root splits, a new root is made.`,
+        working: [...out.steps.flatMap((s) => s.notes), `Finished tree, level by level: ${out.levels.map((row) => row.map((n) => `[${n.join(' ')}]`).join(' ')).join(' / ')}.`],
+      };
+    }
+  },
   conv(r) {
     const x = Array.from({ length: pick(r, [3, 4]) }, () => int(r, -2, 4));
     const h = Array.from({ length: pick(r, [2, 3]) }, () => int(r, -1, 3));
@@ -882,7 +960,7 @@ export function checkPractice(q: PracticeQuestion, typed: string): PracticeVerdi
     return { correct: Math.abs(v - q.value!) <= (q.tolerance ?? 0) + 1e-9 };
   }
   // A list of numbers: any separators, and a real minus sign, mean the same.
-  if (q.topic === 'conv' || q.topic === 'heap' || q.topic === 'avl' || q.topic === 'kmp') {
+  if (q.topic === 'conv' || q.topic === 'heap' || q.topic === 'avl' || q.topic === 'kmp' || q.topic === 'btree') {
     const list = (s: string) => s.replace(/[−–]/g, '-').replace(/[{}[\]()]/g, ' ').split(/[\s,;]+/).filter(Boolean).map(Number);
     const [mine, right] = [list(t), list(q.answer)];
     if (mine.some((v) => !Number.isFinite(v))) return { correct: false, problem: 'Type the samples as numbers separated by spaces, such as 1 3 6 5 3.' };
