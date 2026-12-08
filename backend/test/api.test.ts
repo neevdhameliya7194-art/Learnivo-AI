@@ -252,8 +252,25 @@ describe('routing and fallback', () => {
     expect(ev.some((e) => e.type === 'delta')).toBe(true);
   });
 
-  it('does not fall back on non-retryable errors (e.g. 401 bad key)', async () => {
-    fetchMock.mockResolvedValueOnce(json({ error: 'bad key' }, 401));
+  it('a provider that rejects our key (401) is skipped and the next provider answers', async () => {
+    fetchMock.mockResolvedValueOnce(json({ error: 'bad key' }, 401)).mockResolvedValueOnce(sse(['answer from the other provider']));
+    const ev = await events(await post('/api/ai/chat', chatBody(), both()));
+    expect(ev[0]).toMatchObject({ type: 'meta', provider: 'OpenRouter (free models)' });
+    // Groq is asked once, not once per model: the same key would be refused again.
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[0]![0]).toContain('api.groq.com');
+    expect(fetchMock.mock.calls[1]![0]).toContain('openrouter.ai');
+  });
+
+  it('a rejected key with no other provider fails after one call', async () => {
+    fetchMock.mockResolvedValueOnce(json({ error: 'bad key' }, 403));
+    const ev = await events(await post('/api/ai/chat', chatBody(), env({ GROQ_API_KEY: 'g' })));
+    expect(ev[0]).toMatchObject({ type: 'error', code: 'providers_unavailable' });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not fall back on other non-retryable errors (e.g. 400 bad request)', async () => {
+    fetchMock.mockResolvedValueOnce(json({ error: 'bad request' }, 400));
     const ev = await events(await post('/api/ai/chat', chatBody(), both()));
     expect(ev[0]).toMatchObject({ type: 'error', code: 'providers_unavailable' });
     expect(fetchMock).toHaveBeenCalledTimes(1);

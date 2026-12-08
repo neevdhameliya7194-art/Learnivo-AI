@@ -1125,7 +1125,11 @@ Not tested: these two labs in the Android app (the APK from 22:47 has 56 labs an
 | `npx wrangler deploy` | PASS: version 6c94ba26 |
 | `node scripts/test-api-live.mjs` against the live API | PASS: 27 of 27 |
 
-Not tested: a real fallback from Groq to OpenRouter on the live API (Groq answered every request, so OpenRouter was never reached there; the fallback logic itself is covered by the router unit tests). Gemini is not in use.
+| Router change: a 401 or 403 skips that provider and tries the next (backend tests, 2 new, 1 rewritten) | PASS: 87 |
+| **Real fallback, local API on 127.0.0.1 with a deliberately invalid Groq key and the real OpenRouter key** (temporary env file, deleted afterwards) | PASS: chat streamed from OpenRouter `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`; a 3-question quiz passed validation |
+| `npx wrangler deploy` with the router change | PASS: version ed972654; live health ok |
+
+Not tested: a fallback on the live API itself (Groq answered every live request). Gemini is not in use.
 
 ## 4. Security checks
 
