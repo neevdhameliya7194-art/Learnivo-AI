@@ -35,6 +35,8 @@ import { entropy, show3 } from './dtree';
 import { knn as nearestNeighbours } from './knn';
 import { classMetrics } from './confusion';
 import { gradientDescent, showG } from './gradient';
+import { logicTable, parseFormula, showFormula } from './proplogic';
+import { analyseRelation } from './relations';
 import { kruskal } from './mst';
 import { analyseArq, analyseLink, fmtRate } from './netflow';
 import { parseGraph } from './graphlab';
@@ -43,7 +45,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -89,6 +91,8 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'knn', name: 'k-nearest neighbours', subject: 'Machine Learning', href: '/lab/knn', difficulty: 1 },
   { id: 'confusion', name: 'Precision, recall and F1', subject: 'Machine Learning', href: '/lab/metrics', difficulty: 1 },
   { id: 'gradient', name: 'One step of gradient descent', subject: 'Machine Learning', href: '/lab/gradient', difficulty: 2 },
+  { id: 'logic', name: 'Truth table of a formula', subject: 'Discrete Mathematics', href: '/lab/proplogic', difficulty: 1 },
+  { id: 'closure', name: 'Transitive closure', subject: 'Discrete Mathematics', href: '/lab/relations', difficulty: 2 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
   { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
   { id: 'gaswork', name: 'Work in a gas process', subject: 'Thermodynamics', href: '/lab/thermo', difficulty: 2 },
@@ -1249,6 +1253,56 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
         answer: String(value),
         hint: `Work out ŷ − y for both points with the starting values. ${askW ? '∂J/∂w = (1/n) Σ(ŷ − y)x' : '∂J/∂b = (1/n) Σ(ŷ − y)'}, and the new value is the old one minus the learning rate times that gradient.`,
         working: [`Errors ŷ − y: ${s.rows.map((row) => showG(row.error)).join(' and ')}.`, askW ? s.working[0]! : s.working[1]!, askW ? s.working[2]! : s.working[3]!],
+      };
+    }
+  },
+  logic(r) {
+    const lit = (v: string) => (r() < 0.35 ? `~${v}` : v);
+    const ops = ['&', '|', '->', '<->', 'xor'] as const;
+    const three = r() < 0.6;
+    const text = three ? `(${lit('p')} ${pick(r, ops)} ${lit('q')}) ${pick(r, ops)} ${lit('r')}` : `${r() < 0.3 ? '~' : ''}(${lit('p')} ${pick(r, ops)} ${lit('q')}) ${pick(r, ops)} ${lit(pick(r, ['p', 'q']))}`;
+    const parsed = parseFormula(text);
+    const table = logicTable(parsed.formula!, parsed.variables!);
+    const shown = showFormula(parsed.formula!);
+    const tf = (v: boolean) => (v ? 'T' : 'F');
+    return {
+      prompt: [`Build the truth table of ${shown}.`, `In how many of its ${table.rows.length} rows is the formula true?`],
+      ask: 'Number of rows where it is true',
+      kind: 'number',
+      value: table.trueCount,
+      tolerance: 0,
+      answer: String(table.trueCount),
+      hint: 'p → q is false only when p is true and q is false. p ↔ q is true when both sides match. p ⊕ q is true when they differ.',
+      working: [
+        `Rows in the order ${table.variables.join(', ')} = ${table.rows.map((row) => row.slice(0, table.variables.length).map(tf).join('')).join(', ')}.`,
+        `Value of the formula in each row: ${table.result.map(tf).join(', ')}.`,
+        table.summary,
+      ],
+    };
+  },
+  closure(r) {
+    for (;;) {
+      const wanted = int(r, 3, 5);
+      const seen = new Set<string>();
+      const pairs: [number, number][] = [];
+      while (pairs.length < wanted) {
+        const [a, b] = [int(r, 0, 3), int(r, 0, 3)];
+        if (a === b || seen.has(`${a},${b}`)) continue;
+        seen.add(`${a},${b}`);
+        pairs.push([a, b]);
+      }
+      const out = analyseRelation({ elements: ['1', '2', '3', '4'], pairs });
+      const added = out.closures.transitive.added;
+      if (added.length < 1 || added.length > 7) continue;
+      return {
+        prompt: [`On the set {1, 2, 3, 4}, R = {${pairs.map(([a, b]) => `(${a + 1}, ${b + 1})`).join(', ')}}.`, 'How many pairs must be added to R to get its transitive closure?'],
+        ask: 'Number of pairs to add',
+        kind: 'number',
+        value: added.length,
+        tolerance: 0,
+        answer: String(added.length),
+        hint: 'Whenever (a, b) and (b, c) are present, (a, c) must be too. Keep going until nothing new appears; a path that returns to its start adds a loop such as (1, 1).',
+        working: [`Pairs to add: ${added.join(', ')}.`, `The transitive closure has ${out.closures.transitive.size} pairs: the ${pairs.length} given and ${added.length} new.`],
       };
     }
   },

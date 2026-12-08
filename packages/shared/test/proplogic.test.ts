@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { assignments, compareFormulas, evaluate, parseFormula, relatedConditionals, showFormula, subformulas, truthTable } from '../src/proplogic';
+import { assignments, compareFormulas, evaluate, parseFormula, relatedConditionals, showFormula, subformulas, logicTable } from '../src/proplogic';
 
 const f = (s: string) => parseFormula(s).formula!;
 const table = (s: string) => {
   const p = parseFormula(s);
-  return truthTable(p.formula!, p.variables!);
+  return logicTable(p.formula!, p.variables!);
 };
 const TF = (xs: boolean[]) => xs.map((x) => (x ? 'T' : 'F')).join('');
 

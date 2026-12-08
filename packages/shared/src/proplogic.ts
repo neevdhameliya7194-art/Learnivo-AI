@@ -255,7 +255,7 @@ export function assignments(variables: readonly string[]): Record<string, boolea
   return Array.from({ length: 2 ** n }, (_, r) => Object.fromEntries(variables.map((v, i) => [v, ((r >> (n - 1 - i)) & 1) === 0])));
 }
 
-export function truthTable(f: Formula, variables: readonly string[]): TruthTable {
+export function logicTable(f: Formula, variables: readonly string[]): TruthTable {
   const parts = subformulas(f);
   const cols = parts.length ? parts : [f];
   const envs = assignments(variables);
