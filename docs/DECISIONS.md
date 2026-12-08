@@ -127,6 +127,18 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Consequences:** suggestions cover only names on the list; other topics need the student's own links. Mastery itself is unchanged: links only change what is recommended next.
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
+## ADR-083 · k-nearest-neighbours lab
+- **Context:** "classify the new point with k = 3" on four to eight examples is a standard machine-learning exam question.
+- **Decision:** `packages/shared/src/knn.ts` and `/lab/knn` under AI / ML, no AI model and no internet. Training examples with 1 to 4 numbers and a class, a new point, k, Euclidean or Manhattan distance. It shows every distance with its working, the rank, the k nearest and the vote. One practice topic.
+- **Honesty:** the screen says features are used exactly as typed (no normalisation), votes are unweighted, a tied vote goes to the class of the nearest tied example and equal distances keep the typed order, and that a book may break ties differently.
+- **Limits:** up to 16 examples; no weighted kNN, no regression, no normalisation, no plot.
+
+## ADR-082 · Naive Bayes lab
+- **Context:** Naive Bayes on the play-tennis table is one of the most repeated AI / ML exam questions.
+- **Decision:** `packages/shared/src/naivebayes.ts` and `/lab/bayes` under AI / ML, no AI model and no internet. It reuses the table reader of the decision-tree lab. For the typed example it shows the prior, every conditional probability as a fraction, the product for each class, the share of each and the winner, with optional Laplace (add-one) smoothing. One practice topic.
+- **Honesty:** a zero factor, a value never seen, all-zero products and ties are each named on screen; the screen says products are shown to 3 significant figures and that only categories are handled.
+- **Limits:** no Gaussian or numeric attributes, no m-estimate other than add-one, no log-probabilities.
+
 ## ADR-081 · OpenRouter enabled as the fallback; default models retuned
 - **Context:** on 2026-12-08 the owner added an OpenRouter key and a Gemini key to the live API. Until then Groq was the only provider, so one Groq outage or rate limit stopped all AI.
 - **Decision:** OpenRouter is now enabled on the live API as the fallback after Groq, free models only, never for private documents (unchanged policy). Its default models were chosen by testing every free model with the real key (chat, a JSON quiz, numericals): fast `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`, general `meta/muse-ember-1.1:free`, reasoning `nvidia/nemotron-3-ultra-550b-a55b:free`. The earlier free Gemma defaults returned 429 on every try. Gemini reasoning default changed from `gemini-3.8-flash` (timeouts and 503) to `gemini-3.5-flash`.
