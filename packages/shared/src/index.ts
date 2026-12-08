@@ -66,6 +66,8 @@ export * from './counter';
 export * from './bellman';
 export * from './dft';
 export * from './mux';
+export * from './eigen';
+export * from './inode';
 export * from './labPractice';
 export * from './oslab';
 export * from './pastPapers';

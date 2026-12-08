@@ -28,6 +28,8 @@ import { bin, designCounter } from './counter';
 import { bellmanFord } from './bellman';
 import { dft, realSamples } from './dft';
 import { muxImplement } from './mux';
+import { eigen } from './eigen';
+import { inodeMaxFile } from './inode';
 import { kruskal } from './mst';
 import { analyseArq, analyseLink, fmtRate } from './netflow';
 import { parseGraph } from './graphlab';
@@ -36,12 +38,13 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
   { id: 'page', name: 'Page replacement', subject: 'Operating Systems', href: '/lab/paging', difficulty: 2 },
   { id: 'disk', name: 'Disk scheduling', subject: 'Operating Systems', href: '/lab/disk', difficulty: 2 },
+  { id: 'inode', name: 'Largest file of an inode', subject: 'Operating Systems', href: '/lab/inode', difficulty: 2 },
   { id: 'fit', name: 'Memory allocation', subject: 'Operating Systems', href: '/lab/memory', difficulty: 2 },
   { id: 'translate', name: 'Paging address translation', subject: 'Operating Systems', href: '/lab/memory', difficulty: 2 },
   { id: 'eat', name: 'TLB effective access time', subject: 'Operating Systems', href: '/lab/memory', difficulty: 1 },
@@ -74,6 +77,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'bellman', name: 'Bellman–Ford distances', subject: 'Algorithms', href: '/lab/bellman', difficulty: 2 },
   { id: 'topo', name: 'Topological order', subject: 'Algorithms', href: '/lab/toposort', difficulty: 2 },
   { id: 'floyd', name: 'All-pairs shortest paths', subject: 'Algorithms', href: '/lab/floyd', difficulty: 3 },
+  { id: 'eigen', name: 'Eigenvalues of a matrix', subject: 'Linear Algebra', href: '/lab/eigen', difficulty: 2 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
   { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
   { id: 'gaswork', name: 'Work in a gas process', subject: 'Thermodynamics', href: '/lab/thermo', difficulty: 2 },
@@ -1019,6 +1023,49 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       };
     }
   },
+  eigen(r) {
+    for (;;) {
+      const l1 = int(r, -3, 6);
+      const l2 = int(r, -3, 6);
+      if (l1 === l2) continue;
+      const a = int(r, -4, 6);
+      const d = l1 + l2 - a;
+      const bc = a * d - l1 * l2;
+      if (bc === 0) continue;
+      const divisors = [1, 2, 3, 4, 5, 6].filter((k) => bc % k === 0);
+      const b = pick(r, divisors) * pick(r, [1, -1]);
+      const c = bc / b;
+      if (Math.abs(c) > 9 || Math.abs(d) > 9) continue;
+      const out = eigen([[a, b], [c, d]]);
+      const sorted = [l1, l2].sort((x, y) => y - x);
+      return {
+        prompt: [`A = [${a} ${b}; ${c} ${d}] (rows separated by the semicolon).`, 'Find its two eigenvalues.'],
+        ask: 'Both eigenvalues, larger first, separated by a space',
+        kind: 'text',
+        answer: sorted.join(' '),
+        hint: 'For a 2×2 matrix the characteristic equation is λ² − (trace)λ + determinant = 0. The eigenvalues add up to the trace and multiply to the determinant.',
+        working: out.steps.slice(0, 4),
+      };
+    }
+  },
+  inode(r) {
+    const block = pick(r, [1024, 2048, 4096]);
+    const pointer = pick(r, [2, 4]);
+    const direct = pick(r, [8, 10, 12]);
+    const double = pick(r, [0, 0, 1]);
+    const out = inodeMaxFile({ block, pointer, direct, single: 1, double, triple: 0 });
+    if ('error' in out) throw new Error(out.error);
+    const value = out.maxBytes / 1024;
+    return {
+      prompt: [`A file system uses ${block}-byte blocks and ${pointer}-byte block addresses. An inode has ${direct} direct pointers, 1 single indirect pointer${double ? ' and 1 double indirect pointer' : ' and no double or triple indirect pointers'}.`, 'Find the largest file size in KB (1 KB = 1024 bytes).'],
+      ask: 'Largest file in KB',
+      kind: 'number',
+      value,
+      answer: String(value),
+      hint: 'Pointers per block = block size ÷ address size. Data blocks = direct + p (single) + p² (double). Multiply by the block size.',
+      working: out.steps,
+    };
+  },
   conv(r) {
     const x = Array.from({ length: pick(r, [3, 4]) }, () => int(r, -2, 4));
     const h = Array.from({ length: pick(r, [2, 3]) }, () => int(r, -1, 3));
@@ -1110,7 +1157,7 @@ export function checkPractice(q: PracticeQuestion, typed: string): PracticeVerdi
     return { correct: Math.abs(v - q.value!) <= (q.tolerance ?? 0) + 1e-9 };
   }
   // A list of numbers: any separators, and a real minus sign, mean the same.
-  if (q.topic === 'conv' || q.topic === 'heap' || q.topic === 'avl' || q.topic === 'kmp' || q.topic === 'btree' || q.topic === 'topo' || q.topic === 'counter' || q.topic === 'bellman' || q.topic === 'dft') {
+  if (q.topic === 'conv' || q.topic === 'heap' || q.topic === 'avl' || q.topic === 'kmp' || q.topic === 'btree' || q.topic === 'topo' || q.topic === 'counter' || q.topic === 'bellman' || q.topic === 'dft' || q.topic === 'eigen') {
     const list = (s: string) => s.replace(/[−–]/g, '-').replace(/[{}[\]()]/g, ' ').split(/[\s,;]+/).filter(Boolean).map(Number);
     const [mine, right] = [list(t), list(q.answer)];
     if (mine.some((v) => !Number.isFinite(v))) return { correct: false, problem: 'Type the samples as numbers separated by spaces, such as 1 3 6 5 3.' };
