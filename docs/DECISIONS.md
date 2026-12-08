@@ -127,6 +127,36 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Consequences:** suggestions cover only names on the list; other topics need the student's own links. Mastery itself is unchanged: links only change what is recommended next.
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
+## ADR-100 · Disjoint sets (union-find) lab
+- **Context:** union-find is asked on its own and is the data structure behind Kruskal; students are asked to draw the parent array after a list of unions and finds.
+- **Decision:** `packages/shared/src/unionfind.ts` and `/lab/unionfind` under DSA. Up to 16 elements and 30 typed operations; union by rank and path compression can each be switched off, so the tall tree of the plain method can be compared with the flat one. Every find shows the path it climbs, every union says which root goes under which and why, and the parent array is shown after each operation. One practice topic (how many sets remain), chosen because its answer does not depend on a book’s tie-breaking rule.
+- **Honesty:** the screen says that books differ on ties and on plain union, so a student’s array may mirror this one with the same sets.
+- **Limits:** no union by size, path halving or deletion.
+
+## ADR-099 · Extendible hashing lab
+- **Context:** extendible hashing is a standard DBMS file-organisation question (insert these keys, show the directory); the Hashing lab covers only in-memory collision methods.
+- **Decision:** `packages/shared/src/exthash.ts` and `/lab/exthash` under DBMS. Up to 24 keys and a bucket size of 1 to 4; the directory uses the last bits of the key. Each insert is explained sentence by sentence (which bits, which bucket, split only or double first, which keys move), with the state after it, and the final directory and buckets are shown as tables. One practice topic.
+- **Honesty:** the screen says some books use the first bits instead, that only inserts are shown, and that the lab stops at a 6-bit directory where a real system would use an overflow page.
+- **Limits:** no deletion, bucket merging or overflow pages; the hash is the key itself.
+
+## ADR-098 · Queueing theory lab
+- **Context:** M/M/1 and its relatives appear in probability, operations research, computer networks and performance courses.
+- **Decision:** `packages/shared/src/queueing.ts` and `/lab/queueing` under Probability and statistics. M/M/1, M/M/1/K and M/M/c: utilisation, the chance of an empty system, the Erlang C chance of waiting or the chance of being turned away, L, Lq, W and Wq, each with its formula and the numbers in, the first few state probabilities, and a check by Little’s law. An overloaded queue is refused with the reason and, for M/M/c, the number of servers that would be enough. One practice topic, named "Single-server queue" because topic names must not contain a slash.
+- **Honesty:** the screen says these are long-run averages for random arrivals served in order, that bursty traffic waits longer, and that values are rounded to 4 decimal places.
+- **Limits:** no M/G/1, priorities, networks of queues or transient behaviour.
+
+## ADR-097 · Turing machine lab
+- **Context:** tracing a Turing machine on an input, and writing its instantaneous descriptions, is a standard theory-of-computation question.
+- **Decision:** `packages/shared/src/turing.ts` and `/lab/turing` under Automata and compilers. A deterministic single-tape machine typed as rules (state read -> state write move), its accepting states and an input. The run is shown move by move (state, tape with the head cell marked, rule used) and as instantaneous descriptions, ending in accepted, rejected or still running. One practice topic (what is on the tape when a small machine halts).
+- **Honesty:** the run stops after 300 moves and then says "not decided", explaining that no program can tell in general whether a machine halts; it never claims a machine loops for ever.
+- **Limits:** deterministic, one tape, tape symbols of one character; no multi-tape or non-deterministic machines; the table shows the first 60 configurations.
+
+## ADR-096 · Interpolation lab
+- **Context:** Lagrange and Newton divided-difference interpolation are in every numerical-methods syllabus; the Numerical methods lab covers roots, integration and differential equations but not interpolation.
+- **Decision:** `packages/shared/src/interp.ts` and `/lab/interpolation` under Maths, reusing the exact fractions of the linear-equations lab. 2 to 7 points and an x: the divided-difference table, the Newton form, the expanded polynomial, every Lagrange basis value with the numbers in, and the value as a fraction and a decimal. Notes say when the points lie on a polynomial of lower degree, when the x is outside the points (extrapolation) and when the points are equally spaced. One practice topic; it and linear programming now sit under a practice subject called Engineering Mathematics.
+- **Honesty:** the screen warns that a polynomial through many points can swing widely, and says splines and the forward and backward difference formulas are not here.
+- **Limits:** polynomial interpolation only; no error bound, no splines, no inverse interpolation.
+
 ## ADR-095 · Linear programming lab
 - **Context:** the graphical method for a two-variable linear programme is in engineering maths and operations research papers; the Maths labs had nothing on optimisation.
 - **Decision:** `packages/shared/src/lp.ts` and `/lab/lp` (card "Optimisation: linear programming") under Maths. An objective (max or min) and up to six constraints typed as text, with x ≥ 0 and y ≥ 0 always included. Every intersection of two boundary lines is found; the feasible ones are the corner points, each with its value of z; the others are listed with the constraint they break. Infeasible problems, unbounded problems, open regions that still have an optimum, and a whole optimal edge are each named. One practice topic.
