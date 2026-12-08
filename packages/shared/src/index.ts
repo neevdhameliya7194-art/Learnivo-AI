@@ -70,6 +70,8 @@ export * from './eigen';
 export * from './inode';
 export * from './kmeans';
 export * from './dtree';
+export * from './naivebayes';
+export * from './knn';
 export * from './labPractice';
 export * from './oslab';
 export * from './pastPapers';
