@@ -22,6 +22,8 @@ import { diffieHellman, gcd, modInverse, rsa } from './crypto';
 import { prefixTable } from './strmatch';
 import { amdahl, pipelineSpeedup, stallSpeedup } from './pipeline';
 import { btreeInsertAll } from './btree';
+import { lossName, tcpTrace } from './tcp';
+import { kahn, parseTopo } from './toposort';
 import { kruskal } from './mst';
 import { analyseArq, analyseLink, fmtRate } from './netflow';
 import { parseGraph } from './graphlab';
@@ -30,7 +32,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -47,6 +49,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'booth', name: "Booth's multiplication", subject: 'Computer Organisation', href: '/lab/booth', difficulty: 3 },
   { id: 'cache_bits', name: 'Cache address bits', subject: 'Computer Organisation', href: '/lab/cache', difficulty: 2 },
   { id: 'cache_misses', name: 'Cache hits and misses', subject: 'Computer Organisation', href: '/lab/cache', difficulty: 2 },
+  { id: 'tcp', name: 'TCP congestion window', subject: 'Computer Networks', href: '/lab/tcp', difficulty: 2 },
   { id: 'pipeline', name: 'Pipeline speedup', subject: 'Computer Organisation', href: '/lab/pipeline', difficulty: 2 },
   { id: 'btree', name: 'B-tree insertion', subject: 'Databases', href: '/lab/btree', difficulty: 2 },
   { id: 'twos', name: "Two's complement", subject: 'Digital Logic', href: '/lab/numbers', difficulty: 1 },
@@ -62,6 +65,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'mst', name: 'Minimum spanning tree', subject: 'Algorithms', href: '/lab/mst', difficulty: 2 },
   { id: 'huffman', name: 'Huffman coding', subject: 'Algorithms', href: '/lab/huffman', difficulty: 2 },
   { id: 'kmp', name: 'KMP prefix table', subject: 'Algorithms', href: '/lab/strmatch', difficulty: 2 },
+  { id: 'topo', name: 'Topological order', subject: 'Algorithms', href: '/lab/toposort', difficulty: 2 },
   { id: 'floyd', name: 'All-pairs shortest paths', subject: 'Algorithms', href: '/lab/floyd', difficulty: 3 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
   { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
@@ -869,6 +873,56 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       };
     }
   },
+  tcp(r) {
+    const threshold = pick(r, [8, 8, 16]);
+    const variant = pick(r, ['reno', 'tahoe'] as const);
+    const kind = pick(r, ['dup', 'dup', 'timeout'] as const);
+    // Slow start reaches the threshold in round log2(threshold) + 1; the loss comes a few rounds later.
+    const lossRound = Math.log2(threshold) + 1 + int(r, 1, 4);
+    const askRound = lossRound + int(r, 2, 5);
+    const out = tcpTrace(threshold, askRound, [{ round: lossRound, kind }], variant);
+    if ('error' in out) throw new Error(out.error);
+    const value = out.rounds[askRound - 1]!.cwnd;
+    return {
+      prompt: [
+        `A TCP ${variant === 'reno' ? 'Reno' : 'Tahoe'} connection starts in slow start with a congestion window of 1 segment in round 1 and a threshold of ${threshold} segments.`,
+        `${kind === 'dup' ? 'Three duplicate ACKs are received' : 'A timeout occurs'} in round ${lossRound}. Find the congestion window in round ${askRound}.`,
+      ],
+      ask: 'Window in segments',
+      kind: 'number',
+      value,
+      answer: String(value),
+      hint: `Double the window each round up to the threshold, then add 1 per round. At the loss, the threshold becomes half the window. ${variant === 'reno' && kind === 'dup' ? 'Reno continues from the new threshold after three duplicate ACKs.' : 'The window goes back to 1 and slow start begins again.'}`,
+      working: out.rounds.map((x) => `Round ${x.round}: window ${x.cwnd}, threshold ${x.ssthresh}. ${x.why}${x.event ? ` ${lossName(x.event)} in this round.` : ''}`),
+    };
+  },
+  topo(r) {
+    for (;;) {
+      const n = 6;
+      const perm = Array.from({ length: n }, (_, i) => i + 1);
+      for (let i = n - 1; i > 0; i--) {
+        const j = int(r, 0, i);
+        [perm[i], perm[j]] = [perm[j]!, perm[i]!];
+      }
+      const edges: [number, number][] = [];
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (int(r, 0, 9) < 4) edges.push([perm[i]!, perm[j]!]);
+      if (edges.length < 6 || edges.length > 9) continue;
+      if (new Set(edges.flat()).size < n) continue;
+      edges.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const text = edges.map(([a, b]) => `${a}->${b}`).join(', ');
+      const out = kahn(parseTopo(text).graph!);
+      // Skip graphs whose answer is just 1 2 3 4 5 6.
+      if (out.order.every((v, i) => Number(v) === i + 1)) continue;
+      return {
+        prompt: [`A directed graph has vertices 1 to ${n} and the edges ${text}.`, 'Find the topological order that Kahn’s algorithm gives when it always takes the smallest-numbered vertex with in-degree 0.'],
+        ask: `The ${n} vertices in order, separated by spaces`,
+        kind: 'text',
+        answer: out.order.join(' '),
+        hint: 'Count the edges coming into each vertex. Output the smallest vertex with none, remove its outgoing edges, and repeat.',
+        working: [`In-degrees at the start: ${Object.entries(out.start).map(([v, d]) => `${v}=${d}`).join(', ')}.`, ...out.steps.map((s) => s.note)],
+      };
+    }
+  },
   conv(r) {
     const x = Array.from({ length: pick(r, [3, 4]) }, () => int(r, -2, 4));
     const h = Array.from({ length: pick(r, [2, 3]) }, () => int(r, -1, 3));
@@ -960,7 +1014,7 @@ export function checkPractice(q: PracticeQuestion, typed: string): PracticeVerdi
     return { correct: Math.abs(v - q.value!) <= (q.tolerance ?? 0) + 1e-9 };
   }
   // A list of numbers: any separators, and a real minus sign, mean the same.
-  if (q.topic === 'conv' || q.topic === 'heap' || q.topic === 'avl' || q.topic === 'kmp' || q.topic === 'btree') {
+  if (q.topic === 'conv' || q.topic === 'heap' || q.topic === 'avl' || q.topic === 'kmp' || q.topic === 'btree' || q.topic === 'topo') {
     const list = (s: string) => s.replace(/[−–]/g, '-').replace(/[{}[\]()]/g, ' ').split(/[\s,;]+/).filter(Boolean).map(Number);
     const [mine, right] = [list(t), list(q.answer)];
     if (mine.some((v) => !Number.isFinite(v))) return { correct: false, problem: 'Type the samples as numbers separated by spaces, such as 1 3 6 5 3.' };

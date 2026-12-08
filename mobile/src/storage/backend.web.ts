@@ -50,7 +50,11 @@ function write(stores: string | string[], fill: (tx: IDBTransaction) => void): P
   const start = (db: IDBDatabase) => {
     const tx = db.transaction(stores, 'readwrite');
     fill(tx);
-    return txDone(tx);
+    const done = txDone(tx);
+    // Commit straight away instead of when the page next goes idle: a page that is being
+    // closed or replaced may never go idle, and an uncommitted transaction is then lost.
+    tx.commit?.();
+    return done;
   };
   if (openDb) {
     try {

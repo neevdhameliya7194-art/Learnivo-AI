@@ -127,6 +127,18 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Consequences:** suggestions cover only names on the list; other topics need the student's own links. Mastery itself is unchanged: links only change what is recommended next.
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
+## ADR-072 · Topological sort and strongly connected components lab
+- **Context:** topological ordering, cycle detection and strongly connected components are standard graph questions; the graph labs covered traversal, shortest paths and spanning trees only.
+- **Decision:** `packages/shared/src/toposort.ts` and `/lab/toposort` under DSA, no AI and no internet. Three tabs on one typed directed graph (up to 10 nodes): Kahn's algorithm with the in-degrees after every pick, depth-first search with discovery and finishing times, and Kosaraju's two passes. A cycle is named instead of an order. One practice topic (Kahn's order on a six-vertex graph).
+- **Honesty:** the screen says ties are broken by the smallest label and that other orders are equally correct; it says when the order is the only one. The practice question states the tie-break rule so it has one answer.
+- **Limits:** the graph is typed as edges and not drawn; no Tarjan's algorithm, no condensation graph drawing, no count of all topological orders.
+
+## ADR-071 · TCP congestion control lab
+- **Context:** "find the congestion window in round n" for TCP Tahoe and Reno is a routine networks question; the networks labs had no transport-layer lab.
+- **Decision:** `packages/shared/src/tcp.ts` and `/lab/tcp` under Computer networks, no AI and no internet. From a starting threshold, a number of rounds (up to 40) and a list of losses (round plus timeout or three duplicate ACKs) it shows the window and threshold in every round, with the reason for each change, for Tahoe or Reno. One practice topic.
+- **Honesty:** the conventions are on screen: the window is in segments and starts at 1; slow start stops at the threshold; a loss sets the threshold to half the window, rounded down, never below 2; Reno continues from the new threshold after three duplicate ACKs, with a note that some books use threshold + 3.
+- **Limits:** a textbook model only: no byte-level windows, receiver window, fast-recovery inflation, delayed ACKs, CUBIC or BBR, and no throughput formula.
+
 ## ADR-070 · B-tree lab
 - **Context:** B-tree insertion and "find the order that fits a block" are standard DBMS indexing questions, and the DBMS labs covered only normalisation and transactions.
 - **Decision:** `packages/shared/src/btree.ts` and `/lab/btree` under DBMS, no AI and no internet. Tab one inserts up to 24 keys into a B-tree of order 3 to 6 and shows the tree after every key, with each split and the key that moves up written out. Tab two works out the largest order of a B-tree node, a B+ tree internal node or a B+ tree leaf from the block, key and pointer sizes. One practice topic (the keys in the root after a run of insertions).
