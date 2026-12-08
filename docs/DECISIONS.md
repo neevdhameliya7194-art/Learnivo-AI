@@ -127,6 +127,18 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Consequences:** suggestions cover only names on the list; other topics need the student's own links. Mastery itself is unchanged: links only change what is recommended next.
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
+## ADR-074 · Bellman–Ford and distance-vector routing lab
+- **Context:** Bellman–Ford with negative edges and distance-vector routing tables are routine algorithms and networks questions; the graph labs had Dijkstra and Floyd–Warshall only.
+- **Decision:** `packages/shared/src/bellman.ts` and `/lab/bellman` under DSA, no AI and no internet, reusing the graph reader from the Floyd–Warshall lab. Tab one: distances from a chosen source after every pass, each relaxation written out, the paths, early stopping and negative-cycle detection. Tab two: every router's table (distance and next hop) after each synchronous exchange round until nothing changes. One practice topic.
+- **Honesty:** the screen says edges are relaxed in the order typed (the numbers after each pass depend on it, the final distances do not), and that the routing tab assumes simultaneous exchanges and no link failures, so count-to-infinity is not shown.
+- **Limits:** no link-cost changes or failures, no poisoned reverse or split horizon, no link-state (OSPF) tab yet.
+
+## ADR-073 · Synchronous counter design lab
+- **Context:** designing a counter for a given sequence with D, T or JK flip-flops is a standard digital logic question and needs the state table, excitation table and one K-map per input.
+- **Decision:** `packages/shared/src/counter.ts` and `/lab/counter` under Digital logic, no AI and no internet. It reuses the existing K-map minimiser for each flip-flop input, treats unused states as don't-cares, then works out where each unused state actually goes and reports whether the counter is self-starting or locks out. One practice topic (T inputs for one step).
+- **Honesty:** the screen says that where two groupings are equally small a book may choose the other, which is also correct but can send unused states elsewhere.
+- **Limits:** up to 4 flip-flops; no SR flip-flops, no asynchronous (ripple) counters, no circuit drawing, no timing diagram.
+
 ## ADR-072 · Topological sort and strongly connected components lab
 - **Context:** topological ordering, cycle detection and strongly connected components are standard graph questions; the graph labs covered traversal, shortest paths and spanning trees only.
 - **Decision:** `packages/shared/src/toposort.ts` and `/lab/toposort` under DSA, no AI and no internet. Three tabs on one typed directed graph (up to 10 nodes): Kahn's algorithm with the in-degrees after every pick, depth-first search with discovery and finishing times, and Kosaraju's two passes. A cycle is named instead of an order. One practice topic (Kahn's order on a six-vertex graph).
