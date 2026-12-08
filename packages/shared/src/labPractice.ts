@@ -37,6 +37,9 @@ import { classMetrics } from './confusion';
 import { gradientDescent, showG } from './gradient';
 import { logicTable, parseFormula, showFormula } from './proplogic';
 import { analyseRelation } from './relations';
+import { countWays, groupDigits, wordArrangements } from './counting';
+import { euclid, factorise } from './numtheory';
+import { JOIN_INFO, joinTables, type RelTable } from './joins';
 import { kruskal } from './mst';
 import { analyseArq, analyseLink, fmtRate } from './netflow';
 import { parseGraph } from './graphlab';
@@ -45,7 +48,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -93,6 +96,11 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'gradient', name: 'One step of gradient descent', subject: 'Machine Learning', href: '/lab/gradient', difficulty: 2 },
   { id: 'logic', name: 'Truth table of a formula', subject: 'Discrete Mathematics', href: '/lab/proplogic', difficulty: 1 },
   { id: 'closure', name: 'Transitive closure', subject: 'Discrete Mathematics', href: '/lab/relations', difficulty: 2 },
+  { id: 'sets', name: 'Inclusion-exclusion', subject: 'Discrete Mathematics', href: '/lab/sets', difficulty: 1 },
+  { id: 'arrange', name: 'Permutations and combinations', subject: 'Discrete Mathematics', href: '/lab/counting', difficulty: 2 },
+  { id: 'gcd', name: 'GCD and LCM by Euclid', subject: 'Discrete Mathematics', href: '/lab/numtheory', difficulty: 1 },
+  { id: 'totient', name: 'Euler totient', subject: 'Discrete Mathematics', href: '/lab/numtheory', difficulty: 2 },
+  { id: 'joins', name: 'Size of a join', subject: 'Databases', href: '/lab/joins', difficulty: 2 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
   { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
   { id: 'gaswork', name: 'Work in a gas process', subject: 'Thermodynamics', href: '/lab/thermo', difficulty: 2 },
@@ -1303,6 +1311,136 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
         answer: String(added.length),
         hint: 'Whenever (a, b) and (b, c) are present, (a, c) must be too. Keep going until nothing new appears; a path that returns to its start adds a loop such as (1, 1).',
         working: [`Pairs to add: ${added.join(', ')}.`, `The transitive closure has ${out.closures.transitive.size} pairs: the ${pairs.length} given and ${added.length} new.`],
+      };
+    }
+  },
+  sets(r) {
+    const [x, y] = pick(r, [['tea', 'coffee'], ['cricket', 'football'], ['Python', 'Java'], ['Maths', 'Physics'], ['Hindi', 'English']] as const);
+    const both = int(r, 4, 18);
+    const onlyX = int(r, 5, 30);
+    const onlyY = int(r, 5, 30);
+    const neither = int(r, 3, 20);
+    const a = onlyX + both;
+    const b = onlyY + both;
+    const total = a + b - both + neither;
+    const union = a + b - both;
+    const kind = pick(r, ['neither', 'atLeastOne', 'exactlyOne', 'both'] as const);
+    const start = `In a group of ${total} students, ${a} like ${x} and ${b} like ${y}.`;
+    const unionLine = `|A ∪ B| = |A| + |B| − |A ∩ B| = ${a} + ${b} − ${both} = ${union}.`;
+    const q =
+      kind === 'neither'
+        ? { prompt: [start, `${both} like both. How many like neither?`], ask: 'Students who like neither', value: neither, working: [unionLine, `Neither = total − |A ∪ B| = ${total} − ${union} = ${neither}.`] }
+        : kind === 'atLeastOne'
+          ? { prompt: [start, `${both} like both. How many like at least one of the two?`], ask: 'Students who like at least one', value: union, working: [unionLine] }
+          : kind === 'exactlyOne'
+            ? { prompt: [start, `${both} like both. How many like exactly one of the two?`], ask: 'Students who like exactly one', value: onlyX + onlyY, working: [`Only ${x}: ${a} − ${both} = ${onlyX}. Only ${y}: ${b} − ${both} = ${onlyY}.`, `Exactly one = ${onlyX} + ${onlyY} = ${onlyX + onlyY}.`] }
+            : { prompt: [start, `${neither} like neither. How many like both?`], ask: 'Students who like both', value: both, working: [`At least one = ${total} − ${neither} = ${union}.`, `|A ∩ B| = |A| + |B| − |A ∪ B| = ${a} + ${b} − ${union} = ${both}.`] };
+    return {
+      prompt: q.prompt,
+      ask: q.ask,
+      kind: 'number',
+      value: q.value,
+      tolerance: 0,
+      answer: String(q.value),
+      hint: 'Draw two overlapping circles. |A ∪ B| = |A| + |B| − |A ∩ B|, because adding the two sets counts the overlap twice.',
+      working: q.working,
+    };
+  },
+  arrange(r) {
+    const kind = pick(r, ['word', 'word', 'choose', 'arrange'] as const);
+    if (kind === 'word') {
+      const word = pick(r, ['LETTER', 'BANANA', 'APPLE', 'COFFEE', 'LEVEL', 'BALLOON', 'SUCCESS', 'COLLEGE', 'PEPPER', 'ASSESS', 'INDIA', 'ALGEBRA', 'GOOGLE', 'ENGINEER', 'COMMITTEE', 'ARRANGE', 'MATRIX', 'STATISTICS'] as const);
+      const out = wordArrangements(word).result!;
+      return {
+        prompt: [`In how many different ways can all the letters of the word ${word} be arranged in a row?`],
+        ask: 'Number of arrangements',
+        kind: 'number',
+        value: Number(out.value),
+        tolerance: 0,
+        answer: String(out.value),
+        hint: 'Count the letters (n) and how often each repeated letter appears. Answer = n! divided by the factorial of each repeat count.',
+        working: [out.repeats.length ? `${out.length} letters; repeated: ${out.repeats.map((x) => `${x.letter} × ${x.count}`).join(', ')}.` : `${out.length} letters, all different.`, out.working],
+      };
+    }
+    const n = int(r, 5, 10);
+    const k = int(r, 2, Math.min(4, n - 2));
+    const row = countWays(n, k).find((x) => x.id === (kind === 'choose' ? 'combinations' : 'permutations'))!;
+    return {
+      prompt: [kind === 'choose' ? `A committee of ${k} is to be chosen from ${n} people. In how many ways can this be done?` : `${k} different prizes (first, second and so on) are given to ${k} of ${n} students, one prize each. In how many ways can this be done?`],
+      ask: 'Number of ways',
+      kind: 'number',
+      value: Number(row.value),
+      tolerance: 0,
+      answer: String(row.value),
+      hint: kind === 'choose' ? 'The order of the members does not matter, so use combinations: nCr = n! / (r! (n − r)!).' : 'The prizes are different, so the order matters: use permutations, nPr = n! / (n − r)!.',
+      working: [row.use, `${row.formula}: ${row.working}`, `Answer: ${groupDigits(row.value)}.`],
+    };
+  },
+  gcd(r) {
+    const g0 = (x: number, y: number): number => (y ? g0(y, x % y) : x);
+    for (;;) {
+      const g = int(r, 2, 36);
+      const m = int(r, 2, 19);
+      const n = int(r, 2, 19);
+      if (m === n || g0(m, n) !== 1) continue;
+      const out = euclid(g * Math.max(m, n), g * Math.min(m, n));
+      if (out.steps.length < 2) continue;
+      const wantLcm = r() < 0.35;
+      return {
+        prompt: [wantLcm ? `Find the lcm of ${out.a} and ${out.b}.` : `Use the Euclidean algorithm to find the gcd of ${out.a} and ${out.b}.`],
+        ask: wantLcm ? 'lcm' : 'gcd',
+        kind: 'number',
+        value: wantLcm ? Number(out.lcm) : out.gcd,
+        tolerance: 0,
+        answer: String(wantLcm ? out.lcm : out.gcd),
+        hint: wantLcm ? 'Find the gcd first by repeated division, then lcm = a × b / gcd.' : 'Divide the larger by the smaller, then the divisor by the remainder, and repeat. The last remainder that is not zero is the gcd.',
+        working: [...out.lines, `gcd = ${out.gcd}.`, ...(wantLcm ? [out.lcmLine] : [])],
+      };
+    }
+  },
+  totient(r) {
+    for (;;) {
+      const n = int(r, 12, 240);
+      const f = factorise(n);
+      if (f.prime || f.factors.length > 3) continue;
+      return {
+        prompt: [`Find φ(${n}), the number of whole numbers from 1 to ${n} that are coprime to ${n}.`],
+        ask: `φ(${n})`,
+        kind: 'number',
+        value: f.phi,
+        tolerance: 0,
+        answer: String(f.phi),
+        hint: 'Write n as a product of primes. Then φ(n) = n × (1 − 1/p) for each different prime p.',
+        working: [f.text + '.', f.phiLine + '.'],
+      };
+    }
+  },
+  joins(r) {
+    for (;;) {
+      const keys = (count: number, lo: number, hi: number, nullable: boolean) => Array.from({ length: count }, () => (nullable && r() < 0.15 ? null : String(int(r, lo, hi))));
+      const lk = keys(int(r, 4, 5), 1, 4, true);
+      const rk = keys(int(r, 3, 4), 2, 6, false);
+      const left: RelTable = { name: 'R', columns: ['k', 'a'], rows: lk.map((k, i) => [k, `a${i + 1}`]) };
+      const right: RelTable = { name: 'S', columns: ['k', 'b'], rows: rk.map((k, i) => [k, `b${i + 1}`]) };
+      const kind = pick(r, ['inner', 'left', 'right', 'full'] as const);
+      const out = joinTables(left, right, kind).result!;
+      if (out.matchedPairs < 1 || out.leftAlone.length + out.rightAlone.length < 1) continue;
+      return {
+        prompt: [
+          `Table R has ${lk.length} rows; its column k holds ${lk.map((k) => k ?? 'NULL').join(', ')}.`,
+          `Table S has ${rk.length} rows; its column k holds ${rk.join(', ')}.`,
+          `How many rows does this query return? ${out.sql}`,
+        ],
+        ask: 'Number of rows',
+        kind: 'number',
+        value: out.sizes[kind],
+        tolerance: 0,
+        answer: String(out.sizes[kind]),
+        hint: 'Count the matching pairs first: a value that appears m times in R and n times in S gives m × n pairs. NULL matches nothing. Then add the unmatched rows the join keeps.',
+        working: [
+          `Rows of R with no partner: ${out.leftAlone.length ? out.leftAlone.join(', ') : 'none'}. Rows of S with no partner: ${out.rightAlone.length ? out.rightAlone.join(', ') : 'none'}.`,
+          `${JOIN_INFO[kind].name}: ${out.count}.`,
+        ],
       };
     }
   },
