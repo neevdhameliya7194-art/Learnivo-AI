@@ -1283,6 +1283,47 @@ Wired, checked and browser-tested together with the four labs of §3bz and §3ca
 
 Not tested: this lab in the Android app until the next APK build; anything on a real phone.
 
+## 3cc. Critical path and software metrics labs (2026-12-09)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 877, backend 87, app 155 |
+| Unit tests (new, 12): a six-activity network worked by hand (floats, critical path), two critical paths, PERT expected times, variance and deadline chance, reading mistakes and loops; **400 random networks: the project time equals the longest path found by brute force, free float never exceeds total float, and delaying any activity by exactly its float leaves the project time unchanged while one unit more delays it**; COCOMO against the textbook 400 KLOC values in all three modes; cyclomatic complexity of hand-worked graphs, and **for random single-entry single-exit graphs E − N + 2 equals decisions + 1** | PASS |
+| Practice: three new topics covered by the 60-seed test (now 78 topics, 4,680 questions) | PASS |
+| Browser (`cpm.spec.ts`, `swmetrics.spec.ts`, API blocked): every example, deadline chances, both tools, mistakes that keep the last answer, practice questions | PASS; **0 accessibility findings** in light and dark (10 audits) |
+| Lab list tests updated for 84 simulations in 16 subjects | PASS |
+| Full Playwright suite (`npx playwright test`, 130 tests) | 129 passed, 1 skipped (14.0 min) |
+
+Not tested: these labs in the Android app until the next APK build; anything on a real phone.
+
+## 3cd. RAID and trie labs (2026-12-09)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 877, backend 87, app 155 |
+| Unit tests (new, 15): four 500 GB disks at every level against hand-worked values, levels that cannot be built, input mistakes, **every buildable array from 2 to 24 disks keeps usable ≤ raw and gives up at least one disk per guaranteed failure**; parity of a stripe column by column, hexadecimal blocks, **300 random stripes: any one lost block, data or parity, is rebuilt exactly**; trie insertions, outline, words inside words and duplicates, lookups, and **300 random word lists: node count equals the number of distinct prefixes and every lookup agrees with plain string checks** | PASS |
+| Practice: two new topics covered by the 60-seed test (now 80 topics, 4,800 questions) | PASS |
+| Browser (`raid.spec.ts`, `trie.spec.ts`, API blocked): every level and example, arrays that cannot be built, parity and rebuilding, lookups, mistakes that keep the last answer, practice questions | PASS; **0 accessibility findings** in light and dark (8 audits) |
+| Lab list tests updated for 86 simulations in 16 subjects (Operating systems now 7, DSA now 18) | PASS |
+| Full Playwright suite (`npx playwright test`, 130 tests) | 129 passed, 1 skipped (14.0 min) |
+
+Not tested: these labs in the Android app until the next APK build; anything on a real phone.
+
+## 3ce. Three-phase lab (2026-12-09)
+
+Wired, checked and browser-tested together with the four labs of §3cc and §3cd.
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 877, backend 87, app 155 |
+| Unit tests (new, 5): 400 V with 8 + j6 Ω in star and in delta against hand-worked values, resistive, capacitive and purely reactive loads, reading mistakes, and **400 random loads: the power triangle closes, P = 3·Iph²·R and Q = 3·Iph²·X agree with the line formulas, and delta draws exactly three times the star power and line current** | PASS |
+| Practice: one new topic covered by the 60-seed test (now 81 topics, 4,860 questions) | PASS |
+| Browser (`threephase.spec.ts`, API blocked): four examples, star and delta, mistakes that keep the last answer, five practice questions | PASS; **0 accessibility findings** in light and dark (4 audits) |
+| Lab list tests updated for 87 simulations in 16 subjects | PASS |
+| Full Playwright suite (`npx playwright test`, 130 tests) | 129 passed, 1 skipped (14.0 min) |
+
+Not tested: this lab in the Android app until the next APK build; anything on a real phone.
+
 ## 4. Security checks
 
 | Check | Result |

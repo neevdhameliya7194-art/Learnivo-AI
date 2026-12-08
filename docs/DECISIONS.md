@@ -127,6 +127,36 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Consequences:** suggestions cover only names on the list; other topics need the student's own links. Mastery itself is unchanged: links only change what is recommended next.
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
+## ADR-110 · Three-phase lab
+- **Context:** balanced star and delta loads are the standard three-phase question in basic electrical engineering; the Circuits subject had DC circuits, single-phase AC and op-amps only.
+- **Decision:** `packages/shared/src/threephase.ts` and `/lab/threephase` under Circuits. Line voltage and the resistance and reactance of each phase, in star or delta, give the phase voltage, phase and line currents, power factor (lagging, leading or unity) and real, reactive and apparent power with the numbers in, a cross-check by 3·Iph²·R, and what the same impedances would draw connected the other way. One practice topic.
+- **Honesty:** the notes say the results hold only for a balanced load on a balanced supply with no line impedance, and that unbalanced loads, neutral current and the two-wattmeter method are not covered.
+- **Limits:** magnitudes only (no phasor diagram), impedance entered as R and X rather than as components and frequency.
+
+## ADR-109 · Trie lab
+- **Context:** tries are in every data structures syllabus and are the standard answer to prefix search and autocomplete questions; the lab had no string data structure.
+- **Decision:** `packages/shared/src/trie.ts` and `/lab/trie` under DSA. Up to 16 words are inserted in the order typed; each insertion says which prefix it reuses and how many nodes it creates. The lab shows the node count against the total letters, the height, the tree as an indented outline in alphabetical order, and a lookup that walks from the root and reports both whether the text is a stored word and which stored words start with it. One practice topic (count the nodes).
+- **Honesty:** the notes state the memory cost and that deletion, compressed tries and suffix trees are not covered.
+- **Limits:** letters only, case-insensitive, outline rather than a drawn tree.
+
+## ADR-108 · RAID lab
+- **Context:** RAID levels (capacity, fault tolerance, parity) are a standard storage question in operating systems and computer organisation courses.
+- **Decision:** `packages/shared/src/raid.ts` and `/lab/raid` under Operating systems, with two tools. Array calculator: level, number of disks and disk size give usable capacity, storage efficiency, failures survived (guaranteed and best case for RAID 10) and the disk operations of a small write, plus a table of every level those disks allow. XOR parity: the blocks of a stripe give the parity bit by bit, and a stripe with one block marked ? is rebuilt from the rest. One practice topic.
+- **Honesty:** the screen says equal disks are assumed, that RAID is not a backup, and that RAID 6 uses a second, different check that is not shown. Levels that cannot be built from the disks typed are refused with the reason.
+- **Limits:** no RAID 2, 3, 4 or nested levels other than 10, no reliability (MTTF) estimate, no performance figures beyond the small-write count.
+
+## ADR-107 · Software metrics lab: basic COCOMO and cyclomatic complexity
+- **Context:** the two numerical questions every software engineering paper asks are a basic COCOMO estimate and the cyclomatic complexity of a flow graph.
+- **Decision:** `packages/shared/src/swmetrics.ts` and `/lab/swmetrics` with two tools. COCOMO: size in KLOC and one of the three modes gives effort, development time, average staff and productivity with the numbers in, plus the same size in all three modes. Cyclomatic complexity: the edges of a control-flow graph give V(G) as E − N + 2P, as decisions + 1 and as the number of regions, the size of a basis-path test set and the usual risk band. Two practice topics.
+- **Honesty:** the screen says basic COCOMO is a rough 1981 estimate from size alone and that real projects vary widely; the "decisions + 1" shortcut is shown only for a connected graph with a single exit, and a graph with several exits is told to join them first rather than given a misleading test count; the risk bands are called a rule of thumb.
+- **Limits:** no intermediate or detailed COCOMO, no COCOMO II, no function points; the graph is typed as edges, not drawn, and is not derived from code.
+
+## ADR-106 · Critical path lab: CPM and PERT (new subject: Software engineering)
+- **Context:** the product spec lists software engineering as a core topic, but the lab had no simulation for it. Network scheduling (CPM/PERT) is its standard numerical question and is also taught in operations research.
+- **Decision:** `packages/shared/src/cpm.ts` and `/lab/cpm` under a new subject tag, Software engineering (16 subjects). Activities are typed one per line as name, duration and predecessors, in any order. The lab runs the forward and backward passes and shows ES, EF, LS, LF, total float, free float and every critical path. With three estimates per activity (optimistic-likely-pessimistic) it uses PERT expected times and variances, and an optional deadline gives the z value and the chance of finishing in time. One practice topic.
+- **Honesty:** the notes say the PERT chance uses only the critical path and a normal distribution, so the real chance is lower when another path is nearly as long. Loops, unknown predecessors and mixed one- and three-estimate input are rejected with a plain explanation.
+- **Limits:** activity-on-node only, up to 20 activities, no network drawing, crashing or resource levelling.
+
 ## ADR-105 · Second-order step response lab
 - **Context:** reading ζ and ωn off a transfer function and quoting rise time, peak time, overshoot and settling time is the most common time-response question in a control course; the Signals and control subject had Routh, convolution and the DFT only.
 - **Decision:** `packages/shared/src/secondorder.ts` and `/lab/secondorder` under Signals and control. Input is either c/(s² + as + b) or ζ, ωn and K. The lab names the kind of damping, gives the poles, and for an underdamped system the damped frequency, rise time, peak time, overshoot, peak value and both settling times with the numbers in; undamped, critically damped and overdamped systems get the quantities that make sense for them. A table samples the response at eleven times. One practice topic.
