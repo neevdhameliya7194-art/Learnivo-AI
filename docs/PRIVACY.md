@@ -56,6 +56,8 @@
 
 The app's Privacy screen lists the configured providers with these notes, fetched live from `/api/usage`.
 
+**Status 2026-12-08:** OpenRouter is enabled on the live API as the fallback after Groq. A Gemini key is uploaded but Gemini is off.
+
 **Owner decision needed:** whether to enable Gemini, given that college students may include minors and Google's free tier may use content. Recommended: leave it off and use Groq.
 
 ## 3. Security measures in place
