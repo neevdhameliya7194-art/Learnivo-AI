@@ -1363,6 +1363,19 @@ Not tested: these labs in the Android app until the next APK build; anything on 
 
 Not tested: these labs in the Android app until the next APK build; anything on a real phone.
 
+## 3ci. Internet checksum and z-test labs (2026-12-09)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 950, backend 87, app 155 |
+| Unit tests (new, 10): the well-known IPv4 header (checksum B861) at the sender and at the receiver, intact and damaged, 8-bit words, reading mistakes and **500 random messages: the receiver accepts what the sender made, catches any single flipped bit, and word order does not change the checksum**; a z-test worked by hand in all three directions and at two levels, a left-tailed rejection, reading mistakes and **600 random samples: the decision agrees with the p-value and, for two-tailed tests, with the confidence interval** | PASS |
+| Practice: two new topics covered by the 60-seed test (now 96 topics, 5,760 questions) | PASS |
+| Browser (`checksum.spec.ts`, `ztest.spec.ts`, API blocked): every example and mode, mistakes that keep the last answer, practice questions | PASS; **0 accessibility findings** in light and dark |
+| Lab list tests updated for 100 simulations in 16 subjects (Computer networks now 10, Probability and statistics 4) | PASS |
+| Full Playwright suite (`npx playwright test`, 143 tests) | **142 passed**, 1 skipped (14.8 min) |
+
+Not tested: anything on a real phone.
+
 ## 4. Security checks
 
 | Check | Result |
