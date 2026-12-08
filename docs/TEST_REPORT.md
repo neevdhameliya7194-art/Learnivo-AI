@@ -1164,6 +1164,22 @@ Not tested: the Naive Bayes and kNN labs in the Android app (the 00:02 APK has 5
 
 Not tested: these four labs in the Android app until the next APK build; anything on a real phone.
 
+## 3bu. Sets lab; counting lab; number theory lab; SQL joins lab (2026-12-09)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 770, backend 87, app 155 |
+| Unit tests, sets (new, 5): a textbook example with a universal set; no universal set; subsets, equal, disjoint and empty sets; reading mistakes; **300 random sets: inclusion-exclusion, symmetric difference and both De Morgan laws hold, the power set has 2^n different subsets** | PASS |
+| Unit tests, counting (new, 6): n = 5, r = 3 in full; edges (r = 0, r = n, r bigger than n, 30C15, 25!); words (MISSISSIPPI = 34,650); reading mistakes; **every n and r up to 14: symmetry, the Pascal rule, nPr = nCr × r!, row sums 2^n, stars and bars**; **derangements up to 7 and seven words checked against listing every permutation** | PASS |
+| Unit tests, number theory (new, 7): Euclid on 252 and 198; smaller number first; 360 in full; primes, 1, prime powers and numbers near the limit; the classic CRT (23 mod 105); reading mistakes; **400 random pairs: Bézout identity and gcd × lcm = a × b; 200 numbers: totient, divisor count and divisor sum against counting; 300 random CRT systems satisfy every congruence** | PASS |
+| Unit tests, joins (new, 6): inner; left, right and full outer with NULL padding; natural and cross; repeated values, two shared columns, no shared column; reading mistakes; **300 random table pairs: the sizes agree with the rows, inner equals a brute-force count, full = left + right − inner, outer joins contain the inner join** | PASS |
+| Practice: five new topics covered by the 60-seed test (now 61 topics, 3,660 questions) | PASS |
+| Browser (`sets.spec.ts`, `counting.spec.ts`, `numtheory.spec.ts`, `joins.spec.ts`, API blocked): examples, mistakes that keep the last answer, five practice questions per topic | PASS; **0 accessibility findings** in light and dark (4 audits each) |
+| Lab list tests updated for 68 simulations in 15 subjects | PASS |
+| Full Playwright suite (`npx playwright test`, 111 tests) | PASS: 110 passed, 1 skipped (the live-AI test), 12.0 min |
+
+Not tested: these four labs in the Android app until the next APK build; anything on a real phone.
+
 ## 4. Security checks
 
 | Check | Result |
