@@ -18,6 +18,8 @@ import { allocate, effectiveAccessTime, FIT_INFO, translate, type FitAlgorithm }
 import { analyseStress, fmtStress } from './mohr';
 import { floydPath, floydWarshall, parseDirected } from './floyd';
 import { huffman } from './huffman';
+import { diffieHellman, gcd, modInverse, rsa } from './crypto';
+import { prefixTable } from './strmatch';
 import { kruskal } from './mst';
 import { analyseArq, analyseLink, fmtRate } from './netflow';
 import { parseGraph } from './graphlab';
@@ -26,7 +28,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -38,6 +40,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'subnet', name: 'IP subnetting', subject: 'Computer Networks', href: '/lab/subnet', difficulty: 2 },
   { id: 'saw', name: 'Stop-and-wait and sliding window', subject: 'Computer Networks', href: '/lab/netflow', difficulty: 2 },
   { id: 'capacity', name: 'Channel capacity and bit rate', subject: 'Computer Networks', href: '/lab/capacity', difficulty: 2 },
+  { id: 'rsa', name: 'RSA and Diffie-Hellman', subject: 'Computer Networks', href: '/lab/crypto', difficulty: 2 },
   { id: 'crc', name: 'CRC', subject: 'Computer Networks', href: '/lab/errors', difficulty: 2 },
   { id: 'booth', name: "Booth's multiplication", subject: 'Computer Organisation', href: '/lab/booth', difficulty: 3 },
   { id: 'cache_bits', name: 'Cache address bits', subject: 'Computer Organisation', href: '/lab/cache', difficulty: 2 },
@@ -54,6 +57,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'mcm', name: 'Matrix-chain multiplication', subject: 'Algorithms', href: '/lab/dp', difficulty: 3 },
   { id: 'mst', name: 'Minimum spanning tree', subject: 'Algorithms', href: '/lab/mst', difficulty: 2 },
   { id: 'huffman', name: 'Huffman coding', subject: 'Algorithms', href: '/lab/huffman', difficulty: 2 },
+  { id: 'kmp', name: 'KMP prefix table', subject: 'Algorithms', href: '/lab/strmatch', difficulty: 2 },
   { id: 'floyd', name: 'All-pairs shortest paths', subject: 'Algorithms', href: '/lab/floyd', difficulty: 3 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
   { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
@@ -716,6 +720,77 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       working: out.steps,
     };
   },
+  rsa(r) {
+    const kind = pick(r, ['d', 'd', 'cipher', 'dh'] as const);
+    if (kind === 'dh') {
+      const [p, g] = pick(r, [[23, 5], [11, 2], [13, 2], [17, 3], [19, 2], [29, 2]] as const);
+      const a = int(r, 2, p - 2);
+      const b = int(r, 2, p - 2);
+      const out = diffieHellman(p, g, a, b);
+      if ('error' in out) throw new Error(out.error);
+      return {
+        prompt: [`Alice and Bob use Diffie–Hellman with the prime p = ${p} and g = ${g}.`, `Alice's private number is ${a} and Bob's is ${b}.`],
+        ask: 'The shared secret key',
+        kind: 'number',
+        value: out.shared,
+        tolerance: 0,
+        answer: String(out.shared),
+        hint: 'Alice sends A = g^a mod p and Bob sends B = g^b mod p. The key is B^a mod p, which equals A^b mod p.',
+        working: out.steps,
+      };
+    }
+    const primes = [3, 5, 7, 11, 13, 17, 19, 23];
+    for (;;) {
+      const p = pick(r, primes);
+      const q = pick(r, primes);
+      if (p === q || p * q < 30) continue;
+      const phi = (p - 1) * (q - 1);
+      const e = pick(r, [3, 5, 7, 11, 13, 17]);
+      if (e >= phi || gcd(e, phi) !== 1) continue;
+      const m = int(r, 2, Math.min(p * q - 2, 30));
+      const out = rsa(p, q, e, m);
+      if ('error' in out) continue;
+      const inv = modInverse(e, phi);
+      return kind === 'd'
+        ? {
+            prompt: [`In RSA, p = ${p}, q = ${q} and the public exponent is e = ${e}.`, 'Find the private key d (the smallest positive one).'],
+            ask: 'd',
+            kind: 'number',
+            value: out.d,
+            tolerance: 0,
+            answer: String(out.d),
+            hint: 'φ(n) = (p − 1)(q − 1). Then d is the number with e × d ≡ 1 (mod φ): use the extended Euclidean algorithm, or try 1 + kφ until e divides it.',
+            working: [out.steps[0]!, out.steps[1]!, ...('error' in inv ? [] : inv.steps), `d = ${out.d}.`],
+          }
+        : {
+            prompt: [`In RSA, p = ${p}, q = ${q} and the public exponent is e = ${e}.`, `Encrypt the message M = ${m}.`],
+            ask: 'The ciphertext C',
+            kind: 'number',
+            value: out.cipher,
+            tolerance: 0,
+            answer: String(out.cipher),
+            hint: 'n = p × q, and C = M^e mod n. Square and reduce mod n as you go so the numbers stay small.',
+            working: [out.steps[0]!, out.steps[4]!],
+          };
+    }
+  },
+  kmp(r) {
+    for (;;) {
+      const letters = pick(r, ['ab', 'ab', 'abc']);
+      const n = int(r, 6, 8);
+      const pattern = Array.from({ length: n }, (_, i) => (i === 0 ? 'a' : letters[int(r, 0, letters.length - 1)]!)).join('');
+      const out = prefixTable(pattern);
+      if (Math.max(...out.lps) < 2) continue;
+      return {
+        prompt: [`Build the KMP prefix table (also called the failure function or LPS array) for the pattern "${pattern}".`, 'Entry i is the length of the longest proper prefix of the first i + 1 characters that is also their suffix.'],
+        ask: `The ${n} values, separated by spaces`,
+        kind: 'text',
+        answer: out.lps.join(' '),
+        hint: 'The first value is always 0. For each next character, try to extend the current matching prefix; if the characters differ, fall back to the table value just before that prefix length and try again.',
+        working: out.steps,
+      };
+    }
+  },
   conv(r) {
     const x = Array.from({ length: pick(r, [3, 4]) }, () => int(r, -2, 4));
     const h = Array.from({ length: pick(r, [2, 3]) }, () => int(r, -1, 3));
@@ -807,7 +882,7 @@ export function checkPractice(q: PracticeQuestion, typed: string): PracticeVerdi
     return { correct: Math.abs(v - q.value!) <= (q.tolerance ?? 0) + 1e-9 };
   }
   // A list of numbers: any separators, and a real minus sign, mean the same.
-  if (q.topic === 'conv' || q.topic === 'heap' || q.topic === 'avl') {
+  if (q.topic === 'conv' || q.topic === 'heap' || q.topic === 'avl' || q.topic === 'kmp') {
     const list = (s: string) => s.replace(/[−–]/g, '-').replace(/[{}[\]()]/g, ' ').split(/[\s,;]+/).filter(Boolean).map(Number);
     const [mine, right] = [list(t), list(q.answer)];
     if (mine.some((v) => !Number.isFinite(v))) return { correct: false, problem: 'Type the samples as numbers separated by spaces, such as 1 3 6 5 3.' };

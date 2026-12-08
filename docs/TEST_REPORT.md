@@ -999,6 +999,21 @@ Not tested: on a real phone; typing and practice on the emulator (rendering only
 
 Not tested: on a phone. The full browser suite was not re-run after this change (only `floyd.spec.ts`); the change touches only the Floyd lab's files.
 
+## 3bk. RSA and Diffie–Hellman lab; string matching (KMP) lab (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 632, backend 85, app 155 |
+| Unit tests, cryptography (new, 7): the classic p = 61, q = 53, e = 17 example (n = 3233, d = 2753, 65 → 2790 → 65); Stallings' p = 3, q = 11; **40 random keys: e·d ≡ 1 mod φ, the ciphertext equals exact big-integer arithmetic, and decryption returns the message**; square-and-multiply against big integers up to an exponent of 10⁹; **every inverse for a < 80, m < 60 checked by multiplication**; Diffie–Hellman 23/5/6/15 → 8, 19, key 2 and Stallings' 353/3/97/233 → 40, 248, key 160; a base that is not a primitive root; bad input | PASS |
+| Unit tests, string matching (new, 5): five textbook prefix tables including CLRS "ababaca"; overlapping matches; **300 random strings agree with `indexOf` and never use more than 2n comparisons**; the naive worst case (52 comparisons); bad input | PASS |
+| Practice: two new topics covered by the 60-seed test (now 38 topics, 2,280 questions). Adding a topic changes which seed gives which question, so the "known answers" test now searches 3,000 seeds instead of 400 | PASS |
+| Browser (`tests/e2e/crypto.spec.ts`, API blocked): RSA default and a second example, a non-prime p and a bad e explained with the last answer kept, Diffie–Hellman three examples, a power, a refused modulus, an inverse and a case with none, five practice questions | PASS; **0 accessibility findings** in light and dark (6 audits) |
+| Browser (`tests/e2e/strmatch.spec.ts`, API blocked): four examples, an empty pattern that keeps the last search, a typed sentence with two matches, five practice questions (one typed with commas) | PASS; **0 accessibility findings** in light and dark (4 audits) |
+| Lab list tests updated for 46 simulations in 14 subjects | PASS |
+| Full Playwright suite (`npx playwright test`, 89 tests) | 88 passed, 1 skipped (intended: study groups are switched on in this build), 0 failed, 11.1 minutes |
+
+Not tested: on a phone; the APK has not been rebuilt with these two labs.
+
 ## 4. Security checks
 
 | Check | Result |

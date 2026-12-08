@@ -85,7 +85,7 @@ describe('lab practice marking', () => {
   });
   it('known answers', () => {
     const find = (topic: PracticeQuestion['topic'], test: (q: PracticeQuestion) => boolean) => {
-      for (let seed = 1; seed < 400; seed++) {
+      for (let seed = 1; seed < 3000; seed++) {
         const q = practiceQuestion(topic, seed);
         if (test(q)) return q;
       }
