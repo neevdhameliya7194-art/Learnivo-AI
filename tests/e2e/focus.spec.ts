@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { audit, onboard, type Finding } from './helpers';
+import { audit, onboard, sampleIds, type Finding } from './helpers';
 
 // The focus timer needs no AI and no internet: block the API to prove it.
 test.beforeEach(async ({ page }) => {
@@ -16,6 +16,9 @@ test('focus timer: start from a task → pause → finish → logged with XP →
   await page.goto('/task');
   await page.getByTestId('task-title').fill('DBMS assignment 3');
   await page.getByTestId('save-task').click();
+  // The app writes to its local database a moment after saving. Wait until the task
+  // is really stored before loading another page, or the reload can lose it.
+  await expect.poll(async () => (await sampleIds(page)).tasks ?? null, { timeout: 15_000 }).not.toBeNull();
 
   await page.goto('/tools');
   await page.getByText('Focus timer').click();
