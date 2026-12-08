@@ -72,6 +72,7 @@ import { showAxial, solveAxial } from './axial';
 import { showRect, solveRectifier } from './rectifier';
 import { checksumHex, solveChecksum } from './checksum';
 import { showZ, solveZ } from './ztest';
+import { solveFlexure } from './flexure';
 import { kruskal } from './mst';
 import { analyseArq, analyseLink, fmtRate } from './netflow';
 import { parseGraph } from './graphlab';
@@ -80,7 +81,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -168,6 +169,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'rectifier', name: 'Rectifier output', subject: 'Basic Electrical Engineering', href: '/lab/rectifier', difficulty: 1 },
   { id: 'checksum', name: 'Internet checksum', subject: 'Computer Networks', href: '/lab/checksum', difficulty: 2 },
   { id: 'ztest', name: 'z-test statistic', subject: 'Probability and Statistics', href: '/lab/ztest', difficulty: 1 },
+  { id: 'flexure', name: 'Bending stress', subject: 'Mechanics of Solids', href: '/lab/flexure', difficulty: 2 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
   { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
   { id: 'gaswork', name: 'Work in a gas process', subject: 'Thermodynamics', href: '/lab/thermo', difficulty: 2 },
@@ -2409,6 +2411,29 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(value),
       hint: 'z = (sample mean − claimed mean) ÷ (σ/√n). Work out the standard error σ/√n first.',
       working: [out.lines[1]!.text + '.', out.lines[2]!.text + '.'],
+    };
+  },
+  flexure(r) {
+    const shape = pick(r, ['rect', 'rect', 'round'] as const);
+    const moment = pick(r, [2, 4, 5, 8, 10, 12, 20] as const);
+    const first = shape === 'rect' ? pick(r, [50, 60, 80, 100, 120] as const) : pick(r, [40, 50, 60, 80, 100] as const);
+    const second = shape === 'rect' ? pick(r, [100, 150, 200, 240, 300] as const) : 0;
+    const out = solveFlexure({ shape, moment, first, second });
+    const value = Number(out.stress.toPrecision(4));
+    return {
+      prompt: [
+        shape === 'rect'
+          ? `A beam with a rectangular section ${first} mm wide and ${second} mm deep carries a bending moment of ${moment} kN·m about its horizontal axis.`
+          : `A solid round shaft ${first} mm in diameter carries a bending moment of ${moment} kN·m.`,
+        'What is the greatest bending stress, in MPa?',
+      ],
+      ask: 'Greatest bending stress (MPa)',
+      kind: 'number',
+      value,
+      tolerance: value * 0.005,
+      answer: String(value),
+      hint: shape === 'rect' ? 'σ = M/Z with Z = bh²/6. Put the moment in N·mm (1 kN·m = 10⁶ N·mm) and the sizes in mm to get MPa.' : 'σ = M/Z with Z = πd³/32. Put the moment in N·mm (1 kN·m = 10⁶ N·mm) and the diameter in mm to get MPa.',
+      working: out.lines.map((l) => (l.text.endsWith('.') ? l.text : l.text + '.')),
     };
   },
   conv(r) {
