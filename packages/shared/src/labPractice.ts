@@ -30,6 +30,8 @@ import { dft, realSamples } from './dft';
 import { muxImplement } from './mux';
 import { eigen } from './eigen';
 import { inodeMaxFile } from './inode';
+import { kmeans, showCoord } from './kmeans';
+import { entropy, show3 } from './dtree';
 import { kruskal } from './mst';
 import { analyseArq, analyseLink, fmtRate } from './netflow';
 import { parseGraph } from './graphlab';
@@ -38,7 +40,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -78,6 +80,8 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'topo', name: 'Topological order', subject: 'Algorithms', href: '/lab/toposort', difficulty: 2 },
   { id: 'floyd', name: 'All-pairs shortest paths', subject: 'Algorithms', href: '/lab/floyd', difficulty: 3 },
   { id: 'eigen', name: 'Eigenvalues of a matrix', subject: 'Linear Algebra', href: '/lab/eigen', difficulty: 2 },
+  { id: 'kmeans', name: 'k-means centroids', subject: 'Machine Learning', href: '/lab/kmeans', difficulty: 2 },
+  { id: 'entropy', name: 'Entropy and information gain', subject: 'Machine Learning', href: '/lab/dtree', difficulty: 2 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
   { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
   { id: 'gaswork', name: 'Work in a gas process', subject: 'Thermodynamics', href: '/lab/thermo', difficulty: 2 },
@@ -1066,6 +1070,74 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       working: out.steps,
     };
   },
+  kmeans(r) {
+    for (;;) {
+      const values = new Set<number>();
+      while (values.size < 6) values.add(int(r, 1, 30));
+      const xs = [...values];
+      const out = kmeans(xs.map((v) => [v]), [1, 2], 'euclidean');
+      if (!out.converged || out.iterations.length < 2 || out.iterations.some((it) => it.notes.length)) continue;
+      const cs = out.centroids.map((c) => c[0]!);
+      if (cs.some((c) => !Number.isInteger(c * 2))) continue;
+      return {
+        prompt: [`Cluster the values ${xs.join(', ')} into k = 2 groups with k-means.`, `Start with C1 = ${xs[0]} and C2 = ${xs[1]} (the first two values) and repeat until no value changes cluster.`],
+        ask: 'The final centroids, C1 then C2, separated by a space',
+        kind: 'text',
+        answer: cs.map((c) => String(c)).join(' '),
+        hint: 'Each pass: put every value with the nearer centroid, then replace each centroid by the mean of its values.',
+        working: out.iterations.map((it) => `Pass ${it.iteration}: C1 = ${showCoord(it.centroids[0]![0]!)}, C2 = ${showCoord(it.centroids[1]![0]!)}. C1 gets ${xs.filter((_, i) => it.assign[i] === 0).join(', ')}; C2 gets ${xs.filter((_, i) => it.assign[i] === 1).join(', ')}. New centroids ${showCoord(it.updated[0]![0]!)} and ${showCoord(it.updated[1]![0]!)}.`),
+      };
+    }
+  },
+  entropy(r) {
+    const round3 = (v: number) => Number(v.toFixed(3));
+    if (r() < 0.4) {
+      const p = int(r, 1, 9);
+      let n = int(r, 1, 9);
+      if (n === p) n = p === 9 ? 1 : p + 1;
+      const h = entropy([p, n]);
+      return {
+        prompt: [`A training set has ${p} positive and ${n} negative examples.`, 'Find its entropy in bits, to 3 decimal places.'],
+        ask: 'Entropy in bits',
+        kind: 'number',
+        value: round3(h),
+        tolerance: 0.002,
+        answer: show3(h),
+        hint: 'Entropy = −p₊ log₂ p₊ − p₋ log₂ p₋, where p₊ and p₋ are the fractions of positive and negative examples.',
+        working: [`p₊ = ${p}/${p + n}, p₋ = ${n}/${p + n}.`, `Entropy = −(${p}/${p + n})log₂(${p}/${p + n}) − (${n}/${p + n})log₂(${n}/${p + n}) = ${show3(h)} bits.`],
+      };
+    }
+    for (;;) {
+      const [a, b, c, d] = [int(r, 0, 6), int(r, 0, 6), int(r, 0, 6), int(r, 0, 6)];
+      if (a + b < 2 || c + d < 2 || a + c === 0 || b + d === 0) continue;
+      const total = a + b + c + d;
+      const before = entropy([a + c, b + d]);
+      const [h1, h2] = [entropy([a, b]), entropy([c, d])];
+      const after = ((a + b) / total) * h1 + ((c + d) / total) * h2;
+      const gain = before - after;
+      if (gain < 0.01) continue;
+      return {
+        prompt: [
+          `A set of ${total} examples has ${a + c} positive and ${b + d} negative. Attribute A splits it into two branches:`,
+          `A = yes: ${a} positive, ${b} negative.`,
+          `A = no: ${c} positive, ${d} negative.`,
+          'Find the information gain of A, to 3 decimal places.',
+        ],
+        ask: 'Information gain',
+        kind: 'number',
+        value: round3(gain),
+        tolerance: 0.002,
+        answer: show3(gain),
+        hint: 'Gain = entropy of the whole set − the weighted average of the entropies of the two branches. A branch with only one class has entropy 0.',
+        working: [
+          `Entropy before = ${show3(before)} (${a + c} positive, ${b + d} negative).`,
+          `Entropy(A = yes) = ${show3(h1)}; Entropy(A = no) = ${show3(h2)}.`,
+          `Entropy after = (${a + b}/${total})(${show3(h1)}) + (${c + d}/${total})(${show3(h2)}) = ${show3(after)}.`,
+          `Gain = ${show3(before)} − ${show3(after)} = ${show3(gain)}.`,
+        ],
+      };
+    }
+  },
   conv(r) {
     const x = Array.from({ length: pick(r, [3, 4]) }, () => int(r, -2, 4));
     const h = Array.from({ length: pick(r, [2, 3]) }, () => int(r, -1, 3));
@@ -1157,7 +1229,7 @@ export function checkPractice(q: PracticeQuestion, typed: string): PracticeVerdi
     return { correct: Math.abs(v - q.value!) <= (q.tolerance ?? 0) + 1e-9 };
   }
   // A list of numbers: any separators, and a real minus sign, mean the same.
-  if (q.topic === 'conv' || q.topic === 'heap' || q.topic === 'avl' || q.topic === 'kmp' || q.topic === 'btree' || q.topic === 'topo' || q.topic === 'counter' || q.topic === 'bellman' || q.topic === 'dft' || q.topic === 'eigen') {
+  if (q.topic === 'conv' || q.topic === 'heap' || q.topic === 'avl' || q.topic === 'kmp' || q.topic === 'btree' || q.topic === 'topo' || q.topic === 'counter' || q.topic === 'bellman' || q.topic === 'dft' || q.topic === 'eigen' || q.topic === 'kmeans') {
     const list = (s: string) => s.replace(/[−–]/g, '-').replace(/[{}[\]()]/g, ' ').split(/[\s,;]+/).filter(Boolean).map(Number);
     const [mine, right] = [list(t), list(q.answer)];
     if (mine.some((v) => !Number.isFinite(v))) return { correct: false, problem: 'Type the samples as numbers separated by spaces, such as 1 3 6 5 3.' };
