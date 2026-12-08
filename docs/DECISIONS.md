@@ -127,6 +127,18 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Consequences:** suggestions cover only names on the list; other topics need the student's own links. Mastery itself is unchanged: links only change what is recommended next.
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
+## ADR-123 · Hypothesis test (z-test) lab
+- **Context:** testing a claimed mean with a z-test and writing the confidence interval is a standard probability and statistics numerical; the subject had descriptive statistics, distributions and queueing only.
+- **Decision:** `packages/shared/src/ztest.ts` and `/lab/ztest` under Probability and statistics. Sample mean, claimed mean, σ and n with a two-tailed, right-tailed or left-tailed alternative at 10%, 5% or 1% give the hypotheses, standard error, test statistic, critical region, p-value, the decision in words and the matching confidence interval. One practice topic.
+- **Honesty:** critical values are the usual table values, so the decision matches what a student gets from tables. A result that is not rejected says plainly that this does not prove H₀. The notes say when a z-test is valid and that the t-test for small samples is not done here.
+- **Limits:** one-sample test of a mean only: no t-test, no proportions, no two-sample tests, no power or type II error.
+
+## ADR-122 · Internet checksum lab
+- **Context:** the 16-bit one's complement checksum of IPv4, TCP and UDP is a standard networks numerical; the error detection lab covered CRC and Hamming codes only.
+- **Decision:** `packages/shared/src/checksum.ts` and `/lab/checksum` under Computer networks. Up to 20 hexadecimal words of 16 bits (or 8 bits for textbook questions) are added, the carry is wrapped round and the complement taken, for the sender (the checksum to send) and the receiver (accept or discard), with the running sum after every word. One practice topic.
+- **Honesty:** the notes say the checksum is weak (it misses swapped words and changes that cancel) and that the TCP and UDP pseudo-header and odd-byte padding are not added for the student.
+- **Limits:** hexadecimal input only, no pseudo-header, no Fletcher or Adler checksums.
+
 ## ADR-121 · Axial stress and strain lab
 - **Context:** stress, strain and elongation of a bar (δ = PL/AE), including stepped bars, is the opening numerical of strength of materials; the Mechanics subject had beams, Mohr's circle, torsion and projectiles.
 - **Decision:** `packages/shared/src/axial.ts` and `/lab/axial` under Mechanics and structures. An axial force (negative for compression), E and up to five round segments in series (length and diameter per line) give the area, stress, strain and change of length of every segment with the numbers in, the total change of length, the highest stress and where it is, and, when a yield strength is typed, the factor of safety. One practice topic.
