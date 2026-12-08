@@ -1093,7 +1093,9 @@ Not tested: these two labs in the APK or on a phone.
 | Lab list tests updated for 56 simulations in 14 subjects | PASS |
 | Full Playwright suite (`npx playwright test`, 99 tests) | PASS: 98 passed, 1 skipped (intended), 0 failed |
 
-Not tested: the six labs added tonight after the 20:51 APK (counter, Bellman–Ford, DFT, multiplexer, eigenvalue, inode) in the APK or on a phone.
+| `npm run build:apk` at commit b35a576 | PASS: `build/learnivo-ai-0.1.0.apk`, 72.0 MB, written 22:47, with all 56 labs. Installed on the LearnivoTest emulator over the earlier build; each of the six newest labs opened with its default answer: counter (J2 = Q1Q0, K2 = Q0, self-starting), Bellman–Ford (S 0, T 2, X 4, Y 7, Z −2), DFT (10, −2 + 2j, −2, −2 − 2j), multiplexer (0, 1, A, A′), eigenvalues (3 and 1 with (1, 1) and (1, −1)), inode (4.004 TB); no runtime errors in the log |
+
+Not tested: anything on a real phone.
 
 ## 4. Security checks
 
