@@ -1046,7 +1046,9 @@ Not tested: on a phone.
 | Lab list tests updated for 50 simulations in 14 subjects | PASS |
 | Full Playwright suite (`npx playwright test`, 93 tests) | undefined |
 
-Not tested: the TCP and topological sort labs on the emulator or a phone; anything on a real phone.
+| `npm run build:apk` at commit 2b761f9 | PASS: `build/learnivo-ai-0.1.0.apk`, 71.9 MB, written 20:51, with all 50 labs and the browser-save fix (the save fix is web-only; the APK uses SQLite). Installed on the LearnivoTest emulator over the earlier build: `/lab/tcp` showed "Window in round 13: 10 segments" and the 97-segment summary; `/lab/toposort` showed "Topological order: 4, 5, 0, 2, 3, 1"; no runtime errors in the log |
+
+Not tested: anything on a real phone.
 
 ## 4. Security checks
 
