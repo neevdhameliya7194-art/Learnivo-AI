@@ -1388,6 +1388,19 @@ Not tested: anything on a real phone.
 
 Not tested: typing into the labs or the practice flow inside the Android app (those are covered in the browser suite only); any real phone; iOS.
 
+## 3ck. Bending stress lab (2026-12-09)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 954, backend 87, app 155 |
+| Unit tests (new, 4): a 100 × 200 mm rectangle on edge and laid flat, solid and hollow round sections, reading mistakes and **90 random sections: the second moment of area matches the section added up in 4,000 strips, and stress times section modulus gives back the moment** | PASS |
+| Practice: one new topic covered by the 60-seed test (now 97 topics, 5,820 questions) | PASS |
+| Browser (`flexure.spec.ts`, API blocked): every example, mistakes that keep the last answer, practice questions | PASS; **0 accessibility findings** in light and dark |
+| Lab list tests updated for 101 simulations in 16 subjects | PASS |
+| Full Playwright suite (`npx playwright test`, 144 tests) | **143 passed**, 1 skipped (15.0 min) |
+
+Not tested: anything on a real phone.
+
 ## 4. Security checks
 
 | Check | Result |
