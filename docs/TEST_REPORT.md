@@ -1147,6 +1147,23 @@ Not tested: a fallback on the live API itself (Groq answered every live request)
 
 Not tested: the Naive Bayes and kNN labs in the Android app (the 00:02 APK has 58 labs); anything on a real phone.
 
+## 3bt. Metrics lab; gradient descent lab; propositional logic lab; relations lab (2026-12-09)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 746, backend 87, app 155 |
+| Unit tests, metrics (new, 5): TP 40, FP 10, FN 20, TN 30 gives accuracy 0.7, precision 0.8, recall 0.6667, F1 0.7273; the accuracy trap and undefined values; building the matrix from label lists; reading mistakes; **400 random matrices: accuracy + error = 1, specificity + FPR = 1, F1 is the harmonic mean and lies between precision and recall** | PASS |
+| Unit tests, gradient descent (new, 6): first step on y = 2x from 0, 0 with rate 0.1 gives w 0.9333, b 0.4; the 1/n form doubles the gradients; convergence to the least-squares line; too-large and too-small rates; reading mistakes; **200 random data sets with a safe rate: the cost never rises, and both gradients match a numerical slope of the cost** | PASS |
+| Unit tests, propositional logic (new, 7): every spelling of the connectives and precedence; modus ponens table in textbook order; one column per repeated part; equivalence with a counterexample; converse, inverse, contrapositive; nine kinds of mistake; **400 random formulas: printing and re-reading keeps the truth table, De Morgan and the contrapositive hold** | PASS |
+| Unit tests, relations (new, 6): an equivalence relation with classes; divides as a partial order; closures of a chain; less-than, the empty relation and equality; reading mistakes; **300 random relations: the transitive closure is transitive, contains R and equals reachability** | PASS |
+| Practice: four new topics covered by the 60-seed test (now 56 topics, 3,360 questions) | PASS |
+| Browser (`metrics.spec.ts`, `gradient.spec.ts`, `proplogic.spec.ts`, `relations.spec.ts`, API blocked): examples, mistakes that keep the last answer, five practice questions each | PASS; **0 accessibility findings** in light and dark (4 audits each) |
+| Found by the browser tests: the metrics screen used the same test ID for the error message and the error-rate row (renamed); the new logic screen overwrote the Logic circuits screen (restored from Git, new lab moved to `/lab/proplogic`) | Fixed; `lab.spec.ts` passes again |
+| Lab list tests updated for 64 simulations in 15 subjects | PASS |
+| Full Playwright suite (`npx playwright test`, 107 tests) | PASS: 106 passed, 1 skipped (the live-AI test, which needs a signed-in session), 11.5 min |
+
+Not tested: these four labs in the Android app until the next APK build; anything on a real phone.
+
 ## 4. Security checks
 
 | Check | Result |
