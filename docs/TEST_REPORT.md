@@ -1376,6 +1376,18 @@ Not tested: these labs in the Android app until the next APK build; anything on 
 
 Not tested: anything on a real phone.
 
+## 3cj. Android APK with 100 labs: emulator smoke test (2026-12-09, 04:08 to 04:18)
+
+| Check | Result |
+|---|---|
+| `npm run build:apk` at commit b123e22 | PASS: `build/learnivo-ai-0.1.0.apk`, 72.8 MB |
+| Installed on the LearnivoTest emulator (`adb install -r`) | PASS |
+| Every one of the 100 lab routes opened by deep link (`learnivo://lab/<name>`), screen dumped and checked for an error screen or a crash dialog | PASS: 100 opened, 0 error screens |
+| The 13 newest labs checked for their real default answer on screen (for example `IC = 2.354 mA`, `Checksum = B861`, `FP = 685.98`, `Vdc = 5.402 V`) | PASS: 13 of 13 |
+| `logcat` for JavaScript errors and native crashes during the run | PASS: none |
+
+Not tested: typing into the labs or the practice flow inside the Android app (those are covered in the browser suite only); any real phone; iOS.
+
 ## 4. Security checks
 
 | Check | Result |
