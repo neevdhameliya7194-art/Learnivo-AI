@@ -1063,7 +1063,22 @@ Not tested: anything on a real phone.
 | Lab list tests updated for 52 simulations in 14 subjects | PASS |
 | Full Playwright suite (`npx playwright test`, 95 tests) | 93 passed, 1 skipped (intended), 1 failed: the lab list test searched for "k-map" and expected one result, but the new counter lab's description also mentions K-maps. The test now searches "karnaugh"; `lab.spec.ts` then passed (3 of 3). The whole suite was not rerun after that |
 
-Not tested: these two labs in the APK or on a phone. The current APK (20:51) has 50 labs and does not contain them.
+Not tested: these two labs in the APK or on a phone. The 20:51 APK has 50 labs and does not contain them.
+
+## 3bo. DFT and FFT lab; multiplexer implementation lab (2026-12-08)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 686, backend 85, app 155 |
+| Unit tests, DFT and FFT (new, 7): the 4-point DFT of 1, 2, 3, 4 is 10, −2 + 2j, −2, −2 − 2j with every term; zero padding; an impulse gives all ones; magnitude and phase; **200 random inputs for every N from 2 to 16: the inverse DFT returns the input**; 8-point FFT order 0, 4, 2, 6, 1, 5, 3, 7 with three stages; **200 random inputs: the FFT matches the direct DFT for N = 2, 4, 8, 16**; mistakes | PASS |
+| Unit tests, multiplexers (new, 6): Mano's Σm(1, 3, 5, 6) gives 0, 1, A, A′ with A on the data inputs and C, C, C, C′ with C; the 8:1 form; don't-cares become constants; **400 random functions of 2 to 4 variables × every choice of data variable: the multiplexer as built reproduces F on every row that is not a don't-care**; an unknown variable | PASS |
+| Practice: two new topics covered by the 60-seed test (now 46 topics, 2,760 questions) | PASS |
+| Browser (`tests/e2e/dft.spec.ts`, API blocked): DFT with terms, zero padding, inverse DFT, 8-point FFT with 12 butterflies, a wrong N that keeps the last answer, five practice questions | PASS; **0 accessibility findings** in light and dark (6 audits) |
+| Browser (`tests/e2e/mux.spec.ts`, API blocked): A, C or no variable on the data inputs, four variables with don't-cares, a mistake that keeps the last answer, two variables, five practice questions typed with a plain apostrophe in small letters | PASS; **0 accessibility findings** in light and dark (4 audits) |
+| Lab list tests updated for 54 simulations in 14 subjects | PASS |
+| Full Playwright suite (`npx playwright test`, 97 tests) | PASS: 96 passed, 1 skipped (intended), 0 failed |
+
+Not tested: these two labs in the APK or on a phone.
 
 ## 4. Security checks
 

@@ -127,6 +127,18 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Consequences:** suggestions cover only names on the list; other topics need the student's own links. Mastery itself is unchanged: links only change what is recommended next.
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
+## ADR-076 · Multiplexer implementation lab
+- **Context:** "implement F with a 4:1 or 8:1 multiplexer" is a standard digital logic question, answered with an implementation table.
+- **Decision:** `packages/shared/src/mux.ts` and `/lab/mux` under Digital logic, no AI and no internet. For a function of 2 to 4 variables given as minterms and optional don't-cares, the student chooses which variable goes to the data inputs (or none, for a 2ⁿ:1 multiplexer) and sees the implementation table and each data input as 0, 1, the variable or its complement, with the reason. One practice topic; answers may be typed with a plain apostrophe.
+- **Honesty:** the screen says books differ on which variable goes to the data inputs and that both choices work. Don't-cares are chosen to give a constant where possible, and that is written in the steps.
+- **Limits:** one multiplexer only: no multiplexer trees, no decoder or ROM implementation, no circuit drawing.
+
+## ADR-075 · DFT and FFT lab
+- **Context:** the 4-point and 8-point DFT, the inverse DFT and the radix-2 FFT flow graph are routine signal-processing questions; the signals labs had convolution and Routh–Hurwitz only.
+- **Decision:** `packages/shared/src/dft.ts` and `/lab/dft` under Signals and control, no AI and no internet. Three tabs: the N-point DFT (N up to 16, zero-padded) with every term for N ≤ 8, twiddle factors, magnitude and phase; the inverse DFT; and the radix-2 decimation-in-time FFT with bit-reversed input and every butterfly. One practice topic (4-point DFT values).
+- **Honesty:** values are rounded to 4 significant figures and the screen says so; inputs are real numbers only, and for the inverse tab that limit is in the field label.
+- **Limits:** no complex inputs, no decimation-in-frequency FFT, no circular convolution, no spectrum plot, no windowing.
+
 ## ADR-074 · Bellman–Ford and distance-vector routing lab
 - **Context:** Bellman–Ford with negative edges and distance-vector routing tables are routine algorithms and networks questions; the graph labs had Dijkstra and Floyd–Warshall only.
 - **Decision:** `packages/shared/src/bellman.ts` and `/lab/bellman` under DSA, no AI and no internet, reusing the graph reader from the Floyd–Warshall lab. Tab one: distances from a chosen source after every pass, each relaxation written out, the paths, early stopping and negative-cycle detection. Tab two: every router's table (distance and next hop) after each synchronous exchange round until nothing changes. One practice topic.
