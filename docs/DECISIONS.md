@@ -127,6 +127,36 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Consequences:** suggestions cover only names on the list; other topics need the student's own links. Mastery itself is unchanged: links only change what is recommended next.
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
+## ADR-121 · Axial stress and strain lab
+- **Context:** stress, strain and elongation of a bar (δ = PL/AE), including stepped bars, is the opening numerical of strength of materials; the Mechanics subject had beams, Mohr's circle, torsion and projectiles.
+- **Decision:** `packages/shared/src/axial.ts` and `/lab/axial` under Mechanics and structures. An axial force (negative for compression), E and up to five round segments in series (length and diameter per line) give the area, stress, strain and change of length of every segment with the numbers in, the total change of length, the highest stress and where it is, and, when a yield strength is typed, the factor of safety. One practice topic.
+- **Honesty:** when the factor of safety is below 1 the lab says the bar yields and the changes of length are not valid. The notes say buckling in compression, self-weight and stress concentration at the steps are not checked.
+- **Limits:** round sections only, the same force in every segment (no intermediate loads), no thermal stress, no composite bars in parallel.
+
+## ADR-120 · Rectifier lab
+- **Context:** DC output, ripple factor, efficiency and PIV of half-wave and full-wave rectifiers are standard basic electronics numericals and follow naturally from the transistor lab.
+- **Decision:** `packages/shared/src/rectifier.ts` and `/lab/rectifier` under Circuits. Half-wave, centre-tap and bridge circuits with a resistive load: peak, average and RMS load voltage, DC current and power, ripple factor, rectification efficiency, PIV and ripple frequency, with ideal diodes or the 0.7 V approximation (two drops in a bridge). One practice topic.
+- **Honesty:** efficiencies are computed exactly (40.53% and 81.06%) and the notes say books often print 40.6% and 81.2% from rounded figures; the 0.7 V results are labelled as the usual approximation. A supply too small to turn the diodes on is refused.
+- **Limits:** no filter capacitor, no transformer or diode resistance, no TUF or form factor, no drawn waveform.
+
+## ADR-119 · Function point analysis lab
+- **Context:** counting function points is the standard size-estimation numerical in software engineering beside COCOMO, which the software metrics lab already covers.
+- **Decision:** `packages/shared/src/fpoints.ts` and `/lab/fpoints` under Software engineering. Counts of the five function types (one number for all-average, or three for simple, average and complex) are weighted by the standard Albrecht and IFPUG table to give UFP; the total of the 14 ratings (or the 14 ratings themselves) gives VAF = 0.65 + 0.01 × ΣFi and FP = UFP × VAF, with the working for every row and the range the ratings can move the count over. One practice topic.
+- **Honesty:** the screen says that deciding whether an item is simple, average or complex needs the counting rules and is left to the student, and that some books call the factor CAF.
+- **Limits:** no data-element or file-type counting rules, no conversion to lines of code or effort.
+
+## ADR-118 · Transistor biasing lab
+- **Context:** finding the Q-point of a BJT circuit is the first numerical of every basic electronics course; the Circuits subject had DC, AC, op-amp and three-phase labs but no transistor.
+- **Decision:** `packages/shared/src/bjt.ts` and `/lab/bjt` under Circuits. Fixed bias, emitter-stabilised bias and voltage-divider bias (exact Thevenin method) give IB, IC, IE, the node voltages and VCE with the numbers in, the DC load line and where the Q-point sits on it. Saturation and cut-off are detected and explained instead of printing an impossible answer. For the divider the lab says whether the quick approximate method (βRE at least 10 R2) would be fair. One practice topic.
+- **Honesty:** the notes state the model: fixed VBE, VCE(sat) taken as 0 V, no leakage or Early effect, IE = (β + 1)IB used exactly (so VCE can differ in the last figure from books that take IE ≈ IC), and that saturated values are the usual estimate rather than an exact solution.
+- **Limits:** npn only, no collector-feedback bias, no small-signal (AC) analysis, no drawn circuit or load-line graph.
+
+## ADR-117 · Line coding and bit stuffing lab
+- **Context:** drawing a bit stream in Manchester or NRZ-I and stuffing an HDLC frame are standard physical and data link layer questions; the networks labs had neither.
+- **Decision:** `packages/shared/src/linecode.ts` and `/lab/linecode` under Computer networks. Up to 24 bits are encoded in NRZ-L, NRZ-I, Manchester (IEEE 802.3), differential Manchester and AMI as two half-bit levels per bit, with the reason for every bit, the number of level changes, the longest stretch with no change, whether the code is self-clocking, its signal rate and whether this signal has a DC component. The bit stuffing tool stuffs data for the sender (marking each inserted 0 and showing the frame with flags) and unstuffs for the receiver. Two practice topics.
+- **Honesty:** the rule and the assumed starting level are printed with every answer, and the notes say books disagree on polarity (NRZ-L levels, the G. E. Thomas form of Manchester). Six 1s in a row in received data are refused as a flag or an error rather than decoded.
+- **Limits:** levels as letters in a table rather than a drawn waveform, no 4B/5B, B8ZS or HDB3, no byte stuffing.
+
 ## ADR-116 · Adder flags lab
 - **Context:** "does this addition overflow, and what are the carry, zero and sign flags" is a standard digital logic and microprocessor question; the number systems lab converts values but does not add them.
 - **Decision:** `packages/shared/src/flags.ts` and `/lab/flags` under Digital logic. Two operands (decimal, binary or hexadecimal), add or subtract, in 4, 8 or 16 bits give the result bits, the unsigned and signed readings and the carry, overflow, zero and sign flags, each with the reason. Subtraction is shown as adding the two's complement. One practice topic.
