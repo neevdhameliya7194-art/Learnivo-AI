@@ -70,6 +70,8 @@ import { showBjt, solveBjt, type BjtInput } from './bjt';
 import { showFp, solveFp } from './fpoints';
 import { showAxial, solveAxial } from './axial';
 import { showRect, solveRectifier } from './rectifier';
+import { checksumHex, solveChecksum } from './checksum';
+import { showZ, solveZ } from './ztest';
 import { kruskal } from './mst';
 import { analyseArq, analyseLink, fmtRate } from './netflow';
 import { parseGraph } from './graphlab';
@@ -78,7 +80,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -164,6 +166,8 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'fp', name: 'Function points', subject: 'Software Engineering', href: '/lab/fpoints', difficulty: 1 },
   { id: 'axial', name: 'Axial stress and elongation', subject: 'Mechanics of Solids', href: '/lab/axial', difficulty: 1 },
   { id: 'rectifier', name: 'Rectifier output', subject: 'Basic Electrical Engineering', href: '/lab/rectifier', difficulty: 1 },
+  { id: 'checksum', name: 'Internet checksum', subject: 'Computer Networks', href: '/lab/checksum', difficulty: 2 },
+  { id: 'ztest', name: 'z-test statistic', subject: 'Probability and Statistics', href: '/lab/ztest', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
   { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
   { id: 'gaswork', name: 'Work in a gas process', subject: 'Thermodynamics', href: '/lab/thermo', difficulty: 2 },
@@ -2364,6 +2368,47 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
           ? 'Vm = √2 × Vrms. The PIV is Vm for a half-wave or bridge rectifier and 2Vm for a centre-tap one.'
           : 'Vm = √2 × Vrms. The average of a half-wave output is Vm/π and of a full-wave output is 2Vm/π. Then Idc = Vdc/RL.',
       working: out.lines.filter((l) => asked.ids.includes(l.id)).map((l) => l.text + '.'),
+    };
+  },
+  checksum(r) {
+    const bits = pick(r, [8, 16] as const);
+    const count = bits === 8 ? 4 : 3;
+    const words = Array.from({ length: count }, () => int(r, 1, 2 ** bits - 1));
+    const out = solveChecksum(bits, 'send', words);
+    return {
+      prompt: [
+        `A sender uses the Internet checksum on ${bits}-bit words. The data words, in hexadecimal, are: ${words.map((w) => checksumHex(w, bits)).join(' ')}`,
+        `What checksum does it send? Give it as ${bits / 4} hexadecimal digits.`,
+      ],
+      ask: `Checksum (${bits / 4} hex digits)`,
+      kind: 'text',
+      answer: out.resultText,
+      hint: 'Add the words. Whenever the sum overflows the word size, add the carry back in at the bottom. The checksum is the complement of the final sum: subtract each hex digit from F.',
+      working: out.lines.slice(0, 3).map((l) => l.text + '.'),
+    };
+  },
+  ztest(r) {
+    const mu0 = pick(r, [50, 100, 120, 500, 1200] as const);
+    const root = pick(r, [6, 8, 10, 12] as const);
+    const se = pick(r, [0.5, 1, 1.5, 2] as const);
+    const n = root * root;
+    const sigma = se * root;
+    const k = pick(r, [-3, -2.5, -2, -1.5, -1, 1, 1.5, 2, 2.5, 3] as const);
+    const mean = mu0 + k * se;
+    const out = solveZ({ mean, mu0, sigma, n, tail: 'two', alpha: 0.05 });
+    const value = Number(out.z.toPrecision(4));
+    return {
+      prompt: [
+        `A sample of ${n} items has mean ${mean}. The population standard deviation is ${sigma}.`,
+        `To test the claim that the population mean is ${mu0}, what is the test statistic z?`,
+      ],
+      ask: 'Test statistic z',
+      kind: 'number',
+      value,
+      tolerance: 0.01,
+      answer: String(value),
+      hint: 'z = (sample mean − claimed mean) ÷ (σ/√n). Work out the standard error σ/√n first.',
+      working: [out.lines[1]!.text + '.', out.lines[2]!.text + '.'],
     };
   },
   conv(r) {

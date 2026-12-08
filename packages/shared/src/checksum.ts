@@ -63,13 +63,13 @@ export function solveChecksum(bits: ChecksumWidth, mode: 'send' | 'receive', wor
   }
   const lines: ChecksumResult['lines'] = [];
   const wordTexts = words.map(hex);
-  lines.push({ id: 'total', text: `Add the ${words.length === 1 ? 'word' : `${words.length} words`} as ordinary numbers: ${wordTexts.join(' + ')} = ${total.toString(16).toUpperCase()}` });
+  lines.push({ id: 'total', text: words.length === 1 ? `There is only one word, so the sum is ${wordTexts[0]}` : `Add the ${words.length} words as ordinary numbers: ${wordTexts.join(' + ')} = ${total.toString(16).toUpperCase()}` });
   let folded = total;
   const steps: string[] = [];
   while (folded > mask) {
     const carry = Math.floor(folded / (mask + 1));
     const low = folded % (mask + 1);
-    steps.push(`${hex(low)} + ${carry.toString(16).toUpperCase()} = ${(low + carry).toString(16).toUpperCase()}`);
+    steps.push(`${hex(low)} + ${carry.toString(16).toUpperCase()} = ${low + carry > mask ? (low + carry).toString(16).toUpperCase() : hex(low + carry)}`);
     folded = low + carry;
   }
   lines.push({
