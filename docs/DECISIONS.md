@@ -127,6 +127,30 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Consequences:** suggestions cover only names on the list; other topics need the student's own links. Mastery itself is unchanged: links only change what is recommended next.
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
+## ADR-095 · Linear programming lab
+- **Context:** the graphical method for a two-variable linear programme is in engineering maths and operations research papers; the Maths labs had nothing on optimisation.
+- **Decision:** `packages/shared/src/lp.ts` and `/lab/lp` (card "Optimisation: linear programming") under Maths. An objective (max or min) and up to six constraints typed as text, with x ≥ 0 and y ≥ 0 always included. Every intersection of two boundary lines is found; the feasible ones are the corner points, each with its value of z; the others are listed with the constraint they break. Infeasible problems, unbounded problems, open regions that still have an optimum, and a whole optimal edge are each named. One practice topic.
+- **Honesty:** the screen says this is the graphical method only and that three or more variables need the simplex method, which is not here; values are shown to 4 decimal places.
+- **Limits:** two variables; no drawn graph of the region yet; no simplex tableau, duality or sensitivity analysis.
+
+## ADR-094 · Graph theory lab
+- **Context:** the handshake lemma, Euler and Hamiltonian graphs, bipartite graphs and colouring are a full unit of discrete maths. The existing Graphs lab covers traversal and shortest paths, not these.
+- **Decision:** `packages/shared/src/graphprops.ts` and `/lab/graphtheory` under Discrete maths. A simple undirected graph of up to 10 vertices typed as edges. Degrees with the handshake lemma; components; whether it is complete, a cycle, a tree or regular; an Euler trail or circuit by the degree test with one found by the Hierholzer method; a Hamiltonian cycle by exhaustive search; bipartite with the two sides or an odd cycle as proof; the chromatic number with one colouring. One practice topic (handshake lemma), whose questions are built from a real random graph so that the degrees always belong to some graph.
+- **Honesty:** the screen says the Hamiltonian cycle and chromatic number are found by trying every possibility, which works only because the graph is small, and that only one trail, cycle and colouring is shown.
+- **Limits:** no directed graphs or multigraphs, no planarity test, no drawing of the graph.
+
+## ADR-093 · CYK parsing lab
+- **Context:** "use the CYK algorithm to decide whether w is in L(G)" is a standard theory-of-computation question, and the automata labs stopped at LL(1).
+- **Decision:** `packages/shared/src/cyk.ts` and `/lab/cyk` under Automata and compilers. A grammar typed in Chomsky normal form and a string of up to 8 symbols: the triangular table (longest substring on top), the rule and split behind every variable in every cell, the verdict, and one leftmost derivation when the string is accepted. One practice topic (which variables generate a short string), the first topic under a new practice subject, Theory of Computation.
+- **Honesty:** a grammar that is not in Chomsky normal form is refused with the offending rule named; the screen says it does not convert grammars and that only one derivation is shown for an ambiguous grammar.
+- **Limits:** no conversion to CNF, no ε-rule for the start symbol, no parse-tree drawing.
+
+## ADR-092 · IP fragmentation lab
+- **Context:** "a 4000-byte datagram crosses a link with MTU 1500: give the fragments, offsets and MF bits" is asked in almost every networks paper.
+- **Decision:** `packages/shared/src/ipfrag.ts` and `/lab/ipfrag` (card "Fragmentation of IP datagrams") under Computer networks. Total length, header length and up to three link MTUs in order, with the do-not-fragment flag. For each link: the largest data size (rounded down to a multiple of 8) and a table of fragments with data bytes, total length, offset field, MF flag, the byte range carried and, after the first link, which fragment each piece came from. One practice topic.
+- **Honesty:** with DF set and a datagram that is too big the lab reports the drop and the ICMP message instead of fragmenting; the screen says it assumes equal headers in all fragments and that options can make later headers shorter.
+- **Limits:** IPv4 only; no reassembly simulation with lost fragments, no path-MTU discovery walk-through.
+
 ## ADR-091 · SQL joins lab
 - **Context:** "how many rows does this left outer join return?" is a standard DBMS exam and placement question, and the DBMS labs had nothing on queries.
 - **Decision:** `packages/shared/src/joins.ts` and `/lab/joins` under DBMS. Two small typed tables (up to 5 columns and 8 rows) are joined on the column names they share: inner, left, right and full outer joins, the natural join and the cross product. The screen shows the result table with NULL padding, the SQL, the relational-algebra form, which rows found no partner, and the size of every kind of join side by side. One practice topic (size of a join).
