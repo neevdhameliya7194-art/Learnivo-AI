@@ -65,6 +65,11 @@ import { showPerf, solvePerf } from './cpuperf';
 import { solveIndex } from './dbindex';
 import { showMac, solveAloha, solveCsma } from './mac';
 import { solveFlags, toSigned } from './flags';
+import { LINE_SCHEMES, encodeLine, stuffBits } from './linecode';
+import { showBjt, solveBjt, type BjtInput } from './bjt';
+import { showFp, solveFp } from './fpoints';
+import { showAxial, solveAxial } from './axial';
+import { showRect, solveRectifier } from './rectifier';
 import { kruskal } from './mst';
 import { analyseArq, analyseLink, fmtRate } from './netflow';
 import { parseGraph } from './graphlab';
@@ -73,7 +78,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -153,6 +158,12 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'aloha', name: 'ALOHA throughput', subject: 'Computer Networks', href: '/lab/mac', difficulty: 1 },
   { id: 'csmacd', name: 'Ethernet minimum frame', subject: 'Computer Networks', href: '/lab/mac', difficulty: 1 },
   { id: 'flags', name: 'Carry and overflow flags', subject: 'Digital Logic', href: '/lab/flags', difficulty: 2 },
+  { id: 'linecode', name: 'Line coding', subject: 'Computer Networks', href: '/lab/linecode', difficulty: 2 },
+  { id: 'bitstuff', name: 'Bit stuffing', subject: 'Computer Networks', href: '/lab/linecode', difficulty: 1 },
+  { id: 'bjt', name: 'Transistor Q-point', subject: 'Basic Electrical Engineering', href: '/lab/bjt', difficulty: 2 },
+  { id: 'fp', name: 'Function points', subject: 'Software Engineering', href: '/lab/fpoints', difficulty: 1 },
+  { id: 'axial', name: 'Axial stress and elongation', subject: 'Mechanics of Solids', href: '/lab/axial', difficulty: 1 },
+  { id: 'rectifier', name: 'Rectifier output', subject: 'Basic Electrical Engineering', href: '/lab/rectifier', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
   { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
   { id: 'gaswork', name: 'Work in a gas process', subject: 'Thermodynamics', href: '/lab/thermo', difficulty: 2 },
@@ -2181,6 +2192,178 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(value),
       hint: 'Write both numbers in 8 bits. For subtraction add NOT B and 1. C is the carry out of the top bit; V is 1 when the carries into and out of the top bit differ.',
       working: [...out.operandLines.map((l) => (l.endsWith('.') ? l : l + '.')), kind === 'c' ? out.flagLines[0]!.text : kind === 'v' ? out.flagLines[1]!.text : out.signedLine],
+    };
+  },
+  linecode(r) {
+    const scheme = pick(r, ['nrzi', 'manchester', 'diffman'] as const);
+    let bits = '';
+    for (let i = 0; i < 6; i++) bits += r() < 0.5 ? '0' : '1';
+    const info = LINE_SCHEMES.find((s) => s.id === scheme)!;
+    const out = encodeLine(scheme, bits);
+    return {
+      prompt: [
+        `The bits ${bits} are sent in ${info.name} code.`,
+        `${info.rule}${info.start ? ` ${info.start}` : ''}`,
+        'Write the signal as H (high) and L (low), two letters per bit: one for each half of the bit time.',
+      ],
+      ask: 'Signal (H and L, two letters per bit)',
+      kind: 'text',
+      answer: out.signal,
+      hint: 'Take the bits one at a time and keep track of the level the line was left at. Write two letters for every bit, even when the level does not change in the middle.',
+      working: out.cells.map((c, i) => `Bit ${i + 1} is ${c.bit}: ${c.why}, so ${c.first}${c.second}.`),
+    };
+  },
+  bitstuff(r) {
+    let bits = '';
+    let out = stuffBits(bits);
+    for (let tries = 0; tries < 50 && out.positions.length === 0; tries++) {
+      const length = int(r, 12, 18);
+      bits = '';
+      for (let i = 0; i < length; i++) bits += r() < 0.78 ? '1' : '0';
+      out = stuffBits(bits);
+    }
+    if (out.positions.length === 0) {
+      bits = '0111110111111';
+      out = stuffBits(bits);
+    }
+    const send = r() < 0.5;
+    const k = out.positions.length;
+    return {
+      prompt: send
+        ? [`A sender that uses HDLC bit stuffing has these data bits to send: ${bits}`, 'Write the bit stream after stuffing, without the flags.']
+        : [`A receiver that uses HDLC bit stuffing gets these bits between two flags: ${out.stuffed}`, 'Write the original data bits.'],
+      ask: send ? 'Stuffed bit stream' : 'Original data bits',
+      kind: 'text',
+      answer: send ? out.stuffed : bits,
+      hint: send ? 'After every five 1s in a row insert a 0, whatever the next bit is, and start counting again.' : 'After every five 1s in a row the next bit is a stuffed 0: remove it and start counting again.',
+      working: [
+        `${send ? 'Stuffed' : 'Received'} stream with the stuffed bits in brackets: ${out.marked}`,
+        send ? out.lines[0]! : `The 0 after each run of five 1s is removed: ${k} bit${k === 1 ? '' : 's'}.`,
+        send ? out.lines[1]! : `That leaves ${bits.length} data bits: ${bits}`,
+      ],
+    };
+  },
+  bjt(r) {
+    const make = (): BjtInput => {
+      const bias = pick(r, ['fixed', 'emitter', 'divider'] as const);
+      const common = { bias, vcc: pick(r, [9, 12, 15, 18, 20] as const), beta: pick(r, [50, 80, 100, 120, 150] as const), vbe: 0.7 };
+      if (bias === 'fixed') return { ...common, rb: pick(r, [220, 330, 470, 560, 680] as const), r1: 0, r2: 0, rc: pick(r, [1, 1.5, 2.2] as const), re: 0 };
+      if (bias === 'emitter') return { ...common, rb: pick(r, [330, 470, 560] as const), r1: 0, r2: 0, rc: pick(r, [1, 2, 2.2] as const), re: pick(r, [0.47, 1] as const) };
+      return { ...common, rb: 0, r1: pick(r, [39, 47, 56, 68] as const), r2: pick(r, [6.8, 8.2, 10] as const), rc: pick(r, [2.2, 3.3, 4.7] as const), re: pick(r, [0.68, 1] as const) };
+    };
+    let input = make();
+    let out = solveBjt(input);
+    for (let tries = 0; tries < 40 && out.region !== 'active'; tries++) {
+      input = make();
+      out = solveBjt(input);
+    }
+    if (out.region !== 'active') {
+      input = { bias: 'fixed', vcc: 12, beta: 50, vbe: 0.7, rb: 240, r1: 0, r2: 0, rc: 2.2, re: 0 };
+      out = solveBjt(input);
+    }
+    const what = pick(r, ['ic', 'vce'] as const);
+    const value = Number((what === 'ic' ? out.ic : out.vce).toPrecision(4));
+    const circuit =
+      input.bias === 'fixed'
+        ? `A fixed-bias npn transistor circuit has VCC = ${input.vcc} V, RB = ${input.rb} kΩ from VCC to the base and RC = ${input.rc} kΩ, with the emitter grounded.`
+        : input.bias === 'emitter'
+          ? `An emitter-bias npn transistor circuit has VCC = ${input.vcc} V, RB = ${input.rb} kΩ from VCC to the base, RC = ${input.rc} kΩ and RE = ${input.re} kΩ.`
+          : `A voltage-divider bias npn transistor circuit has VCC = ${input.vcc} V, R1 = ${input.r1} kΩ (VCC to base), R2 = ${input.r2} kΩ (base to ground), RC = ${input.rc} kΩ and RE = ${input.re} kΩ.`;
+    return {
+      prompt: [
+        circuit,
+        `β = ${input.beta} and VBE = 0.7 V.${input.bias === 'divider' ? ' Use the exact (Thevenin) method.' : ''}${input.bias === 'fixed' ? '' : ' Take IE = (β + 1)IB.'}`,
+        what === 'ic' ? 'What is the collector current IC, in mA?' : 'What is the collector-emitter voltage VCE, in volts?',
+      ],
+      ask: what === 'ic' ? 'IC (mA)' : 'VCE (V)',
+      kind: 'number',
+      value,
+      tolerance: what === 'ic' ? 0.02 : 0.05,
+      answer: showBjt(value),
+      hint:
+        input.bias === 'divider'
+          ? 'Replace the divider by VTH = VCC·R2/(R1 + R2) and RTH = R1 ∥ R2. Then IB = (VTH − VBE)/(RTH + (β + 1)RE), IC = βIB and VCE = VCC − IC·RC − IE·RE.'
+          : input.bias === 'emitter'
+            ? 'Base loop: IB = (VCC − VBE)/(RB + (β + 1)RE). Then IC = βIB and VCE = VCC − IC·RC − IE·RE.'
+            : 'Base loop: IB = (VCC − VBE)/RB. Then IC = βIB and VCE = VCC − IC·RC.',
+      working: (what === 'ic' ? out.lines.slice(0, out.lines.findIndex((l) => l.id === 'ic') + 1) : out.lines).map((l) => l.text + '.'),
+    };
+  },
+  fp(r) {
+    const counts = { ei: int(r, 10, 40), eo: int(r, 10, 40), eq: int(r, 5, 25), ilf: int(r, 2, 10), eif: int(r, 1, 5) };
+    const sum = int(r, 20, 60);
+    const out = solveFp({ ei: [0, counts.ei, 0], eo: [0, counts.eo, 0], eq: [0, counts.eq, 0], ilf: [0, counts.ilf, 0], eif: [0, counts.eif, 0] }, sum);
+    const what = pick(r, ['fp', 'fp', 'ufp'] as const);
+    const value = what === 'fp' ? out.fp : out.ufp;
+    return {
+      prompt: [
+        `A system has ${counts.ei} external inputs, ${counts.eo} external outputs, ${counts.eq} external inquiries, ${counts.ilf} internal logical files and ${counts.eif} external interface files, all of average complexity.`,
+        'The average weights are 4, 5, 4, 10 and 7 in that order.',
+        what === 'fp' ? `The 14 general system characteristics have ratings that add up to ${sum}. How many function points is the system?` : 'What is the unadjusted function point count (UFP)?',
+      ],
+      ask: what === 'fp' ? 'Function points' : 'Unadjusted function points',
+      kind: 'number',
+      value,
+      tolerance: what === 'fp' ? 0.01 : 0,
+      answer: showFp(value),
+      hint: what === 'fp' ? 'Multiply each count by its weight and add to get UFP. Then FP = UFP × (0.65 + 0.01 × the total of the ratings).' : 'Multiply each count by its weight and add.',
+      working: [...out.rows.map((x) => `${x.name}: ${x.working}.`), ...out.lines.slice(0, what === 'fp' ? 3 : 1).map((l) => l.text + '.')],
+    };
+  },
+  axial(r) {
+    const force = pick(r, [10, 20, 25, 40, 50, 60, 80] as const);
+    const modulus = pick(r, [70, 100, 200, 210] as const);
+    const count = int(r, 1, 2);
+    const segments = Array.from({ length: count }, () => ({ length: pick(r, [200, 250, 300, 400, 500] as const), diameter: pick(r, [10, 12, 16, 20, 25, 30] as const) }));
+    if (count === 2 && segments[0]!.diameter === segments[1]!.diameter) segments[1]!.diameter = segments[0]!.diameter === 20 ? 25 : 20;
+    const out = solveAxial({ force, modulus, segments });
+    const what = pick(r, ['change', 'stress'] as const);
+    const value = Number((what === 'change' ? out.total : out.maxStress).toPrecision(4));
+    const bar =
+      count === 1
+        ? `A round bar ${segments[0]!.length} mm long and ${segments[0]!.diameter} mm in diameter carries an axial tensile force of ${force} kN.`
+        : `A stepped round bar has two segments in series: ${segments[0]!.length} mm long and ${segments[0]!.diameter} mm in diameter, then ${segments[1]!.length} mm long and ${segments[1]!.diameter} mm in diameter. It carries an axial tensile force of ${force} kN.`;
+    return {
+      prompt: [bar, `E = ${modulus} GPa.`, what === 'change' ? 'By how much does the bar get longer, in mm?' : count === 1 ? 'What is the stress in the bar, in MPa?' : 'What is the highest stress in the bar, in MPa?'],
+      ask: what === 'change' ? 'Change of length (mm)' : 'Stress (MPa)',
+      kind: 'number',
+      value,
+      tolerance: value * 0.005,
+      answer: showAxial(value),
+      hint: what === 'change' ? 'For each segment δ = PL/(AE) with A = πd²/4, in N and mm with E in MPa. Add the segments.' : 'σ = P/A with A = πd²/4. The force is the same in every segment, so the thinnest one has the highest stress.',
+      working: what === 'change' ? [...out.rows.flatMap((x) => x.lines.map((l) => (count === 1 ? l : `Segment ${x.index}: ${l}`) + '.')), out.totalLine] : [...out.rows.flatMap((x) => x.lines.slice(0, 2).map((l) => (count === 1 ? l : `Segment ${x.index}: ${l}`) + '.')), out.maxLine],
+    };
+  },
+  rectifier(r) {
+    const kind = pick(r, ['half', 'centre', 'bridge'] as const);
+    const vrms = pick(r, [6, 9, 12, 15, 24, 110, 230] as const);
+    const load = pick(r, [100, 220, 470, 1000] as const);
+    const out = solveRectifier({ kind, vrms, load, frequency: 50, drop: 0 });
+    const what = pick(r, ['vdc', 'idc', 'piv'] as const);
+    const value = Number((what === 'vdc' ? out.vdc : what === 'idc' ? out.idc * 1000 : out.piv).toPrecision(4));
+    const circuit =
+      kind === 'half'
+        ? `A half-wave rectifier is fed from a transformer secondary of ${vrms} V RMS and drives a ${load} Ω resistive load.`
+        : kind === 'centre'
+          ? `A centre-tap full-wave rectifier has ${vrms} V RMS across each half of the secondary and drives a ${load} Ω resistive load.`
+          : `A bridge rectifier is fed from a transformer secondary of ${vrms} V RMS and drives a ${load} Ω resistive load.`;
+    const asked = {
+      vdc: { line: 'What is the average (DC) load voltage, in volts?', ask: 'Vdc (V)', ids: ['vm', 'vp', 'vdc'] },
+      idc: { line: 'What is the DC load current, in mA?', ask: 'Idc (mA)', ids: ['vm', 'vp', 'vdc', 'idc'] },
+      piv: { line: 'What peak inverse voltage must each diode stand, in volts?', ask: 'PIV (V)', ids: ['vm', 'piv'] },
+    }[what];
+    return {
+      prompt: [circuit, 'The diodes are ideal and there is no filter.', asked.line],
+      ask: asked.ask,
+      kind: 'number',
+      value,
+      tolerance: value * 0.005,
+      answer: showRect(value),
+      hint:
+        what === 'piv'
+          ? 'Vm = √2 × Vrms. The PIV is Vm for a half-wave or bridge rectifier and 2Vm for a centre-tap one.'
+          : 'Vm = √2 × Vrms. The average of a half-wave output is Vm/π and of a full-wave output is 2Vm/π. Then Idc = Vdc/RL.',
+      working: out.lines.filter((l) => asked.ids.includes(l.id)).map((l) => l.text + '.'),
     };
   },
   conv(r) {
