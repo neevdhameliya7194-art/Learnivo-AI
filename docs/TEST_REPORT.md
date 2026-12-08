@@ -1209,6 +1209,37 @@ Not tested: these two labs in the Android app until the next APK build; anything
 
 Not tested: these two labs in the Android app until the next APK build; anything on a real phone.
 
+## 3bx. Interpolation lab; Turing machine lab (2026-12-09)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 819, backend 87, app 155 |
+| Unit tests, interpolation (new, 5): four points of x³ (table, both forms, P(5/2) = 125/8); Lagrange terms with the numbers in; fractions, negative x, a lower degree and extrapolation; reading mistakes; **300 random point sets in exact fractions: the polynomial passes through every point, the Lagrange value equals the expanded polynomial, and the basis values add up to 1** | PASS |
+| Unit tests, Turing machine (new, 5): binary increment move by move; 0ⁿ1ⁿ accepted and rejected with reasons; the 300-move limit reported as not decided; rule spellings and eight kinds of mistake; **every binary number from 0 to 255 incremented correctly, and 0ⁿ1ⁿ checked against its definition on all 511 strings up to length 8** | PASS |
+| Practice: two new topics covered by the 60-seed test (see §3by for the totals) | PASS |
+| Browser (`interpolation.spec.ts`, `turing.spec.ts`, API blocked): examples, mistakes that keep the last answer, five practice questions each | PASS; **0 accessibility findings** in light and dark (4 audits each) |
+| Wiring, lab list and browser run | Done together with the three labs of §3by (77 simulations) |
+| Full Playwright suite (`npx playwright test`) | PASS: **119 passed, 1 skipped** (12.9 min, run with the labs of §3by; the skip is the live-API test) |
+
+Not tested: these two labs in the Android app until the next APK build; anything on a real phone.
+
+## 3by. Queueing theory lab; extendible hashing lab; disjoint sets lab (2026-12-09)
+
+These three labs and the two of §3bx were wired, checked and browser-tested together.
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 819, backend 87, app 155 |
+| Unit tests, queueing (new, 6): M/M/1 with λ = 4, μ = 5; overloaded queues refused with the reason; M/M/2 against hand-worked Erlang C values; M/M/1/K including ρ = 1; reading mistakes; **400 random queues: Little’s law for L and Lq, state probabilities that add up to 1 with mean L, M/M/c with one server equal to M/M/1, and a very large waiting room equal to an unlimited one** | PASS |
+| Unit tests, extendible hashing (new, 5): an eleven-key example with every intermediate directory; a split without doubling; repeated keys and keys that cannot be separated; reading mistakes; **600 random key lists: after every insert each key is stored once where its bits point, no bucket is over-full, a bucket of local depth d is shared by exactly 2^(g − d) directory entries, and the global depth is the largest local depth** | PASS |
+| Unit tests, disjoint sets (new, 5): rank and compression step by step; lower rank under higher and a repeated union; the tall chain without either improvement; reading the operations; **500 random operation lists in all four settings agree with a simple relabelling, and with union by rank a root of rank k has at least 2^k elements** | PASS |
+| Practice: five new topics covered by the 60-seed test (now 70 topics, 4,200 questions). That test caught a slash in a topic name ("M/M/1 queue"), which was renamed before the commit | PASS |
+| Browser (`queueing.spec.ts`, `exthash.spec.ts`, `unionfind.spec.ts`, API blocked): examples, switches, mistakes that keep the last answer, five practice questions each | PASS; **0 accessibility findings** in light and dark (4 audits each) |
+| Lab list tests updated for 77 simulations in 15 subjects (DSA now 16) | PASS |
+| Full Playwright suite (`npx playwright test`, 120 tests) | PASS: **119 passed, 1 skipped** (12.9 min; the skip is the live-API test, which needs the local API running) |
+
+Not tested: these labs in the Android app until the next APK build; anything on a real phone.
+
 ## 4. Security checks
 
 | Check | Result |
