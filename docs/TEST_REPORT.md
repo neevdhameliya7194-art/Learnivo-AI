@@ -1324,6 +1324,32 @@ Wired, checked and browser-tested together with the four labs of §3cc and §3cd
 
 Not tested: this lab in the Android app until the next APK build; anything on a real phone.
 
+## 3cf. Transportation, projectile and CPU performance labs (2026-12-09)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 912, backend 87, app 155 |
+| Unit tests (new, 17): the textbook 3 × 4 transportation problem by all three methods (1015, 814, 779 against the optimum 743), dummy rows and columns, a degenerate start, reading mistakes, **300 random problems: every method meets every supply and demand and never beats the optimum, and the optimum matches brute force on 200 random 2 × 3 tables**; projectile cases worked by hand (level ground, cliff, tower, straight up, thrown down) and **400 random launches: energy is conserved, the path returns to the ground and complementary angles share a range**; a four-class instruction mix worked by hand, time units, reading mistakes and **300 random mixes: CPI stays between the class CPIs, time shares add to 100% and time scales with clock rate and instruction count** | PASS |
+| Practice: three new topics covered by the 60-seed test (now 84 topics, 5,040 questions) | PASS |
+| Browser (`transport.spec.ts`, `projectile.spec.ts`, `cpuperf.spec.ts`, API blocked): every example and method, mistakes that keep the last answer, practice questions | PASS; **0 accessibility findings** in light and dark (12 audits) |
+| Lab list tests updated for 90 simulations in 16 subjects (Computer organisation now 4) | PASS |
+| Full Playwright suite (`npx playwright test`, 136 tests) | **135 passed**, 1 skipped (14.7 min) |
+
+Not tested: these labs in the Android app until the next APK build; anything on a real phone.
+
+## 3cg. File indexing, ALOHA and CSMA/CD, and adder flags labs (2026-12-09)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 912, backend 87, app 155 |
+| Unit tests (new, 18): the textbook file with a primary and a dense secondary index, small files, reading mistakes and **random files: every index level holds the one below and the block counts are the smallest that fit**; the textbook ALOHA channel, the maxima at G = 0.5 and G = 1, classic Ethernet, short frames that miss collisions and **random networks: the minimum frame lasts exactly the round trip and efficiency falls as a grows**; 127 + 1 and 255 + 1 in 8 bits, subtraction by complement, 4 and 16 bits, operands in three bases and **every 4-bit pair plus random wider pairs: the result and all four flags match their definitions** | PASS |
+| Practice: four new topics covered by the 60-seed test (now 88 topics, 5,280 questions) | PASS |
+| Browser (`dbindex.spec.ts`, `mac.spec.ts`, `flags.spec.ts`, API blocked): every example, mistakes that keep the last answer, practice questions | PASS; **0 accessibility findings** in light and dark |
+| Lab list tests updated for 93 simulations in 16 subjects (Computer networks now 8) | PASS |
+| Full Playwright suite (`npx playwright test`, 136 tests) | **135 passed**, 1 skipped (14.7 min) |
+
+Not tested: these labs in the Android app until the next APK build; anything on a real phone.
+
 ## 4. Security checks
 
 | Check | Result |
