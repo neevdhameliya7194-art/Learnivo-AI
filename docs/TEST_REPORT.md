@@ -1240,6 +1240,49 @@ These three labs and the two of §3bx were wired, checked and browser-tested tog
 
 Not tested: these labs in the Android app until the next APK build; anything on a real phone.
 
+## 3bz. Op-amp circuits lab; torsion of shafts lab (2026-12-09)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 845, backend 87, app 155 |
+| Unit tests, op-amp (new, 6): each of the five circuits against hand-worked values; two and three summing inputs, with half of the optional input refused; saturation; reading mistakes; **400 random circuits agree with the node equations of an op-amp of gain 10¹⁰** (an independent derivation, not the gain formulas) | PASS |
+| Unit tests, torsion (new, 5): solid and hollow shafts against 16T/(πD³) and hand-worked values; torque from power and speed; reading mistakes and number display; **400 random shafts satisfy T/J = τ/r = Gθ/L in consistent units, scale correctly with torque and length, and return the same power from the torque found** | PASS |
+| Practice: two new topics covered by the 60-seed test (now 72 topics, 4,320 questions) | PASS |
+| Browser (`opamp.spec.ts`, `torsion.spec.ts`, API blocked): examples, switching circuit or shape, saturation, mistakes that keep the last answer, five practice questions each | PASS; **0 accessibility findings** in light and dark (4 audits each) |
+| Lab list tests updated for 79 simulations in 15 subjects | PASS |
+| Full Playwright suite (`npx playwright test`, run once for §3bz, §3ca and §3cb) | 124 passed, 1 skipped (13.4 min) |
+
+Not tested: these two labs in the Android app until the next APK build; anything on a real phone.
+
+## 3ca. Heat conduction lab; Fenwick tree lab (2026-12-09)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 845, backend 87, app 155 |
+| Unit tests, heat conduction (new, 5): one brick layer; a three-layer wall with convection on both sides; direction of flow and equal temperatures; reading mistakes; **400 random walls: the temperature drops add up to the total, Fourier’s law gives the same heat flow in every layer, Q = UAΔT, and doubling a layer never increases the heat flow** | PASS |
+| Unit tests, Fenwick tree (new, 5): the built tree and what each cell covers; a prefix sum cell by cell; a range and an update; reading mistakes; **500 random arrays with random operations agree with plain addition, every cell holds the sum of the positions it covers, and no walk visits more than log₂ n + 1 cells** | PASS |
+| Practice: two new topics covered by the 60-seed test (now 74 topics, 4,440 questions) | PASS |
+| Browser (`heat.spec.ts`, `fenwick.spec.ts`, API blocked): examples, typed layers and operations, mistakes that keep the last answer, five practice questions each | PASS; **0 accessibility findings** in light and dark (4 audits each) |
+| Lab list tests updated for 81 simulations in 15 subjects (DSA now 17, Thermodynamics and fluids now 3) | PASS |
+| Full Playwright suite (`npx playwright test`, the same run as §3bz) | 124 passed, 1 skipped (13.4 min) |
+
+Not tested: these two labs in the Android app until the next APK build; anything on a real phone.
+
+## 3cb. Second-order step response lab (2026-12-09)
+
+Wired, checked and browser-tested together with the four labs of §3bz and §3ca.
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 845, backend 87, app 155 |
+| Unit tests (new, 5): 25/(s² + 6s + 25) against hand-worked values; undamped, critically damped and overdamped systems; reading mistakes; **300 random underdamped systems: the response really peaks at the peak time with the stated height, first reaches its final value at the rise time, and the overshoot matches**; **the closed-form response agrees with a Runge–Kutta solution of the differential equation in all four damping cases**, and the quoted critical-damping settling constants solve their equation | PASS |
+| Practice: one new topic covered by the 60-seed test (now 75 topics, 4,500 questions) | PASS |
+| Browser (`secondorder.spec.ts`, API blocked): five examples, both ways of entering the system, mistakes that keep the last answer, five practice questions | PASS; **0 accessibility findings** in light and dark (4 audits) |
+| Lab list tests updated for 82 simulations in 15 subjects (Signals and control now 4) | PASS |
+| Full Playwright suite (`npx playwright test`, 125 tests) | 124 passed, 1 skipped (13.4 min) |
+
+Not tested: this lab in the Android app until the next APK build; anything on a real phone.
+
 ## 4. Security checks
 
 | Check | Result |
