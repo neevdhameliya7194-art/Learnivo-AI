@@ -1,5 +1,5 @@
 import { router, type Href } from 'expo-router';
-import { ArrowDownUp, BarChart3, Binary, Braces, Brain, Dices, FileCode2, CalendarClock, Cpu, Database, Globe, Grid2x2, Grid3x3, HardDrive, Hash, Layers, Network, Repeat, ScatterChart, GitBranch, Orbit, FileStack, Spline, Split, CircuitBoard, Milestone, TrendingDown, ListOrdered, Gauge, FolderTree, Lock, TextSearch, Radio, Route, FileArchive, Droplets, Flame, Timer, Waypoints, Table2, GitFork, KeyRound, ListTree, Activity, Scale, Boxes, CircleDot, AudioWaveform, Target, ChevronRight, Ruler, MemoryStick, X, ArrowLeftRight, Sigma, Workflow, TrendingUp, ScanLine, ShieldCheck, Zap } from 'lucide-react-native';
+import { ArrowDownUp, BarChart3, Binary, Braces, Brain, Dices, FileCode2, CalendarClock, Cpu, Database, Globe, Grid2x2, Grid3x3, HardDrive, Hash, Layers, Network, Repeat, Percent, Crosshair, ScatterChart, GitBranch, Orbit, FileStack, Spline, Split, CircuitBoard, Milestone, TrendingDown, ListOrdered, Gauge, FolderTree, Lock, TextSearch, Radio, Route, FileArchive, Droplets, Flame, Timer, Waypoints, Table2, GitFork, KeyRound, ListTree, Activity, Scale, Boxes, CircleDot, AudioWaveform, Target, ChevronRight, Ruler, MemoryStick, X, ArrowLeftRight, Sigma, Workflow, TrendingUp, ScanLine, ShieldCheck, Zap } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -66,6 +66,8 @@ const SIMS: { title: string; desc: string; icon: LucideIcon; href: Href; tags: s
   { title: 'A single neuron', desc: 'Weighted sum and activation, and a perceptron learning AND, OR and failing on XOR', icon: Brain, href: '/lab/neuron', tags: 'AI / ML' },
   { title: 'k-means clustering', desc: 'Distances from every point to every centroid, the assignment and the new centroids, pass by pass until nothing moves, in one or two dimensions', icon: ScatterChart, href: '/lab/kmeans', tags: 'AI / ML' },
   { title: 'Decision tree root', desc: 'Entropy of the class column, then the information gain, gain ratio and Gini index of every attribute in a small table, with the working', icon: GitBranch, href: '/lab/dtree', tags: 'AI / ML' },
+  { title: 'Naive Bayes classifier', desc: 'Priors and conditional probabilities from a small table, their product for every class and the winner, with optional Laplace smoothing', icon: Percent, href: '/lab/bayes', tags: 'AI / ML' },
+  { title: 'Nearest neighbours (kNN)', desc: 'Distance from a new point to every training example, the k closest and their vote, with Euclidean or Manhattan distance', icon: Crosshair, href: '/lab/knn', tags: 'AI / ML' },
 ];
 
 // Subjects in the order they first appear; simulations of one subject are shown together.

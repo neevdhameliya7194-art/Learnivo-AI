@@ -32,6 +32,7 @@ import { eigen } from './eigen';
 import { inodeMaxFile } from './inode';
 import { kmeans, showCoord } from './kmeans';
 import { entropy, show3 } from './dtree';
+import { knn as nearestNeighbours } from './knn';
 import { kruskal } from './mst';
 import { analyseArq, analyseLink, fmtRate } from './netflow';
 import { parseGraph } from './graphlab';
@@ -40,7 +41,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -82,6 +83,8 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'eigen', name: 'Eigenvalues of a matrix', subject: 'Linear Algebra', href: '/lab/eigen', difficulty: 2 },
   { id: 'kmeans', name: 'k-means centroids', subject: 'Machine Learning', href: '/lab/kmeans', difficulty: 2 },
   { id: 'entropy', name: 'Entropy and information gain', subject: 'Machine Learning', href: '/lab/dtree', difficulty: 2 },
+  { id: 'bayes', name: 'Naive Bayes probability', subject: 'Machine Learning', href: '/lab/bayes', difficulty: 2 },
+  { id: 'knn', name: 'k-nearest neighbours', subject: 'Machine Learning', href: '/lab/knn', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
   { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
   { id: 'gaswork', name: 'Work in a gas process', subject: 'Thermodynamics', href: '/lab/thermo', difficulty: 2 },
@@ -1134,6 +1137,69 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
           `Entropy(A = yes) = ${show3(h1)}; Entropy(A = no) = ${show3(h2)}.`,
           `Entropy after = (${a + b}/${total})(${show3(h1)}) + (${c + d}/${total})(${show3(h2)}) = ${show3(after)}.`,
           `Gain = ${show3(before)} − ${show3(after)} = ${show3(gain)}.`,
+        ],
+      };
+    }
+  },
+  bayes(r) {
+    for (;;) {
+      const yes = int(r, 4, 9);
+      const no = int(r, 3, 8);
+      const [a, b] = [int(r, 1, yes), int(r, 1, yes)];
+      const [c, d] = [int(r, 1, no), int(r, 1, no)];
+      const total = yes + no;
+      const sy = (yes / total) * (a / yes) * (b / yes);
+      const sn = (no / total) * (c / no) * (d / no);
+      const p = sy / (sy + sn);
+      if (sn === 0 || p < 0.05 || p > 0.95) continue;
+      const show = (v: number) => String(Number(v.toPrecision(3)));
+      return {
+        prompt: [
+          `A training set has ${yes} Yes rows and ${no} No rows.`,
+          `Of the Yes rows, ${a} have A = x and ${b} have B = y.`,
+          `Of the No rows, ${c} have A = x and ${d} have B = y.`,
+          'Using naive Bayes without smoothing, find P(Yes | A = x, B = y) to 3 decimal places.',
+        ],
+        ask: 'P(Yes | A = x, B = y)',
+        kind: 'number',
+        value: Number(p.toFixed(3)),
+        tolerance: 0.002,
+        answer: String(Number(p.toFixed(3))),
+        hint: 'Score(Yes) = P(Yes) × P(x | Yes) × P(y | Yes), and the same for No. The answer is Score(Yes) ÷ (Score(Yes) + Score(No)).',
+        working: [
+          `Score(Yes) = ${yes}/${total} × ${a}/${yes} × ${b}/${yes} = ${show(sy)}.`,
+          `Score(No) = ${no}/${total} × ${c}/${no} × ${d}/${no} = ${show(sn)}.`,
+          `P(Yes | x, y) = ${show(sy)} ÷ (${show(sy)} + ${show(sn)}) = ${Number(p.toFixed(3))}.`,
+        ],
+      };
+    }
+  },
+  knn(r) {
+    for (;;) {
+      const seen = new Set<string>();
+      const rows: { x: number[]; label: string }[] = [];
+      while (rows.length < 6) {
+        const x = [int(r, 0, 9), int(r, 0, 9)];
+        if (seen.has(x.join())) continue;
+        seen.add(x.join());
+        rows.push({ x, label: rows.length % 2 ? 'B' : 'A' });
+      }
+      const point = [int(r, 1, 8), int(r, 1, 8)];
+      if (seen.has(point.join())) continue;
+      const out = nearestNeighbours(rows, point, 3, 'euclidean');
+      // No equal distances anywhere, so the three nearest are not in doubt.
+      const ds = out.neighbours.map((n) => Math.round(n.d * n.d));
+      if (new Set(ds).size !== ds.length) continue;
+      return {
+        prompt: [`Training examples: ${rows.map((row) => `(${row.x.join(', ')}) ${row.label}`).join('; ')}.`, `Classify the point (${point.join(', ')}) with k = 3 and Euclidean distance.`],
+        ask: 'The class, A or B',
+        kind: 'text',
+        answer: out.predicted,
+        hint: 'Work out the squared distance to each example, pick the three smallest, and take the class that appears most among them.',
+        working: [
+          `Squared distances: ${out.neighbours.map((n, i) => `(${n.x.join(', ')}) ${n.label}: ${ds[i]}`).join('; ')}.`,
+          `The three nearest are ${out.nearest.map((n) => `(${n.x.join(', ')}) ${n.label}`).join(', ')}.`,
+          `Votes: ${out.votes.map((v) => `${v.label} ${v.count}`).join(', ')}, so the class is ${out.predicted}.`,
         ],
       };
     }
