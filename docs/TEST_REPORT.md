@@ -1401,6 +1401,17 @@ Not tested: typing into the labs or the practice flow inside the Android app (th
 
 Not tested: anything on a real phone.
 
+## 3cl. Android APK rebuilt with 101 labs (2026-12-09, 04:47)
+
+| Check | Result |
+|---|---|
+| `npm run build:apk` at commit 58de6f5 | PASS: `build/learnivo-ai-0.1.0.apk`, 72.8 MB |
+| Installed on the LearnivoTest emulator; the lab list shows "101 simulations in 16 subjects" | PASS |
+| The new bending stress lab and the checksum, z-test and sorting labs opened by deep link and checked for their content on screen | PASS: 4 of 4 |
+| `logcat` for JavaScript errors and native crashes | PASS: none |
+
+The walk through every lab route (§3cj) was done on the 100-lab build and not repeated for this one. Not tested: any real phone; iOS.
+
 ## 4. Security checks
 
 | Check | Result |
