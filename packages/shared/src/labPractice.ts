@@ -54,6 +54,11 @@ import { solveTorsion } from './torsion';
 import { solveWall } from './heat';
 import { runFenwick } from './fenwick';
 import { solveSecond } from './secondorder';
+import { parseActivities, showTime, solveCpm } from './cpm';
+import { COCOMO_MODES, cocomo } from './swmetrics';
+import { RAID_LEVELS, raidProblem, solveRaid } from './raid';
+import { buildTrie } from './trie';
+import { showAc, solveThreePhase } from './threephase';
 import { kruskal } from './mst';
 import { analyseArq, analyseLink, fmtRate } from './netflow';
 import { parseGraph } from './graphlab';
@@ -62,7 +67,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -129,6 +134,12 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'heat', name: 'Heat conduction through a wall', subject: 'Thermodynamics', href: '/lab/heat', difficulty: 2 },
   { id: 'fenwick', name: 'Fenwick tree cells', subject: 'Data Structures', href: '/lab/fenwick', difficulty: 2 },
   { id: 'second', name: 'Second-order step response', subject: 'Control Systems', href: '/lab/secondorder', difficulty: 2 },
+  { id: 'cpm', name: 'Critical path and float', subject: 'Software Engineering', href: '/lab/cpm', difficulty: 2 },
+  { id: 'cocomo', name: 'Basic COCOMO estimate', subject: 'Software Engineering', href: '/lab/swmetrics', difficulty: 1 },
+  { id: 'cyclomatic', name: 'Cyclomatic complexity', subject: 'Software Engineering', href: '/lab/swmetrics', difficulty: 1 },
+  { id: 'raid', name: 'RAID capacity', subject: 'Operating Systems', href: '/lab/raid', difficulty: 1 },
+  { id: 'trie', name: 'Trie node count', subject: 'Data Structures', href: '/lab/trie', difficulty: 2 },
+  { id: 'threephase', name: 'Three-phase loads', subject: 'Basic Electrical Engineering', href: '/lab/threephase', difficulty: 2 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
   { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
   { id: 'gaswork', name: 'Work in a gas process', subject: 'Thermodynamics', href: '/lab/thermo', difficulty: 2 },
@@ -1854,6 +1865,138 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(Number(value.toFixed(3))),
       hint: 'Compare the denominator with s² + 2ζωn·s + ωn². Then ωd = ωn√(1 − ζ²), tp = π/ωd, Mp = e^(−ζπ/√(1 − ζ²)) and ts = 4/(ζωn).',
       working: kind === 'zeta' ? start : kind === 'tp' ? [...start, show('wd'), show('tp')] : [...start, show(kind)],
+    };
+  },
+  cpm(r) {
+    const d = Array.from({ length: 6 }, () => int(r, 1, 9));
+    const text = `A ${d[0]}\nB ${d[1]}\nC ${d[2]} A\nD ${d[3]} A\nE ${d[4]} B C\nF ${d[5]} D E`;
+    const out = solveCpm(parseActivities(text).activities!).result!;
+    const kind = pick(r, ['duration', 'float', 'float'] as const);
+    const act = out.activities[int(r, 1, 4)]!;
+    const value = kind === 'duration' ? out.duration : act.totalFloat;
+    const table = ['A: ' + d[0] + ' days, no predecessor', 'B: ' + d[1] + ' days, no predecessor', 'C: ' + d[2] + ' days, after A', 'D: ' + d[3] + ' days, after A', 'E: ' + d[4] + ' days, after B and C', 'F: ' + d[5] + ' days, after D and E'];
+    return {
+      prompt: ['A project has six activities:', ...table, kind === 'duration' ? 'What is the shortest time in which the whole project can finish, in days?' : `What is the total float of activity ${act.id}, in days?`],
+      ask: kind === 'duration' ? 'Project duration (days)' : `Total float of ${act.id} (days)`,
+      kind: 'number',
+      value,
+      tolerance: 0,
+      answer: String(value),
+      hint: 'Forward pass: earliest start = largest earliest finish of the activities before it. Backward pass: latest finish = smallest latest start of the activities after it. Float = latest start − earliest start.',
+      working:
+        kind === 'duration'
+          ? [`Earliest finish times: ${out.activities.map((a) => `${a.id} = ${showTime(a.ef)}`).join(', ')}.`, out.pathLine]
+          : [
+              `Forward pass: ${act.id} can start at ${showTime(act.es)} and finish at ${showTime(act.ef)}. The project takes ${showTime(out.duration)} days.`,
+              `Backward pass: ${act.id} must finish by ${showTime(act.lf)}, so its latest start is ${showTime(act.lf)} − ${showTime(act.duration)} = ${showTime(act.ls)}.`,
+              `Total float = LS − ES = ${showTime(act.ls)} − ${showTime(act.es)} = ${showTime(act.totalFloat)}${act.critical ? ', so it is on the critical path' : ''}.`,
+            ],
+    };
+  },
+  cocomo(r) {
+    const kloc = pick(r, [8, 10, 20, 32, 50, 64, 100, 200] as const);
+    const m = pick(r, COCOMO_MODES);
+    const out = cocomo(kloc, m.id);
+    const kind = pick(r, ['effort', 'time'] as const);
+    const value = kind === 'effort' ? out.effort : out.time;
+    return {
+      prompt: [
+        `A ${m.label.toLowerCase()} software project is estimated at ${kloc} KLOC. Use basic COCOMO with a = ${m.a}, b = ${m.b}, c = ${m.c}, d = ${m.d}.`,
+        kind === 'effort' ? 'What is the effort in person-months?' : 'What is the development time in months?',
+      ],
+      ask: kind === 'effort' ? 'Effort (person-months)' : 'Development time (months)',
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.05, value * 0.01),
+      answer: String(Number(value.toFixed(2))),
+      hint: 'Effort E = a × KLOC^b person-months, then development time D = c × E^d months.',
+      working: kind === 'effort' ? [out.lines[0]!.text + '.'] : [out.lines[0]!.text + '.', out.lines[1]!.text + '.'],
+    };
+  },
+  cyclomatic(r) {
+    const kind = pick(r, ['edges', 'decisions', 'regions'] as const);
+    const value = int(r, 2, 9);
+    const n = int(r, 6, 14);
+    const e = value + n - 2;
+    const given = {
+      edges: { line: `The control-flow graph of a function is one connected graph with ${e} edges and ${n} nodes.`, work: `V(G) = E − N + 2 = ${e} − ${n} + 2 = ${value}.` },
+      decisions: { line: `A function with one entry and one exit has ${value - 1} decision point${value === 2 ? '' : 's'}, each a simple two-way test (if, while or for).`, work: `V(G) = decisions + 1 = ${value - 1} + 1 = ${value}.` },
+      regions: { line: `Drawn without crossing edges, the control-flow graph of a function has ${value - 1} enclosed region${value === 2 ? '' : 's'}.`, work: `V(G) = number of regions, counting the outside = ${value - 1} + 1 = ${value}.` },
+    }[kind];
+    return {
+      prompt: [given.line, 'What is its cyclomatic complexity V(G)?'],
+      ask: 'V(G)',
+      kind: 'number',
+      value,
+      tolerance: 0,
+      answer: String(value),
+      hint: 'Three ways to the same number: E − N + 2, decisions + 1, or the number of regions including the outside one.',
+      working: [given.work, `So a basis-path test set needs at most ${value} test cases.`],
+    };
+  },
+  raid(r) {
+    const disks = pick(r, [4, 5, 6, 8, 10, 12] as const);
+    const size = pick(r, [250, 500, 1000, 2000, 4000] as const);
+    const level = pick(r, RAID_LEVELS.filter((l) => !raidProblem(l.id, disks)));
+    const out = solveRaid(level.id, disks, size).result!;
+    const kind = pick(r, ['usable', 'usable', 'efficiency'] as const);
+    const value = kind === 'usable' ? out.usable : out.efficiency;
+    return {
+      prompt: [`A ${level.label} array is built from ${disks} disks of ${size} GB each.`, kind === 'usable' ? 'What is its usable capacity in GB?' : 'What is its storage efficiency (usable capacity as a percentage of raw capacity)?'],
+      ask: kind === 'usable' ? 'Usable capacity (GB)' : 'Storage efficiency (%)',
+      kind: 'number',
+      value,
+      tolerance: kind === 'usable' ? 0 : 0.06,
+      answer: String(Number(value.toFixed(2))),
+      hint: 'RAID 0 uses every disk for data, RAID 1 keeps one disk of data, RAID 5 gives up one disk to parity, RAID 6 gives up two, and RAID 10 gives up half.',
+      working: kind === 'usable' ? [level.about, out.lines[0]!.text + '.'] : [level.about, out.lines[0]!.text + '.', `Raw capacity = ${disks} × ${size} = ${out.raw} GB.`, out.lines[1]!.text + '.'],
+    };
+  },
+  trie(r) {
+    const pools = [
+      ['car', 'card', 'care', 'cart', 'cat', 'cab', 'do', 'dog', 'dot'],
+      ['tea', 'team', 'ten', 'tree', 'trie', 'trip', 'try', 'to'],
+      ['in', 'inn', 'int', 'into', 'is', 'it', 'if', 'ice'],
+      ['bat', 'bath', 'bad', 'ban', 'band', 'be', 'bed', 'bee'],
+    ] as const;
+    const pool = [...pick(r, pools)];
+    const words: string[] = [];
+    const count = int(r, 4, 5);
+    while (words.length < count) words.push(pool.splice(int(r, 0, pool.length - 1), 1)[0]!);
+    const out = buildTrie(words);
+    return {
+      prompt: [`These words are inserted into an empty trie, in this order: ${words.join(', ')}.`, 'How many nodes does the trie have, not counting the root?'],
+      ask: 'Nodes (without the root)',
+      kind: 'number',
+      value: out.nodes,
+      tolerance: 0,
+      answer: String(out.nodes),
+      hint: 'There is one node for every distinct prefix. Insert the words one at a time and count only the letters that need a new node.',
+      working: [...out.inserts.map((i) => i.line), `Total: ${out.inserts.map((i) => i.created).join(' + ')} = ${out.nodes} nodes.`],
+    };
+  },
+  threephase(r) {
+    const connection = pick(r, ['star', 'delta'] as const);
+    const vl = pick(r, [208, 230, 400, 415, 440] as const);
+    const [res, reac] = pick(r, [[3, 4], [4, 3], [6, 8], [8, 6], [12, 16], [16, 12], [5, 12], [12, 5]] as const);
+    const out = solveThreePhase({ connection, vl, r: res, x: reac });
+    const kind = pick(r, ['il', 'p', 'iph'] as const);
+    const value = kind === 'il' ? out.il : kind === 'iph' ? out.iph : out.p / 1000;
+    const asked = {
+      il: { line: 'What is the line current, in amperes?', ask: 'Line current (A)' },
+      iph: { line: 'What is the current in each phase of the load, in amperes?', ask: 'Phase current (A)' },
+      p: { line: 'What is the total real power taken by the load, in kilowatts?', ask: 'Total power (kW)' },
+    }[kind];
+    const text = (id: string) => out.lines.find((l) => l.id === id)!.text + '.';
+    return {
+      prompt: [`Three equal impedances of ${res} + j${reac} Ω are connected in ${connection} across a ${vl} V, three-phase supply.`, asked.line],
+      ask: asked.ask,
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.01, value * 0.006),
+      answer: showAc(value).replace('−', '-'),
+      hint: 'Star: Vph = VL/√3 and IL = Iph. Delta: Vph = VL and IL = √3 × Iph. Then P = √3 × VL × IL × cos φ with cos φ = R/|Z|.',
+      working: kind === 'iph' ? [text('z'), text('vph'), text('iph')] : kind === 'il' ? [text('z'), text('vph'), text('iph'), text('il')] : [text('z'), text('vph'), text('iph'), text('il'), text('pf'), text('p')],
     };
   },
   conv(r) {
