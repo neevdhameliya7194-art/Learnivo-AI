@@ -127,6 +127,42 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Consequences:** suggestions cover only names on the list; other topics need the student's own links. Mastery itself is unchanged: links only change what is recommended next.
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
+## ADR-116 · Adder flags lab
+- **Context:** "does this addition overflow, and what are the carry, zero and sign flags" is a standard digital logic and microprocessor question; the number systems lab converts values but does not add them.
+- **Decision:** `packages/shared/src/flags.ts` and `/lab/flags` under Digital logic. Two operands (decimal, binary or hexadecimal), add or subtract, in 4, 8 or 16 bits give the result bits, the unsigned and signed readings and the carry, overflow, zero and sign flags, each with the reason. Subtraction is shown as adding the two's complement. One practice topic.
+- **Honesty:** the screen says carry on subtraction means "no borrow" here (the ARM convention) and that x86 shows the opposite bit.
+- **Limits:** no auxiliary or parity flag, no multi-word arithmetic, no gate-level adder drawing.
+
+## ADR-115 · ALOHA and CSMA/CD lab
+- **Context:** ALOHA throughput and the Ethernet minimum frame size are standard computer networks numericals; the networks labs had no medium access control.
+- **Decision:** `packages/shared/src/mac.ts` and `/lab/mac` under Computer networks. For ALOHA: frame size, bit rate and frames offered per second give the frame time, the load G, the throughput S for pure and slotted ALOHA and the frames delivered per second, with the vulnerable time. For CSMA/CD: bit rate, propagation time and frame size give the minimum frame, whether this frame can detect every collision, a and the efficiency 1 / (1 + 6.44a). Two practice topics.
+- **Honesty:** delivered frames per second are S divided by the frame time; the screen says some books multiply S by the offered frames instead and so print a different number. The efficiency formula is labelled as the usual textbook approximation.
+- **Limits:** no CSMA persistence strategies, no backoff simulation, no CSMA/CA.
+
+## ADR-114 · File organisation and indexing lab
+- **Context:** "how many blocks does this file need and how many block accesses does a search cost with a multilevel index" is a standard DBMS numerical; the B+ tree lab shows the structure but not the arithmetic.
+- **Decision:** `packages/shared/src/dbindex.ts` and `/lab/dbindex` under DBMS. Records, record size, block size, key and pointer sizes give the blocking factor, the data blocks, the index entries and blocks for a primary (sparse) or secondary (dense) index, every level of the multilevel index, and the block accesses for a linear search, a binary search of the file, a single-level index and the multilevel index. One practice topic.
+- **Honesty:** the notes say records are fixed-length and unspanned and every block is taken to be full, and that binary search needs the file ordered on the search field.
+- **Limits:** no clustering index, no spanned records, no hashing.
+
+## ADR-113 · CPU performance equation lab
+- **Context:** "find the average CPI, CPU time and MIPS for this instruction mix" is the first numerical question of a computer organisation course; the pipeline lab covered stalls and Amdahl only.
+- **Decision:** `packages/shared/src/cpuperf.ts` and `/lab/cpuperf` under Computer organisation. An instruction mix (name, share, CPI per line), the clock rate and the instruction count give the average CPI, cycle time, CPU time and MIPS rating with the numbers in, and a table of where the time goes, naming the class that costs most. One practice topic.
+- **Honesty:** the notes say MIPS compares machines fairly only for the same instruction set and program, and that cache misses and I/O are outside this equation. Shares that do not add to 100% are refused with their sum.
+- **Limits:** one machine at a time (no side-by-side comparison), no benchmarks or means.
+
+## ADR-112 · Projectile motion lab
+- **Context:** projectile motion is the standard kinematics question in first-year engineering mechanics and physics; the Mechanics subject had beams and torsion only.
+- **Decision:** `packages/shared/src/projectile.ts` and `/lab/projectile` under Mechanics and structures. Speed, angle (−90° to 90°), launch height and g give the velocity components, time to the top, greatest height, time of flight, range and landing speed and direction, with the working, the level-ground range formula and complementary angle where they apply, and the path at eleven times. One practice topic.
+- **Honesty:** the notes say air resistance, wind and spin are ignored, so real ranges are shorter and the best angle is below 45°.
+- **Limits:** flat ground only (no inclined plane), no drag, a table rather than a drawn path.
+
+## ADR-111 · Transportation problem lab
+- **Context:** finding an initial basic feasible solution by NWCR, least cost and VAM is a standard operations research question; the Maths subject had the graphical LP method only.
+- **Decision:** `packages/shared/src/transport.ts` and `/lab/transport` under Maths. A cost table with supplies and demands (up to 5 × 6) is balanced with a dummy row or column if needed, then solved by the chosen method with every step explained (for VAM, every penalty). The lab shows the allocation table, the total cost, whether the start is degenerate (cells against m + n − 1), and the true minimum cost, found exactly by successive cheapest augmenting paths, so the three methods can be compared with the optimum. One practice topic.
+- **Honesty:** the tie-breaking rule is stated, with the warning that books break ties differently so a different table can be equally correct. The screen says the MODI steps that reach the optimum are not shown.
+- **Limits:** no MODI or stepping-stone iterations, no assignment problem, whole-number data only.
+
 ## ADR-110 · Three-phase lab
 - **Context:** balanced star and delta loads are the standard three-phase question in basic electrical engineering; the Circuits subject had DC circuits, single-phase AC and op-amps only.
 - **Decision:** `packages/shared/src/threephase.ts` and `/lab/threephase` under Circuits. Line voltage and the resistance and reactance of each phase, in star or delta, give the phase voltage, phase and line currents, power factor (lagging, leading or unity) and real, reactive and apparent power with the numbers in, a cross-check by 3·Iph²·R, and what the same impedances would draw connected the other way. One practice topic.
