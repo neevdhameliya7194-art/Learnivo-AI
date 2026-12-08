@@ -1112,6 +1112,21 @@ Not tested: anything on a real phone.
 
 Not tested: these two labs in the Android app (the APK from 22:47 has 56 labs and does not include them); anything on a real phone.
 
+## 3br. OpenRouter and Gemini keys checked; models retuned; API redeployed (2026-12-08)
+
+| Check | Result |
+|---|---|
+| Live `/api/usage` with a throwaway account (deleted afterwards) | Groq enabled; OpenRouter key present and enabled; Gemini key present, **off** (terms switch not `true`) |
+| Direct key test from the laptop (keys read from `backend/.dev.vars`, never printed) | Groq PASS; OpenRouter key PASS; Gemini key PASS (`gemini-3.5-flash-lite`) |
+| Old OpenRouter defaults | `google/gemma-4-26b-a4b-it:free` and `google/gemma-4-31b-it:free`: HTTP 429 on 3 tries each. Replaced |
+| All 11 free OpenRouter chat models, one chat, one JSON quiz, one SJF numerical each | 7 answered. Chosen three then answered 3 more numericals correctly each (subnet hosts 62, 45 = 101101, quicksort worst case O(n²)): nano-omni 1.4 to 3.6 s, muse-ember 2.0 to 2.5 s, nemotron ultra 5.5 to 15 s |
+| Gemini reasoning model | `gemini-3.8-flash`: timeout or 503 on 4 tries; 3.7 and 3.6 the same; `gemini-3.5-flash` answered 2 of 2 (6 s and 32 s). Default changed |
+| Backend tests after the change | PASS: 85 |
+| `npx wrangler deploy` | PASS: version 6c94ba26 |
+| `node scripts/test-api-live.mjs` against the live API | PASS: 27 of 27 |
+
+Not tested: a real fallback from Groq to OpenRouter on the live API (Groq answered every request, so OpenRouter was never reached there; the fallback logic itself is covered by the router unit tests). Gemini is not in use.
+
 ## 4. Security checks
 
 | Check | Result |

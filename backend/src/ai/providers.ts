@@ -45,11 +45,14 @@ const DEFAULT_MODELS: Record<ProviderId, Record<ModelTier, string>> = {
   gemini: {
     fast: "gemini-3.5-flash-lite",
     general: "gemini-3.5-flash-lite",
-    reasoning: "gemini-3.8-flash",
+    // Tested 2026-12-08: gemini-3.8-flash, 3.7 and 3.6 timed out or returned 503 on the free tier; 3.5-flash answered.
+    reasoning: "gemini-3.5-flash",
   },
   openrouter: {
-    fast: "google/gemma-4-26b-a4b-it:free",
-    general: "google/gemma-4-31b-it:free",
+    // Tested 2026-12-08 on all free models: the free Gemma models returned 429 on every try;
+    // these three answered chat, JSON quiz and numerical checks correctly.
+    fast: "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    general: "meta/muse-ember-1.1:free",
     reasoning: "nvidia/nemotron-3-ultra-550b-a55b:free",
   },
 };
