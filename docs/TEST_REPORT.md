@@ -1180,6 +1180,35 @@ Not tested: these four labs in the Android app until the next APK build; anythin
 
 Not tested: these four labs in the Android app until the next APK build; anything on a real phone.
 
+## 3bv. IP fragmentation lab; CYK parsing lab (2026-12-09)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 793, backend 87, app 155 |
+| Unit tests, fragmentation (new, 6): 4000 bytes over MTU 1500; payloads that are not multiples of 8; a second smaller link (offsets stay relative to the original) and a larger one (nothing is rejoined); no fragmentation, a 24-byte header, the DF flag and the fragment limit; reading mistakes; **400 random datagrams over 1 to 3 links: every fragment fits, the data is covered exactly once in order, only the last fragment has MF = 0, all but the last carry a multiple of 8** | PASS |
+| Unit tests, CYK (new, 5): the classic table for baaba; a leftmost derivation of 2n − 1 steps; rejected strings and aⁿbⁿ; rule spellings and seven kinds of mistake; **150 random grammars × 6 strings: every cell agrees with an independent top-down search, and every derivation step applies a real rule to the leftmost variable** | PASS |
+| Practice: two new topics covered by the 60-seed test (now 63 topics, 3,780 questions) | PASS |
+| Browser (`ipfrag.spec.ts`, `cyk.spec.ts`, API blocked): examples, mistakes that keep the last answer, five practice questions each | PASS; **0 accessibility findings** in light and dark (4 audits each) |
+| Lab list tests updated for 70 simulations in 15 subjects (Computer networks now has 7) | PASS |
+| Full Playwright suite (`npx playwright test`, 115 tests, run once for this pair and the next) | PASS: **114 passed, 1 skipped** (12.4 min; the skip is the live-API test, which needs the local API running) |
+
+Not tested: these two labs in the Android app until the next APK build; anything on a real phone.
+
+## 3bw. Graph theory lab; linear programming lab (2026-12-09)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 793, backend 87, app 155 |
+| Unit tests, graph theory (new, 6): a square with a diagonal; K4, K5, C6, C5 and a tree; the Petersen graph (3-regular, no Hamiltonian cycle, 3 colours); disconnected graphs, isolated vertices and K3,3; reading mistakes; **250 random graphs: the Euler walk uses every edge exactly once, the Hamiltonian cycle visits every vertex once along real edges, the colouring is proper, bipartite exactly when 2 colours suffice, and the odd cycle is a real odd cycle** | PASS |
+| Unit tests, linear programming (new, 6): the classic maximum (z = 36 at (2, 6)); a minimum over an open region; unbounded, infeasible and a whole optimal edge; equalities, fractions and negative coefficients; reading mistakes; **200 random bounded problems: every corner is feasible and no feasible point of a fine grid beats the answer** | PASS |
+| Found by the unit tests: "minimise" was read as "min" followed by "imise" and refused (keyword order fixed) | Fixed before the lab was wired in |
+| Practice: two new topics covered by the 60-seed test (now 65 topics, 3,900 questions) | PASS |
+| Browser (`graphtheory.spec.ts`, `lp.spec.ts`, API blocked): examples, mistakes that keep the last answer, five practice questions each | PASS; **0 accessibility findings** in light and dark (4 audits each) |
+| Lab list tests updated for 72 simulations in 15 subjects | PASS |
+| Full Playwright suite (`npx playwright test`, 115 tests) | PASS: **114 passed, 1 skipped** (12.4 min, the same run as §3bv) |
+
+Not tested: these two labs in the Android app until the next APK build; anything on a real phone.
+
 ## 4. Security checks
 
 | Check | Result |
