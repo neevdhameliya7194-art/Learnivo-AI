@@ -1487,6 +1487,19 @@ Not tested: these two labs on Android until the APK is rebuilt (see the next sec
 
 Not tested: anything on a real phone.
 
+## 3cs. Regular expression and earned value labs (2026-12-09)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 998, backend 87, app 155 |
+| Unit tests (new, 9): Thompson's construction for (a+b)*abb move by move, star, | and ε, state counts, **agreement with the JavaScript regex engine on 3,200 random strings for 8 expressions**, every listed shortest string in the language, reading mistakes and limits; earned value for late, early, on-plan and nothing-earned projects, **the identities between the measures**, reading mistakes | PASS |
+| Practice: two new topics covered by the 60-seed test (now 105 topics, 6,300 questions) | PASS |
+| Browser (`regex.spec.ts`, `evm.spec.ts`, API blocked): every example, typed expressions and values, mistakes that keep the last answer, five practice questions answered correctly per topic | PASS; **0 accessibility findings** in light and dark |
+| Lab list tests updated for 109 simulations in 16 subjects | PASS |
+| Full Playwright suite (`npx playwright test`, 152 tests) | **151 passed**, 1 skipped (17.4 min) |
+
+Not tested: anything on a real phone.
+
 ## 4. Security checks
 
 | Check | Result |

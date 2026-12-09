@@ -127,6 +127,18 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Consequences:** suggestions cover only names on the list; other topics need the student's own links. Mastery itself is unchanged: links only change what is recommended next.
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
+## ADR-132 · Earned value analysis lab
+- **Context:** the software engineering labs covered estimation (function points, COCOMO) and scheduling (CPM/PERT) but not tracking a project in progress, which is a standard project-management exam topic.
+- **Decision:** `packages/shared/src/evm.ts` and `/lab/evm` under Software engineering. Budget, planned %, actual % and actual cost give PV, EV, SV, CV, SPI, CPI, EAC, ETC and VAC, each with its formula and numbers, and a plain verdict on schedule and budget. One practice topic.
+- **Honesty:** when nothing has been earned the lab says no forecast is possible instead of dividing by zero. The screen states that EAC = BAC/CPI is one of several forecasting formulas and that schedule variance is in money, not days.
+- **Limits:** one overall percentage, not a task-by-task breakdown; no other EAC formulas, no TCPI, no S-curve chart.
+
+## ADR-131 · Regular expression to NFA lab
+- **Context:** the automata lab converts a typed NFA to a DFA, but students could not start from a regular expression, which is how most exam questions begin.
+- **Decision:** `packages/shared/src/regexlab.ts` and `/lab/regex` under Automata and compilers. Thompson's construction builds the ε-NFA; the lab lists each construction step, every move, which typed test strings are accepted, and the shortest strings of the language. Union is + or |, as in textbooks. One practice topic.
+- **Honesty:** the simulation is tested against the JavaScript regular expression engine on 3,200 random strings. The screen says that programming extras (character classes, ?, {n}, anchors, back-references) are not supported and that + means "or" here.
+- **Limits:** up to 40 characters and 80 states; no drawn state diagram; no direct DFA or minimisation from this screen (the automata lab does that from a typed machine).
+
 ## ADR-130 · Chi-square test lab
 - **Context:** the statistics labs had the z-test for a mean; the chi-square goodness-of-fit test is the other hypothesis test in most engineering statistics syllabuses.
 - **Decision:** `packages/shared/src/chisq.ts` and `/lab/chisq` under Probability and statistics. Observed counts for 2 to 12 categories, with equal shares or a typed ratio, give the expected counts, each contribution, χ², degrees of freedom, the table critical value at 10%, 5% or 1%, the p-value and the decision in words. One practice topic.
