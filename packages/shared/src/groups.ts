@@ -105,3 +105,47 @@ export function checkDisplayName(name: string): string | null {
   if (/@|\d{6,}/.test(n)) return 'Please do not use an email address or phone number as your group name.';
   return null;
 }
+
+// ---------- Discussion ----------
+
+export const POST_LIMITS = { bodyMax: 2000, reasonMin: 3, reasonMax: 500, perGroup: 2000 } as const;
+
+/** Shown above the message box and in the moderation guide. */
+export const GROUP_RULES = [
+  'Keep it about studying, and be kind: no insults, bullying or hate.',
+  'Do not post phone numbers, addresses, passwords or other private details, yours or anyone else\'s.',
+  'No answers to live exams or graded tests, and no copied textbooks or paid material.',
+  'No advertising or spam. Links are shown as plain text; open them only if you trust the person.',
+  'Report anything that breaks these rules. The group owner and Learnivo moderators can remove posts and suspend accounts.',
+] as const;
+
+/** Returns a problem to show the student, or null when the message can be sent. */
+export function checkPostBody(body: string): string | null {
+  const b = body.trim();
+  if (!b) return 'Write a message first.';
+  if (b.length > POST_LIMITS.bodyMax) return `Keep it under ${POST_LIMITS.bodyMax.toLocaleString('en-US')} characters (now ${b.length.toLocaleString('en-US')}).`;
+  if (/(?:\+?\d[\s-]?){10,}/.test(b)) return 'That looks like a phone number. For everyone\'s safety, do not post contact details in a group.';
+  if (/[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(b)) return 'That looks like an email address. For everyone\'s safety, do not post contact details in a group.';
+  return null;
+}
+
+export interface PostLike {
+  id: string;
+  parent_id: string | null;
+  author_id: string;
+  created_at: string;
+}
+
+/**
+ * Newest conversations first, each with its replies oldest first. Posts from blocked students are
+ * left out (with their replies when they started the conversation); orphaned replies are dropped.
+ */
+export function threadPosts<P extends PostLike>(posts: readonly P[], blocked: ReadonlySet<string> = new Set()): { threads: { post: P; replies: P[] }[]; hidden: number } {
+  const visible = posts.filter((p) => !blocked.has(p.author_id));
+  const tops = visible.filter((p) => !p.parent_id).sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id));
+  const byParent = new Map<string, P[]>();
+  for (const p of visible) if (p.parent_id) (byParent.get(p.parent_id) ?? byParent.set(p.parent_id, []).get(p.parent_id)!).push(p);
+  const threads = tops.map((post) => ({ post, replies: (byParent.get(post.id) ?? []).sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id)) }));
+  const shown = threads.reduce((n, t) => n + 1 + t.replies.length, 0);
+  return { threads, hidden: posts.length - shown };
+}

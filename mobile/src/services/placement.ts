@@ -14,6 +14,7 @@ import {
   type AptitudeCategory,
   type DsaProblem,
   type Roadmap,
+  JUDGE_LIMITS,
 } from '@learnivo/shared';
 import { getState, live } from '@/stores/db';
 import type { DsaProgress, MockExam } from '@/types/models';
@@ -101,6 +102,29 @@ export function markDsaSolved(problemId: string): { xp: number } {
   xp += recordEvidence(topicKeyFor(null, `DSA: ${prob.pattern}`), true, 'self', { difficulty: prob.difficulty === 'easy' ? 1 : prob.difficulty === 'hard' ? 3 : 2, hinted: p.hintsShown > 0 });
   xp += logSession('placement', 20);
   return { xp };
+}
+
+/** Keeps the student's draft solution with their progress on the problem. */
+export function saveDsaCode(problemId: string, code: string) {
+  const p = ensureProgress(problemId);
+  if (p.code !== code) getState().update('dsa', p.id, { code: code.slice(0, JUDGE_LIMITS.codeChars) });
+}
+
+/**
+ * The student's code passed every test on their own device. This is the one case that earns the
+ * "verified coding challenge" reward, once per problem; it also counts as solved.
+ */
+export function markDsaVerified(problemId: string): { xp: number; first: boolean } {
+  const p = ensureProgress(problemId);
+  const prob = dsaProblem(problemId)!;
+  const first = !p.verifiedAt;
+  const now = new Date().toISOString();
+  getState().update('dsa', p.id, { status: 'solved', solvedAt: p.solvedAt ?? now, verifiedAt: now });
+  if (!first) return { xp: 0, first };
+  let xp = awardXp('coding_challenge', `dsa:${problemId}:verified`);
+  xp += recordEvidence(topicKeyFor(null, `DSA: ${prob.pattern}`), true, 'practice', { difficulty: prob.difficulty === 'easy' ? 1 : prob.difficulty === 'hard' ? 3 : 2, hinted: p.hintsShown > 0 });
+  if (p.status !== 'solved') xp += logSession('placement', 20);
+  return { xp, first };
 }
 
 export function reopenDsa(problemId: string) {

@@ -27,7 +27,9 @@
     "build:apk": "node scripts/build-apk.mjs",
     "deploy:web": "node scripts/deploy-web.mjs",
     "eval:ai": "node scripts/eval-ai.mjs",
-    "test:groups": "node scripts/test-groups-live.mjs"
+    "test:groups": "node scripts/test-groups-live.mjs",
+    "test:moderation": "node scripts/test-moderation-live.mjs",
+    "moderator": "node scripts/moderator.mjs"
   },
   "engines": {
     "node": ">=20.19"

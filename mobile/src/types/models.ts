@@ -241,6 +241,10 @@ export interface DsaProgress extends Base {
   status: 'trying' | 'solved';
   hintsShown: number;
   solvedAt?: string | null;
+  /** When the student's own JavaScript last passed every test on their device. */
+  verifiedAt?: string | null;
+  /** The student's draft solution (kept so it is there next time). */
+  code?: string;
 }
 
 export interface LectureRec extends Base {

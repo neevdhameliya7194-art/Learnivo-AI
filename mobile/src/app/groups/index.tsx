@@ -1,10 +1,11 @@
 import { router, useFocusEffect } from 'expo-router';
-import { LogIn, Plus, ShieldCheck, Users } from 'lucide-react-native';
+import { LogIn, Plus, ShieldAlert, ShieldCheck, Users } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { Button, Card, EmptyState, Input, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
 import { useAuth } from '@/services/auth';
 import { groupsEnabled } from '@/services/config';
-import { createGroup, joinGroup, listMyGroups, type GroupRow } from '@/services/groups';
+import { createGroup, joinGroup, listMyGroups, mySuspension, type GroupRow } from '@/services/groups';
+import { isModerator } from '@/services/moderation';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 import { relativeTime } from '@/utils/format';
@@ -20,6 +21,8 @@ export default function GroupsScreen() {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState<'create' | 'join' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [suspension, setSuspension] = useState<{ reason: string; until: string | null } | null>(null);
+  const [moderator, setModerator] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -28,6 +31,10 @@ export default function GroupsScreen() {
       listMyGroups()
         .then((g) => alive && (setGroups(g), setLoadError(null)))
         .catch((e: unknown) => alive && setLoadError(e instanceof Error ? e.message : 'Could not load your groups'));
+      mySuspension()
+        .then((x) => alive && setSuspension(x))
+        .catch(() => undefined); // the group list above already reports connection problems
+      void isModerator().then((m) => alive && setModerator(m));
       return () => {
         alive = false;
       };
@@ -72,10 +79,25 @@ export default function GroupsScreen() {
         <Row gap={space.sm} style={{ alignItems: 'flex-start' }}>
           <ShieldCheck size={18} color={c.accent} />
           <T variant="small" tone="muted" style={{ flex: 1 }}>
-            Only people with the invite code can join. Members see the name you choose here, never your email. Share your own work, not copied textbooks. Anyone can report a shared item; the group owner can remove items and members. You can block someone to hide what they share.
+            Only people with the invite code can join. Members see the name you choose here, never your email. Share your own work, not copied textbooks. Anyone can report a shared item or a message; the group owner and Learnivo moderators can remove them, and moderators can suspend accounts that break the rules. You can block someone to hide what they share and post.
           </T>
         </Row>
       </Card>
+
+      {suspension ? (
+        <Card style={{ marginTop: space.md }} testID="groups-suspended">
+          <T variant="smallStrong" tone="danger">
+            Your account is suspended from study groups{suspension.until ? ` until ${new Date(suspension.until).toLocaleDateString()}` : ''}.
+          </T>
+          <T variant="small">Reason given by the moderators: {suspension.reason}</T>
+          <T variant="caption" tone="faint">
+            You can still read your groups, but not post, share, join or create. The rest of Learnivo works as usual. If you think this is a mistake, reply to any account email you received from Learnivo.
+          </T>
+        </Card>
+      ) : null}
+      {moderator ? (
+        <Button title="Moderator console" icon={ShieldAlert} variant="secondary" onPress={() => router.push('/moderation')} testID="groups-moderation" style={{ marginTop: space.md }} />
+      ) : null}
 
       <Stack gap={space.sm} style={{ marginTop: space.md }}>
         <Input label="Your name in groups" value={myName} onChangeText={setMyName} placeholder="First name or nickname" maxLength={40} testID="groups-display-name" />
