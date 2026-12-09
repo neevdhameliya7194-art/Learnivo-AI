@@ -1583,6 +1583,18 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 
 **Not tested:** animations on a real phone (the emulator run checks the flows, not smoothness); pinch-to-zoom with real fingers (gesture code type-checked and the zoom buttons tested).
 
+## 3cy. Signed-in feedback in the browser, more learning-order links, celebration vibration (2026-12-09, night)
+
+| Check | Result |
+|---|---|
+| `npm run check` | **Exit 0.** shared 1084, backend 103 (+4 skipped), app 197; typecheck 0 errors; lint 0 problems |
+| New browser test `tests/e2e/feedback-live.spec.ts` (real Supabase project, two throwaway accounts, sessions placed in the browser) | **Passed**: a too-short message is explained; a bug report is sent and listed as "Sent"; usage sharing is off until switched on, then today's row is shown; a student cannot open the team inbox; a test moderator sees the message with no account details, replies and closes it; it moves to Closed; the student sees "Answered" and the reply; deleting shared usage leaves nothing stored; axe 0 findings on all three screens. Afterwards: 0 test accounts and 0 test moderators left; the 2 real moderators untouched |
+| Learning order | 87 orderings (was 47), no loops (existing test), new short-form and cross-subject cases: 11/11 |
+| Celebration vibration | app unit tests: one success vibration with the burst when Haptic feedback is on, none when off (motion 7/7) |
+| Browser: prereqs, polish, organiser, feedback-live, accessibility sweep | **16 passed** on the rebuilt website |
+
+**Not tested:** the vibration on a real phone.
+
 ## 4. Security checks
 
 | Check | Result |

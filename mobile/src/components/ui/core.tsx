@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { ChevronLeft, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -25,16 +24,11 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/ThemeProvider';
 import { MAX_CONTENT_WIDTH, MIN_TOUCH, radius, space, type, type TypeVariant } from '@/theme/tokens';
-import { useDb } from '@/stores/db';
-import { EASE_OUT, FadeIn, usePressScale, usePulse } from './motion';
+import { EASE_OUT, FadeIn, haptic, usePressScale, usePulse } from './motion';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-export function haptic(kind: 'light' | 'success' | 'warning' = 'light') {
-  if (Platform.OS === 'web' || !useDb.getState().settings.haptics) return;
-  if (kind === 'light') void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-  else void Haptics.notificationAsync(kind === 'success' ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Warning);
-}
+export { haptic };
 
 type Tone = 'default' | 'muted' | 'faint' | 'accent' | 'secondary' | 'danger' | 'success' | 'warning' | 'onAccent';
 
