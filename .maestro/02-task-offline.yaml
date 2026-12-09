@@ -1,14 +1,13 @@
 appId: com.learnivo.ai
 name: A planner task is saved and survives a restart
 ---
-- runFlow: _onboard.yaml
+- runFlow: helpers/onboard.yaml
 - tapOn: Planner
 - tapOn:
     id: add-task
 - tapOn:
     id: task-title
 - inputText: Maestro revise paging
-- hideKeyboard
 - scrollUntilVisible:
     element:
       id: save-task

@@ -1,11 +1,11 @@
 appId: com.learnivo.ai
 name: Review a card from the sample deck
 ---
-- runFlow: _onboard.yaml
-- tapOn: Study
+- runFlow: helpers/onboard.yaml
+- openLink: learnivo://study?tab=cards
 - scrollUntilVisible:
-    element: OS essentials
-- tapOn: OS essentials
+    element: .*OS essentials.*
+- tapOn: .*OS essentials.*
 - tapOn:
     id: review-deck
 - assertVisible:

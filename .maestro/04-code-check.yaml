@@ -1,7 +1,7 @@
 appId: com.learnivo.ai
 name: DSA code check runs on the device
 ---
-- runFlow: _onboard.yaml
+- runFlow: helpers/onboard.yaml
 - openLink: learnivo://placement/dsa
 - scrollUntilVisible:
     element: Search or insert position
@@ -18,7 +18,10 @@ name: DSA code check runs on the device
     id: judge-code
 - eraseText: 80
 - inputText: "function insertPosition(nums, target) { let i = 0; while (i < nums.length && nums[i] < target) i++; return i; }"
-- hideKeyboard
+- tapOn: Check my JavaScript solution
+- scrollUntilVisible:
+    element:
+      id: judge-run
 - tapOn:
     id: judge-run
 - extendedWaitUntil:
