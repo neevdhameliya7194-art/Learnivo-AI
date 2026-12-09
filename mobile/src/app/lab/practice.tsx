@@ -86,6 +86,12 @@ export default function LabPractice() {
               <T variant="small" tone="muted">
                 Pick one or more topics, or leave them all off for a mix of everything.
               </T>
+              {/* The topic list is long on a phone, so the set can also be started from the top. */}
+              <Button
+                title={topics.length ? `Start ${PRACTICE_SET_SIZE} questions (${topics.length} topic${topics.length === 1 ? '' : 's'})` : `Start a mixed set of ${PRACTICE_SET_SIZE}`}
+                onPress={() => start()}
+                testID="practice-start-top"
+              />
               {SUBJECTS.map((subject) => (
                 <View key={subject} style={{ gap: space.xs }}>
                   <T variant="smallStrong">{subject}</T>

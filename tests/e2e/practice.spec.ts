@@ -21,7 +21,8 @@ test('lab practice: a mixed set is marked, explained and recorded as evidence', 
   await page.goto('/lab');
   await expect(page.getByTestId('lab-practice-entry')).toBeVisible();
   await page.goto('/lab/practice?seed=4242');
-  await expect(page.getByTestId('practice-choice')).toHaveText('All 97 topics, mixed.');
+  await expect(page.getByTestId('practice-choice')).toHaveText('All 99 topics, mixed.');
+  await expect(page.getByTestId('practice-start-top')).toHaveText('Start a mixed set of 5');
   await both(page, '/lab/practice setup', findings);
   await page.getByTestId('practice-start').click();
 
@@ -96,7 +97,9 @@ test('lab practice: chosen topics only, and the worked answer links to its lab',
   await page.goto('/lab/practice?seed=77');
   await page.getByTestId('practice-topic-booth').click();
   await expect(page.getByTestId('practice-choice')).toHaveText('1 topic chosen.');
-  await page.getByTestId('practice-start').click();
+  // The long topic list pushes the lower button off a phone screen, so the top one must work too.
+  await expect(page.getByTestId('practice-start-top')).toHaveText('Start 5 questions (1 topic)');
+  await page.getByTestId('practice-start-top').click();
   await expect(page.getByTestId('practice-name')).toHaveText("Booth's multiplication");
   // Spaces in a bit pattern do not matter.
   await page.getByTestId('practice-answer').fill(set[0]!.answer.replace(/ /g, ''));
