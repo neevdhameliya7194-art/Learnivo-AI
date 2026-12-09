@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Bell, CalendarCheck, Check, Clock, LifeBuoy, Plus } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { addDaysToKey, planToday } from '@learnivo/shared';
+import { addDaysToKey, planToday, repeatLabel } from '@learnivo/shared';
 import { Badge, Button, Card, EmptyState, Row, Screen, SectionHeader, Stack, T, SrOnly } from '@/components/ui/core';
 import { xpToast } from '@/components/ui/feedback';
 import { useCollection } from '@/hooks/useCollection';
@@ -153,6 +153,7 @@ function TaskRow({ t, today, onToggle }: { t: StudyTask; today: string; onToggle
           <T variant="caption" tone="faint">
             {minutesLabel(t.estMinutes)}
             {subject ? ` · ${subject}` : ''}
+            {t.repeat ? ` · ${repeatLabel(t.repeat)}` : ''}
           </T>
           {t.reminderId ? <Bell size={12} color={c.textFaint} /> : null}
           {t.priority === 3 ? <Badge label="High" tone="danger" /> : null}

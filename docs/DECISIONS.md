@@ -128,6 +128,16 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
 - **Update 2026-12-09:** the list grew from 47 to 87 orderings (more DSA, OOP, OS, DBMS, networks, maths, circuits and ML) with more short forms (BFS, DFS, CNN, ER diagrams, TCP/IP, Big O, Thevenin, hash tables). Still original, still loop-free (tested), still only between the student's own topics in one subject.
+## ADR-154 · Repeating planner tasks
+- **Context:** weekly lab records, assignments and daily practice had to be re-entered by hand.
+- **Decision:**
+  - A task can repeat: daily, on weekdays, weekly or monthly. Ticking it off creates the next copy, which keeps the title, subject, time, estimate, priority, kind and repeat. If the task had a reminder, the copy gets one with the same lead time.
+  - The copy is due on the first occurrence strictly after today, and at least one step after the old due date, so finishing an overdue task never creates a backlog of overdue copies.
+  - Monthly tasks keep their day of the month (`repeatAnchor`): 31 Jan → 28 Feb → 31 Mar.
+  - Idempotent: each copy records `repeatFrom`. Any copy made from a task, even a deleted one, stops another being made, so un-ticking and re-ticking is safe.
+  - Calendar arithmetic is on YYYY-MM-DD keys (`packages/shared/src/repeat.ts`), so daylight saving can't shift dates.
+- **Consequences:** the new fields are optional and live in the synced JSON payload, so no database change was needed. Two devices completing the same task while offline could each add a copy; the student can delete one.
+
 ## ADR-153 · Unit converter
 - **Context:** unit mistakes (psi vs kPa, kWh vs J, KB vs KiB) are common in engineering answers.
 - **Decision:**

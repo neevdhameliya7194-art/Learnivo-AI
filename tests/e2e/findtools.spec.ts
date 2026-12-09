@@ -245,3 +245,31 @@ test('unit converter: every unit at once, temperature offsets, KB vs KiB, absolu
   await both(page, '/units', findings);
   expect(findings).toEqual([]);
 });
+
+test('repeating task: ticking it off adds next week’s copy once', async ({ page }) => {
+  const findings: Finding[] = [];
+  await page.clock.install({ time: new Date('2026-12-08T10:00:00') });
+  await onboard(page);
+  await page.goto('/task');
+  await page.getByTestId('task-title').fill('Weekly lab record');
+  await page.getByTestId('repeat-weekly').click();
+  await expect(page.getByText('When you tick it off, the next one is added to your planner.')).toBeVisible();
+  await audit(page, '/task (repeat)', 'light', findings);
+  await page.getByTestId('save-task').click();
+  await expect.poll(async () => (await sampleIds(page)).tasks ?? null, { timeout: 15_000 }).not.toBeNull();
+
+  await page.goto('/planner');
+  const open = page.getByRole('checkbox', { name: 'Mark Weekly lab record done' });
+  await expect(open).toHaveCount(1);
+  await expect(page.getByText(/Every week/).first()).toBeVisible();
+  await open.click();
+  // The copy for next Tuesday appears under Upcoming, still open; the original is done.
+  await expect(page.getByRole('checkbox', { name: 'Mark Weekly lab record done' })).toHaveCount(1);
+  await expect(page.getByRole('checkbox', { name: 'Mark Weekly lab record not done' })).toHaveCount(1);
+  // Un-ticking and ticking again adds nothing more.
+  await page.getByRole('checkbox', { name: 'Mark Weekly lab record not done' }).click();
+  await expect(page.getByRole('checkbox', { name: 'Mark Weekly lab record done' })).toHaveCount(2);
+  await page.getByRole('checkbox', { name: 'Mark Weekly lab record done' }).first().click();
+  await expect(page.getByRole('checkbox', { name: /^Mark Weekly lab record/ })).toHaveCount(2);
+  expect(findings).toEqual([]);
+});
