@@ -1,10 +1,12 @@
 import { Redirect, router } from 'expo-router';
 import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'expo-router/ui';
 import { BookOpen, CalendarCheck, Home, LayoutGrid, MessageSquareText, UserRound, type LucideIcon } from 'lucide-react-native';
-import { Pressable, StyleSheet, View, useWindowDimensions, type PressableProps } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Pressable, StyleSheet, View, useWindowDimensions, type PressableProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Logo } from '@/components/Logo';
 import { T } from '@/components/ui/core';
+import { NATIVE_DRIVER } from '@/components/ui/motion';
 import { useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, SIDEBAR_BREAKPOINT, space } from '@/theme/tokens';
@@ -65,8 +67,20 @@ export default function TabsLayout() {
 }
 
 function TabButton({ icon: Icon, label, wide, isFocused, ...props }: TabTriggerSlotProps & { icon: LucideIcon; label: string; wide: boolean }) {
-  const { c } = useTheme();
+  const { c, reducedMotion } = useTheme();
   const color = isFocused ? c.accent : c.textFaint;
+  // The highlight behind the active icon grows into place; the icon gives a small lift.
+  const [on] = useState(() => new Animated.Value(isFocused ? 1 : 0));
+  useEffect(() => {
+    const to = isFocused ? 1 : 0;
+    if (reducedMotion) {
+      on.setValue(to);
+      return;
+    }
+    const a = Animated.spring(on, { toValue: to, useNativeDriver: NATIVE_DRIVER, speed: 16, bounciness: 6 });
+    a.start();
+    return () => a.stop();
+  }, [isFocused, reducedMotion, on]);
   return (
     <Pressable
       {...(props as PressableProps)}
@@ -75,8 +89,16 @@ function TabButton({ icon: Icon, label, wide, isFocused, ...props }: TabTriggerS
       accessibilityState={{ selected: !!isFocused }}
       aria-selected={!!isFocused}
       style={({ hovered }: { pressed: boolean; hovered?: boolean }) => [wide ? styles.sideItem : styles.tabItem, wide && isFocused && { backgroundColor: c.accentSoft }, wide && hovered && !isFocused && { backgroundColor: c.cardAlt }]}>
-      <View style={[!wide && isFocused && { backgroundColor: c.accentSoft }, !wide && styles.iconPill]}>
-        <Icon size={wide ? 20 : 22} color={color} strokeWidth={isFocused ? 2.4 : 2} />
+      <View style={!wide && styles.iconPill}>
+        {wide ? null : (
+          <Animated.View
+            pointerEvents="none"
+            style={[StyleSheet.absoluteFill, { borderRadius: radius.pill, backgroundColor: c.accentSoft, opacity: on, transform: [{ scaleX: on.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }] }]}
+          />
+        )}
+        <Animated.View style={wide ? null : { transform: [{ translateY: on.interpolate({ inputRange: [0, 1], outputRange: [0, -1.5] }) }, { scale: on.interpolate({ inputRange: [0, 1], outputRange: [1, 1.06] }) }] }}>
+          <Icon size={wide ? 20 : 22} color={color} strokeWidth={isFocused ? 2.4 : 2} />
+        </Animated.View>
       </View>
       <T variant={wide ? 'bodyStrong' : 'caption'} style={{ color: wide ? (isFocused ? c.text : c.textMuted) : color }} numberOfLines={1}>
         {label}

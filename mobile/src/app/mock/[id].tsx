@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Badge, Button, Card, Chip, EmptyState, ProgressBar, Row, Screen, SectionHeader, Segmented, Stack, T } from '@/components/ui/core';
 import { confirm, toast, xpToast } from '@/components/ui/feedback';
+import { Celebrate } from '@/components/ui/motion';
 import { Markdown } from '@/components/ui/Markdown';
 import { useRecord } from '@/hooks/useCollection';
 import { deleteMock, saveMockProgress, submitMock } from '@/services/mock';
@@ -215,6 +216,7 @@ function Results({ mock }: { mock: MockExam }) {
 
   return (
     <Screen title="Mock exam results" subtitle={mock.title} back>
+      <Celebrate trigger={score.percent >= 80 ? `mock-${mock.id}` : null} />
       <Card accent>
         <Row style={{ alignItems: 'baseline' }}>
           <T variant="hero">{score.marks}</T>

@@ -13,6 +13,9 @@ export default defineConfig({
     channel: 'chrome',
     serviceWorkers: 'allow',
     viewport: { width: 400, height: 860 },
+    // Most tests check content, so they run with motion reduced (as many students set it);
+    // tests/e2e/polish.spec.ts turns motion back on to check the animations themselves.
+    reducedMotion: 'reduce',
   },
   webServer: {
     command: 'node scripts/serve-web.mjs',

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Platform, View } from 'react-native';
 import { Logo, LogoMark } from '@/components/Logo';
 import { Button, Card, Chip, Input, ProgressBar, Row, Screen, Segmented, Stack, T } from '@/components/ui/core';
+import { Aurora, FadeIn } from '@/components/ui/motion';
 import { toast } from '@/components/ui/feedback';
 import { loadDemoData } from '@/data/demo';
 import { cloudConfigured } from '@/services/config';
@@ -68,9 +69,12 @@ export default function Onboarding() {
 
   return (
     <Screen>
+      {step === 0 ? <Aurora height={340} /> : null}
       <View style={{ paddingTop: space.xl, gap: space.sm }}>
         {step > 0 ? <ProgressBar value={step / total} label={`Step ${step} of ${total}`} height={6} /> : null}
       </View>
+      {/* Each step slides in afresh. */}
+      <FadeIn key={step} offset={14} duration={300} style={{ gap: space.lg }}>
 
       {step === 0 && (
         <Stack gap={space.xl} style={{ paddingTop: space.xxl, alignItems: 'flex-start' }}>
@@ -86,13 +90,15 @@ export default function Onboarding() {
               'Learn → Understand → Practise → Revise → Master',
               'Your notes, cards and plans work offline',
               'No ads, no paywalls. Fair-use AI limits, shown openly',
-            ].map((t) => (
-              <Row key={t}>
-                <Check size={18} color={c.accent} />
-                <T tone="muted" style={{ flex: 1 }}>
-                  {t}
-                </T>
-              </Row>
+            ].map((t, i) => (
+              <FadeIn key={t} delay={180 + i * 90} offset={8}>
+                <Row>
+                  <Check size={18} color={c.accent} />
+                  <T tone="muted" style={{ flex: 1 }}>
+                    {t}
+                  </T>
+                </Row>
+              </FadeIn>
             ))}
           </Stack>
           <Button title="Get started" icon={ArrowRight} size="lg" onPress={next} style={{ alignSelf: 'stretch' }} testID="get-started" />
@@ -243,6 +249,7 @@ export default function Onboarding() {
           <NavButtons onBack={back} onNext={finish} nextLabel="Start learning" testID="finish-onboarding" />
         </Stack>
       )}
+      </FadeIn>
       {step === 0 ? (
         <View style={{ alignItems: 'center', paddingTop: space.lg }}>
           <Logo size={22} />

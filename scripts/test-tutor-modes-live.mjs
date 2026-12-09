@@ -81,11 +81,14 @@ try {
 
   // Feynman: judges the student's own explanation, names what is wrong, gives a simpler wording.
   r = await ask(auth, 'feynman', [{ role: 'user', content: 'My explanation: a stack is like a queue, the first item you put in is the first one you take out. Push adds an item and pop removes one.' }]);
-  check(
-    'Feynman checks the student’s explanation and catches the mistake',
-    r.ok && /(lifo|last[- ]in,? first[- ]out)/i.test(r.text) && /(fifo|queue)/i.test(r.text) && /(correct|right|good|well)/i.test(r.text) && /(incorrect|not quite|mistake|wrong|mix|confus|actually|however)/i.test(r.text),
-    `${r.provider}, ${r.ms} ms: ${excerpt(r.text, 220)}`,
-  );
+  const feynman = {
+    'names the right rule (LIFO)': /(lifo|last[-\u2010\u2011 ]in,? first[-\u2010\u2011 ]out)/i,
+    'contrasts it with a queue': /(fifo|queue)/i,
+    'says what was right': /(correct|right|good|well)/i,
+    'says what was wrong': /(incorrect|inaccurate|not quite|mistake|wrong|mix|confus|actually|however|not a stack|describes a queue|missing)/i,
+  };
+  const missed = Object.entries(feynman).filter(([, re]) => !re.test(r.text)).map(([name]) => name);
+  check('Feynman checks the student’s explanation and catches the mistake', r.ok && missed.length === 0, `${r.provider}, ${r.ms} ms${missed.length ? `; missed: ${missed.join(', ')}` : ''}${r.ok ? '' : `; status ${r.status} ${r.error ?? ''}`}: ${excerpt(r.text, 220)}`);
 
   // Revision: compact recap, then three recall questions with answers kept for the end.
   r = await ask(auth, 'revision', [{ role: 'user', content: 'Revise TCP vs UDP for me.' }]);

@@ -4,15 +4,47 @@
     {
       "name": "api",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["--workspace", "backend", "wrangler", "dev", "--local", "--port", "8788"],
+      "runtimeArgs": [
+        "--workspace",
+        "backend",
+        "wrangler",
+        "dev",
+        "--local",
+        "--port",
+        "8788"
+      ],
       "port": 8788
     },
     {
       "name": "web",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "web", "--workspace", "mobile", "--", "--port", "8081"],
+      "runtimeArgs": [
+        "run",
+        "web",
+        "--workspace",
+        "mobile",
+        "--",
+        "--port",
+        "8081"
+      ],
       "port": 8081,
-      "env": { "EXPO_PUBLIC_API_URL": "http://localhost:8788" }
+      "env": {
+        "EXPO_PUBLIC_API_URL": "http://localhost:8788"
+      }
+    },
+    {
+      "name": "web-preview",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "web",
+        "--workspace",
+        "mobile",
+        "--",
+        "--port",
+        "8099"
+      ],
+      "port": 8099
     }
   ]
 }

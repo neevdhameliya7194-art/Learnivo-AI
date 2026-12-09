@@ -1,7 +1,7 @@
 /**
  * Presentation maker (CLAUDE.md §2, V1.2): an editable slide deck exported as a real .pptx.
  *
- * The deck is plain data (title, slides of title + bullets + speaker notes). It can come from
+ * The deck is plain data (title, slides of title + bullets + an optional table + speaker notes). It can come from
  * the AI (validated by AiPresentationSchema), from the student's own notes without AI
  * (deckFromMarkdown), or be typed by hand. buildPptx writes a standard Office Open XML file
  * with fflate; nothing is uploaded and no images or third-party assets are embedded.
@@ -18,15 +18,26 @@ export const DECK_LIMITS = {
   notesChars: 1_500,
   topicChars: 200,
   sourceChars: 24_000,
+  tableCols: 6,
+  tableRows: 8,
+  cellChars: 60,
 } as const;
 
 export type DeckTheme = 'midnight' | 'light';
+
+/** A simple table on a slide: a header row and up to 8 body rows, every row the same width. */
+export interface DeckTable {
+  header: string[];
+  rows: string[][];
+}
 
 export interface DeckSlide {
   id: string;
   title: string;
   bullets: string[];
   notes: string;
+  /** Optional; shown under the bullets (ADR-143). */
+  table?: DeckTable;
 }
 
 export interface Deck {
@@ -66,6 +77,53 @@ export const AiPresentationSchema = z.object({
 });
 export type AiPresentation = z.infer<typeof AiPresentationSchema>;
 
+// ---------- Tables ----------
+
+const SEPARATOR_ROW = /^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?$/;
+
+/** Splits one Markdown table row or tab-separated line into trimmed cells. */
+function cells(line: string): string[] {
+  if (line.includes('\t') && !line.includes('|')) return line.split('\t').map((x) => slideText(x));
+  let t = line.trim();
+  if (t.startsWith('|')) t = t.slice(1);
+  if (t.endsWith('|') && !t.endsWith('\\|')) t = t.slice(0, -1);
+  return t.split(/(?<!\\)\|/).map((x) => slideText(x.replace(/\\\|/g, '|')));
+}
+
+/**
+ * Reads a table typed as Markdown rows (`| a | b |`) or pasted from a spreadsheet (tabs).
+ * The first row is the header; a `|---|---|` line is skipped. Short rows are padded, so every
+ * row has the header's width. Returns a plain-language error instead of guessing.
+ */
+export function parseDeckTable(text: string): { table: DeckTable | null; error: string | null } {
+  const lines = text
+    .replace(/\r/g, '')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l && !SEPARATOR_ROW.test(l));
+  if (!lines.length) return { table: null, error: null };
+  if (!lines.every((l) => l.includes('|') || l.includes('\t'))) return { table: null, error: 'Separate the columns with | (or paste from a spreadsheet), one row per line.' };
+  const rows = lines.map(cells);
+  const header = rows[0]!;
+  if (header.length < 2) return { table: null, error: 'A table needs at least two columns.' };
+  if (header.length > DECK_LIMITS.tableCols) return { table: null, error: `Use at most ${DECK_LIMITS.tableCols} columns so the slide stays readable.` };
+  const body = rows.slice(1);
+  if (!body.length) return { table: null, error: 'Add at least one row under the header row.' };
+  if (body.length > DECK_LIMITS.tableRows) return { table: null, error: `Use at most ${DECK_LIMITS.tableRows} rows under the header; put the rest on another slide.` };
+  const wide = body.find((r) => r.length > header.length);
+  if (wide) return { table: null, error: `A row has ${wide.length} cells but the header has ${header.length}.` };
+  const long = [header, ...body].flat().find((x) => x.length > DECK_LIMITS.cellChars);
+  if (long) return { table: null, error: `Keep each cell under ${DECK_LIMITS.cellChars} characters ("${long.slice(0, 24)}…" is longer).` };
+  if (header.some((h) => !h)) return { table: null, error: 'Every column needs a heading in the first row.' };
+  return { table: { header, rows: body.map((r) => [...r, ...Array<string>(header.length - r.length).fill('')]) }, error: null };
+}
+
+/** The table as Markdown rows (for editing, notes and copying). */
+export function deckTableText(t: DeckTable): string {
+  const row = (r: string[]) => `| ${r.map((x) => x.replace(/\|/g, '\\|')).join(' | ')} |`;
+  return [row(t.header), `| ${t.header.map(() => '---').join(' | ')} |`, ...t.rows.map(row)].join('\n');
+}
+
 // ---------- Building decks ----------
 
 const tidy = (s: string, max: number) => s.replace(/\s+/g, ' ').trim().slice(0, max);
@@ -100,15 +158,25 @@ function fitBullet(s: string): string {
 export function deckFromMarkdown(md: string, fallbackTitle: string, makeId: () => string): Deck {
   const lines = md.replace(/\r/g, '').split('\n');
   let title = fallbackTitle.trim() || 'Presentation';
-  const sections: { title: string; items: string[] }[] = [];
-  let cur: { title: string; items: string[] } | null = null;
+  const sections: { title: string; items: string[]; tables: DeckTable[] }[] = [];
+  let cur: { title: string; items: string[]; tables: DeckTable[] } | null = null;
   let para: string[] = [];
+  let tableLines: string[] = [];
+  const flushTable = () => {
+    if (!tableLines.length) return;
+    const { table } = parseDeckTable(tableLines.join('\n'));
+    tableLines = [];
+    if (!table) return;
+    if (!cur) cur = { title: 'Overview', items: [], tables: [] };
+    if (!sections.includes(cur)) sections.push(cur);
+    cur.tables.push(table);
+  };
   const flushPara = () => {
     if (!para.length) return;
     const text = slideText(para.join(' '));
     para = [];
     if (!text) return;
-    if (!cur) cur = { title: 'Overview', items: [] };
+    if (!cur) cur = { title: 'Overview', items: [], tables: [] };
     if (!sections.includes(cur)) sections.push(cur);
     // First two sentences of a paragraph become bullets.
     for (const s of text.split(/(?<=[.!?])\s+/).slice(0, 2)) if (s.length > 3) cur.items.push(s);
@@ -116,6 +184,13 @@ export function deckFromMarkdown(md: string, fallbackTitle: string, makeId: () =
   let inFence = false;
   for (const raw of lines) {
     const line = raw.trim();
+    // Markdown tables become slide tables.
+    if (!inFence && line.startsWith('|')) {
+      flushPara();
+      tableLines.push(line);
+      continue;
+    }
+    flushTable();
     // Code blocks don't belong on slides as bullets.
     if (line.startsWith('```')) {
       flushPara();
@@ -131,7 +206,7 @@ export function deckFromMarkdown(md: string, fallbackTitle: string, makeId: () =
         title = text || title;
         continue;
       }
-      cur = { title: tidy(text, DECK_LIMITS.titleChars) || 'Section', items: [] };
+      cur = { title: tidy(text, DECK_LIMITS.titleChars) || 'Section', items: [], tables: [] };
       sections.push(cur);
       continue;
     }
@@ -139,26 +214,31 @@ export function deckFromMarkdown(md: string, fallbackTitle: string, makeId: () =
     if (li) {
       flushPara();
       if (!cur) {
-        cur = { title: 'Overview', items: [] };
+        cur = { title: 'Overview', items: [], tables: [] };
         sections.push(cur);
       }
       cur.items.push(li[1]!);
       continue;
     }
-    if (!line || /^(---|\*\*\*|```|>)/.test(line) || /^\|/.test(line)) {
+    if (!line || /^(---|\*\*\*|```|>)/.test(line)) {
       flushPara();
       continue;
     }
     para.push(line);
   }
   flushPara();
+  flushTable();
 
   const slides: DeckSlide[] = [];
   for (const sec of sections) {
     const items = sec.items.map(fitBullet).filter((b) => b.length > 1);
-    if (!items.length) continue;
     for (let i = 0; i < items.length && slides.length < DECK_LIMITS.maxSlides; i += DECK_LIMITS.bullets) {
       slides.push({ id: makeId(), title: i ? tidy(`${sec.title} (cont.)`, DECK_LIMITS.titleChars) : sec.title, bullets: items.slice(i, i + DECK_LIMITS.bullets), notes: '' });
+    }
+    // Each table gets its own slide under the section's title.
+    for (const table of sec.tables) {
+      if (slides.length >= DECK_LIMITS.maxSlides) break;
+      slides.push({ id: makeId(), title: items.length ? tidy(`${sec.title} (table)`, DECK_LIMITS.titleChars) : sec.title, bullets: [], notes: '', table });
     }
   }
   return { title: tidy(title, DECK_LIMITS.titleChars), subtitle: '', slides, theme: 'midnight' };
@@ -189,6 +269,7 @@ export function deckWarnings(deck: Deck): string[] {
     if (s.bullets.length > DECK_LIMITS.bullets) out.push(`Slide ${i + 2} has ${s.bullets.length} points; ${DECK_LIMITS.bullets} or fewer stay readable.`);
     const words = s.bullets.join(' ').split(/\s+/).filter(Boolean).length;
     if (words > 70) out.push(`Slide ${i + 2} has ${words} words; move detail into the speaker notes.`);
+    if (s.table && s.bullets.length > 3) out.push(`Slide ${i + 2} has a table and ${s.bullets.length} points; 3 or fewer points fit above a table.`);
   });
   return out;
 }
@@ -198,6 +279,7 @@ export function deckMarkdown(deck: Deck): string {
   const lines = [`# ${deck.title}`, ...(deck.subtitle ? ['', `_${deck.subtitle}_`] : []), ''];
   deck.slides.forEach((s, i) => {
     lines.push(`## ${i + 2}. ${s.title}`, '', ...s.bullets.map((b) => `- ${b}`), '');
+    if (s.table) lines.push(deckTableText(s.table), '');
     if (s.notes.trim()) lines.push(`> Speaker notes: ${s.notes.trim().replace(/\n+/g, ' ')}`, '');
   });
   return lines.join('\n');
@@ -208,9 +290,9 @@ export function deckMarkdown(deck: Deck): string {
 const W = 12_192_000; // 16:9 slide, EMU
 const H = 6_858_000;
 
-export const DECK_PALETTES: Record<DeckTheme, { bg: string; title: string; text: string; accent: string; muted: string }> = {
-  midnight: { bg: '0B1325', title: 'FFFFFF', text: 'DCE6F5', accent: '25E8C0', muted: '94A3B8' },
-  light: { bg: 'FFFFFF', title: '0B1325', text: '1E293B', accent: '087E70', muted: '475569' },
+export const DECK_PALETTES: Record<DeckTheme, { bg: string; title: string; text: string; accent: string; muted: string; onAccent: string; cell: string; cellAlt: string; line: string }> = {
+  midnight: { bg: '0B1325', title: 'FFFFFF', text: 'DCE6F5', accent: '25E8C0', muted: '94A3B8', onAccent: '06221C', cell: '15243B', cellAlt: '1B2D49', line: '24385A' },
+  light: { bg: 'FFFFFF', title: '0B1325', text: '1E293B', accent: '087E70', muted: '475569', onAccent: 'FFFFFF', cell: 'F6F8FC', cellAlt: 'EEF2F9', line: 'DCE3EE' },
 };
 
 /** XML-escapes text and removes characters XML 1.0 forbids. */
@@ -234,6 +316,21 @@ function textBox(id: number, name: string, x: number, y: number, cx: number, cy:
 
 function bar(id: number, x: number, y: number, cx: number, cy: number, color: string) {
   return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Accent ${id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${color}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>`;
+}
+
+/** A native PowerPoint table (editable in PowerPoint, Google Slides and LibreOffice). */
+function tableFrame(id: number, x: number, y: number, cx: number, maxCy: number, t: DeckTable, pal: (typeof DECK_PALETTES)[DeckTheme]) {
+  const cols = t.header.length;
+  const n = t.rows.length + 1;
+  const rowH = Math.min(548_640, Math.floor(maxCy / n));
+  const sz = n > 6 || cols > 4 ? 1400 : 1700;
+  const colW = Math.floor(cx / cols);
+  const ln = (side: string) => `<a:${side} w="9525"><a:solidFill><a:srgbClr val="${pal.line}"/></a:solidFill></a:${side}>`;
+  const cell = (text: string, fill: string, color: string, bold: boolean) =>
+    `<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p>${text ? run(text, sz, color, bold) : `<a:endParaRPr lang="en-IN" sz="${sz}"/>`}</a:p></a:txBody><a:tcPr marL="91440" marR="91440" marT="45720" marB="45720" anchor="ctr">${ln('lnL')}${ln('lnR')}${ln('lnT')}${ln('lnB')}<a:solidFill><a:srgbClr val="${fill}"/></a:solidFill></a:tcPr></a:tc>`;
+  const tr = (r: string[], head: boolean, k: number) => `<a:tr h="${rowH}">${r.map((v) => cell(v, head ? pal.accent : k % 2 ? pal.cellAlt : pal.cell, head ? pal.onAccent : pal.text, head)).join('')}</a:tr>`;
+  const grid = t.header.map(() => `<a:gridCol w="${colW}"/>`).join('');
+  return `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${id}" name="Table ${id}"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${colW * cols}" cy="${rowH * n}"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr firstRow="1" bandRow="1"/><a:tblGrid>${grid}</a:tblGrid>${tr(t.header, true, 0)}${t.rows.map((r, k) => tr(r, false, k)).join('')}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`;
 }
 
 function slideXml(shapes: string, bg: string) {
@@ -273,11 +370,16 @@ export function buildPptx(deck: Deck, opts: { created?: Date } = {}): Uint8Array
       ? s.bullets.map((b) => `<a:p><a:pPr marL="342900" indent="-342900"><a:spcBef><a:spcPts val="1200"/></a:spcBef><a:buClr><a:srgbClr val="${pal.accent}"/></a:buClr><a:buFont typeface="Arial"/><a:buChar char="•"/></a:pPr>${run(b, s.bullets.length > 4 ? 2000 : 2400, pal.text)}</a:p>`).join('')
       : '<a:p><a:endParaRPr lang="en-IN"/></a:p>';
     const num = `<a:p><a:pPr algn="r"/>${run(String(i + 2), 1200, pal.muted)}</a:p>`;
+    const top = 1_645_920;
+    const contentH = H - top - 914_400;
+    // With a table, the points take the top part (about 0.55 inch each) and the table the rest.
+    const pointsH = s.table ? (s.bullets.length ? Math.min(contentH / 2, s.bullets.length * 502_920) : 0) : contentH;
     all.push({
       xml: slideXml(
         bar(2, m, 548_640, 91_440, 777_240, pal.accent) +
           textBox(3, 'Title', m + 274_320, 457_200, W - 2 * m - 274_320, 960_120, `<a:p>${run(s.title || ' ', 3200, pal.title, true)}</a:p>`, 'ctr') +
-          textBox(4, 'Content', m + 274_320, 1_645_920, W - 2 * m - 274_320, H - 1_645_920 - 914_400, bullets) +
+          (pointsH ? textBox(4, 'Content', m + 274_320, top, W - 2 * m - 274_320, pointsH, bullets) : '') +
+          (s.table ? tableFrame(6, m + 274_320, top + pointsH + (pointsH ? 137_160 : 0), W - 2 * m - 274_320, contentH - pointsH - (pointsH ? 137_160 : 0), s.table, pal) : '') +
           textBox(5, 'Slide number', W - m - 914_400, H - 594_360, 914_400, 320_040, num),
         pal.bg,
       ),

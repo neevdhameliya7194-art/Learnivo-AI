@@ -20,7 +20,8 @@ import {
   UserCheck,
 } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
+import { Animated, Pressable, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
+import { Aurora, usePressScale } from '@/components/ui/motion';
 import { addDaysToKey, attendanceStatus, computeAllMastery, describeNext, levelProgress, nextClass, recommendNext, SLOT_KIND_LABEL, totalXp } from '@learnivo/shared';
 import { LogoMark } from '@/components/Logo';
 import { Badge, Card, EmptyState, ProgressBar, Row, Screen, SectionHeader, Stack, T, SrOnly } from '@/components/ui/core';
@@ -66,6 +67,7 @@ export default function Home() {
   const data = useDb((s) => s.data);
   const status = useAiStatus();
   const [q, setQ] = useState('');
+  const sendPress = usePressScale(0.88);
   // A focus session that ran out while the app was closed is logged as soon as Home opens.
   useEffect(() => {
     syncFocus();
@@ -122,6 +124,7 @@ export default function Home() {
 
   return (
     <Screen>
+      <Aurora />
       <Row style={{ justifyContent: 'space-between', paddingTop: space.lg }}>
         <Row gap={space.md} style={{ flex: 1 }}>
           {width < 900 ? <LogoMark size={34} /> : null}
@@ -141,7 +144,7 @@ export default function Home() {
       </Row>
 
       {/* Universal ask field */}
-      <View style={[styles.ask, { backgroundColor: c.card, borderColor: c.accent }]}>
+      <View style={[styles.ask, { backgroundColor: c.card, borderColor: c.accent, shadowColor: c.accent }]}>
         <Sparkles size={20} color={c.accent} />
         <TextInput
           value={q}
@@ -154,9 +157,11 @@ export default function Home() {
           style={[type.body, { flex: 1, color: c.text, minHeight: 48 }]}
           testID="home-ask"
         />
-        <Pressable accessibilityRole="button" accessibilityLabel="Send question" onPress={ask} style={[styles.send, { backgroundColor: c.accent }]}>
-          <Send size={18} color={c.accentText} />
-        </Pressable>
+        <Animated.View style={{ transform: [{ scale: sendPress.scale }] }}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Send question" onPress={ask} onPressIn={sendPress.pressIn} onPressOut={sendPress.pressOut} style={[styles.send, { backgroundColor: c.accent }]}>
+            <Send size={18} color={c.accentText} />
+          </Pressable>
+        </Animated.View>
       </View>
       {status !== 'online' && status !== 'checking' ? (
         <T variant="small" tone="faint">
@@ -398,7 +403,8 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
-  ask: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderWidth: 1.5, borderRadius: radius.xl, paddingLeft: space.lg, paddingRight: 6, paddingVertical: 4 },
+  // A soft glow in the accent colour (iOS and web shadows; Android uses elevation, which is grey, so it is left flat there).
+  ask: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderWidth: 1.5, borderRadius: radius.xl, paddingLeft: space.lg, paddingRight: 6, paddingVertical: 4, shadowOpacity: 0.22, shadowRadius: 18, shadowOffset: { width: 0, height: 6 } },
   send: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   grid: { gap: space.md },
   mission: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 44 },
