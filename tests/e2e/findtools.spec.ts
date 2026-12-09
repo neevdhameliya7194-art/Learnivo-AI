@@ -788,3 +788,21 @@ test('planner: export dated tasks as a calendar file', async ({ page }) => {
   expect(text).toContain('DTSTART:20261211T170000');
   expect(text).toContain('RRULE:FREQ=WEEKLY');
 });
+
+test('deck search: appears for bigger decks, every word must match front or back', async ({ page }) => {
+  await onboard(page);
+  await page.goto('/deck/new');
+  await page.getByTestId('deck-title').fill('Networks — ports');
+  await page.getByTestId('create-deck').click();
+  await expect(page).toHaveURL(/\/deck\/(?!new)/);
+  await page.getByText('Import lines').click();
+  const lines = ['HTTP :: port 80', 'HTTPS :: port 443', 'SSH :: port 22', 'FTP :: ports 20 and 21', 'DNS :: port 53', 'SMTP :: port 25', 'POP3 :: port 110', 'IMAP :: port 143', 'Telnet :: port 23', 'DHCP :: ports 67 and 68', 'SNMP :: port 161'];
+  await page.getByPlaceholder(/^Deadlock :: a set/).fill(lines.join('\n'));
+  await page.getByRole('button', { name: 'Add 11 cards' }).click();
+  await expect(page.getByTestId('deck-search')).toBeVisible();
+  await page.getByTestId('deck-search').fill('port 2');
+  // Both words must appear: SSH 22, FTP 20 and 21, SMTP 25, Telnet 23.
+  await expect(page.getByRole('button', { name: /^(SSH|FTP|SMTP|Telnet|HTTPS?|DNS|POP3|IMAP|DHCP|SNMP) / })).toHaveCount(4);
+  await page.getByTestId('deck-search').fill('quantum');
+  await expect(page.getByText('No cards match “quantum”.')).toBeVisible();
+});

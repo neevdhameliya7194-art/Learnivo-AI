@@ -37,7 +37,10 @@ export default function DeckScreen() {
   const [onlyLeeches, setOnlyLeeches] = useState(false);
   const reviews = useCollection('reviews', { filter: (r) => r.deckId === id }, [id]);
   const recall = useMemo(() => recallRate(reviews, new Date()), [reviews]);
-  const shown = onlyLeeches && leeches.length ? leeches : cards;
+  // Search within a bigger deck (ADR-176): every word must appear on the front or back.
+  const [query, setQuery] = useState('');
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = (onlyLeeches && leeches.length ? leeches : cards).filter((x) => !words.length || words.every((w) => `${x.front}\n${x.back}`.toLowerCase().includes(w)));
 
   if (isNew) {
     return (
@@ -120,6 +123,12 @@ export default function DeckScreen() {
       </Row>
 
       <SectionHeader title="Cards" />
+      {cards.length > 10 ? <Input value={query} onChangeText={setQuery} placeholder={`Search ${cards.length} cards`} accessibilityLabel="Search cards in this deck" testID="deck-search" /> : null}
+      {words.length && !shown.length ? (
+        <T variant="small" tone="muted">
+          No cards match “{query.trim()}”.
+        </T>
+      ) : null}
       {leeches.length ? (
         <Card style={{ borderColor: c.warning }} testID="leech-summary">
           <Row>

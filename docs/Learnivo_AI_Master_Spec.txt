@@ -269,6 +269,7 @@ Still blocked or limited, and why:
 - Added: Formula sheet — every formula from a subject's notes on one page; save as a note, copy or export.
 - Added: Mistake book — every quiz question you got wrong last time, with the right answer; practise them as a quiz, and a right answer removes it.
 - Added: note templates (lecture, Cornell, lab record, problem & solution, program) and reading notes aloud with the device voice (long notes now read fully).
+- Added: search within a deck (decks over 10 cards).
 - Added: export the planner to Google Calendar or any calendar app (.ics file, one-time export).
 - Added: links between notes with [[Note title]], and "Linked from" on each note.
 - Released: Android 0.2.3 with the second overnight batch; website updated. Fixed: typed answers now need exact numbers and symbols.
