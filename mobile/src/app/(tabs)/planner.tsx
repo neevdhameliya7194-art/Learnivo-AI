@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
-import { Bell, CalendarCheck, Check, Clock, LifeBuoy, Plus } from 'lucide-react-native';
+import { Bell, CalendarCheck, CalendarPlus, Check, Clock, LifeBuoy, Plus } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { addDaysToKey, planToday, repeatLabel } from '@learnivo/shared';
+import { addDaysToKey, planToday, repeatLabel, tasksToIcs } from '@learnivo/shared';
 import { Badge, Button, Card, EmptyState, Row, Screen, SectionHeader, Stack, T, SrOnly } from '@/components/ui/core';
 import { toast, xpToast } from '@/components/ui/feedback';
 import { QuickAddTask } from '@/components/QuickAddTask';
@@ -13,6 +13,7 @@ import { getState, useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 import type { StudyTask } from '@/types/models';
+import { exportTextFile } from '@/utils/exportFile';
 import { minutesLabel, shortDate } from '@/utils/format';
 
 export default function Planner() {
@@ -142,6 +143,27 @@ export default function Planner() {
         ) : null,
       )}
       {!tasks.length ? <EmptyState icon={CalendarCheck} title="No tasks yet" body="Add assignments, lab work, revision and exams. Learnivo fits them into your daily time budget." action="Add a task" onAction={() => router.push('/task')} /> : null}
+      {tasks.some((t) => !t.done && t.due) ? (
+        <Row>
+          <Button
+            title="Add to my calendar (.ics)"
+            icon={CalendarPlus}
+            size="sm"
+            variant="ghost"
+            testID="export-ics"
+            onPress={async () => {
+              // Calendar export (ADR-175): open dated tasks as a file the student's calendar imports.
+              const { ics, count } = tasksToIcs(tasks, new Date());
+              try {
+                await exportTextFile('learnivo-study-plan.ics', ics, 'text/calendar');
+                toast(`${count} task${count === 1 ? '' : 's'} saved as a calendar file. Open it with Google Calendar or your phone’s calendar.`, 'success');
+              } catch (e) {
+                toast(e instanceof Error ? e.message : 'Could not save the calendar file', 'error');
+              }
+            }}
+          />
+        </Row>
+      ) : null}
     </Screen>
   );
 }

@@ -128,6 +128,19 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
 - **Update 2026-12-09:** the list grew from 47 to 87 orderings (more DSA, OOP, OS, DBMS, networks, maths, circuits and ML) with more short forms (BFS, DFS, CNN, ER diagrams, TCP/IP, Big O, Thevenin, hash tables). Still original, still loop-free (tested), still only between the student's own topics in one subject.
+## ADR-175 · Export the planner to a calendar (.ics)
+- **Context:** students live in Google Calendar or their phone's calendar; the planner was only in Learnivo.
+- **Decision:**
+  - "Add to my calendar (.ics)" in the planner saves open, dated tasks as an iCalendar file. It downloads on the website and opens the share sheet on phones. Nothing is sent anywhere; no calendar account or permission is needed.
+  - Tasks with a time become timed events lasting the task's estimate. Those without a time become all-day events. Exams are titled "Exam: …".
+  - Repeats map to RRULEs (daily, weekdays, weekly, monthly). Monthly on day 29–31 uses the last day of shorter months, as in the app.
+  - Times are floating (no time zone), so they appear at the same clock time.
+  - A repeating task uses the first task of its chain as its UID, so re-importing can update rather than duplicate in calendars that match by UID.
+  - Text is escaped and lines are folded per RFC 5545.
+- **Consequences:**
+  - It is a one-time export, not a live sync; changes need another export.
+  - Not yet opened in a real calendar app; the format is checked by unit tests only.
+
 ## ADR-174 · Links between notes
 - **Context:** concepts depend on each other (paging → TLB), but notes were isolated.
 - **Decision:**

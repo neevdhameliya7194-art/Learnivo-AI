@@ -59,6 +59,7 @@ Last updated: 2026-12-09.
 | Web (Expo web, responsive sidebar and bottom tabs, light/dark) | Locally tested in the built-in browser at phone and desktop widths |
 | Search everything (ADR-148) | **Locally tested** (shared 10/10, browser: shortcuts, filters, snippets, opening a result) | One search across notes, cards, quizzes, document pages, chats and tasks; offline |
 | Fill-in-the-blank cards, formula sheet (ADR-149) | **Locally tested** (shared 10/10, browser) · Offline extract (not AI) | Cloze cards from a note's sentences; every formula of a subject on one page, saved as a note or exported |
+| Planner calendar export (ADR-175) | **Locally tested** (shared 4/4: escaping, 75-byte folding, timed/all-day, repeat rules, UID chain, year boundary; browser: downloaded file contents) — not yet imported into a real calendar app | One-time export |
 | Links between notes (ADR-174) | **Locally tested** (shared 3/3: parsing, citations kept, every block kind; browser: missing link starts the note, case-insensitive open, backlinks both ways, accessibility audit clean) | By title |
 | Pin notes (ADR-173) | **Locally tested** (browser: pinning the older note moves it above a newer one, one badge) | |
 | Practise hardest (ADR-172) | **Locally tested** (shared: ordering and new cards left out; browser: the card rated Again comes first) | |
