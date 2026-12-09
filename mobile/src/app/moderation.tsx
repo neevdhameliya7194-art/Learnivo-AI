@@ -13,12 +13,14 @@ import {
   isModerator,
   liftSuspension,
   loadActions,
+  loadFrozen,
   loadOverview,
   loadReports,
   loadSuspended,
   removeReported,
   suspendAccount,
   type ModAction,
+  type ModFrozenGroup,
   type ModOverview,
   type ModReport,
   type ModSuspension,
@@ -39,6 +41,7 @@ export default function ModerationScreen() {
   const [overview, setOverview] = useState<ModOverview | null>(null);
   const [reports, setReports] = useState<ModReport[] | null>(null);
   const [suspended, setSuspended] = useState<ModSuspension[] | null>(null);
+  const [frozen, setFrozen] = useState<ModFrozenGroup[] | null>(null);
   const [actions, setActions] = useState<ModAction[] | null>(null);
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -68,6 +71,9 @@ export default function ModerationScreen() {
     } else if (tab === 'suspended') {
       loadSuspended()
         .then((r) => alive && setSuspended(r))
+        .catch(fail);
+      loadFrozen()
+        .then((r) => alive && setFrozen(r))
         .catch(fail);
     } else {
       loadActions()
@@ -217,6 +223,19 @@ export default function ModerationScreen() {
           ))}
           {suspended && !suspended.length ? <EmptyState icon={ShieldAlert} title="No suspended accounts" /> : null}
           {suspended === null ? <T tone="faint">Loading…</T> : null}
+          {frozen?.length ? <SectionHeader title="Frozen groups" /> : null}
+          {frozen?.map((g) => (
+            <Card key={g.group_id} testID="mod-frozen">
+              <T variant="bodyStrong">{g.name}</T>
+              <T variant="small">Reason: {g.reason || 'Not recorded'}</T>
+              <T variant="caption" tone="faint">
+                {`Frozen ${relativeTime(g.frozen_at)} · ${g.members} member${g.members === 1 ? '' : 's'}`}
+              </T>
+              <Row gap={space.xs} style={{ marginTop: space.xs }}>
+                <Chip label="Unfreeze group" onPress={() => void act(() => freezeGroup(g.group_id, false, reason), 'Group unfrozen')} testID="mod-unfreeze" />
+              </Row>
+            </Card>
+          ))}
         </Stack>
       ) : null}
 

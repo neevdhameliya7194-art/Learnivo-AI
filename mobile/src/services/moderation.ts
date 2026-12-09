@@ -44,6 +44,14 @@ export interface ModSuspension {
   created_at: string;
 }
 
+export interface ModFrozenGroup {
+  group_id: string;
+  name: string;
+  reason: string | null;
+  frozen_at: string;
+  members: number;
+}
+
 export interface ModAction {
   id: string;
   action: 'remove_content' | 'resolve_report' | 'suspend_user' | 'lift_suspension' | 'freeze_group' | 'unfreeze_group';
@@ -93,6 +101,7 @@ export async function isModerator(): Promise<boolean> {
 export const loadOverview = () => call<ModOverview>('admin_overview');
 export const loadReports = (status: 'open' | 'resolved') => call<ModReport[]>('admin_reports', { p_status: status });
 export const loadSuspended = () => call<ModSuspension[]>('admin_suspended');
+export const loadFrozen = () => call<ModFrozenGroup[]>('admin_frozen_groups');
 export const loadActions = () => call<ModAction[]>('admin_actions');
 export const closeReport = (id: string, reason: string) => call<void>('admin_resolve_report', { p_report: id, p_reason: reasonOf(reason) });
 export const removeReported = (id: string, reason: string) => call<void>('admin_remove_content', { p_report: id, p_reason: reasonOf(reason) });

@@ -77,10 +77,30 @@ try {
   check('students cannot call the quota functions', (r.status === 401 || r.status === 403) && rpcErr?.code === '42501', String(r.status));
   r = await rest(A.token, 'ai_usage?select=*');
   const au = await j(r); check('students cannot read quota tables', !Array.isArray(au) || au.length === 0, String(r.status));
-  // XP dedupe
-  await rest(A.token, 'sync_records', { method: 'POST', body: JSON.stringify({ collection: 'xp', id: 'x1', payload: { eventKey: 'quiz:q1' } }) });
-  r = await rest(A.token, 'sync_records', { method: 'POST', body: JSON.stringify({ collection: 'xp', id: 'x2', payload: { eventKey: 'quiz:q1' } }) });
+  // XP: de-duplicated, and checked by the server (amount, kind, day and daily cap)
+  const today = new Date().toISOString().slice(0, 10);
+  const xp = (tok, id, payload, headers = {}) => rest(tok, 'sync_records', { method: 'POST', headers, body: JSON.stringify({ collection: 'xp', id, payload }) });
+  const says = async (res, code) => !res.ok && JSON.stringify(await j(res)).includes(code);
+  r = await xp(A.token, 'x1', { eventKey: 'quiz:q1', kind: 'quiz', day: today, amount: 9999 });
+  const stored = (await j(r))[0];
+  check('the server writes the XP amount itself (a forged 9,999 becomes 25)', r.status === 201 && stored?.payload?.amount === 25, String(r.status));
+  r = await xp(A.token, 'x2', { eventKey: 'quiz:q1', kind: 'quiz', day: today, amount: 25 });
   check('same XP event from a second device is rejected', r.status === 409, String(r.status));
+  r = await rest(A.token, 'sync_records?on_conflict=user_id,collection,id', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=representation' }, body: JSON.stringify({ collection: 'xp', id: 'x1', payload: { eventKey: 'quiz:q1', kind: 'quiz', day: today, amount: 25 } }) });
+  check('uploading the same XP event again is harmless', r.ok, String(r.status));
+  check('an unknown kind of XP is refused', await says(await xp(A.token, 'x3', { eventKey: 'bonus:1', kind: 'jackpot', day: today, amount: 100000 }), 'xp_bad_kind'));
+  const future = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
+  check('XP dated in the future is refused', await says(await xp(A.token, 'x4', { eventKey: 'quiz:q4', kind: 'quiz', day: future, amount: 25 }), 'xp_bad_day'));
+  check('XP with a malformed day is refused', await says(await xp(A.token, 'x5', { eventKey: 'quiz:q5', kind: 'quiz', day: '2026-99-99', amount: 25 }), 'xp_bad_day'));
+  r = await xp(A.token, 'm1', { eventKey: `mission:${today}`, kind: 'daily_mission', day: today, amount: 50 });
+  check('one daily mission reward is accepted', r.status === 201, String(r.status));
+  check('a second daily mission reward on the same day is refused (cap of 1)', await says(await xp(A.token, 'm2', { eventKey: `mission:${today}:again`, kind: 'daily_mission', day: today, amount: 50 }), 'xp_daily_cap'));
+  await rest(A.token, 'sync_records?collection=eq.xp&id=eq.x1', { method: 'PATCH', body: JSON.stringify({ payload: { eventKey: 'quiz:q1', kind: 'quiz', day: today, amount: 5000 }, version: 2 }) });
+  const kept = (await j(await rest(A.token, 'sync_records?collection=eq.xp&id=eq.x1&select=payload')))[0];
+  check('a stored XP event cannot be rewritten', kept?.payload?.amount === 25);
+  const mine = await j(await rest(A.token, 'rpc/my_xp', { method: 'POST', body: '{}' }));
+  const theirs = await j(await rest(B.token, 'rpc/my_xp', { method: 'POST', body: '{}' }));
+  check('the server totals XP per student (A: 75 from 2 events, B: none)', mine?.total === 75 && mine?.events === 2 && theirs?.total === 0);
   // Timed mock exams (migration 20261206120000_mock_exams.sql)
   r = await rest(A.token, 'sync_records', { method: 'POST', body: JSON.stringify({ collection: 'mocks', id: 'm-test', payload: { title: 'OS mock exam', status: 'submitted' } }) });
   check('A can save a mock exam', r.status === 201, String(r.status));
