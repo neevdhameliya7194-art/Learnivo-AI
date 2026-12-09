@@ -18,7 +18,7 @@ test('sets lab: operations, complements, subset, disjoint, power set, product, m
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('power set');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 105');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 107');
   await page.getByTestId('lab-sets').click();
   await expect(page).toHaveURL(/\/lab\/sets$/);
 

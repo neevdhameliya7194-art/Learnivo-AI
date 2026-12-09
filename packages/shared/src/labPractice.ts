@@ -77,6 +77,8 @@ import { solveHx } from './hx';
 import { solveRel } from './reliability';
 import { solveDivision } from './division';
 import { solveSs } from './sserror';
+import { showProb, solveMarkov } from './markov';
+import { solveChi } from './chisq';
 import { kruskal } from './mst';
 import { analyseArq, analyseLink, fmtRate } from './netflow';
 import { parseGraph } from './graphlab';
@@ -85,7 +87,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -178,6 +180,8 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'availability', name: 'Availability from MTBF and MTTR', subject: 'Software Engineering', href: '/lab/reliability', difficulty: 1 },
   { id: 'division', name: 'Restoring and non-restoring division', subject: 'Computer Organisation', href: '/lab/division', difficulty: 3 },
   { id: 'sserror', name: 'Steady-state error', subject: 'Control Systems', href: '/lab/sserror', difficulty: 2 },
+  { id: 'markov', name: 'Markov chains', subject: 'Probability and Statistics', href: '/lab/markov', difficulty: 2 },
+  { id: 'chisq', name: 'Chi-square statistic', subject: 'Probability and Statistics', href: '/lab/chisq', difficulty: 2 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
   { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
   { id: 'gaswork', name: 'Work in a gas process', subject: 'Thermodynamics', href: '/lab/thermo', difficulty: 2 },
@@ -2530,6 +2534,57 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
         ? 'One pole at the origin makes this a type 1 system. Find Kv = lim s·G(s) as s → 0, then e(ss) = 1/Kv.'
         : 'No pole at the origin makes this a type 0 system. Find Kp = G(0), then e(ss) = 1/(1 + Kp).',
       working: out.lines.filter((l) => l.id === 'type' || l.id === (ramp ? 'kv' : 'kp') || l.id === (ramp ? 'ramp' : 'step')).map((l) => (l.text.endsWith('.') ? l.text : l.text + '.')),
+    };
+  },
+  markov(r) {
+    const a = pick(r, [0.1, 0.2, 0.3, 0.4] as const);
+    const b = pick(r, [0.2, 0.3, 0.5, 0.6] as const);
+    const longRun = pick(r, [true, false] as const);
+    const out = solveMarkov({ matrix: [[1 - a, a], [b, 1 - b]], start: [1, 0], steps: 2 });
+    const value = Number((longRun ? out.stationary![0]! : out.history[2]![0]!).toPrecision(4));
+    return {
+      prompt: [
+        `A machine is either working or broken. A working machine breaks down on any day with probability ${a}; a broken one is repaired by the next day with probability ${b}.`,
+        longRun ? 'In the long run, what fraction of days is the machine working?' : 'The machine is working today. What is the probability that it is working two days from now?',
+      ],
+      ask: longRun ? 'Long-run probability of working' : 'Probability of working after 2 days',
+      kind: 'number',
+      value,
+      tolerance: 0.002,
+      answer: String(value),
+      hint: longRun
+        ? 'Solve πP = π with the two probabilities adding up to 1. For two states this gives π(working) = repair probability ÷ (breakdown probability + repair probability).'
+        : 'Start from [1, 0] and multiply by the transition matrix twice, or add the two paths: stays working both days, or breaks and is repaired.',
+      working: longRun
+        ? [`Transition matrix with states working, broken: rows [${showProb(1 - a)}, ${a}] and [${b}, ${showProb(1 - b)}].`, `${out.stationaryLine.replace('A, B', 'working, broken')}.`]
+        : [
+            `Transition matrix with states working, broken: rows [${showProb(1 - a)}, ${a}] and [${b}, ${showProb(1 - b)}].`,
+            `After 1 day: [${out.history[1]!.map(showProb).join(', ')}].`,
+            `After 2 days: [${out.history[2]!.map(showProb).join(', ')}].`,
+          ],
+    };
+  },
+  chisq(r) {
+    const k = pick(r, [3, 4, 5] as const);
+    const observed = new Array<number>(k).fill(20);
+    for (let t = 0; t < k; t++) {
+      const from = int(r, 0, k - 1);
+      const to = (from + int(r, 1, k - 1)) % k;
+      const move = Math.min(int(r, 1, 6), observed[from]! - 8);
+      observed[from]! -= move;
+      observed[to]! += move;
+    }
+    const out = solveChi({ observed, alpha: 0.05 });
+    const value = Number(out.chi.toPrecision(4));
+    return {
+      prompt: [`A spinner with ${k} equal sectors is spun ${k * 20} times. The sectors come up ${observed.join(', ')} times.`, 'To test whether the spinner is fair, what is the value of the chi-square statistic?'],
+      ask: 'Chi-square statistic',
+      kind: 'number',
+      value,
+      tolerance: 0.01,
+      answer: String(value),
+      hint: 'A fair spinner gives the same expected count for every sector: the total divided by the number of sectors. Then χ² = Σ(O − E)²/E.',
+      working: [out.lines[1]!.text + '.', out.lines[2]!.text + '.'],
     };
   },
   conv(r) {
