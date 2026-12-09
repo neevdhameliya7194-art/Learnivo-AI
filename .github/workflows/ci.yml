@@ -42,3 +42,23 @@ jobs:
         run: npm run export:web
       - name: Browser test of the build (offline features)
         run: npx playwright test tests/e2e/judge.spec.ts tests/e2e/meaning-search.spec.ts
+
+  # Row-level security and XP rules, run with pgTAP on a throwaway database inside the runner.
+  # Never touches the live database. Manual only (Actions → Checks → Run workflow) to save minutes.
+  database-rules:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Start a local database and apply every migration
+        run: |
+          test -f supabase/config.toml || test -f supabase/config.jsonc || npx supabase init
+          npx supabase db start
+      - name: Run the database rule tests
+        run: npx supabase test db

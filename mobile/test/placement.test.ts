@@ -1,6 +1,6 @@
 import { interviewQuestion, placementRoadmap, XP_RULES } from '@learnivo/shared';
 import { completeQuiz, todayKey } from '@/services/learning';
-import { addRoadmapToPlanner, dsaProgress, markDsaSolved, mentorQuestion, practiseInterview, reopenDsa, showNextHint, startAptitude } from '@/services/placement';
+import { addRoadmapToPlanner, dsaProgress, markDsaSolved, markDsaVerified, mentorQuestion, saveDsaCode, practiseInterview, reopenDsa, showNextHint, startAptitude } from '@/services/placement';
 import { getState, live } from '@/stores/db';
 import { freshStore, restart } from './helpers';
 
@@ -92,5 +92,33 @@ describe('roadmap', () => {
     expect(new Set(tasks.map((t) => t.due))).toEqual(new Set(plan.weeks.map((w) => w.end)));
     expect(tasks.every((t) => t.estMinutes >= 15 && !t.done)).toBe(true);
     expect(addRoadmapToPlanner(plan)).toEqual({ created: 0, skipped: items });
+  });
+});
+
+describe('verified coding challenges', () => {
+  it('passing the tests earns the reward once, counts as solved and survives a restart', async () => {
+    saveDsaCode('pair-sum', 'function f() {}');
+    const first = markDsaVerified('pair-sum');
+    expect(first.first).toBe(true);
+    expect(first.xp).toBeGreaterThanOrEqual(XP_RULES.coding_challenge.amount);
+    const again = markDsaVerified('pair-sum');
+    expect(again).toEqual({ xp: 0, first: false });
+    const xp = live(getState().data.xp).filter((e) => e.kind === 'coding_challenge');
+    expect(xp).toHaveLength(1);
+    expect(xp[0]!.eventKey).toBe('dsa:pair-sum:verified');
+    await restart();
+    expect(dsaProgress('pair-sum')).toMatchObject({ status: 'solved', code: 'function f() {}' });
+    expect(dsaProgress('pair-sum')!.verifiedAt).toBeTruthy();
+  });
+
+  it('marking a problem solved by hand never gives the verified reward', () => {
+    markDsaSolved('pair-sum');
+    expect(live(getState().data.xp).some((e) => e.kind === 'coding_challenge')).toBe(false);
+    expect(dsaProgress('pair-sum')!.verifiedAt).toBeFalsy();
+  });
+
+  it('keeps a long draft within the size limit', () => {
+    saveDsaCode('pair-sum', 'x'.repeat(30000));
+    expect(dsaProgress('pair-sum')!.code!.length).toBe(20000);
   });
 });

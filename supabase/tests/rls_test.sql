@@ -1,10 +1,12 @@
--- Row-level security tests (pgTAP). Run against a LOCAL Supabase stack:
---   npx supabase start      (needs Docker Desktop)
+-- Row-level security and XP rule tests (pgTAP). They run against a throwaway LOCAL database, never
+-- the live one:
+--   npx supabase db start    (needs Docker)
 --   npx supabase test db
--- Status: written, not yet executed in this environment (no Docker) — see docs/TEST_REPORT.md.
+-- This computer has no Docker, so they run on GitHub instead: Actions → Checks → Run workflow
+-- (the "Database rules" job). See docs/TEST_REPORT.md for the latest result.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(10);
+select plan(14);
 
 -- Two students
 insert into auth.users (id, email) values
@@ -24,11 +26,21 @@ select throws_ok(
   $$ insert into public.sync_records (user_id, collection, id, payload) values ('00000000-0000-4000-8000-00000000000b', 'notes', 'x', '{}') $$,
   '42501', null, 'A cannot insert as B');
 
--- XP idempotency
-insert into public.sync_records (collection, id, payload) values ('xp', 'x1', '{"eventKey":"quiz:1"}');
+-- XP: the server writes the amount, refuses duplicates, unknown kinds and more than the daily cap
+insert into public.sync_records (collection, id, payload) values ('xp', 'x1', jsonb_build_object('eventKey', 'quiz:1', 'kind', 'quiz', 'day', to_char(now() at time zone 'utc', 'YYYY-MM-DD'), 'amount', 9999));
+select is((select (payload ->> 'amount')::int from public.sync_records where id = 'x1'), 25, 'the server sets the XP amount (a forged 9999 becomes 25)');
 select throws_ok(
-  $$ insert into public.sync_records (collection, id, payload) values ('xp', 'x2', '{"eventKey":"quiz:1"}') $$,
+  $$ insert into public.sync_records (collection, id, payload) values ('xp', 'x2', jsonb_build_object('eventKey', 'quiz:1', 'kind', 'quiz', 'day', to_char(now() at time zone 'utc', 'YYYY-MM-DD'), 'amount', 25)) $$,
   '23505', null, 'duplicate XP eventKey rejected');
+select throws_ok(
+  $$ insert into public.sync_records (collection, id, payload) values ('xp', 'x3', jsonb_build_object('eventKey', 'bonus:1', 'kind', 'jackpot', 'day', to_char(now() at time zone 'utc', 'YYYY-MM-DD'), 'amount', 100000)) $$,
+  'P0001', 'xp_bad_kind', 'unknown kind of XP rejected');
+insert into public.sync_records (collection, id, payload) values ('xp', 'm1', jsonb_build_object('eventKey', 'mission:a', 'kind', 'daily_mission', 'day', to_char(now() at time zone 'utc', 'YYYY-MM-DD'), 'amount', 50));
+select throws_ok(
+  $$ insert into public.sync_records (collection, id, payload) values ('xp', 'm2', jsonb_build_object('eventKey', 'mission:b', 'kind', 'daily_mission', 'day', to_char(now() at time zone 'utc', 'YYYY-MM-DD'), 'amount', 50)) $$,
+  'P0001', 'xp_daily_cap', 'second daily mission reward on one day rejected');
+update public.sync_records set payload = payload || '{"amount": 5000}'::jsonb, version = 2 where id = 'x1';
+select is((select (payload ->> 'amount')::int from public.sync_records where id = 'x1'), 25, 'a stored XP event cannot be rewritten');
 
 -- A cannot call quota functions or read usage
 select throws_ok($$ select public.consume_ai_quota('u:x', 'r1', current_date, 10, 10) $$, '42501', null, 'clients cannot consume quota');
@@ -44,7 +56,7 @@ select is((select payload ->> 'title' from public.sync_records where id = 'n1'),
 -- Same eventKey for a different user is fine
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}';
-insert into public.sync_records (collection, id, payload) values ('xp', 'x9', '{"eventKey":"quiz:1"}');
+insert into public.sync_records (collection, id, payload) values ('xp', 'x9', jsonb_build_object('eventKey', 'quiz:1', 'kind', 'quiz', 'day', to_char(now() at time zone 'utc', 'YYYY-MM-DD'), 'amount', 25));
 select is((select count(*)::int from public.sync_records where collection = 'xp'), 1, 'B has own XP with same eventKey');
 
 -- Account deletion cascades
