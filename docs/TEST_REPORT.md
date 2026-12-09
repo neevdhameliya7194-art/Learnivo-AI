@@ -1412,6 +1412,34 @@ Not tested: anything on a real phone.
 
 The walk through every lab route (§3cj) was done on the 100-lab build and not repeated for this one. Not tested: any real phone; iOS.
 
+## 3cm. Typing and practice inside the Android app (2026-12-09, 09:20)
+
+Run on the LearnivoTest emulator with the 101-lab APK from §3cl, driven through `adb` taps and key presses.
+
+| Check | Result |
+|---|---|
+| Bending stress lab: the moment field is cleared and 40 typed in place of 20 | PASS: the answer changes from σ = 30 MPa to σ = 60 MPa |
+| Lab practice opened with two topics chosen; one set of five questions | PASS: every question, verdict, right answer and the score screen appear |
+| A typed wrong answer is marked "Not quite" with the right answer; "Show the answer" works on the other four | PASS |
+| Score screen: "0 of 5 correct", XP line and the Knowledge DNA note | PASS |
+| `logcat` for JavaScript errors and native crashes | PASS: none |
+
+Found while testing: on a phone the Start button sat below all 97 topic chips. Fixed with a second Start button above the list (browser-tested in §3cn; the APK needs a rebuild to include it). Not tested: a typed correct answer on Android (marking is shared code, covered in the browser); a real phone.
+
+## 3cn. Heat exchanger and reliability labs (2026-12-09)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 966, backend 87, app 155 |
+| Unit tests (new, 12): parallel and counter flow, a temperature cross, equal end differences, negative temperatures, LMTD between the two end differences; availability of one unit, series and parallel systems, percentages that keep their digits, reading mistakes | PASS |
+| Practice: two new topics covered by the 60-seed test (now 99 topics, 5,940 questions) | PASS |
+| Browser (`hx.spec.ts`, `reliability.spec.ts`, API blocked): every example, switching arrangement, mistakes that keep the last answer, practice questions | PASS; **0 accessibility findings** in light and dark |
+| Browser (`practice.spec.ts`): the new top Start button shows the right label and starts a set | PASS |
+| Lab list tests updated for 103 simulations in 16 subjects | PASS |
+| Full Playwright suite (`npx playwright test`, 146 tests) | **145 passed**, 1 skipped (16.3 min) |
+
+Not tested: these two labs on Android (the APK is from before them); anything on a real phone.
+
 ## 4. Security checks
 
 | Check | Result |
