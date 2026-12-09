@@ -500,6 +500,8 @@ export interface Settings {
   remindersEnabled: boolean;
   /** Opt-in daily study nudge at a local time (ADR-163); `id` is the scheduled notification on this device. */
   dailyReminder?: { time: string; id: string | null } | null;
+  /** Flashcard review asks the student to type the answer before showing it (ADR-167). */
+  typeAnswers?: boolean;
   /** Has the student read the AI data disclosure? */
   aiDisclosureSeen: boolean;
   guestId: string;

@@ -2,13 +2,13 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { CheckCircle2, Layers, RotateCcw, Undo2 } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
-import { previewIntervals, RATINGS, type Rating } from '@learnivo/shared';
-import { Badge, Button, Card, EmptyState, ProgressBar, Row, Screen, Stack, T } from '@/components/ui/core';
+import { checkTypedAnswer, previewIntervals, RATINGS, type Rating, type TypedAnswerResult } from '@learnivo/shared';
+import { Badge, Button, Card, Chip, EmptyState, Input, ProgressBar, Row, Screen, Stack, T } from '@/components/ui/core';
 import { toast, xpToast } from '@/components/ui/feedback';
 import { Celebrate } from '@/components/ui/motion';
 import { Markdown } from '@/components/ui/Markdown';
 import { dueCards, logSession, reviewCardAction, undoReview, type ReviewUndo } from '@/services/learning';
-import { getState, live } from '@/stores/db';
+import { getState, live, useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 import type { Card as FlashCard } from '@/types/models';
@@ -33,6 +33,10 @@ export default function Review() {
   const [xp, setXp] = useState(0);
   // Undo the last rating (ADR-165): one step back, restoring queue position and counts.
   const [last, setLast] = useState<{ undo: ReviewUndo; rating: Rating; index: number; queueLength: number; relearnAdded: boolean } | null>(null);
+  // Type the answer first (ADR-167): optional, remembered on this device.
+  const typeAnswers = useDb((s) => !!s.settings.typeAnswers);
+  const [typed, setTyped] = useState('');
+  const [typedResult, setTypedResult] = useState<TypedAnswerResult | null>(null);
   const relearned = useRef(new Set<string>());
   const started = useRef(0);
   const logged = useRef(false);
@@ -58,8 +62,16 @@ export default function Review() {
       setQueue((q) => [...q, { ...fresh, srs: res.srs }]);
     }
     setLast({ undo: res.undo, rating, index, queueLength: queue.length, relearnAdded });
+    setTyped('');
+    setTypedResult(null);
     setFlipped(false);
     setIndex((i) => i + 1);
+  };
+
+  const checkTyped = () => {
+    if (!card) return;
+    setTypedResult(typed.trim() ? checkTypedAnswer(typed, card.back) : null);
+    setFlipped(true);
   };
 
   const undo = () => {
@@ -71,6 +83,7 @@ export default function Review() {
       setQueue((q) => q.slice(0, last.queueLength));
     }
     setIndex(last.index);
+    setTypedResult(null);
     setFlipped(true);
     setLast(null);
     toast('Last rating undone', 'success');
@@ -168,6 +181,9 @@ export default function Review() {
           {card!.srs.reps === 0 ? <Badge label="New" tone="secondary" /> : null}
         </Row>
         <ProgressBar value={index / queue.length} label="Session progress" />
+        <Row>
+          <Chip label="Type answers" selected={typeAnswers} onPress={() => getState().setSettings({ typeAnswers: !typeAnswers })} testID="type-answers" />
+        </Row>
       </Stack>
 
       <Pressable
@@ -190,6 +206,20 @@ export default function Review() {
         ) : null}
       </Pressable>
 
+      {flipped && typedResult ? (
+        <Card style={{ borderColor: typedResult.match === 'miss' ? c.danger : typedResult.match === 'partial' ? c.warning : c.accent }} testID="typed-result">
+          <T variant="bodyStrong">
+            {typedResult.match === 'exact' ? 'Exactly right' : typedResult.match === 'close' ? 'Right, with small differences' : typedResult.match === 'partial' ? `Partly right: ${Math.round(typedResult.coverage * 100)}% of the key words` : 'Not quite'}
+          </T>
+          <T variant="small" tone="muted">
+            You typed: {typed.trim()}
+          </T>
+          <T variant="caption" tone="faint">
+            Compared word by word, so a correct answer in different words can score low. You decide the rating.
+          </T>
+        </Card>
+      ) : null}
+
       {flipped ? (
         <View>
           <T variant="small" tone="muted" style={{ marginBottom: space.sm, textAlign: 'center' }}>
@@ -201,17 +231,28 @@ export default function Review() {
                 key={r}
                 testID={`rate-${r}`}
                 accessibilityRole="button"
-                accessibilityLabel={`${LABEL[r]}, next review in ${intervals[r]}`}
+                // No label: the button reads its own text (rating, interval, "Suggested").
+                accessibilityHint={`Next review in ${intervals[r]}`}
                 onPress={() => rate(r)}
                 style={({ pressed }) => [styles.rate, { borderColor: r === 'again' ? c.danger : r === 'hard' ? c.warning : r === 'good' ? c.accent : c.secondary, backgroundColor: pressed ? c.cardAlt : c.card }]}>
                 <T variant="bodyStrong">{LABEL[r]}</T>
                 <T variant="caption" tone="faint">
                   {intervals[r]}
                 </T>
+                {typedResult?.suggested === r ? (
+                  <T variant="caption" tone="accent" testID="suggested-rating">
+                    Suggested
+                  </T>
+                ) : null}
               </Pressable>
             ))}
           </Row>
         </View>
+      ) : typeAnswers ? (
+        <Stack gap={space.sm}>
+          <Input label="Your answer" value={typed} onChangeText={setTyped} onSubmitEditing={checkTyped} returnKeyType="done" autoCapitalize="none" placeholder="Type what you remember" testID="typed-answer" />
+          <Button title={typed.trim() ? 'Check answer' : 'Show answer'} icon={Layers} onPress={checkTyped} testID="show-answer" />
+        </Stack>
       ) : (
         <Button title="Show answer" icon={Layers} onPress={() => setFlipped(true)} testID="show-answer" />
       )}
