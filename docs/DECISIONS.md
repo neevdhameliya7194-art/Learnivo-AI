@@ -128,6 +128,17 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
 - **Update 2026-12-09:** the list grew from 47 to 87 orderings (more DSA, OOP, OS, DBMS, networks, maths, circuits and ML) with more short forms (BFS, DFS, CNN, ER diagrams, TCP/IP, Big O, Thevenin, hash tables). Still original, still loop-free (tested), still only between the student's own topics in one subject.
+## ADR-174 · Links between notes
+- **Context:** concepts depend on each other (paging → TLB), but notes were isolated.
+- **Decision:**
+  - Writing [[Note title]] in a note makes a link. In the note view, tapping it opens the note with that title (case doesn't matter).
+  - If no note has that title, the link starts a new note with the title filled in.
+  - Each note lists "Linked from": the notes that link to it.
+  - Elsewhere (tutor replies, shared material) the title shows as plain text, so AI output can't create navigation.
+  - The parser keeps page citations ([p.3]) and ignores empty, nested or unclosed brackets.
+- **Consequences:** links are by title, so renaming a note breaks links to it; the "write it now" flow makes that easy to fix.
+  - The browser accessibility audit's inline-link exception (WCAG 2.5.8) now also covers React Native Web's inline `role="link"` spans.
+
 ## ADR-173 · Pin notes
 - **Context:** a few notes (formula summaries, exam to-dos) are opened again and again but sink as newer notes arrive.
 - **Decision:** a pin button on the note screen. Pinned notes come first in Study → Notes with a "Pinned" badge; the rest keep newest-first order. Pinning is an ordinary synced edit.

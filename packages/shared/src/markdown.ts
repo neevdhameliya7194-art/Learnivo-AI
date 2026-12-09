@@ -12,7 +12,9 @@ export type Inline =
   | { type: 'code'; text: string }
   | { type: 'math'; text: string }
   | { type: 'link'; href: string; children: Inline[] }
-  | { type: 'cite'; page: number; label: string };
+  | { type: 'cite'; page: number; label: string }
+  /** [[Note title]]: a link to another of the student's notes, by title (ADR-174). */
+  | { type: 'wiki'; title: string };
 
 export type Block =
   | { type: 'heading'; level: 1 | 2 | 3 | 4; children: Inline[] }
@@ -229,6 +231,14 @@ export function parseInline(src: string): Inline[] {
         continue;
       }
     }
+    // Links between notes: [[Deadlocks]]
+    const wiki = rest.match(/^\[\[([^[\]\n]{1,120})\]\]/);
+    if (wiki && wiki[1]!.trim()) {
+      pushText();
+      out.push({ type: 'wiki', title: wiki[1]!.trim() });
+      i += wiki[0].length;
+      continue;
+    }
     // Page citations: [p.3], [page 3], [Source: p.3], [p.3, p.5], [pp. 3-4]
     const cite = rest.match(/^\[\s*(?:sources?:\s*)?((?:(?:pp?\.?|pg\.?|pages?)\s?\d{1,4}(?:\s*[-–]\s*\d{1,4})?(?:\s*(?:,|;|and|&)\s*)?)+)\s*\]/i);
     if (cite) {
@@ -281,9 +291,28 @@ export function inlineToPlain(nodes: Inline[]): string {
           return n.text;
         case 'cite':
           return `[${n.label}]`;
+        case 'wiki':
+          return n.title;
         default:
           return inlineToPlain(n.children);
       }
     })
     .join('');
+}
+
+/** Titles of the notes a Markdown text links to with [[Title]], in order, without repeats (case-insensitive). */
+export function wikiLinks(src: string): string[] {
+  const seen = new Map<string, string>();
+  const walk = (nodes: Inline[]) => {
+    for (const n of nodes) {
+      if (n.type === 'wiki' && !seen.has(n.title.toLowerCase())) seen.set(n.title.toLowerCase(), n.title);
+      else if ('children' in n) walk(n.children);
+    }
+  };
+  for (const b of parseMarkdown(src)) {
+    if (b.type === 'paragraph' || b.type === 'heading' || b.type === 'quote') walk(b.children);
+    else if (b.type === 'list') b.items.forEach(walk);
+    else if (b.type === 'table') [b.header, ...b.rows].flat().forEach(walk);
+  }
+  return [...seen.values()];
 }
