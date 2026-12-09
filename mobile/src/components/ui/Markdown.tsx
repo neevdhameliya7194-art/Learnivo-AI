@@ -8,7 +8,7 @@
 import * as Clipboard from 'expo-clipboard';
 import * as WebBrowser from 'expo-web-browser';
 import { Check, Copy } from 'lucide-react-native';
-import { memo, useMemo, useState, type ReactNode } from 'react';
+import { createContext, memo, useContext, useMemo, useState, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View, type TextStyle } from 'react-native';
 import { isTallMath, latexToSpeech, latexToText, parseMarkdown, parseMath, type Block, type Inline } from '@learnivo/shared';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -40,8 +40,11 @@ function hasTall(nodes: Inline[]): boolean {
 
 /** The words a screen reader should hear for a run of inline content. */
 function spoken(nodes: Inline[]): string {
-  return nodes.map((n) => (n.type === 'math' ? latexToSpeech(n.text) : n.type === 'cite' ? `source page ${n.page}` : 'children' in n ? spoken(n.children) : n.text)).join('');
+  return nodes.map((n) => (n.type === 'math' ? latexToSpeech(n.text) : n.type === 'cite' ? `source page ${n.page}` : n.type === 'wiki' ? n.title : 'children' in n ? spoken(n.children) : n.text)).join('');
 }
+
+/** Tapping a [[Note title]] link (ADR-174); without a handler the title shows as plain text. */
+const WikiPress = createContext<((title: string) => void) | undefined>(undefined);
 
 interface Props {
   source: string;
@@ -49,16 +52,20 @@ interface Props {
   compact?: boolean;
   /** Checklist items become tappable; called with the item's source line (ADR-168). */
   onToggleCheck?: (line: number) => void;
+  /** [[Note title]] links become tappable (ADR-174). */
+  onWikiPress?: (title: string) => void;
 }
 
-export const Markdown = memo(function Markdown({ source, onCitePress, compact, onToggleCheck }: Props) {
+export const Markdown = memo(function Markdown({ source, onCitePress, compact, onToggleCheck, onWikiPress }: Props) {
   const blocks = useMemo(() => parseMarkdown(source), [source]);
   return (
-    <View style={{ gap: compact ? 6 : 10 }}>
-      {blocks.map((b, i) => (
-        <BlockView key={i} block={b} onCitePress={onCitePress} onToggleCheck={onToggleCheck} />
-      ))}
-    </View>
+    <WikiPress.Provider value={onWikiPress}>
+      <View style={{ gap: compact ? 6 : 10 }}>
+        {blocks.map((b, i) => (
+          <BlockView key={i} block={b} onCitePress={onCitePress} onToggleCheck={onToggleCheck} />
+        ))}
+      </View>
+    </WikiPress.Provider>
   );
 });
 
@@ -150,6 +157,7 @@ function BlockView({ block, onCitePress, onToggleCheck }: { block: Block; onCite
 
 function Inlines({ nodes, onCitePress, style }: { nodes: Inline[]; onCitePress?: (page: number) => void; style?: TextStyle }) {
   const { c } = useTheme();
+  const onWiki = useContext(WikiPress);
   return (
     <>
       {nodes.map((n, i) => {
@@ -191,6 +199,16 @@ function Inlines({ nodes, onCitePress, style }: { nodes: Inline[]; onCitePress?:
                 onPress={onCitePress ? () => onCitePress(n.page) : undefined}
                 style={{ color: c.accent, fontFamily: fonts.bodySemi, fontSize: 12, backgroundColor: c.accentSoft }}>
                 {` p.${n.page} `}
+              </Text>
+            );
+          case 'wiki':
+            return onWiki ? (
+              <Text key={i} accessibilityRole="link" accessibilityHint="Opens that note" onPress={() => onWiki(n.title)} style={{ ...style, color: c.accent, textDecorationLine: 'underline' }}>
+                {n.title}
+              </Text>
+            ) : (
+              <Text key={i} style={style}>
+                {n.title}
               </Text>
             );
         }

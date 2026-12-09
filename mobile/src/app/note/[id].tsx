@@ -1,9 +1,9 @@
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { BookOpen, Copy, Download, Eye, GitFork, Layers, ListChecks, Pencil, Pin, PinOff, Save, TextCursorInput, Trash2 } from 'lucide-react-native';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { toggleChecklistItem, wordCount } from '@learnivo/shared';
+import { toggleChecklistItem, wikiLinks, wordCount } from '@learnivo/shared';
 import { Badge, Button, Card, Chip, EmptyState, IconButton, Input, Row, Screen, Stack, T } from '@/components/ui/core';
 import { confirm, toast } from '@/components/ui/feedback';
 import { Markdown } from '@/components/ui/Markdown';
@@ -25,13 +25,25 @@ function noteStats(body: string): string {
 }
 
 export default function NoteScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, title: titleParam } = useLocalSearchParams<{ id: string; title?: string }>();
   const isNew = id === 'new';
   const note = useRecord('notes', isNew ? null : id);
   const doc = useRecord('documents', note?.source?.documentId);
   const subjects = useCollection('subjects', { sort: (a, b) => a.name.localeCompare(b.name) });
   const [editing, setEditing] = useState(isNew);
-  const [title, setTitle] = useState(note?.title ?? '');
+  const [title, setTitle] = useState(note?.title ?? titleParam ?? '');
+  // Links between notes (ADR-174): [[Title]] opens that note; notes linking here are listed below.
+  const allNotes = useCollection('notes');
+  const linkedFrom = useMemo(() => {
+    const me = note?.title.trim().toLowerCase();
+    return me ? allNotes.filter((n) => n.id !== note!.id && wikiLinks(n.body).some((t) => t.toLowerCase() === me)) : [];
+  }, [allNotes, note]);
+  const openWiki = (target: string) => {
+    const match = allNotes.find((n) => n.title.trim().toLowerCase() === target.toLowerCase());
+    if (match) return router.push(`/note/${match.id}`);
+    toast(`No note called “${target}” yet. Write it now.`, 'info');
+    router.push({ pathname: '/note/[id]', params: { id: 'new', title: target } });
+  };
   const [body, setBody] = useState(note?.body ?? '');
   const [subjectId, setSubjectId] = useState<string | null>(note?.subjectId ?? null);
   const [error, setError] = useState<string | null>(null);
@@ -91,7 +103,7 @@ export default function NoteScreen() {
               </Row>
             </>
           ) : null}
-          <Input label="Note (Markdown supported)" value={body} onChangeText={setBody} multiline placeholder={'# Heading\n- bullet\n- [ ] a checklist item\n**bold**, `code`, $E=mc^2$'} style={{ minHeight: 260 }} testID="note-body" />
+          <Input label="Note (Markdown supported)" value={body} onChangeText={setBody} multiline placeholder={'# Heading\n- bullet\n- [ ] a checklist item\n[[Another note]] links to it\n**bold**, `code`, $E=mc^2$'} style={{ minHeight: 260 }} testID="note-body" />
           {subjects.length ? (
             <>
               <T variant="smallStrong">Subject</T>
@@ -142,8 +154,19 @@ export default function NoteScreen() {
               onCitePress={doc ? (page) => router.push({ pathname: '/document/[id]', params: { id: doc.id, page: String(page) } }) : undefined}
               // Read the latest body, so two quick taps never undo each other.
               onToggleCheck={(line) => getState().update('notes', note.id, { body: toggleChecklistItem(getState().data.notes[note.id]?.body ?? note.body, line) })}
+              onWikiPress={openWiki}
             />
           </Card>
+          {linkedFrom.length ? (
+            <View style={{ gap: space.xs }} testID="linked-from">
+              <T variant="smallStrong">Linked from</T>
+              <Row wrap>
+                {linkedFrom.map((n) => (
+                  <Chip key={n.id} label={n.title} onPress={() => router.push(`/note/${n.id}`)} />
+                ))}
+              </Row>
+            </View>
+          ) : null}
           <T variant="smallStrong">Next step</T>
           <Row wrap>
             <Button title="Make quiz" icon={ListChecks} size="sm" variant="secondary" onPress={() => router.push({ pathname: '/create', params: { fromNote: note.id, kinds: 'quiz' } })} />

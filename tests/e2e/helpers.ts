@@ -50,7 +50,8 @@ export async function smallTargets(page: Page) {
       if (style.visibility === 'hidden' || style.display === 'none') continue;
       // Only the screen in front (React Navigation keeps other screens mounted but hidden).
       if (el.closest('[aria-hidden="true"], [inert]') || r.bottom < 0 || r.right < 0) continue;
-      if (el.tagName === 'A' && el.parentElement && getComputedStyle(el).display === 'inline') continue;
+      // Links inside a sentence: <a>, or React Native Web's inline <span role="link"> (Markdown and note links).
+      if ((el.tagName === 'A' || el.getAttribute('role') === 'link') && el.parentElement && getComputedStyle(el).display === 'inline') continue;
       // Mind-map boxes shrink with the map's zoom; the Outline view offers the same actions
       // at full size (the "equivalent control" exception in WCAG 2.5.8).
       if (el.closest('[data-testid^="mind-node-"]')) continue;

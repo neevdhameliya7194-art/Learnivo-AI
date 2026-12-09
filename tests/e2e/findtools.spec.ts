@@ -746,3 +746,29 @@ test('pin a note: it moves to the top of the notes list', async ({ page }) => {
   await expect(cards.first()).toContainText('Deadlocks — quick notes');
   await expect(page.getByText('Pinned', { exact: true })).toHaveCount(1);
 });
+
+test('links between notes: [[Title]] opens the note, a missing one starts it, and backlinks show', async ({ page }) => {
+  const findings: Finding[] = [];
+  await onboard(page);
+  await page.goto('/note/new');
+  await page.getByTestId('note-title').fill('Paging');
+  await page.getByTestId('note-body').fill('Pages map to frames. The [[TLB]] caches entries.');
+  await page.getByTestId('save-note').click();
+  await expect(page).toHaveURL(/\/note\/(?!new)/);
+
+  // TLB doesn't exist yet: the link starts a new note with that title.
+  await page.getByRole('link', { name: 'TLB' }).click();
+  await expect(page).toHaveURL(/\/note\/new\?title=TLB/);
+  await expect(page.getByTestId('note-title')).toHaveValue('TLB');
+  await page.getByTestId('note-body').fill('Translation lookaside buffer. See [[paging]].');
+  await page.getByTestId('save-note').click();
+  await expect(page).toHaveURL(/\/note\/(?!new)/);
+  await expect(page.locator('[data-testid="linked-from"]:visible')).toContainText('Paging');
+
+  // Case doesn't matter: [[paging]] opens "Paging", which lists TLB as linking to it.
+  await page.getByRole('link', { name: 'paging' }).locator('visible=true').click();
+  await expect(page.getByRole('heading', { name: 'Paging' })).toBeVisible();
+  await expect(page.locator('[data-testid="linked-from"]:visible')).toContainText('TLB');
+  await both(page, '/note (links)', findings);
+  expect(findings).toEqual([]);
+});
