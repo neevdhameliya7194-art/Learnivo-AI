@@ -1632,6 +1632,22 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - Published 0.2.2 (versionCode 4): the live APK returned 200, 25,522,799 bytes, and its SHA-256 matches `app-version.json`.
 - Emulator: `adb install -r` of the live 0.2.2 over 0.2.1 succeeded with the first-install time unchanged. Maestro `07-daily-nudge.yaml` passed: reminders on, nudge set for 20:00 (the app only says so after the system returns a scheduled id), reminders off hides and cancels it. The notification firing at 20:00 was not waited for.
 
+## 3dc. Second overnight batch, code review fixes and release 0.2.3 (2026-12-10, 01:00–02:15)
+- Features: type the answer in review, checklists in notes, move overdue tasks to today, flashcards from mistakes, keyboard shortcuts list, practise hardest, pinned notes (ADR-167 to ADR-173).
+- `npm run check`: shared 1,185, backend 107 (+4 skipped), app 222, all passed.
+- Full browser suite: 191 passed, 1 skipped (22.2 min), on the build before the review fixes. After the fixes, `findtools.spec.ts` (26 tests) was run three times on a fresh build: all passed after one test fix.
+  - That fix was in the test: "pin a note" picked "the first saved note" by random id, which was sometimes the new note itself (failed 1 run in 3). It now opens the note by title, and passed 4 of 4 repeats.
+- **Independent code review** of everything since d148d18 found three real bugs, all fixed with tests:
+  1. Typed answers suggested Good for wrong numbers or short terms: O(1) vs O(n), 1024 vs 1025, ROM vs RAM.
+  2. Undoing the 10th review and redoing it logged a second 10-minute session.
+  3. The review forecast skipped a day across a daylight-saving change (not India).
+  - Minor, also fixed: two quick checklist taps could overwrite each other.
+- Browser tests written tonight found:
+  - The flashcard rating buttons' screen-reader names didn't match their visible text (a WCAG label-in-name issue that predates tonight). Fixed.
+  - Checkboxes need `aria-checked` on the website.
+  - The deck screen stays mounted behind the review screen, so review tests must look inside the card.
+- Published 0.2.3 (versionCode 5): the live APK returned 200, 25,544,971 bytes, and its SHA-256 matches `app-version.json`. On the emulator, `adb install -r` over 0.2.2 succeeded with the first-install time unchanged, and the app launched with no crash in the log.
+
 ## 4. Security checks
 
 | Check | Result |
