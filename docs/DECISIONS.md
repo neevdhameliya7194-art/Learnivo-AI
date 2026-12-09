@@ -180,6 +180,7 @@ Each entry: context → decision → consequences. Newest decisions are appended
   - The result is shown with a suggested rating, but the student still chooses. The screen says that right answers in different words can score low.
   - Leaving the box empty just shows the answer.
   - Fixed on the way: the rating buttons' screen-reader names now match their visible text; the interval is in the hint.
+- **Fixed after a code review:** numbers and maths symbols must match exactly, and answers under 5 characters get no typo tolerance. O(1) vs O(n), 1024 vs 1025 and ROM vs RAM were being suggested as Good.
 - **Consequences:** word matching, not meaning. It is a nudge, never an automatic grade.
 
 ## ADR-166 · Pause a flashcard
@@ -195,6 +196,7 @@ Each entry: context → decision → consequences. Newest decisions are appended
   - After each rating, review shows "Undo “Again”" (also on the finished screen; Z on the website). It goes back one step only.
   - Undo restores the card's previous schedule, removes the review record and its Knowledge DNA evidence (synced as deletions), puts the card back with its answer showing, and fixes the session counts and relearn queue.
   - XP already earned stays. Its event keys are once-only, so redoing the review cannot earn it twice.
+- **Fixed after a code review:** undoing the 10th review of the day also removes the 10-minute study session it logged, so redoing it no longer adds a second one.
 - **Consequences:** one level of undo keeps the logic simple and auditable.
 
 ## ADR-164 · Recall rate per deck
@@ -220,6 +222,7 @@ Each entry: context → decision → consequences. Newest decisions are appended
   - Progress shows reviews due on each of the next 7 days, using the same day rule as the review screen. Overdue cards count for today.
   - Includes a plain summary and a "Review N now" button.
   - Hidden when the student has no cards.
+  - Fixed after a code review: days are counted by calendar date, so a daylight-saving change can no longer skip a day (outside India).
 - **Consequences:** read-only; uses existing card schedules.
 
 ## ADR-161 · Cards that keep slipping (leeches)

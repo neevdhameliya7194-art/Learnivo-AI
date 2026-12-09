@@ -140,7 +140,8 @@ export default function NoteScreen() {
             <Markdown
               source={note.body}
               onCitePress={doc ? (page) => router.push({ pathname: '/document/[id]', params: { id: doc.id, page: String(page) } }) : undefined}
-              onToggleCheck={(line) => getState().update('notes', note.id, { body: toggleChecklistItem(note.body, line) })}
+              // Read the latest body, so two quick taps never undo each other.
+              onToggleCheck={(line) => getState().update('notes', note.id, { body: toggleChecklistItem(getState().data.notes[note.id]?.body ?? note.body, line) })}
             />
           </Card>
           <T variant="smallStrong">Next step</T>

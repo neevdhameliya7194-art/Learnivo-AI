@@ -126,12 +126,15 @@ export function reviewCardAction(card: Card, rating: Rating) {
   // Every 10 reviews in a day completes a "review set".
   const today = todayKey();
   const reviewsToday = live(s.data.reviews).filter((r) => localDateKey(new Date(r.at), s.profile.timeZone) === today).length + 1;
+  let sessionId: string | null = null;
   if (reviewsToday % 10 === 0) {
     xp += awardXp('review_set', `reviewset:${today}:${reviewsToday / 10}`);
+    const before = new Set(Object.keys(getState().data.sessions));
     xp += logSession('review', 10);
+    sessionId = Object.keys(getState().data.sessions).find((id) => !before.has(id)) ?? null;
   }
   xp += checkMissionReward();
-  return { srs, xp, undo: { cardId: card.id, srs: card.srs, reviewId: review.id, evidenceId: ev.id } };
+  return { srs, xp, undo: { cardId: card.id, srs: card.srs, reviewId: review.id, evidenceId: ev.id, sessionId } };
 }
 
 export type ReviewUndo = ReturnType<typeof reviewCardAction>['undo'];
@@ -146,6 +149,8 @@ export function undoReview(u: ReviewUndo) {
   s.update('cards', u.cardId, { srs: u.srs });
   s.remove('reviews', u.reviewId);
   s.remove('evidence', u.evidenceId);
+  // The 10-minute "review set" session logged by this review, so redoing it doesn't log it twice.
+  if (u.sessionId) s.remove('sessions', u.sessionId);
 }
 
 /** `timeAlreadyLogged`: the work was timed by the focus timer, so the task's estimate is not logged again. */
