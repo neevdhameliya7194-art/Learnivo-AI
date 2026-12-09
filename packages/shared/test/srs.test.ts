@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isLeech, leechAdvice, LEECH_LAPSES, recallRate, reviewForecast } from '../src/srs';
+import { hardestFirst, isLeech, leechAdvice, LEECH_LAPSES, recallRate, reviewForecast } from '../src/srs';
 
 describe('leech cards', () => {
   it('flags cards forgotten five or more times', () => {
@@ -49,5 +49,14 @@ describe('recallRate', () => {
   it('says nothing until there are enough reviews, and ignores future-dated ones', () => {
     expect(recallRate([r('good', 1), r('again', 1)], now)).toBeNull();
     expect(recallRate([...Array.from({ length: 9 }, () => r('good', 1)), r('good', -2)], now)).toBeNull();
+  });
+});
+
+describe('hardestFirst', () => {
+  const card = (id: string, ease: number, lapses: number, reps: number, intervalDays = 1) => ({ id, srs: { ease, lapses, reps, intervalDays } });
+  it('orders by ease, then lapses, then interval, skipping cards never reviewed', () => {
+    const cards = [card('new', 2.5, 0, 0), card('easy', 2.8, 0, 3, 20), card('a', 1.3, 2, 0), card('b', 1.3, 5, 1), card('c', 2.0, 1, 2, 3), card('d', 2.0, 1, 2, 1)];
+    expect(hardestFirst(cards).map((c) => c.id)).toEqual(['b', 'a', 'd', 'c', 'easy']);
+    expect(hardestFirst(cards, 2).map((c) => c.id)).toEqual(['b', 'a']);
   });
 });

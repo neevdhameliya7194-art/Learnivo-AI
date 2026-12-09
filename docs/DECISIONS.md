@@ -128,6 +128,14 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
 - **Update 2026-12-09:** the list grew from 47 to 87 orderings (more DSA, OOP, OS, DBMS, networks, maths, circuits and ML) with more short forms (BFS, DFS, CNN, ER diagrams, TCP/IP, Big O, Thevenin, hash tables). Still original, still loop-free (tested), still only between the student's own topics in one subject.
+## ADR-172 · Practise hardest cards
+- **Context:** before an exam, students want to drill the cards they struggle with, not only the ones due.
+- **Decision:**
+  - Once a deck has at least 5 reviewed cards, it shows "Practise hardest".
+  - The session holds up to 20 of the deck's reviewed, unpaused cards, ordered by ease (lowest first), then times forgotten, then shortest interval.
+  - Ratings count as normal reviews, as with "Practice all".
+- **Consequences:** reviewing cards early shortens or lengthens their schedule like any review; the button says nothing about due dates.
+
 ## ADR-171 · Keyboard shortcuts list
 - **Context:** the website gained many shortcuts (search, review, quiz, undo), but nothing showed them.
 - **Decision:** pressing "?" outside a text box opens a "Keyboard shortcuts" screen, also listed in Tools. It covers every shortcut: anywhere, tutor, flashcard review, quiz and calculator. It is static text, kept next to the code that handles the keys.

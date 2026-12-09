@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { AlertTriangle, ArrowLeftRight, Download, FileUp, Layers, Pause, Pencil, Play, Plus, Save, Trash2 } from 'lucide-react-native';
+import { AlertTriangle, ArrowLeftRight, Download, FileUp, Flame, Layers, Pause, Pencil, Play, Plus, Save, Trash2 } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { isDueOn, isLeech, leechAdvice, LEECH_LAPSES, newSrsState, recallRate, reversedCards } from '@learnivo/shared';
@@ -113,6 +113,9 @@ export default function DeckScreen() {
         <Button title={due ? `Review ${due} due` : 'Practice all'} icon={Play} disabled={!cards.length} onPress={() => router.push({ pathname: '/review', params: { deck: deck.id, all: due ? '0' : '1' } })} testID="review-deck" />
         <Button title="Add card" icon={Plus} variant="secondary" onPress={() => openCard('new')} testID="add-card" />
         <Button title="Import lines" icon={FileUp} variant="secondary" onPress={() => setImporting(true)} />
+        {cards.filter((x) => !x.suspended && (x.srs.reps > 0 || x.srs.lapses > 0)).length >= 5 ? (
+          <Button title="Practise hardest" icon={Flame} variant="secondary" onPress={() => router.push({ pathname: '/review', params: { deck: deck.id, hardest: '1' } })} testID="practise-hardest" />
+        ) : null}
         {cards.length ? <Button title="Add reversed cards" icon={ArrowLeftRight} variant="secondary" onPress={addReversed} testID="add-reversed" /> : null}
       </Row>
 
