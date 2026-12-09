@@ -97,7 +97,8 @@
     - Daily housekeeping job.
     - The 18+ rule in onboarding.
     - Search everything; fill-in-the-blank cards; formula sheet; note templates; read notes aloud; Mistake book; search button on Home; "Get the Android app" on the website.
-    - ADR-144 to ADR-151; TEST_REPORT §3cz and §3da.
+    - After midnight: scientific calculator; unit converter; repeating tasks; study calendar; reversed cards; shuffled options on quiz retakes; planner quick add; quiz keyboard shortcuts; exam countdown on Home; cards that keep slipping; review forecast; daily study nudge; note word count; deck recall rate (ADR-152 to ADR-164).
+    - ADR-144 to ADR-164; TEST_REPORT §3cz, §3da and §3db.
     - **To publish a new Android version:** `npm run release:android -- --notes "a|b"`, commit `mobile/app.json`, then `npm run deploy:web`.
 
 ## Known defects / limitations

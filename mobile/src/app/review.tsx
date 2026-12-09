@@ -1,13 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { CheckCircle2, Layers, RotateCcw } from 'lucide-react-native';
+import { CheckCircle2, Layers, RotateCcw, Undo2 } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { previewIntervals, RATINGS, type Rating } from '@learnivo/shared';
 import { Badge, Button, Card, EmptyState, ProgressBar, Row, Screen, Stack, T } from '@/components/ui/core';
-import { xpToast } from '@/components/ui/feedback';
+import { toast, xpToast } from '@/components/ui/feedback';
 import { Celebrate } from '@/components/ui/motion';
 import { Markdown } from '@/components/ui/Markdown';
-import { dueCards, logSession, reviewCardAction } from '@/services/learning';
+import { dueCards, logSession, reviewCardAction, undoReview, type ReviewUndo } from '@/services/learning';
 import { getState, live } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
@@ -17,7 +17,7 @@ const LABEL: Record<Rating, string> = { again: 'Again', hard: 'Hard', good: 'Goo
 
 function buildQueue(deckId?: string, all?: boolean): FlashCard[] {
   const s = getState();
-  let list = all && deckId ? live(s.data.cards).filter((c) => c.deckId === deckId) : dueCards();
+  let list = all && deckId ? live(s.data.cards).filter((c) => c.deckId === deckId && !c.suspended) : dueCards();
   if (deckId) list = list.filter((c) => c.deckId === deckId);
   // New cards last, then oldest-due first; cap a session at 50 so it stays short.
   return list.sort((a, b) => (a.srs.reps === 0 ? 1 : 0) - (b.srs.reps === 0 ? 1 : 0) || a.srs.due.localeCompare(b.srs.due)).slice(0, 50);
@@ -31,6 +31,8 @@ export default function Review() {
   const [flipped, setFlipped] = useState(false);
   const [stats, setStats] = useState<Record<Rating, number>>({ again: 0, hard: 0, good: 0, easy: 0 });
   const [xp, setXp] = useState(0);
+  // Undo the last rating (ADR-165): one step back, restoring queue position and counts.
+  const [last, setLast] = useState<{ undo: ReviewUndo; rating: Rating; index: number; queueLength: number; relearnAdded: boolean } | null>(null);
   const relearned = useRef(new Set<string>());
   const started = useRef(0);
   const logged = useRef(false);
@@ -50,12 +52,28 @@ export default function Review() {
     setXp((x) => x + res.xp);
     xpToast(res.xp, 'review set');
     setStats((s) => ({ ...s, [rating]: s[rating] + 1 }));
-    if (rating === 'again' && !relearned.current.has(card.id)) {
+    const relearnAdded = rating === 'again' && !relearned.current.has(card.id);
+    if (relearnAdded) {
       relearned.current.add(card.id);
       setQueue((q) => [...q, { ...fresh, srs: res.srs }]);
     }
+    setLast({ undo: res.undo, rating, index, queueLength: queue.length, relearnAdded });
     setFlipped(false);
     setIndex((i) => i + 1);
+  };
+
+  const undo = () => {
+    if (!last) return;
+    undoReview(last.undo);
+    setStats((s) => ({ ...s, [last.rating]: Math.max(0, s[last.rating] - 1) }));
+    if (last.relearnAdded) {
+      relearned.current.delete(last.undo.cardId);
+      setQueue((q) => q.slice(0, last.queueLength));
+    }
+    setIndex(last.index);
+    setFlipped(true);
+    setLast(null);
+    toast('Last rating undone', 'success');
   };
 
   useEffect(() => {
@@ -76,6 +94,7 @@ export default function Review() {
         e.preventDefault();
         setFlipped((f) => !f);
       } else if (['1', '2', '3', '4'].includes(e.key)) rate(RATINGS[Number(e.key) - 1]!);
+      else if (e.key === 'z' || e.key === 'u') undo();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -115,6 +134,7 @@ export default function Review() {
         </Card>
         <Row wrap>
           <Button title="Done" onPress={() => router.back()} />
+          {last ? <Button title={`Undo “${LABEL[last.rating]}”`} icon={Undo2} variant="ghost" onPress={undo} testID="undo-review" /> : null}
           <Button
             title="Review again"
             icon={RotateCcw}
@@ -124,6 +144,7 @@ export default function Review() {
               setQueue(q);
               setIndex(0);
               setStats({ again: 0, hard: 0, good: 0, easy: 0 });
+              setLast(null);
               relearned.current.clear();
               logged.current = false;
               started.current = Date.now();
@@ -153,7 +174,7 @@ export default function Review() {
         testID="flashcard"
         accessibilityRole="button"
         // No label: screen readers read the card itself (the question or answer text).
-        accessibilityHint={Platform.OS === 'web' ? 'Space flips, keys 1 to 4 rate' : flipped ? 'Tap to see the question again' : 'Tap to reveal the answer'}
+        accessibilityHint={Platform.OS === 'web' ? 'Space flips, keys 1 to 4 rate, Z undoes' : flipped ? 'Tap to see the question again' : 'Tap to reveal the answer'}
         onPress={() => setFlipped((f) => !f)}
         style={[styles.card, { backgroundColor: c.card, borderColor: flipped ? c.accent : c.border }]}>
         <T variant="caption" tone={flipped ? 'accent' : 'faint'} style={{ textTransform: 'uppercase', letterSpacing: 1 }}>
@@ -194,6 +215,11 @@ export default function Review() {
       ) : (
         <Button title="Show answer" icon={Layers} onPress={() => setFlipped(true)} testID="show-answer" />
       )}
+      {last ? (
+        <Row style={{ justifyContent: 'center' }}>
+          <Button title={`Undo “${LABEL[last.rating]}”`} icon={Undo2} size="sm" variant="ghost" onPress={undo} testID="undo-review" />
+        </Row>
+      ) : null}
     </Screen>
   );
 }

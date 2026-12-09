@@ -10,7 +10,7 @@ import { clearDemoData, hasDemoData, loadDemoData } from '@/data/demo';
 import { useCollection } from '@/hooks/useCollection';
 import { useAuth } from '@/services/auth';
 import { useModAlerts } from '@/services/moderation';
-import { remindersSupported, requestReminderPermission } from '@/services/notifications';
+import { cancelReminder, remindersSupported, requestReminderPermission, scheduleDailyReminder } from '@/services/notifications';
 import { getState, useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
@@ -91,14 +91,46 @@ export default function Profile() {
           hint={remindersSupported ? 'Allows reminders you set on tasks. Off by default.' : 'Available in the Android/iOS app.'}
           value={settings.remindersEnabled}
           disabled={!remindersSupported}
+          testID="toggle-reminders"
           onChange={async (v) => {
             if (v && !(await requestReminderPermission())) {
               toast('Notification permission was not granted.', 'error');
               return;
             }
+            if (!v) {
+              await cancelReminder(settings.dailyReminder?.id);
+              getState().setSettings({ remindersEnabled: false, dailyReminder: null });
+              return;
+            }
             getState().setSettings({ remindersEnabled: v });
           }}
         />
+        {remindersSupported && settings.remindersEnabled ? (
+          <View style={{ gap: space.xs }} testID="daily-reminder">
+            <T variant="bodyStrong">Daily study nudge</T>
+            <T variant="caption" tone="faint">
+              One gentle reminder a day at the time you choose. Skipping a day costs nothing.
+            </T>
+            <Row wrap>
+              {[null, '07:00', '13:00', '18:00', '20:00', '21:30'].map((t) => (
+                <Chip
+                  key={t ?? 'off'}
+                  label={t ?? 'Off'}
+                  selected={(settings.dailyReminder?.time ?? null) === t}
+                  testID={`daily-reminder-${t ?? 'off'}`}
+                  onPress={async () => {
+                    await cancelReminder(settings.dailyReminder?.id);
+                    if (!t) return getState().setSettings({ dailyReminder: null });
+                    const id = await scheduleDailyReminder(t);
+                    if (!id) return toast('Couldn’t set the reminder. Check that notifications are allowed for Learnivo.', 'error');
+                    getState().setSettings({ dailyReminder: { time: t, id } });
+                    toast(`Daily nudge set for ${t}`, 'success');
+                  }}
+                />
+              ))}
+            </Row>
+          </View>
+        ) : null}
       </Card>
 
       <SectionHeader title="Sample content" />
@@ -182,7 +214,7 @@ function LinkRow({ icon: Icon, label, hint, onPress, testID }: { icon: LucideIco
   );
 }
 
-function ToggleRow({ label, hint, value, onChange, disabled }: { label: string; hint?: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
+function ToggleRow({ label, hint, value, onChange, disabled, testID }: { label: string; hint?: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean; testID?: string }) {
   return (
     <Row style={{ justifyContent: 'space-between', minHeight: 48 }}>
       <View style={{ flex: 1 }}>
@@ -193,7 +225,7 @@ function ToggleRow({ label, hint, value, onChange, disabled }: { label: string; 
           </T>
         ) : null}
       </View>
-      <Toggle value={value} onValueChange={onChange} disabled={disabled} label={label} />
+      <Toggle value={value} onValueChange={onChange} disabled={disabled} label={label} testID={testID} />
     </Row>
   );
 }

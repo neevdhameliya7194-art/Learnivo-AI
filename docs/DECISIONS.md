@@ -128,6 +128,58 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
 - **Update 2026-12-09:** the list grew from 47 to 87 orderings (more DSA, OOP, OS, DBMS, networks, maths, circuits and ML) with more short forms (BFS, DFS, CNN, ER diagrams, TCP/IP, Big O, Thevenin, hash tables). Still original, still loop-free (tested), still only between the student's own topics in one subject.
+## ADR-166 · Pause a flashcard
+- **Context:** a card that keeps slipping, or one not needed before the exam, could only be deleted.
+- **Decision:**
+  - The card editor has "Pause card" / "Resume card". A paused card keeps its text, schedule and history, but is left out of everything due: review queues (including "Practice all"), due counts on Home, Study, the deck, Focus, the planner and the forecast. It is also left out of the "keeps slipping" list.
+  - The deck shows a "Paused" badge on it.
+- **Consequences:** an optional `suspended` field in the synced card payload; no database change. Older app versions ignore it, so a paused card can still come up there.
+
+## ADR-165 · Undo the last flashcard rating
+- **Context:** a mis-tap on "Again" adds a lapse, shortens the interval and records a wrong answer in Knowledge DNA, with no way back.
+- **Decision:**
+  - After each rating, review shows "Undo “Again”" (also on the finished screen; Z on the website). It goes back one step only.
+  - Undo restores the card's previous schedule, removes the review record and its Knowledge DNA evidence (synced as deletions), puts the card back with its answer showing, and fixes the session counts and relearn queue.
+  - XP already earned stays. Its event keys are once-only, so redoing the review cannot earn it twice.
+- **Consequences:** one level of undo keeps the logic simple and auditable.
+
+## ADR-164 · Recall rate per deck
+- **Context:** students had no measure of whether a deck was sticking, apart from how they felt.
+- **Decision:**
+  - The deck shows "Recall N% · last 30 days": the share of its reviews in that window not rated Again.
+  - It appears only after 10 reviews, so a handful never looks like a score.
+  - Tones: 85%+ accent, 70%+ neutral, lower amber. These are cues, not grades.
+- **Consequences:** uses stored review events. It measures recall during reviews, not exam performance.
+
+## ADR-163 · Daily study nudge, and word counts on notes
+- **Context:** reminders existed only per task. Students who want a daily habit had nothing gentle to rely on.
+- **Decision:**
+  - With Study reminders on (phone app only), Profile offers one daily nudge at a chosen time: 07:00, 13:00, 18:00, 20:00 or 21:30. The default is off.
+  - It is a local repeating notification with a non-coercive message ("A few minutes of study?"); skipping a day costs nothing. No push server; nothing leaves the device.
+  - Turning Study reminders off cancels the nudge. Changing the time replaces it.
+  - Notes also show their word count and reading time (about 200 words a minute), using the existing `wordCount`.
+- **Consequences:** the nudge is scheduled per device, so it doesn't follow the account to a new phone. The notification text is fixed (no streak pressure, no counts that could be stale).
+
+## ADR-162 · Review forecast
+- **Context:** students couldn't see how many flashcard reviews were coming, so the load arrived as a surprise.
+- **Decision:**
+  - Progress shows reviews due on each of the next 7 days, using the same day rule as the review screen. Overdue cards count for today.
+  - Includes a plain summary and a "Review N now" button.
+  - Hidden when the student has no cards.
+- **Consequences:** read-only; uses existing card schedules.
+
+## ADR-161 · Cards that keep slipping (leeches)
+- **Context:** some cards are forgotten again and again; more reviews of a badly shaped card waste time.
+- **Decision:**
+  - A card is flagged once it has been forgotten (rated Again) `LEECH_LAPSES` = 5 times. Anki's default is 8; lower means students hear sooner.
+  - The deck shows how many cards keep slipping, a filter to see only those, a "Forgotten N times" badge, and one suggestion chosen from the card's shape:
+    - a list answer → one card per item;
+    - a long answer → split it;
+    - a very short question → add context;
+    - otherwise → rewrite in your own words, add an example, or reverse it.
+  - Nothing is suspended automatically; the student decides.
+- **Consequences:** uses the existing `lapses` count, so no data change.
+
 ## ADR-160 · Exam countdown on Home
 - **Context:** exam dates lived in Exam Rescue plans and exam-type tasks, but Home only listed this week's deadlines.
 - **Decision:**

@@ -55,7 +55,7 @@ export default function Study() {
     for (const card of cards) {
       const s = m.get(card.deckId) ?? { total: 0, due: 0 };
       s.total++;
-      if (isDueOn(card.srs, now)) s.due++;
+      if (!card.suspended && isDueOn(card.srs, now)) s.due++;
       m.set(card.deckId, s);
     }
     return m;
