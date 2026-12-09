@@ -604,3 +604,22 @@ test('checklists in notes: tick an item from the note view, saved in the note', 
   await both(page, '/note (checklist)', findings);
   expect(findings).toEqual([]);
 });
+
+test('planner: move all overdue tasks to today in one tap', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-08T10:00:00') });
+  await onboard(page);
+  await page.goto('/planner');
+  for (const line of ['DBMS assignment today', 'CN lab record today 5pm']) {
+    await page.getByTestId('quick-add').fill(line);
+    await page.getByTestId('quick-add-go').click();
+  }
+  await expect.poll(async () => (await sampleIds(page)).tasks ?? null).not.toBeNull();
+  // Two days later both are overdue.
+  await page.clock.setFixedTime(new Date('2026-12-10T10:00:00'));
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Overdue' })).toBeVisible();
+  await page.getByRole('button', { name: 'Move all to today' }).click();
+  await expect(page.getByRole('heading', { name: 'Overdue' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'CN lab record Today 17:00 30 min' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'DBMS assignment Today 30 min' })).toBeVisible();
+});

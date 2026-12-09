@@ -4,12 +4,12 @@ import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { addDaysToKey, planToday, repeatLabel } from '@learnivo/shared';
 import { Badge, Button, Card, EmptyState, Row, Screen, SectionHeader, Stack, T, SrOnly } from '@/components/ui/core';
-import { xpToast } from '@/components/ui/feedback';
+import { toast, xpToast } from '@/components/ui/feedback';
 import { QuickAddTask } from '@/components/QuickAddTask';
 import { useCollection } from '@/hooks/useCollection';
 import { useToday } from '@/hooks/useToday';
 import { dueCardsOn, setTaskDone } from '@/services/learning';
-import { useDb } from '@/stores/db';
+import { getState, useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 import type { StudyTask } from '@/types/models';
@@ -122,7 +122,19 @@ export default function Planner() {
       {groups.map((g) =>
         g.items.length ? (
           <Stack key={g.title} gap={space.sm}>
-            <SectionHeader title={g.title} />
+            <SectionHeader
+              title={g.title}
+              {...(g.title === 'Overdue'
+                ? {
+                    action: 'Move all to today',
+                    onAction: () => {
+                      // Overdue tasks to today in one tap (ADR-169); each keeps its time, repeat and details.
+                      for (const t of g.items) getState().update('tasks', t.id, { due: today });
+                      toast(`Moved ${g.items.length} task${g.items.length === 1 ? '' : 's'} to today`, 'success');
+                    },
+                  }
+                : {})}
+            />
             {g.items.map((t) => (
               <TaskRow key={t.id} t={t} today={today} onToggle={() => toggle(t)} />
             ))}
