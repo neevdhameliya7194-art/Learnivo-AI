@@ -14,7 +14,7 @@
 | Usage counters | Supabase (count per user per day) | Kept for quota only. `purge_old_ai_usage()` removes old rows |
 | Logs | Cloudflare Worker logs | Metadata only: request ID, route, provider, latency, status. **Never** prompts, documents or tokens |
 
-**Study groups (switched off in published builds until the owner approves):** a student who creates or joins a group chooses a display name that other members see; email addresses are never shown to members. What they share is a copy of a note, quiz or deck, readable by every member of that group until the author or owner removes it or the group is deleted. Reports (with the reason) are visible only to the group owner. Blocks are private. When the owner removes a member, the group keeps a record of that (the name they used and when) so they cannot rejoin until the owner allows it. Deleting the account deletes the student's groups, memberships, shared items, reports and blocks.
+**Study groups (switched on by the owner 2026-12-07):** a student who creates or joins a group chooses a display name that other members see; email addresses are never shown to members. What they share is a copy of a note, quiz or deck, readable by every member of that group until the author or owner removes it or the group is deleted. Reports (with the reason) are visible only to the group owner. Blocks are private. When the owner removes a member, the group keeps a record of that (the name they used and when) so they cannot rejoin until the owner allows it. Deleting the account deletes the student's groups, memberships, shared items, reports and blocks.
 
 **Not collected:** contacts, precise location, advertising IDs, analytics or tracking SDKs. There are no ads.
 
@@ -26,12 +26,21 @@
 - Memory is off by default. Each entry can be edited, switched off or deleted.
 - Sample content can be removed in one tap.
 
+**Group discussion and moderation (since 2026-12-09):** messages posted in a study group are stored in the database and shown to that group's members under the display name the author chose for the group. When a member reports a message or shared item, the report keeps a short excerpt and who wrote it, and is visible to the group owner and to Learnivo's moderators. Moderators see reported content only, never email addresses and never unreported messages. A moderator can remove reported content, suspend an account from groups, or freeze a group; each action is recorded with its reason. A suspended student sees the reason. Posts are deleted with the group or the author's account. Procedures: `docs/MODERATION.md`.
+
+**Search by meaning (since 2026-12-09, optional, per document):** if a student switches it on for a document, that document's text is sent once, in pieces, to the Learnivo API, which passes it to Cloudflare Workers AI (the API's own host) to be turned into numbers. Cloudflare states it does not keep this content or use it for training. The API stores and logs nothing; the numbers are kept only on the student's device and are deleted with the document or when the student turns the option off. While it is on, each question asked about that document is sent the same way.
+
+**Code checks (since 2026-12-09):** JavaScript written for DSA practice runs only on the student's device, in a locked-down sandbox with no network access. The code is saved on the device (and in the student's synced progress if they are signed in); it is never sent to an AI provider or run on a server.
+
+**XP (since 2026-12-09):** when a signed-in student syncs, the server recalculates each XP event's amount and enforces daily caps. No new data is collected for this.
+
 ## 2. AI providers (verify again before launch; terms change)
 
 | Provider | Used when | Data notes (checked 2026-12-05) | Private documents? |
 |---|---|---|---|
 | Groq | First choice | No retention of inference data by default; may keep up to 30 days for reliability/abuse | Yes |
 | OpenRouter (`:free` models only) | If Groq is unavailable | Free models are run by third parties that may log or train on prompts | **Never** |
+| Cloudflare Workers AI (`bge-small-en-v1.5`, embeddings only; checked 2026-12-09) | Only for search by meaning, when the student switches it on for a document | Cloudflare states it does not train on customer content and keeps inputs and outputs only as long as needed to answer. It writes no text, only numbers | Yes, with the student's per-document choice |
 | Google Gemini (free tier) | Only if the owner sets `GEMINI_TERMS_ACK=true` | Google may use free-tier content to improve products, and humans may review it. The free API is for users 18+ | **Never** |
 
 **Image doubt scanner:** the camera is used only when the student taps "Take a photo" (permission asked then; no microphone). The photo is shrunk on the device (which also drops location data), sent once over HTTPS to the Learnivo API and forwarded only to Groq, the provider approved for private material (no retention by default; up to 30 days of abuse/reliability logs). Learnivo does not store or log the photo; only the question text the AI read and its answer are saved (and synced when signed in). The last three photos stay in app memory so a hint can become a full solution, and are dropped on sign-out or when the app closes. Students are told to crop out names and roll numbers.
@@ -92,6 +101,8 @@ The app's Privacy screen lists the configured providers with these notes, fetche
   - The API runs on Cloudflare.
   - AI requests go to the provider shown in the app (Groq, OpenRouter free models, or Google Gemini if enabled).
   - Your uploaded documents are only sent to providers that don't train on data.
+  - If you switch on search by meaning for a document, its text is sent once to our server's host (Cloudflare) to be turned into numbers that stay on your device.
+  - If you use study groups: what you post or share is seen by that group's members; anything reported is also seen by Learnivo's moderators.
 - **Your choices:** use the app without an account; turn Memory on or off; export your data; delete local data or your whole account at any time from Privacy & data.
 - **Retention:**
   - Account data is kept until you delete it.
