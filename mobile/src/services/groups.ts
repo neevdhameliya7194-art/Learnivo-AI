@@ -5,8 +5,10 @@
  */
 import {
   GROUP_LIMITS,
+  POST_LIMITS,
   checkDisplayName,
   checkGroupName,
+  checkPostBody,
   isInviteCode,
   newSrsState,
   normaliseInviteCode,
@@ -24,6 +26,9 @@ export interface GroupRow {
   owner_id: string;
   invite_code: string;
   created_at: string;
+  /** Set when Learnivo moderators have frozen the group: it can be read but nothing new can be added. */
+  suspended_at?: string | null;
+  suspended_reason?: string | null;
 }
 export interface MemberRow {
   group_id: string;
@@ -42,10 +47,22 @@ export interface ItemRow {
   created_at: string;
   updated_at: string;
 }
+export interface PostRow {
+  id: string;
+  group_id: string;
+  author_id: string;
+  parent_id: string | null;
+  body: string;
+  created_at: string;
+}
 export interface ReportRow {
   id: string;
   group_id: string;
   item_id: string | null;
+  post_id?: string | null;
+  /** What was reported, recorded by the server when the report was sent. */
+  excerpt?: string;
+  reported_user?: string | null;
   reporter_id: string;
   reason: string;
   status: 'open' | 'resolved';
@@ -70,6 +87,17 @@ const MESSAGES: Record<string, string> = {
   not_owner: 'Only the group owner can do that.',
   removed_from_group: 'The owner removed you from this group. Ask them to allow you back.',
   not_signed_in: 'Sign in to use study groups.',
+  account_suspended: 'Your account is suspended from study groups by Learnivo moderators. See Study groups for the reason.',
+  group_frozen: 'Learnivo moderators have frozen this group. It can be read, but nothing new can be added.',
+  posting_too_fast: 'You are posting very fast. Wait a minute, then try again.',
+  posting_daily_limit: "You have reached today's limit of 200 messages. Try again tomorrow.",
+  duplicate_post: 'You already posted that a moment ago.',
+  bad_parent: 'That message was removed, so it cannot be replied to.',
+  too_many_reports: 'You have sent 20 reports today. Try again tomorrow.',
+  not_moderator: 'Only Learnivo moderators can do that.',
+  report_not_found: 'That report no longer exists.',
+  cannot_suspend_moderator: 'A moderator account cannot be suspended.',
+  user_not_found: 'That account no longer exists.',
 };
 
 /** Plain-language message for a Supabase error (never shows raw database text). */
@@ -127,6 +155,7 @@ export interface GroupDetail {
   me: MemberRow;
   members: MemberRow[];
   items: ItemRow[];
+  posts: PostRow[];
   blocked: Set<string>;
   reports: ReportRow[];
   /** Members the owner removed (owner only); they cannot rejoin until allowed back. */
@@ -135,11 +164,12 @@ export interface GroupDetail {
 
 export async function loadGroup(id: string): Promise<GroupDetail | null> {
   const { sb, userId } = client();
-  const [groups, members, items, blocks] = await Promise.all([
+  const [groups, members, items, blocks, posts] = await Promise.all([
     run(sb.from('study_groups').select('*').eq('id', id)),
     run(sb.from('group_members').select('*').eq('group_id', id).order('joined_at')),
     run(sb.from('group_items').select('*').eq('group_id', id).order('created_at', { ascending: false })),
     run(sb.from('user_blocks').select('blocked_id')),
+    run(sb.from('group_posts').select('*').eq('group_id', id).order('created_at', { ascending: false }).limit(300)),
   ]);
   const group = (groups as GroupRow[])[0];
   const me = (members as MemberRow[]).find((m) => m.user_id === userId);
@@ -148,7 +178,7 @@ export async function loadGroup(id: string): Promise<GroupDetail | null> {
   const [reports, bans] = owner
     ? await Promise.all([run(sb.from('group_reports').select('*').eq('group_id', id).order('created_at', { ascending: false })), run(sb.from('group_bans').select('*').eq('group_id', id).order('banned_at', { ascending: false }))])
     : [[], []];
-  return { group, me, members: members as MemberRow[], items: items as ItemRow[], blocked: new Set((blocks as { blocked_id: string }[]).map((b) => b.blocked_id)), reports: reports as ReportRow[], bans: bans as BanRow[] };
+  return { group, me, members: members as MemberRow[], items: items as ItemRow[], posts: posts as PostRow[], blocked: new Set((blocks as { blocked_id: string }[]).map((b) => b.blocked_id)), reports: reports as ReportRow[], bans: bans as BanRow[] };
 }
 
 /** Builds what is shared from a record in the student's own library (a copy, not a live link). */
@@ -213,6 +243,35 @@ export async function reportItem(groupId: string, itemId: string, reason: string
   if (r.length < GROUP_LIMITS.reasonMin) throw new GroupError('Say briefly what is wrong (for example "wrong answers" or "copied textbook").');
   const { sb, userId } = client();
   await run(sb.from('group_reports').insert({ group_id: groupId, item_id: itemId, reporter_id: userId, reason: r.slice(0, GROUP_LIMITS.reasonMax) }));
+}
+
+/** Posts a message, or a reply when `parentId` is the message that started the conversation. */
+export async function sendPost(groupId: string, body: string, parentId: string | null = null): Promise<void> {
+  const problem = checkPostBody(body);
+  if (problem) throw new GroupError(problem);
+  const { sb, userId } = client();
+  await run(sb.from('group_posts').insert({ group_id: groupId, author_id: userId, parent_id: parentId, body: body.trim() }));
+}
+
+export async function removePost(postId: string): Promise<void> {
+  const { sb } = client();
+  const rows = await run(sb.from('group_posts').delete().eq('id', postId).select('id'));
+  if (!(rows as unknown[]).length) throw new GroupError('Only the person who wrote it or the group owner can remove it.');
+}
+
+export async function reportPost(groupId: string, postId: string, reason: string): Promise<void> {
+  const r = reason.trim();
+  if (r.length < POST_LIMITS.reasonMin) throw new GroupError('Say briefly what is wrong (for example "rude", "spam" or "sharing exam answers").');
+  const { sb, userId } = client();
+  await run(sb.from('group_reports').insert({ group_id: groupId, post_id: postId, reporter_id: userId, reason: r.slice(0, POST_LIMITS.reasonMax) }));
+}
+
+/** The student's own suspension from groups, if any (null when not suspended or it has ended). */
+export async function mySuspension(): Promise<{ reason: string; until: string | null } | null> {
+  const { sb, userId } = client();
+  const rows = (await run(sb.from('user_suspensions').select('reason,until').eq('user_id', userId))) as { reason: string; until: string | null }[];
+  const s = rows[0];
+  return s && (!s.until || new Date(s.until).getTime() > Date.now()) ? s : null;
 }
 
 export async function resolveReport(reportId: string): Promise<void> {

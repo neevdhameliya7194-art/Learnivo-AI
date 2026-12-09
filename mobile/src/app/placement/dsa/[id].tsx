@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { dsaProblem } from '@learnivo/shared';
 import { Badge, Button, Card, EmptyState, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
 import { toast, xpToast } from '@/components/ui/feedback';
+import { CodeCheck } from '@/components/judge/CodeCheck';
 import { useCollection } from '@/hooks/useCollection';
 import { markDsaSolved, mentorQuestion, reopenDsa, showNextHint } from '@/services/placement';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -47,7 +48,7 @@ export default function DsaProblemScreen() {
           ))}
           <Row gap={space.xs} wrap>
             <Badge label={`Aim for ${p.target}`} tone="secondary" />
-            {solved ? <Badge label="Solved" tone="accent" /> : null}
+            {solved ? <Badge label={progress?.verifiedAt ? 'Solved · tests passed' : 'Solved'} tone="accent" /> : null}
           </Row>
         </Stack>
       </Card>
@@ -83,6 +84,9 @@ export default function DsaProblemScreen() {
         ))}
       </Card>
 
+      <SectionHeader title="Check my JavaScript solution" />
+      <CodeCheck problemId={p.id} savedCode={progress?.code} verified={!!progress?.verifiedAt} />
+
       <Stack gap={space.sm} style={{ marginTop: space.md }}>
         <Button
           title="Ask the code mentor to review my solution"
@@ -106,7 +110,7 @@ export default function DsaProblemScreen() {
           />
         )}
         <T variant="caption" tone="faint">
-          Learnivo does not run your code. Check it on the examples and the cases above, in your own editor or compiler. Marking it solved is your call; it earns XP once.
+          Writing in another language? Check it in your own editor or compiler, then mark it solved yourself; that earns learning XP once. Only JavaScript that passes the tests above earns the verified coding challenge reward.
         </T>
       </Stack>
     </Screen>

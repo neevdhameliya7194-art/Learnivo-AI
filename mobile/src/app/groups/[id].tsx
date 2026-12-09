@@ -4,6 +4,7 @@ import { Copy, Flag, KeyRound, LibraryBig, LogOut, Share2, Trash2, UserX, Users 
 import { useCallback, useEffect, useState } from 'react';
 import { formatInviteCode, parseGroupItem, type GroupItemKind } from '@learnivo/shared';
 import { Badge, Button, Card, Chip, EmptyState, Input, Row, Screen, Segmented, SectionHeader, Stack, T } from '@/components/ui/core';
+import { Discussion } from '@/components/groups/Discussion';
 import { confirm, toast } from '@/components/ui/feedback';
 import { Markdown } from '@/components/ui/Markdown';
 import { byUpdatedDesc, useCollection } from '@/hooks/useCollection';
@@ -16,6 +17,7 @@ import {
   newInviteCode,
   removeItem,
   removeMember,
+  removePost,
   reportItem,
   resolveReport,
   setBlocked,
@@ -142,14 +144,23 @@ export default function GroupScreen() {
           <Stack gap={space.sm}>
             {openReports.map((r) => {
               const item = d.items.find((i) => i.id === r.item_id);
+              const post = r.post_id ? d.posts.find((p) => p.id === r.post_id) : undefined;
               return (
                 <Card key={r.id} testID="group-report">
-                  <T variant="bodyStrong">{item ? `"${item.title}" by ${nameOf(item.author_id)}` : 'An item that was already removed'}</T>
+                  <T variant="bodyStrong">
+                    {item ? `"${item.title}" by ${nameOf(item.author_id)}` : post ? `Message by ${nameOf(post.author_id)}` : r.excerpt ? 'Something that was already removed' : 'An item that was already removed'}
+                  </T>
+                  {post || (!item && r.excerpt) ? (
+                    <T variant="small" tone="muted" testID="group-report-excerpt">
+                      {`"${post ? post.body.slice(0, 500) : r.excerpt}"`}
+                    </T>
+                  ) : null}
                   <T variant="small">Reason: {r.reason}</T>
                   <T variant="caption" tone="faint">
                     Reported by {nameOf(r.reporter_id)} · {relativeTime(r.created_at)}
                   </T>
                   <Row gap={space.sm} wrap style={{ marginTop: space.xs }}>
+                    {post ? <Button title="Remove message" icon={Trash2} size="sm" variant="danger" onPress={() => void attempt(async () => (await removePost(post.id), await resolveReport(r.id)), 'Message removed')} testID="group-report-remove-post" /> : null}
                     {item ? <Button title="Remove item" icon={Trash2} size="sm" variant="danger" onPress={() => void attempt(async () => (await removeItem(item.id), await resolveReport(r.id)), 'Item removed')} /> : null}
                     <Button title="Mark as handled" size="sm" variant="secondary" onPress={() => void attempt(() => resolveReport(r.id), 'Report closed')} testID="group-resolve" />
                   </Row>
@@ -247,7 +258,7 @@ export default function GroupScreen() {
                 <Stack gap={space.xs} style={{ marginTop: space.sm }}>
                   <Input label="What is wrong with it?" value={reason} onChangeText={setReason} placeholder="e.g. wrong answers, copied textbook, rude" maxLength={500} testID="group-report-reason" />
                   <Button
-                    title="Send report to the group owner"
+                    title="Send report"
                     size="sm"
                     variant="danger"
                     onPress={() =>
@@ -255,7 +266,7 @@ export default function GroupScreen() {
                         await reportItem(d.group.id, item.id, reason);
                         setReporting(null);
                         setReason('');
-                      }, 'Report sent to the group owner')
+                      }, 'Report sent to the group owner and Learnivo moderators')
                     }
                     testID="group-report-send"
                   />
@@ -272,6 +283,9 @@ export default function GroupScreen() {
         ) : null}
       </Stack>
 
+      <SectionHeader title="Discussion" />
+      <Discussion d={d} attempt={attempt} />
+
       <SectionHeader title={`Members (${d.members.length})`} />
       <Card>
         <Stack gap={space.sm}>
@@ -286,7 +300,7 @@ export default function GroupScreen() {
                   {m.role === 'owner' ? ' · owner' : ''}
                   {blocked ? ' · blocked' : ''}
                 </T>
-                {!isMe ? <Chip label={blocked ? 'Unblock' : 'Block'} icon={UserX} onPress={() => void attempt(() => setBlocked(m.user_id, !blocked), blocked ? 'Unblocked' : 'Blocked: their items are hidden for you')} testID="group-block" /> : null}
+                {!isMe ? <Chip label={blocked ? 'Unblock' : 'Block'} icon={UserX} onPress={() => void attempt(() => setBlocked(m.user_id, !blocked), blocked ? 'Unblocked' : 'Blocked: their items and messages are hidden for you')} testID="group-block" /> : null}
                 {owner && !isMe ? (
                   <Chip
                     label="Remove"
