@@ -1579,6 +1579,8 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 | Same specs with motion fully on | slides, organiser, mind map and the full accessibility sweep: **14 passed** (an earlier run found a real glitch: the accessibility check measured colours mid-fade right after a theme switch; the check now waits for animations) |
 | Full browser suite (`npx playwright test`, website rebuilt first) | **164 passed, 1 skipped** (22.7 min), every screen's accessibility audit 0 findings in light, dark and desktop layouts |
 
+| Publish and Android | Pushed (commit 4f65958); website republished, https://learnivo-ai.pages.dev returns 200 and serves the new styles. APK rebuilt (73.6 MB), installed on the LearnivoTest emulator (Android 16): `npm run test:native` **5/5 flows passed** |
+
 **Not tested:** animations on a real phone (the emulator run checks the flows, not smoothness); pinch-to-zoom with real fingers (gesture code type-checked and the zoom buttons tested).
 
 ## 4. Security checks
