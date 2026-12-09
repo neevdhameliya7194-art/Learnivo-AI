@@ -385,3 +385,56 @@ test('planner quick add: one line becomes a dated, timed, repeating task', async
   await expect(page.getByText('Add a few words for the task itself')).toBeVisible();
   expect(findings).toEqual([]);
 });
+
+test('quiz by keyboard: number keys choose, Enter checks and moves on', async ({ page }) => {
+  await onboard(page);
+  await waitForSample(page);
+  const { quizzes } = await sampleIds(page);
+  await page.goto(`/quiz/${quizzes}`);
+  await page.getByTestId('start-quiz').click();
+  await expect(page.getByText('Keys: 1–4 or A–D to choose, Enter to check and continue.')).toBeVisible();
+  // Focus on the page body, not a button.
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+
+  await page.keyboard.press('2');
+  await expect(page.getByTestId('option-1')).toHaveAttribute('aria-checked', 'true');
+  await page.keyboard.press('c');
+  await expect(page.getByTestId('option-2')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('option-1')).toHaveAttribute('aria-checked', 'false');
+  await page.keyboard.press('Enter');
+  await expect(page.getByText(/^(Correct|Not quite)$/)).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Question 2 of 5')).toBeVisible();
+
+  // Enter without a choice does nothing.
+  await page.keyboard.press('Enter');
+  await expect(page.getByText(/^(Correct|Not quite)$/)).toHaveCount(0);
+  for (let i = 2; i <= 5; i++) {
+    await page.keyboard.press('1');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+  }
+  await expect(page.getByText(/of 5 correct/)).toBeVisible();
+});
+
+test('exam countdown on Home: hidden with no exams, then counts down to one added by quick add', async ({ page }) => {
+  const findings: Finding[] = [];
+  await page.clock.install({ time: new Date('2026-12-10T10:00:00') });
+  await onboard(page);
+  await expect(page.getByTestId('exam-countdown')).toHaveCount(0);
+
+  await page.goto('/planner');
+  await page.getByTestId('quick-add').fill('OS midsem in 5 days');
+  await expect(page.getByTestId('quick-add-preview').getByText('Exam', { exact: true })).toBeVisible();
+  await page.getByTestId('quick-add').press('Enter');
+  await expect(page.getByRole('checkbox', { name: 'Mark OS midsem done' })).toHaveCount(1);
+
+  await page.getByRole('tab', { name: /Home/ }).click();
+  const card = page.getByTestId('exam-countdown');
+  await expect(card).toContainText('OS midsem');
+  await expect(card).toContainText('In 5 days');
+  await audit(page, '/ (exam countdown)', 'light', findings);
+  await card.getByTestId('exam-countdown-item').click();
+  await expect(page).toHaveURL(/\/task\?id=/);
+  expect(findings).toEqual([]);
+});
