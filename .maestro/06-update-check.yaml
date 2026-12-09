@@ -1,0 +1,16 @@
+appId: com.learnivo.ai
+name: Check for updates reaches the website
+# Needs internet: asks https://learnivo-ai.pages.dev/app-version.json (ADR-146). Either answer is fine;
+# what must not happen is the "Couldn't check" error.
+---
+- runFlow: helpers/onboard.yaml
+- openLink: learnivo://about
+- scrollUntilVisible:
+    element:
+      id: check-updates
+- tapOn:
+    id: check-updates
+- extendedWaitUntil:
+    visible: "You have the latest version\\.|Update available.*"
+    timeout: 20000
+- assertNotVisible: .*Couldn’t check right now.*

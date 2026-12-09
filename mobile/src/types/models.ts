@@ -99,6 +99,8 @@ export interface QuizAttempt extends Base {
   percent: number;
   at: string;
   durationSec: number;
+  /** Question ids in the order answered, so later edits to the quiz never re-label old answers (mistake book, ADR-151). */
+  questionIds?: string[];
 }
 
 /**

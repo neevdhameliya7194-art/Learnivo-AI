@@ -94,7 +94,7 @@ export function checkWeeklyGoal(): number {
 export function completeQuiz(quiz: Quiz, answers: (number | null)[], durationSec: number) {
   const s = getState();
   const score = scoreQuiz(quiz.questions, answers);
-  const attempt = s.create('attempts', { quizId: quiz.id, answers, correct: score.correct, total: score.total, percent: score.percent, at: nowIso(), durationSec });
+  const attempt = s.create('attempts', { quizId: quiz.id, answers, correct: score.correct, total: score.total, percent: score.percent, at: nowIso(), durationSec, questionIds: quiz.questions.map((x) => x.id) });
   const key = topicKeyFor(quiz.subjectId, quiz.topicName ?? quiz.title);
   let xp = awardXp('quiz', `quiz:${attempt.id}`);
   if (score.percent >= 90) xp += awardXp('quiz_bonus', `quiz90:${attempt.id}`);

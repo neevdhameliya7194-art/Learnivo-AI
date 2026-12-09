@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { audit, onboard, waitForSample, type Finding } from './helpers';
+import { audit, onboard, sampleIds, waitForSample, type Finding } from './helpers';
 
 // Search everything, fill-in-the-blank cards and the formula sheet need no AI and no internet (ADR-148, ADR-149).
 test.beforeEach(async ({ page }) => {
@@ -104,5 +104,48 @@ test('note templates: a lab record starts with the usual sections and saves', as
   await page.getByTestId('note-title').fill('Ohm’s law experiment');
   await page.getByTestId('save-note').click();
   await expect(page.getByRole('heading', { name: 'Aim' })).toBeVisible();
+  expect(findings).toEqual([]);
+});
+
+test('mistake book: wrong answers appear with the right one; practising a question right removes it', async ({ page }) => {
+  const findings: Finding[] = [];
+  await onboard(page);
+  await waitForSample(page);
+  await page.goto('/mistakes');
+  await expect(page.getByText('No quiz answers yet')).toBeVisible();
+
+  const { quizzes } = await sampleIds(page);
+  await page.goto(`/quiz/${quizzes}`);
+  await page.getByTestId('start-quiz').click();
+  for (let i = 0; i < 5; i++) {
+    await page.getByTestId('option-0').click();
+    await page.getByTestId('check-answer').click();
+    await page.getByTestId('next-question').click();
+  }
+  await expect(page.getByText(/of 5 correct/)).toBeVisible();
+  const wrong = 5 - Number((await page.getByText(/of 5 correct/).first().textContent())!.match(/(\d) of 5/)![1]);
+
+  await page.goto('/tools');
+  await page.getByText('Mistake book').first().click();
+  await expect(page).toHaveURL(/\/mistakes$/);
+  await expect(page.getByTestId('mistake')).toHaveCount(wrong);
+  await both(page, '/mistakes', findings);
+
+  // The first mistake's right answer, answered right in the practice quiz, leaves the book.
+  const right = (await page.getByText(/^Right answer: /).first().textContent())!.replace('Right answer: ', '');
+  await page.getByTestId('practise-mistakes').click();
+  await expect(page).toHaveURL(/\/quiz\//);
+  await page.getByTestId('start-quiz').click();
+  const esc = right.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  await page.getByLabel(new RegExp(`^Option [A-D]: ${esc}`)).first().click();
+  await page.getByTestId('check-answer').click();
+  for (let i = 1; i < wrong; i++) {
+    await page.getByTestId('next-question').click();
+    await page.getByTestId('option-0').click();
+    await page.getByTestId('check-answer').click();
+  }
+  await page.getByTestId('next-question').click();
+  await page.goto('/mistakes');
+  await expect(page.getByTestId('mistake')).toHaveCount(wrong - 1);
   expect(findings).toEqual([]);
 });
