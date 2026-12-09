@@ -727,7 +727,6 @@ test('pin a note: it moves to the top of the notes list', async ({ page }) => {
           };
         }),
     );
-  const { notes } = await sampleIds(page);
   await page.goto('/note/new');
   await page.getByTestId('note-title').fill('Pin me later');
   await page.getByTestId('note-body').fill('Written last, so it starts at the top.');
@@ -738,7 +737,8 @@ test('pin a note: it moves to the top of the notes list', async ({ page }) => {
   await expect(cards.first()).toContainText('Pin me later');
 
   // Pin the older sample note: it moves above the newer one.
-  await page.goto(`/note/${notes}`);
+  // Open it from the list by title (saved ids are random, so 'the first note' could be either).
+  await cards.filter({ hasText: 'Deadlocks — quick notes' }).click();
   await page.getByTestId('note-pin').click();
   await expect(page.getByRole('button', { name: 'Unpin note' })).toBeVisible();
   await expect.poll(async () => (await savedNotes()).filter((n) => n.pinned).length).toBe(1);
