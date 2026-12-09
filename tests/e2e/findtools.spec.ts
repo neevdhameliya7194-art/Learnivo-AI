@@ -553,3 +553,35 @@ test('pause a card: left out of practice and due counts, and back after resuming
   await page.getByTestId('pause-card').click();
   await expect(page.getByTestId('review-deck')).toHaveText(/Review 2 due/);
 });
+
+test('type answers in review: checked against the card, with a suggested rating', async ({ page }) => {
+  const findings: Finding[] = [];
+  await onboard(page);
+  await page.goto('/deck/new');
+  await page.getByTestId('deck-title').fill('Networks — layers');
+  await page.getByTestId('create-deck').click();
+  await expect(page).toHaveURL(/\/deck\/(?!new)/);
+  for (const [front, back] of [['Layer that routes packets', 'Network layer'], ['Layer that frames bits', 'Data link layer']]) {
+    await page.getByTestId('add-card').click();
+    await page.getByTestId('card-front').fill(front!);
+    await page.getByTestId('card-back').fill(back!);
+    await page.getByTestId('save-card').click();
+  }
+  await page.getByTestId('review-deck').click();
+  await page.getByTestId('type-answers').click();
+  const q = await page.getByText(/^Layer that (routes packets|frames bits)$/).first().textContent();
+  // Right answer with a typo, then a wrong one.
+  await page.getByTestId('typed-answer').fill(q!.includes('routes') ? 'netwrok layer' : 'data link layr');
+  await page.getByTestId('typed-answer').press('Enter');
+  await expect(page.getByTestId('typed-result')).toContainText('Right, with small differences');
+  await expect(page.getByTestId('rate-good')).toContainText('Suggested');
+  await both(page, '/review (typed)', findings);
+  await page.getByTestId('rate-good').click();
+  await page.getByTestId('typed-answer').fill('physical layer');
+  await page.getByTestId('show-answer').click();
+  await expect(page.getByTestId('typed-result')).toContainText(/Not quite|Partly right/);
+  // The choice is remembered.
+  await page.reload();
+  await expect(page.getByTestId('typed-answer')).toBeVisible();
+  expect(findings).toEqual([]);
+});

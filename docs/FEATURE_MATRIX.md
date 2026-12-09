@@ -59,6 +59,7 @@ Last updated: 2026-12-09.
 | Web (Expo web, responsive sidebar and bottom tabs, light/dark) | Locally tested in the built-in browser at phone and desktop widths |
 | Search everything (ADR-148) | **Locally tested** (shared 10/10, browser: shortcuts, filters, snippets, opening a result) | One search across notes, cards, quizzes, document pages, chats and tasks; offline |
 | Fill-in-the-blank cards, formula sheet (ADR-149) | **Locally tested** (shared 10/10, browser) · Offline extract (not AI) | Cloze cards from a note's sentences; every formula of a subject on one page, saved as a note or exported |
+| Type answers in review (ADR-167) | **Locally tested** (shared 6/6 incl. a 500-pair check of the early-exit edit distance; browser: typo accepted with Good suggested, wrong answer flagged, choice remembered, accessibility audit clean) | Word matching, not meaning |
 | Pause a flashcard (ADR-166) | **Locally tested** (app: paused card never due until resumed; browser: paused card left out of practice) | |
 | Undo last review (ADR-165) | **Locally tested** (app 1/1: schedule restored, review and evidence removed; browser: card returns, record gone) | One step |
 | Deck recall rate (ADR-164) | **Locally tested** (shared 2/2; browser: 10 reviews with 5 Again shows 50%) | |

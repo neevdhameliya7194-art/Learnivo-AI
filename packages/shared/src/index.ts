@@ -144,3 +144,4 @@ export * from './activity';
 export * from './shuffle';
 export * from './quickAdd';
 export * from './countdown';
+export * from './typedAnswer';
