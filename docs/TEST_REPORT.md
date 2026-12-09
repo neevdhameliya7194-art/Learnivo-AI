@@ -1532,6 +1532,8 @@ Not tested: anything on a real phone.
 | Browser (`tests/e2e/discussion.spec.ts`, live database, 3 throwaway accounts) | Passed (38 s). Suspended student: short appeal refused, appeal sent, form replaced by its status, survives reload; no alert on the student's Home. Moderator: "appeal waiting" card on Home and on the console button; the appeal with the suspension reason and "You suspended this account"; a reply is required; declined; student reads the reply and has no form; five actions in the record. axe 0 violations on the new states |
 | Browser: `a11y`, `groups`, `pwa` specs | 10 passed, 1 skipped |
 | Co-moderator | `npm run moderator -- list` shows two moderators |
+| GitHub Actions `Checks` on this commit | Passed |
+| APK rebuilt 13:57 and installed on the Android 16 emulator | Installs over the old build; Home, Study groups (signed out), `/moderation` ("Moderators only"), privacy, a lab and a DSA problem open with no crash and no JavaScript error |
 
 **Not tested:** the appeal form and alert card in the Android app with a signed-in account. First run of the extended browser test failed on a mistyped pattern in the test itself (lost backslashes), not in the app.
 
