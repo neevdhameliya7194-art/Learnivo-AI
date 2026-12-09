@@ -55,6 +55,9 @@ Scan the QR code. Your phone must be on the same Wi-Fi as the laptop.
 | `npm run doctor` | Expo's health check for app dependencies |
 | `npm run deploy:web` | Publish the website / installable PWA to Cloudflare (https://learnivo-ai.pages.dev, also https://learnivo.neevora.workers.dev; see docs/DEPLOYMENT.md §4) |
 | `npm run build:apk` | Build an installable Android APK on this PC into `build` (free; see docs/DEPLOYMENT.md §5) |
+| `npm run moderator -- list` | Show who can use the moderator console. `-- add <email> "note"` and `-- remove <email>` change it (see docs/MODERATION.md) |
+| `npm run test:supabase`, `test:groups`, `test:moderation` | Live checks of the database rules with throwaway test accounts (need the keys in `backend/.dev.vars`; `test:supabase` also needs `npm run dev:backend` running) |
+| `npm run test:embed`, `test:openrouter` | Live checks of search by meaning and of the OpenRouter free models (a few free requests each) |
 
 ## Turning on real AI (optional, free)
 
@@ -86,9 +89,14 @@ docs/              Build state, decisions, setup, deployment, privacy, test repo
 - [docs/DECISIONS.md](docs/DECISIONS.md): why things are built the way they are
 - [docs/PRIVACY.md](docs/PRIVACY.md): privacy notes, plus terms and privacy policy drafts
 - [docs/TEST_REPORT.md](docs/TEST_REPORT.md): what was tested and how
+- [docs/MODERATION.md](docs/MODERATION.md): rules for study groups and how reports are handled
+- [.maestro/README.md](.maestro/README.md): optional tests that drive the installed phone app
+
+Every push to GitHub is checked automatically (types, lint, unit tests, website build and a short browser test) by `.github/workflows/ci.yml`. It uses GitHub's free allowance and never publishes anything.
 
 ## Honest limits
 
 - Free AI quotas are shared and limited. Learnivo enforces daily fair-use caps and never switches to a paid service.
 - AI can be wrong. Answers show which service produced them, and code from the mentor is marked **untested**.
-- Native Android/iOS builds and app-store releases are prepared but not yet built. See the Feature Matrix.
+- The Android APK is built and tested on an emulator; a real phone, iOS builds and app-store releases are not done yet. See the Feature Matrix.
+- Code checks in DSA practice run JavaScript only, on your own device. Search by meaning is English only and needs to be switched on per document.

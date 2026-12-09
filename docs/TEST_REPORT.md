@@ -152,7 +152,7 @@ Custom SMTP: Gmail (`smtp.gmail.com:465`) from the project's own Gmail account `
 
 Email templates (`supabase/templates/*.html`, pushed with `supabase config push`) link to `…/auth/callback?token_hash=…&type=…`, which the app verifies with `verifyOtp`, so they work on any device. Both test accounts were deleted afterwards. Gmail sends up to about 500 emails a day. Before a public launch, move to a sending service on a Learnivo domain (for example Resend's free tier) so mail isn't flagged as spam.
 
-Not yet done: pgTAP tests (Docker not installed).
+pgTAP tests: cannot run on this computer (no Docker). Since 2026-12-09 they run on GitHub in the manual `Database rules` job (§3ct).
 
 ## 3d. PWA and accessibility (2026-12-06, `npm run test:e2e`)
 
@@ -1500,6 +1500,27 @@ Not tested: anything on a real phone.
 
 Not tested: anything on a real phone.
 
+## 3ct. Discussion, moderation, code checks, server XP, search by meaning, CI (2026-12-09 evening)
+
+| Check | Result |
+|---|---|
+| `npm run check` | **Exit 0.** shared 1025, backend 95 (+4 live tests skipped by default), app 164; typecheck 0 errors; lint 0 problems |
+| Full browser suite (`npx playwright test`) | ✅ **Latest (2026-12-09 evening, 156 tests): 155 passed, 1 skipped (20.2 min).** |
+| Live database, sync and XP (`npm run test:supabase`, fresh local API) | **60/60.** New: a forged 9,999 XP is stored as 25; an unknown kind, a future day and a malformed day are refused; a second daily mission on one day is refused; a stored event cannot be rewritten; `my_xp()` totals per student |
+| Live moderation (`npm run test:moderation`) | **47/47.** Posting rules and limits, reports with server-recorded excerpts, non-moderators refused by every admin function, remove/close/suspend/lift/freeze, the record; test accounts and test records deleted afterwards |
+| Live groups (`npm run test:groups`) | **44/44** (unchanged behaviour after the migration) |
+| Live search by meaning (`npm run test:embed`, published API, real model) | **12/12.** Six reworded questions with no shared key term each ranked the right passage first (similarity 0.59–0.72; best wrong passage 0.59); three off-subject questions scored at most 0.46, below the 0.55 threshold |
+| Live OpenRouter (`npm run test:openrouter`) | **4/4.** Default free models still listed at zero price; streamed tutor answer labelled OpenRouter; quiz passes validation; a private document is refused, not sent |
+| Browser: code check (`tests/e2e/judge.spec.ts`, API blocked) | Passed. Empty starter fails 0 of 7 with the first failing call shown; wrong answer with console output; syntax error with the line; wrong function name; an endless loop stopped after 4 s with the page still usable; `fetch`, `indexedDB`, `XMLHttpRequest`, `importScripts`, `setTimeout` and `postMessage` are all undefined to the code; a correct solution passes, +30 XP once, survives reload; linked-list problem; **no network request made**; axe 0 violations light and dark |
+| Browser: discussion and moderation (`tests/e2e/discussion.spec.ts`, live database, 3 throwaway accounts) | Passed. Phone number refused; post, reply; a link stays plain text; report with excerpt; non-moderator sees "Moderators only"; moderator sees only the reported message, no email on the page; reason required; suspend 7 days, remove; suspended student told why and cannot post; lift; freeze shown to members and unfrozen from the list; four actions in the record; axe 0 violations |
+| Browser: search by meaning (`tests/e2e/meaning-search.spec.ts`, stand-in model) | Passed (2 tests). Nothing sent before set-up; passages sent once without the question; reworded question finds the passage labelled "similar meaning"; unrelated question finds nothing; survives reload without re-sending; falls back to keywords when the server refuses; turning off empties the stored vectors; not offered when the server lacks it. Fixed on the way: search results' accessible name now includes their visible text |
+| GitHub Actions `Checks` | ✅ First complete run failed on a type error in a new test (fixed the same hour); runs since pass in about 8 min: typed routes, `npm run check`, production web build, 3 browser tests (2026-12-09) |
+| GitHub Actions `Database rules` (pgTAP on a throwaway database) | ✅ **14/14 passed** on a throwaway database with every migration applied (2026-12-09, first time these tests have ever been executed) |
+| Android APK | ✅ **Rebuilt 2026-12-09 12:41**, 70 MB, includes everything up to this evening (109 labs, discussion, code checks, search by meaning). On the emulator: installs over the old build; code check gives 0 of 7 for the starter, stops an endless loop after 4 seconds, passes 7 of 7 for a correct answer; no crash. |
+| Maestro flows (`.maestro/`, 5 flows) | **Not run.** Maestro is not installed on this computer; the YAML parses. Same paths covered in the browser and by hand on the emulator |
+
+**Mistake caught by CI:** the live OpenRouter test was pushed without re-running the type check; it used Node file helpers the Worker project has no types for. CI failed on the first complete run, the types were declared (`backend/test/node-fixtures.d.ts`) and the next run is the result above.
+
 ## 4. Security checks
 
 | Check | Result |
@@ -1511,7 +1532,7 @@ Not tested: anything on a real phone.
 
 ## 5. Not yet verified (honest gaps)
 
-- **Live AI:** Groq verified locally (§3b) and through the published Cloudflare API (§3i). OpenRouter and Gemini are not configured, so their live paths are unverified.
+- **Live AI:** Groq verified locally (§3b) and through the published Cloudflare API (§3i). OpenRouter free models verified live 2026-12-09 (§3ct). Gemini is off (terms not acknowledged by the owner), so its live path is unverified.
 - **Live auth and sync:** verified live in the web app (§3c): email and Google sign-in, confirmation and password-reset emails, two-browser sync, account deletion. Not yet tested inside Expo Go or an installed app, where email links open through `exp://` or `learnivo://`.
 - **Devices:** Android 16 emulator tested in Expo Go (§3g) and as an installed release APK (§3h: notifications, reminders, file picker, app links, persistence). No physical phone and no iPhone yet. Camera, microphone recording and reminder notifications now pass on the emulator APK (§3, 2026-12-07 rows). Still untested on a device: sign-in inside the APK (SecureStore), airplane mode, AI with a deployed API, a real camera and microphone.
 - **PWA:** installability and offline use verified in desktop Chrome (§3d). Installing on a real Android phone or iPhone (Safari "Add to Home Screen") not yet tested.

@@ -107,6 +107,8 @@ Wrangler prints the URL, e.g. `https://learnivo-api.<your-subdomain>.workers.dev
 
 A deploy can also take all secrets at once from a JSON file kept outside the project and deleted afterwards: `npx --workspace backend wrangler deploy --secrets-file <file>`. That is how the first deploy was done, so the API was never live without its keys.
 
+**Search by meaning (since 2026-12-09):** `backend/wrangler.jsonc` has an `ai` binding, so a normal deploy also gives the API Cloudflare Workers AI for document embeddings. It needs no key and no paid plan: the free allocation is 10,000 neurons a day, and on the free Workers plan anything beyond it fails with an error instead of being billed (checked in Cloudflare's pricing page on 2026-12-09). The API keeps its own smaller daily allowance (`DAILY_EMBED_LIMIT`, `DAILY_GUEST_EMBED_LIMIT`, `DAILY_GLOBAL_EMBED_LIMIT`). To switch the feature off, remove the `ai` line and deploy; the app then stops offering it. Check it after a deploy with `npm run test:embed`. A local `npm run dev` server has no embedding model, so the option is not offered there.
+
 **Rollback:** list versions, then roll back:
 
 ```powershell
