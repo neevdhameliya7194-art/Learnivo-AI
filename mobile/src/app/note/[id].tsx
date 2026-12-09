@@ -7,6 +7,8 @@ import { Badge, Button, Card, Chip, EmptyState, IconButton, Input, Row, Screen, 
 import { confirm, toast } from '@/components/ui/feedback';
 import { Markdown } from '@/components/ui/Markdown';
 import { OriginBadge } from '@/components/OriginBadge';
+import { ReadAloudButton } from '@/components/VoiceInput';
+import { NOTE_TEMPLATES } from '@/data/noteTemplates';
 import { useCollection, useRecord } from '@/hooks/useCollection';
 import { makeClozeDeck } from '@/services/cloze';
 import { mindMapFromNote } from '@/services/mindmap';
@@ -63,6 +65,7 @@ export default function NoteScreen() {
       right={
         !editing && note ? (
           <Row gap={0}>
+            <ReadAloudButton id={`note:${note.id}`} text={`${note.title}. ${note.body}`} />
             <IconButton icon={Pencil} label="Edit note" onPress={startEdit} />
           </Row>
         ) : null
@@ -70,6 +73,16 @@ export default function NoteScreen() {
       {editing ? (
         <Stack>
           <Input label="Title" value={title} onChangeText={setTitle} placeholder="e.g. Deadlock conditions" error={error} testID="note-title" />
+          {isNew && !body.trim() ? (
+            <>
+              <T variant="smallStrong">Start from a template</T>
+              <Row wrap>
+                {NOTE_TEMPLATES.map((t) => (
+                  <Chip key={t.id} label={t.label} onPress={() => setBody(t.body)} testID={`note-template-${t.id}`} />
+                ))}
+              </Row>
+            </>
+          ) : null}
           <Input label="Note (Markdown supported)" value={body} onChangeText={setBody} multiline placeholder={'# Heading\n- bullet\n**bold**, `code`, $E=mc^2$'} style={{ minHeight: 260 }} testID="note-body" />
           {subjects.length ? (
             <>

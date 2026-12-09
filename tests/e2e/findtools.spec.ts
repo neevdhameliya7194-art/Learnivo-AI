@@ -90,3 +90,19 @@ test('fill-in-the-blank cards from a note, then the formula sheet saved as a not
   await expect(page.getByText('All subjects — formula sheet').first()).toBeVisible();
   expect(findings).toEqual([]);
 });
+
+test('note templates: a lab record starts with the usual sections and saves', async ({ page }) => {
+  const findings: Finding[] = [];
+  await onboard(page);
+  await page.goto('/note/new');
+  await expect(page.getByTestId('note-template-lab')).toBeVisible();
+  await both(page, '/note/new (templates)', findings);
+  await page.getByTestId('note-template-lab').click();
+  await expect(page.getByTestId('note-body')).toHaveValue(/## Aim[\s\S]*## Procedure[\s\S]*## Result/);
+  // Once the note has text, the template choice gets out of the way.
+  await expect(page.getByTestId('note-template-lab')).toHaveCount(0);
+  await page.getByTestId('note-title').fill('Ohm’s law experiment');
+  await page.getByTestId('save-note').click();
+  await expect(page.getByRole('heading', { name: 'Aim' })).toBeVisible();
+  expect(findings).toEqual([]);
+});

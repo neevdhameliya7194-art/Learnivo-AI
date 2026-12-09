@@ -86,7 +86,36 @@ export function speak(id: string, md: string) {
     if (useSpeaking.getState().id === id) useSpeaking.setState({ id: null });
   };
   useSpeaking.setState({ id });
-  Speech.speak(spokenText(md), { language: 'en-IN', rate: 1, onDone: done, onStopped: done, onError: done });
+  // Long notes are read in sentence-sized pieces, queued one after another: Android's engine rejects
+  // text over about 4,000 characters, and Chrome stops long single utterances early.
+  const parts = speechChunks(spokenText(md));
+  parts.forEach((part, i) => {
+    const last = i === parts.length - 1;
+    Speech.speak(part, { language: 'en-IN', rate: 1, onDone: last ? done : undefined, onStopped: done, onError: done });
+  });
+}
+
+/** Splits text at sentence ends (or spaces, for very long sentences) into pieces of at most `max` characters. */
+export function speechChunks(text: string, max = 1200): string[] {
+  const out: string[] = [];
+  let cur = '';
+  const push = () => {
+    if (cur.trim()) out.push(cur.trim());
+    cur = '';
+  };
+  for (const sentence of text.split(/(?<=[.!?:;])\s+/)) {
+    let rest = sentence;
+    while (rest.length > max) {
+      const cut = rest.lastIndexOf(' ', max) > max / 2 ? rest.lastIndexOf(' ', max) : max;
+      push();
+      out.push(rest.slice(0, cut).trim());
+      rest = rest.slice(cut);
+    }
+    if ((cur + ' ' + rest).length > max) push();
+    cur = cur ? cur + ' ' + rest : rest;
+  }
+  push();
+  return out;
 }
 
 export function stopSpeaking() {
