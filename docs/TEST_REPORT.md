@@ -1593,6 +1593,8 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 | Celebration vibration | app unit tests: one success vibration with the burst when Haptic feedback is on, none when off (motion 7/7) |
 | Browser: prereqs, polish, organiser, feedback-live, accessibility sweep | **16 passed** on the rebuilt website |
 
+| Publish and Android | Pushed (b8b7127); website republished (200). APK rebuilt and installed on the LearnivoTest emulator: `npm run test:native` **5/5 flows passed** |
+
 **Not tested:** the vibration on a real phone.
 
 ## 4. Security checks
