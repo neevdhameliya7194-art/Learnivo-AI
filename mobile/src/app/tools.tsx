@@ -1,6 +1,7 @@
 import { router, type Href } from 'expo-router';
 import {
   AudioLines,
+  Ruler,
   Calculator,
   BookX,
   Sigma,
@@ -55,6 +56,7 @@ interface Tool {
 const AVAILABLE: Tool[] = [
   { name: 'Mistake book', desc: 'Every quiz question you got wrong last time, with the right answer; practise them as a quiz', icon: BookX, href: '/mistakes', keywords: 'wrong errors mistakes revise practice weak' },
   { name: 'Calculator', desc: 'Scientific calculator with degrees/radians, nCr, factorials, physical constants and engineering notation', icon: Calculator, href: '/calculator', keywords: 'calc maths math scientific sin cos log constants units nCr factorial' },
+  { name: 'Unit converter', desc: 'Length, pressure, energy, power, temperature, data sizes (KB vs KiB) and more, in every unit at once', icon: Ruler, href: '/units', keywords: 'convert conversion units si kib mib psi bar atm kwh joule celsius fahrenheit' },
   { name: 'Formula sheet', desc: 'Every formula from a subject’s notes on one page; save, copy or export', icon: Sigma, href: '/formulas', keywords: 'formulas equations exam revision cheat sheet' },
   { name: 'Search everything', desc: 'One search across notes, cards, quizzes, document pages, tutor chats and tasks', icon: Search, href: '/search', keywords: 'find look up where locate' },
   { name: 'AI Tutor', desc: 'Ask anything; quick, deep, exam, viva, Feynman and revision modes', icon: MessageSquare, href: '/tutor', keywords: 'chat ask doubt' },

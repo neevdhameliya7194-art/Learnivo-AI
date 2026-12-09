@@ -128,6 +128,16 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
 - **Update 2026-12-09:** the list grew from 47 to 87 orderings (more DSA, OOP, OS, DBMS, networks, maths, circuits and ML) with more short forms (BFS, DFS, CNN, ER diagrams, TCP/IP, Big O, Thevenin, hash tables). Still original, still loop-free (tested), still only between the student's own topics in one subject.
+## ADR-153 · Unit converter
+- **Context:** unit mistakes (psi vs kPa, kWh vs J, KB vs KiB) are common in engineering answers.
+- **Decision:**
+  - `packages/shared/src/units.ts` lists 13 quantities. Each unit is a factor to the SI base unit; temperature adds an offset.
+  - Exact definitions are used: inch, pound, calorie (thermochemical), atm, mmHg, mechanical horsepower.
+  - Decimal (KB, MB) and binary (KiB, MiB) sizes are separate units, with a note that systems disagree.
+  - The screen shows the value in every unit of the quantity at once, rather than making the student pick "to".
+  - Temperatures below absolute zero are refused with an explanation.
+- **Consequences:** offline. Round-trip tests run every unit pair. No compound-unit arithmetic (that would need a units-aware calculator).
+
 ## ADR-152 · Scientific calculator
 - **Context:** engineering students constantly switch to a separate calculator app for trigonometry, combinations, constants and powers of ten.
 - **Decision:**
