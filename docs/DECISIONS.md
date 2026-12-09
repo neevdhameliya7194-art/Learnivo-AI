@@ -127,6 +127,18 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Consequences:** suggestions cover only names on the list; other topics need the student's own links. Mastery itself is unchanged: links only change what is recommended next.
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
+## ADR-130 · Chi-square test lab
+- **Context:** the statistics labs had the z-test for a mean; the chi-square goodness-of-fit test is the other hypothesis test in most engineering statistics syllabuses.
+- **Decision:** `packages/shared/src/chisq.ts` and `/lab/chisq` under Probability and statistics. Observed counts for 2 to 12 categories, with equal shares or a typed ratio, give the expected counts, each contribution, χ², degrees of freedom, the table critical value at 10%, 5% or 1%, the p-value and the decision in words. One practice topic.
+- **Honesty:** the printed critical values are tested against the computed tail probability. An expected count below 5 shows a warning that the test is not reliable. A result that is not rejected says this does not prove the pattern.
+- **Limits:** goodness of fit only: no test of independence for a two-way table, no Yates correction, no loss of degrees of freedom for estimated parameters.
+
+## ADR-129 · Markov chain lab
+- **Context:** Markov chains appear in probability, queueing and machine learning courses; the app had queueing formulas but nothing that steps a chain or finds its stationary distribution.
+- **Decision:** `packages/shared/src/markov.ts` and `/lab/markov` under Probability and statistics. A transition matrix of 2 to 5 states (decimals or fractions), a starting distribution and up to 50 steps give the distribution after each step with the first step written out, and the stationary distribution from πP = π. One practice topic.
+- **Honesty:** the lab says whether the chain is regular (so every start converges), warns when it is not, and says plainly when there is more than one stationary distribution instead of showing one of them.
+- **Limits:** no absorption probabilities or expected hitting times, no state classification diagram, no continuous-time chains.
+
 ## ADR-128 · Steady-state error lab
 - **Context:** the control labs covered Routh–Hurwitz stability and the second-order step response; system type, the error constants and steady-state error are the next standard control systems numerical.
 - **Decision:** `packages/shared/src/sserror.ts` and `/lab/sserror` under Signals and control. The numerator and denominator coefficients of G(s) with unity feedback give the system type (after cancelling common factors of s), Kp, Kv and Ka, and the error for step, ramp and parabolic inputs of a chosen size. The closed-loop polynomial is checked with the existing root finder. One practice topic.
