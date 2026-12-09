@@ -140,3 +140,4 @@ export * from './mistakes';
 export * from './calc';
 export * from './units';
 export * from './repeat';
+export * from './activity';
