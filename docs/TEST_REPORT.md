@@ -1518,7 +1518,7 @@ Not tested: anything on a real phone.
 | GitHub Actions `Database rules` (pgTAP on a throwaway database) | ✅ **14/14 passed** on a throwaway database with every migration applied (2026-12-09, first time these tests have ever been executed) |
 | Android APK | ✅ **Rebuilt 2026-12-09 12:41**, 70 MB, includes everything up to this evening (109 labs, discussion, code checks, search by meaning). On the emulator: installs over the old build; code check gives 0 of 7 for the starter, stops an endless loop after 4 seconds, passes 7 of 7 for a correct answer; no crash. |
 | New APK on the Android 16 emulator (2026-12-09 12:50) | All **109 lab routes opened** by app link with no error screen, no crash and no JavaScript error. Code check in the real WebView sandbox: starter 0 of 7, endless loop "Stopped: took too long" after 4 s, network-probing code fails harmlessly, correct solution "All 7 tests passed" and the problem counted as solved. Study groups (signed out) asks to sign in; `/moderation` shows "Moderators only"; the privacy screen shows the new lines. **Not checked on Android:** discussion, the moderator console and search by meaning with a signed-in account (signing in on the emulator needs a real account) |
-| Maestro flows (`.maestro/`, 5 flows) | **Not run.** Maestro is not installed on this computer; the YAML parses. Same paths covered in the browser and by hand on the emulator |
+| Maestro flows (`.maestro/`, 5 flows) | Not run at the time of this section; **run and passing later the same day, see §3cv** |
 
 **Mistake caught by CI:** the live OpenRouter test was pushed without re-running the type check; it used Node file helpers the Worker project has no types for. CI failed on the first complete run, the types were declared (`backend/test/node-fixtures.d.ts`) and the next run is the result above.
 
@@ -1536,6 +1536,23 @@ Not tested: anything on a real phone.
 | APK rebuilt 13:57 and installed on the Android 16 emulator | Installs over the old build; Home, Study groups (signed out), `/moderation` ("Moderators only"), privacy, a lab and a DSA problem open with no crash and no JavaScript error |
 
 **Not tested:** the appeal form and alert card in the Android app with a signed-in account. First run of the extended browser test failed on a mistyped pattern in the test itself (lost backslashes), not in the app.
+
+## 3cv. Native flow tests run for the first time (Maestro, 2026-12-09)
+
+Maestro 2.13.0 (free, open source) was installed at the owner's request from the official GitHub release; the download matched the publisher's SHA-256 checksum. It lives in `C:Users<user>devmaestro`, outside the project, with usage reporting switched off.
+
+| Check | Result |
+|---|---|
+| `npm run test:native` equivalent on the Android 16 emulator, APK of 13:57 | **5/5 flows passed, twice in a row** (3 min 35 s and 3 min 32 s) |
+| `01-onboarding` | Fresh app → welcome → optional steps → Home with all five tabs |
+| `02-task-offline` | Add a planner task, mark it done, stop and restart the app, the task is still there |
+| `03-flashcards` | Sample deck → review → show answer → grade Good → next card |
+| `04-code-check` | Starter gives "0 of 7 tests passed"; a typed-in correct function gives "All 7 tests passed" in the on-device sandbox |
+| `05-lab-link` | `learnivo://lab/sorting` opens the sorting lab |
+
+**What had to be fixed, all in the test scripts, none in the app:** the sample deck is on the Flashcards tab, which starts off-screen on a phone (now opened by link); `hideKeyboard` presses Back on Android and closed the screen (removed); with the keyboard open the Run button was covered and the tap landed on a key (the flow now taps a heading to close the keyboard first); the shared onboarding steps were being counted as a sixth test (moved to `helpers/`).
+
+**Not covered:** a real phone, iOS, and anything that needs an account (sync, groups, moderation). The flows are not part of CI; they need an emulator.
 
 ## 4. Security checks
 

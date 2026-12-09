@@ -57,6 +57,7 @@ Scan the QR code. Your phone must be on the same Wi-Fi as the laptop.
 | `npm run build:apk` | Build an installable Android APK on this PC into `build` (free; see docs/DEPLOYMENT.md §5) |
 | `npm run moderator -- list` | Show who can use the moderator console. `-- add <email> "note"` and `-- remove <email>` change it (see docs/MODERATION.md) |
 | `npm run test:supabase`, `test:groups`, `test:moderation` | Live checks of the database rules with throwaway test accounts (need the keys in `backend/.dev.vars`; `test:supabase` also needs `npm run dev:backend` running) |
+| `npm run test:native` | Drive the installed Android app on an emulator or phone with Maestro (5 flows; see `.maestro/README.md`) |
 | `npm run test:embed`, `test:openrouter` | Live checks of search by meaning and of the OpenRouter free models (a few free requests each) |
 
 ## Turning on real AI (optional, free)
