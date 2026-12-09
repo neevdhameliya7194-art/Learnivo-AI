@@ -115,6 +115,8 @@ export * from './ztest';
 export * from './flexure';
 export * from './hx';
 export * from './reliability';
+export * from './division';
+export * from './sserror';
 export * from './labPractice';
 export * from './oslab';
 export * from './pastPapers';
