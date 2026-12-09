@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Check, CheckCircle2, Flag, ListChecks, Play, RotateCcw, Trash2, X, XCircle } from 'lucide-react-native';
+import { BookX, Check, CheckCircle2, Flag, ListChecks, Play, RotateCcw, Trash2, X, XCircle } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { gainSentence, quizGains, type QuizScore } from '@learnivo/shared';
@@ -143,6 +143,7 @@ export default function QuizScreen() {
         <Row wrap>
           <Button title="Retake" icon={RotateCcw} onPress={start} />
           <Button title="Done" variant="secondary" onPress={() => setPhase('intro')} />
+          {score.answered > score.correct ? <Button title="Mistake book" icon={BookX} variant="ghost" onPress={() => router.push('/mistakes')} testID="open-mistakes" /> : null}
         </Row>
         <SectionHeader title="Review answers" />
         {qs.map((q, i) => {

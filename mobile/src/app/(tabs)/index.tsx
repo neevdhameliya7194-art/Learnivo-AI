@@ -13,6 +13,7 @@ import {
   Layers,
   LayoutGrid,
   LifeBuoy,
+  Search,
   Send,
   ShieldAlert,
   Sparkles,
@@ -25,7 +26,7 @@ import { Animated, Pressable, StyleSheet, TextInput, View, useWindowDimensions }
 import { Aurora, usePressScale } from '@/components/ui/motion';
 import { addDaysToKey, attendanceStatus, computeAllMastery, describeNext, levelProgress, nextClass, recommendNext, SLOT_KIND_LABEL, totalXp } from '@learnivo/shared';
 import { LogoMark } from '@/components/Logo';
-import { Badge, Card, EmptyState, ProgressBar, Row, Screen, SectionHeader, Stack, T, SrOnly } from '@/components/ui/core';
+import { Badge, Card, EmptyState, IconButton, ProgressBar, Row, Screen, SectionHeader, Stack, T, SrOnly } from '@/components/ui/core';
 import { AI_STATUS_LABEL, AI_STATUS_SHORT, useAiStatus } from '@/hooks/useAiStatus';
 import { useClock } from '@/hooks/useClock';
 import { byUpdatedDesc, useCollection } from '@/hooks/useCollection';
@@ -139,6 +140,7 @@ export default function Home() {
             </T>
           </View>
         </Row>
+        <IconButton icon={Search} label="Search everything" onPress={() => router.push('/search')} testID="home-search" />
         <Pressable accessibilityRole="button" accessibilityLabel={`${status === 'checking' ? 'Checking AI' : AI_STATUS_SHORT[status]}: ${AI_STATUS_LABEL[status]}. ${status === 'sign_in' ? 'Open account to sign in' : 'Open AI details'}`} onPress={() => router.push(status === 'sign_in' ? '/account' : '/privacy')} style={{ minHeight: 44, minWidth: 44, justifyContent: 'center' }}>
           <Badge label={AI_STATUS_SHORT[status]} tone={status === 'online' ? 'accent' : 'muted'} />
         </Pressable>

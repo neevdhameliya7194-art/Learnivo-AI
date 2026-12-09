@@ -1,6 +1,7 @@
 import { router, type Href } from 'expo-router';
 import {
   AudioLines,
+  BookX,
   Sigma,
   BarChart3,
   Binary,
@@ -51,6 +52,7 @@ interface Tool {
 }
 
 const AVAILABLE: Tool[] = [
+  { name: 'Mistake book', desc: 'Every quiz question you got wrong last time, with the right answer; practise them as a quiz', icon: BookX, href: '/mistakes', keywords: 'wrong errors mistakes revise practice weak' },
   { name: 'Formula sheet', desc: 'Every formula from a subject’s notes on one page; save, copy or export', icon: Sigma, href: '/formulas', keywords: 'formulas equations exam revision cheat sheet' },
   { name: 'Search everything', desc: 'One search across notes, cards, quizzes, document pages, tutor chats and tasks', icon: Search, href: '/search', keywords: 'find look up where locate' },
   { name: 'AI Tutor', desc: 'Ask anything; quick, deep, exam, viva, Feynman and revision modes', icon: MessageSquare, href: '/tutor', keywords: 'chat ask doubt' },
