@@ -119,6 +119,8 @@ export * from './division';
 export * from './sserror';
 export * from './markov';
 export * from './chisq';
+export * from './regexlab';
+export * from './evm';
 export * from './labPractice';
 export * from './oslab';
 export * from './pastPapers';

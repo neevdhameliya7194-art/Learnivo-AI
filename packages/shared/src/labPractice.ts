@@ -79,6 +79,8 @@ import { solveDivision } from './division';
 import { solveSs } from './sserror';
 import { showProb, solveMarkov } from './markov';
 import { solveChi } from './chisq';
+import { nfaAccepts, parseRegex, solveRegex } from './regexlab';
+import { showEvm, solveEvm } from './evm';
 import { kruskal } from './mst';
 import { analyseArq, analyseLink, fmtRate } from './netflow';
 import { parseGraph } from './graphlab';
@@ -87,7 +89,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -182,6 +184,8 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'sserror', name: 'Steady-state error', subject: 'Control Systems', href: '/lab/sserror', difficulty: 2 },
   { id: 'markov', name: 'Markov chains', subject: 'Probability and Statistics', href: '/lab/markov', difficulty: 2 },
   { id: 'chisq', name: 'Chi-square statistic', subject: 'Probability and Statistics', href: '/lab/chisq', difficulty: 2 },
+  { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
+  { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
   { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
   { id: 'gaswork', name: 'Work in a gas process', subject: 'Thermodynamics', href: '/lab/thermo', difficulty: 2 },
@@ -2585,6 +2589,57 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(value),
       hint: 'A fair spinner gives the same expected count for every sector: the total divided by the number of sectors. Then χ² = Σ(O − E)²/E.',
       working: [out.lines[1]!.text + '.', out.lines[2]!.text + '.'],
+    };
+  },
+  regex(r) {
+    const re = pick(r, ['(a+b)*abb', 'a*b*', '(ab+ba)*', 'a(a+b)*b', '(aa+b)*', 'a*ba*', '(a+b)*aa(a+b)*', 'b*(ab*ab*)*'] as const);
+    const parsed = parseRegex(re);
+    const nfa = solveRegex(parsed.tree, parsed.regex!, []).result!.nfa;
+    const strings: string[] = [];
+    for (let tries = 0; strings.length < 5 && tries < 200; tries++) {
+      let s = '';
+      const len = int(r, 1, 5);
+      for (let i = 0; i < len; i++) s += pick(r, ['a', 'b'] as const);
+      if (!strings.includes(s)) strings.push(s);
+    }
+    const verdicts = strings.map((s) => nfaAccepts(nfa, s));
+    const value = verdicts.filter(Boolean).length;
+    return {
+      prompt: [`A language is described by the regular expression ${re}, where + means "or".`, `How many of these strings are in the language? ${strings.join(', ')}`],
+      ask: 'Number of strings in the language (0 to 5)',
+      kind: 'number',
+      value,
+      tolerance: 0,
+      answer: String(value),
+      hint: 'Take one string at a time and try to split it into pieces that match the parts of the expression, left to right. A starred part may be used zero times.',
+      working: [...strings.map((s, i) => `${s}: ${verdicts[i] ? 'in the language' : 'not in the language'}.`), `So ${value} of the 5 strings match.`],
+    };
+  },
+  evm(r) {
+    const bac = pick(r, [50000, 80000, 100000, 200000] as const);
+    const planned = pick(r, [20, 40, 50, 60] as const);
+    const done = planned + pick(r, [-10, -5, 5, 10] as const);
+    const ac = Math.round(((bac * done) / 100) * pick(r, [0.8, 1.25, 1.6] as const));
+    const what = pick(r, ['spi', 'cpi', 'eac'] as const);
+    const out = solveEvm({ bac, planned, done, ac });
+    const value = Number((what === 'spi' ? out.spi : what === 'cpi' ? out.cpi : out.eac!).toPrecision(4));
+    return {
+      prompt: [
+        `A software project has a total budget of ${showEvm(bac)}. By today ${planned}% of the work was planned, ${done}% is actually complete, and ${showEvm(ac)} has been spent.`,
+        what === 'spi' ? 'What is the schedule performance index (SPI)?' : what === 'cpi' ? 'What is the cost performance index (CPI)?' : 'What is the estimate at completion (EAC = BAC/CPI)?',
+      ],
+      ask: what === 'spi' ? 'SPI' : what === 'cpi' ? 'CPI' : 'Estimate at completion',
+      kind: 'number',
+      value,
+      tolerance: what === 'eac' ? value * 0.005 : 0.005,
+      answer: String(value),
+      hint:
+        what === 'spi'
+          ? 'Earned value EV = % complete × budget, planned value PV = planned % × budget, and SPI = EV/PV.'
+          : what === 'cpi'
+            ? 'Earned value EV = % complete × budget, and CPI = EV/AC where AC is the money spent.'
+            : 'Find EV = % complete × budget, then CPI = EV/AC, then EAC = budget/CPI.',
+      working: out.lines.filter((l) => (what === 'spi' ? ['pv', 'ev', 'spi'] : what === 'cpi' ? ['ev', 'cpi'] : ['ev', 'cpi', 'eac']).includes(l.id)).map((l) => (l.text.endsWith('.') ? l.text : l.text + '.')),
     };
   },
   conv(r) {

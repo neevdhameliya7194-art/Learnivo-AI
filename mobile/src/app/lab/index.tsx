@@ -51,6 +51,7 @@ const SIMS: { title: string; desc: string; icon: LucideIcon; href: Href; tags: s
   { title: 'String matching: KMP', desc: 'The prefix (failure) table built step by step, the search with no backing up in the text, and comparisons against the naive method', icon: TextSearch, href: '/lab/strmatch', tags: 'DSA' },
   { title: 'Topological sort and SCC', desc: 'Kahn’s algorithm with in-degrees, depth-first search with finishing times, cycle detection, and strongly connected components by Kosaraju', icon: ListOrdered, href: '/lab/toposort', tags: 'DSA' },
   { title: 'Finite automata', desc: 'Trace a string through a DFA, NFA or ε-NFA; convert to a DFA by subset construction; minimise a DFA by partition refinement, step by step', icon: Workflow, href: '/lab/automata', tags: 'Automata and compilers' },
+  { title: 'Regular expression to NFA', desc: 'Thompson construction of an ε-NFA from a regular expression, its moves, which test strings are accepted and the shortest strings of the language', icon: Braces, href: '/lab/regex', tags: 'Automata and compilers' },
   { title: 'Grammars and LL(1)', desc: 'FIRST and FOLLOW sets, the predictive parsing table with its conflicts, left-recursion removal, left factoring, and a parse with the stack at every step', icon: FileCode2, href: '/lab/grammar', tags: 'Automata and compilers' },
   { title: 'CYK parsing', desc: 'Membership of a string in a grammar in Chomsky normal form: the triangular CYK table cell by cell, the splits behind each variable and a leftmost derivation', icon: Grid3x3, href: '/lab/cyk', tags: 'Automata and compilers' },
   { title: 'Turing machine', desc: 'Run a single-tape Turing machine move by move: the state, the tape and the head at every step, ending in accept, reject or still running at the step limit', icon: Workflow, href: '/lab/turing', tags: 'Automata and compilers' },
@@ -115,6 +116,7 @@ const SIMS: { title: string; desc: string; icon: LucideIcon; href: Href; tags: s
   { title: 'Software metrics: COCOMO and cyclomatic complexity', desc: 'Basic COCOMO effort, schedule and staffing from the size in KLOC, and the cyclomatic complexity of a control-flow graph three ways', icon: Gauge, href: '/lab/swmetrics', tags: 'Software engineering' },
   { title: 'Function point analysis', desc: 'Unadjusted function points from inputs, outputs, inquiries and files weighted by complexity, then the value adjustment factor from the 14 ratings', icon: ListOrdered, href: '/lab/fpoints', tags: 'Software engineering' },
   { title: 'Reliability and availability', desc: 'Availability from MTBF and MTTR, downtime in a year, failure rate, reliability over a mission time, and identical units in series or in parallel', icon: Gauge, href: '/lab/reliability', tags: 'Software engineering' },
+  { title: 'Earned value analysis', desc: 'Planned value, earned value and actual cost give the schedule and cost variances, SPI, CPI and the forecast at completion', icon: Milestone, href: '/lab/evm', tags: 'Software engineering' },
 ];
 
 // Subjects in the order they first appear; simulations of one subject are shown together.
