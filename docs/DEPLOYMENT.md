@@ -176,13 +176,29 @@ Needs Java 17 or 21 (`JAVA_HOME`) and the Android SDK. This PC has Microsoft Ope
 npm run build:apk
 ```
 
-The APK appears in `buildlearnivo-ai-<version>.apk` (about 66 MB, for 64-bit phones and the emulator; add `-- --all-abis` for old 32-bit phones). The first build takes 15–25 minutes, later ones about 10.
+The APK appears in `build/learnivo-ai-<version>.apk` (for 64-bit phones and the emulator; add `-- --all-abis` for old 32-bit phones). The first build takes 15–25 minutes, later ones about 10.
 
 What the script does, and why:
 - Windows limits paths to 260 characters, and building inside OneDrive goes over it. So the script copies the source (not secrets such as `supabase/.db-password` or `backend/.dev.vars`) to `C:\lv` (change with `LEARNIVO_BUILD_DIR`), builds there and copies the APK back. `C:\lv` is only a build cache and can be deleted at any time.
 - The config plugin `mobile/plugins/withShortCmakePaths.js` sets `CMAKE_OBJECT_PATH_MAX=250` so CMake shortens over-long object folder names (ADR-019).
 
-The APK is signed with the standard **debug key**: fine for installing on your own and testers' phones, not for the Play Store. A Play Store upload needs a private upload key (`eas credentials` or a keystore kept outside Git) and the AAB from Option A's `production` profile.
+**Signing (since 2026-12-09, ADR-146).** APKs are signed with Learnivo's private release key in `C:\Users\Neev\dev\learnivo-signing\`. It holds `learnivo-release.jks` and `keystore.properties` (with the password), and it is outside the project, OneDrive and Git. **Back this folder up** (for example to a USB stick or a password manager), because without it no future version can install over the app. Without the folder the script falls back to the debug key, for testing only. An APK signed with the old debug key must be uninstalled once before the first release-key APK installs. A Play Store upload would still need the AAB from Option A's `production` profile.
+
+### Publishing an update that installed apps pick up (free)
+
+```powershell
+npm run release:android -- --notes "What changed|Another change"
+```
+
+This raises the version in `mobile/app.json` (for example 0.2.0 → 0.2.1, build 2 → 3) and builds a phones-only APK signed with the release key. It also writes `build/release/` (the APK plus `app-version.json`). Commit `mobile/app.json`, then:
+
+```powershell
+npm run deploy:web
+```
+
+The website then serves `/app-version.json` and `/download/learnivo-ai-<version>.apk` (free; Cloudflare's limit is 25 MiB per file, and the script stops if the APK is bigger). Installed apps check at most every 12 hours, or when a student taps Help & about → Check for updates. They show **Update available**, and the download opens Android's own install screen; notes, cards and progress stay. The website updates itself and shows a Reload button.
+
+**Rollback:** run `npm run release:android` from the previous good code; it produces a higher build number with the old behaviour. Android never installs a lower build number over a higher one.
 
 **Install on an Android phone:** copy the APK to the phone (USB, Google Drive or email it to yourself), open it, and allow "Install unknown apps" for the app you opened it with when Android asks. With the phone connected by USB and USB debugging on, you can instead run `adb install -r buildlearnivo-ai-0.1.0.apk`.
 
@@ -193,6 +209,18 @@ The APK is signed with the standard **debug key**: fine for installing on your o
 - Expo Go on an iPhone works for development.
 - A standalone iOS build, TestFlight or the App Store needs an **Apple Developer Program membership (paid)** and EAS or macOS. Config is ready in `mobile/eas.json` and `app.json` (`bundleIdentifier: com.learnivo.ai`). **Blocked pending the owner's decision.**
 - The free alternative for iPhone users is the PWA (step 4).
+
+## Running costs: ₹0 (checked 2026-12-09)
+
+| Part | Free plan used | Limit to watch | If it is reached |
+|---|---|---|---|
+| Website + APK downloads | Cloudflare Pages / Workers static files | 25 MiB per file, 20,000 files | Static requests are free and unlimited |
+| API | Cloudflare Workers Free | 100,000 requests a day (resets 05:30 IST) | Requests fail with an error until the reset; nothing is billed |
+| Database, sign-in, sync | Supabase Free | Pauses after 1 week without activity; 2 free projects | The daily job (ADR-147) keeps it active; if it pauses anyway, press Restore in the dashboard (free) |
+| AI | Groq / OpenRouter free models, with Learnivo's own daily caps | Provider free quotas | Students see "today's free AI capacity is used"; offline tools keep working |
+| Document search by meaning | Workers AI free allowance | 10,000 neurons a day | Falls back to word search |
+
+None of these free plans needs a payment method. On the free plans, reaching a limit stops the service until it resets instead of billing. Never add a card or switch to a paid plan without a deliberate decision.
 
 ## Release checklist (before sharing publicly)
 

@@ -1,0 +1,92 @@
+import { expect, test, type Page } from '@playwright/test';
+import { audit, onboard, waitForSample, type Finding } from './helpers';
+
+// Search everything, fill-in-the-blank cards and the formula sheet need no AI and no internet (ADR-148, ADR-149).
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/**', (r) => r.abort());
+});
+
+async function both(page: Page, screen: string, findings: Finding[]) {
+  await audit(page, screen, 'light', findings);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await audit(page, screen, 'dark', findings);
+  await page.emulateMedia({ colorScheme: 'light' });
+}
+
+test('search everything: Ctrl+K and "/" open it, every word must match, filters by kind, a result opens', async ({ page }) => {
+  const findings: Finding[] = [];
+  await onboard(page);
+  await waitForSample(page);
+
+  await page.keyboard.press('Control+k');
+  await expect(page).toHaveURL(/\/search$/);
+  await expect(page.getByText('Find anything you’ve saved')).toBeVisible();
+
+  const input = page.getByTestId('search-input');
+  await input.fill('deadlock');
+  await expect(page.getByTestId('search-hit').first()).toBeVisible();
+  // Notes, cards, the sample document's pages and the quiz all mention deadlock.
+  await expect(page.getByTestId('search-filter-note')).toBeVisible();
+  await expect(page.getByTestId('search-filter-document')).toBeVisible();
+  await both(page, '/search (results)', findings);
+
+  await page.getByTestId('search-filter-document').click();
+  const docHits = page.getByTestId('search-hit');
+  await expect(docHits.first()).toContainText('Page');
+  for (const t of await docHits.allTextContents()) expect(t).toContain('Document');
+
+  await input.fill('deadlock unicornword');
+  await expect(page.getByText('Nothing found')).toBeVisible();
+
+  await input.fill('binary search');
+  await page.getByTestId('search-hit').filter({ hasText: 'Binary search in one page' }).first().click();
+  await expect(page).toHaveURL(/\/note\//);
+
+  // "/" outside a text field also opens search; inside a field it types normally.
+  await page.goto('/');
+  await expect(page.getByRole('tab', { name: 'Home' })).toBeVisible();
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press('/');
+  await expect(page).toHaveURL(/\/search$/);
+  await page.getByTestId('search-input').pressSequentially('a/b');
+  await expect(page.getByTestId('search-input')).toHaveValue('a/b');
+
+  // From the Study tab's search box.
+  await page.goto('/study');
+  await page.getByLabel('Search your library').fill('coffman');
+  await page.getByTestId('study-search-all').click();
+  await expect(page).toHaveURL(/\/search\?q=coffman/);
+  await expect(page.getByTestId('search-hit').first()).toBeVisible();
+  expect(findings).toEqual([]);
+});
+
+test('fill-in-the-blank cards from a note, then the formula sheet saved as a note', async ({ page }) => {
+  const findings: Finding[] = [];
+  await onboard(page);
+  await waitForSample(page);
+
+  await page.goto('/study?tab=notes');
+  await page.getByText('Deadlocks — quick notes').first().click();
+  await page.getByTestId('note-cloze').click();
+  await expect(page).toHaveURL(/\/deck\//);
+  await expect(page.getByText('Deadlocks — quick notes — fill in the blanks').first()).toBeVisible();
+  await expect(page.getByText(/_____ happens when each process/).first()).toBeVisible();
+
+  // Making them again does not duplicate the deck or the cards.
+  await page.goBack();
+  await page.getByTestId('note-cloze').click();
+  await expect(page.getByText('These cards are already in the deck.')).toBeVisible();
+
+  await page.goto('/tools');
+  await page.getByText('Formula sheet').first().click();
+  await expect(page).toHaveURL(/\/formulas$/);
+  const sheet = page.getByTestId('formula-sheet');
+  await expect(sheet).toContainText('Binary search in one page');
+  await expect(sheet).toContainText('Offline extract (not AI)');
+  await both(page, '/formulas', findings);
+
+  await page.getByTestId('formula-save').click();
+  await expect(page).toHaveURL(/\/note\//);
+  await expect(page.getByText('All subjects — formula sheet').first()).toBeVisible();
+  expect(findings).toEqual([]);
+});
