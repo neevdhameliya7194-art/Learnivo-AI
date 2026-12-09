@@ -128,6 +128,15 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
 - **Update 2026-12-09:** the list grew from 47 to 87 orderings (more DSA, OOP, OS, DBMS, networks, maths, circuits and ML) with more short forms (BFS, DFS, CNN, ER diagrams, TCP/IP, Big O, Thevenin, hash tables). Still original, still loop-free (tested), still only between the student's own topics in one subject.
+## ADR-155 · Study calendar
+- **Context:** Progress showed only the last 7 days, so students couldn't see consistency over a semester.
+- **Decision:**
+  - Progress shows the last 12 weeks as Monday-first week columns, one square per day, using logged study sessions in the student's time zone.
+  - Shades use fixed thresholds (none, under 15 min, 15–29, 30–59, 60+), never relative to the student's best day, with a text legend so colour is not the only cue.
+  - A plain summary: days studied, total time, longest run.
+  - Screen readers get a single summary label, not 84 separate squares.
+- **Consequences:** reuses existing session data; no new storage. No public comparison, and nothing is lost for a gap (flexible streak policy, CLAUDE.md §7).
+
 ## ADR-154 · Repeating planner tasks
 - **Context:** weekly lab records, assignments and daily practice had to be re-entered by hand.
 - **Decision:**

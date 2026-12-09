@@ -273,3 +273,26 @@ test('repeating task: ticking it off adds next week’s copy once', async ({ pag
   await expect(page.getByRole('checkbox', { name: /^Mark Weekly lab record/ })).toHaveCount(2);
   expect(findings).toEqual([]);
 });
+
+test('study calendar: empty at first, a finished task counts for today', async ({ page }) => {
+  const findings: Finding[] = [];
+  await page.clock.install({ time: new Date('2026-12-10T10:00:00') });
+  await onboard(page);
+  await page.goto('/progress');
+  await expect(page.getByTestId('study-calendar-summary')).toHaveText(/No study time logged/);
+  await expect(page.getByTestId('study-calendar-today')).toHaveCount(1);
+
+  await page.goto('/task');
+  await page.getByTestId('task-title').fill('Revise normal forms');
+  await page.getByTestId('save-task').click();
+  await expect.poll(async () => (await sampleIds(page)).tasks ?? null, { timeout: 15_000 }).not.toBeNull();
+  await page.goto('/planner');
+  await page.getByRole('checkbox', { name: 'Mark Revise normal forms done' }).click();
+  await expect(page.getByRole('checkbox', { name: 'Mark Revise normal forms not done' })).toBeVisible();
+
+  await page.goto('/progress');
+  await expect(page.getByTestId('study-calendar-summary')).toHaveText(/^Studied on 1 of the last 81 days · 30 min · longest run 1 day$/);
+  await page.getByTestId('study-calendar').screenshot({ path: 'C:/Users/Neev/AppData/Local/Temp/claude/s/862255127774/scratchpad/calendar.png' });
+  await both(page, '/progress (calendar)', findings);
+  expect(findings).toEqual([]);
+});
