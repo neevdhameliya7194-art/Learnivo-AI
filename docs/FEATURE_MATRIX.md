@@ -59,6 +59,7 @@ Last updated: 2026-12-09.
 | Web (Expo web, responsive sidebar and bottom tabs, light/dark) | Locally tested in the built-in browser at phone and desktop widths |
 | Search everything (ADR-148) | **Locally tested** (shared 10/10, browser: shortcuts, filters, snippets, opening a result) | One search across notes, cards, quizzes, document pages, chats and tasks; offline |
 | Fill-in-the-blank cards, formula sheet (ADR-149) | **Locally tested** (shared 10/10, browser) · Offline extract (not AI) | Cloze cards from a note's sentences; every formula of a subject on one page, saved as a note or exported |
+| Reversed flashcards (ADR-156) | **Locally tested** (shared 3/3; browser: one copy added, second press adds none, long answer skipped) | |
 | Study calendar (ADR-155) | **Locally tested** (shared 6/6: week columns, time-zone day boundary, runs across weeks; browser: empty state, finished task counted, audit light/dark) | Uses existing session data |
 | Repeating tasks (ADR-154) | **Locally tested** (shared 8/8 calendar rules; app 4/4 incl. no duplicate copies; browser: weekly task ticked → next week's copy once) | Reminder carry-over not device-tested; two offline devices could each add a copy |
 | Unit converter (ADR-153) | **Locally tested** (shared 7/7 incl. round trip of every unit pair; browser: inch→cm, °C→°F/K, absolute-zero refusal, KiB vs KB) | Offline |

@@ -79,3 +79,28 @@ export function clozeFromText(text: string, max = 20): CardDraft[] {
   }
   return cards;
 }
+
+/** Reversed cards are skipped when the answer is long: "explain X" cards don't work backwards. */
+export const REVERSE_MAX_BACK = 120;
+
+/**
+ * Reversed flashcards (ADR-156): back → front copies of short-answer cards. Skips fill-in-the-blank
+ * cards, long answers, cards whose sides match, and cards whose reverse is already in the deck
+ * (compared ignoring case and spacing), so running it twice adds nothing.
+ */
+export function reversedCards(cards: readonly { front: string; back: string }[]): { front: string; back: string }[] {
+  const norm = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
+  const have = new Set(cards.map((c) => `${norm(c.front)}\u0000${norm(c.back)}`));
+  const out: { front: string; back: string }[] = [];
+  for (const c of cards) {
+    const front = c.back.trim();
+    const back = c.front.trim();
+    if (!front || !back || norm(front) === norm(back)) continue;
+    if (c.front.includes(BLANK) || front.length > REVERSE_MAX_BACK) continue;
+    const key = `${norm(front)}\u0000${norm(back)}`;
+    if (have.has(key)) continue;
+    have.add(key);
+    out.push({ front, back });
+  }
+  return out;
+}

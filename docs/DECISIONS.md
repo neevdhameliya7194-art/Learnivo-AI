@@ -128,6 +128,15 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
 - **Update 2026-12-09:** the list grew from 47 to 87 orderings (more DSA, OOP, OS, DBMS, networks, maths, circuits and ML) with more short forms (BFS, DFS, CNN, ER diagrams, TCP/IP, Big O, Thevenin, hash tables). Still original, still loop-free (tested), still only between the student's own topics in one subject.
+## ADR-156 · Reversed flashcards
+- **Context:** recalling a term from its definition (443 → "port of HTTPS") is a separate skill from the usual direction, and students had to type the reverses by hand.
+- **Decision:**
+  - "Add reversed cards" on a deck adds back → front copies, using `reversedCards` in packages/shared/src/cloze.ts.
+  - Skipped: fill-in-the-blank cards; answers longer than 120 characters ("explain X" doesn't work backwards); cards whose two sides match; cards whose reverse already exists, compared ignoring case and spacing. Running it twice adds nothing.
+  - Reversed cards are ordinary new cards with their own schedule.
+  - Also fixed: deck card rows used a screen-reader label that didn't contain their visible text (found by the audit). Rows now read their text, with a hint that they open the card.
+- **Consequences:** no model change. A reversed card that is later edited is treated as its own card.
+
 ## ADR-155 · Study calendar
 - **Context:** Progress showed only the last 7 days, so students couldn't see consistency over a semester.
 - **Decision:**

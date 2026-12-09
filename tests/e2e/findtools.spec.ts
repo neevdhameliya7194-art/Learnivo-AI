@@ -296,3 +296,33 @@ test('study calendar: empty at first, a finished task counts for today', async (
   await both(page, '/progress (calendar)', findings);
   expect(findings).toEqual([]);
 });
+
+test('reversed cards: short answers get a back-to-front copy once; long answers are left alone', async ({ page }) => {
+  const findings: Finding[] = [];
+  await onboard(page);
+  await page.goto('/deck/new');
+  await page.getByTestId('deck-title').fill('Networks — ports');
+  await page.getByTestId('create-deck').click();
+  await expect(page).toHaveURL(/\/deck\/(?!new)/);
+
+  const addCard = async (front: string, back: string) => {
+    await page.getByTestId('add-card').click();
+    await page.getByTestId('card-front').fill(front);
+    await page.getByTestId('card-back').fill(back);
+    await page.getByTestId('save-card').click();
+  };
+  await addCard('Port of HTTPS', '443');
+  await addCard('Explain paging', 'Paging splits a process into fixed-size pages and memory into frames of the same size, so a process need not be contiguous in memory.');
+  await expect(page.getByText('2 cards ·')).toBeVisible();
+
+  await page.getByTestId('add-reversed').click();
+  await expect(page.getByText('Added 1 reversed card')).toBeVisible();
+  await expect(page.getByText('3 cards ·')).toBeVisible();
+  await expect(page.getByText('Port of HTTPS').first()).toBeVisible();
+
+  await page.getByTestId('add-reversed').click();
+  await expect(page.getByText('Every short-answer card already has its reverse')).toBeVisible();
+  await expect(page.getByText('3 cards ·')).toBeVisible();
+  await audit(page, '/deck (reversed)', 'light', findings);
+  expect(findings).toEqual([]);
+});
