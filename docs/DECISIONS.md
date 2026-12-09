@@ -128,6 +128,15 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
 - **Update 2026-12-09:** the list grew from 47 to 87 orderings (more DSA, OOP, OS, DBMS, networks, maths, circuits and ML) with more short forms (BFS, DFS, CNN, ER diagrams, TCP/IP, Big O, Thevenin, hash tables). Still original, still loop-free (tested), still only between the student's own topics in one subject.
+## ADR-170 · Flashcards from mistakes
+- **Context:** the mistake book could only be practised as a quiz; spaced repetition fixes mistakes for longer.
+- **Decision:**
+  - "Make flashcards" in the mistake book adds one card per open mistake to a deck called "My mistakes — cards".
+  - Each card has the question on the front, and the right answer in bold plus the explanation on the back.
+  - Questions whose options refer to each other ("Both A and B") keep their lettered options on the front.
+  - Pressing it again adds only mistakes not already in the deck; with none new, it says so and opens the deck.
+- **Consequences:** ordinary cards, so they sync, can be edited, and leave the deck only when the student deletes them.
+
 ## ADR-169 · Move all overdue tasks to today
 - **Context:** after a missed day, students had to open every overdue task to change its date.
 - **Decision:** the planner's Overdue heading has "Move all to today". Each task keeps its time, repeat and other details. A toast confirms the count. Past reminders are not rescheduled.

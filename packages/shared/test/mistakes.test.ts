@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mistakeBook, type MistakeQuiz } from '../src/mistakes';
+import { mistakeBook, mistakeCards, type Mistake, type MistakeQuiz } from '../src/mistakes';
 
 const q = (id: string, answerIndex = 0) => ({ id, prompt: `Question ${id}`, options: ['a', 'b', 'c', 'd'], answerIndex, explanation: `Because ${id}` });
 const os: MistakeQuiz = { id: 'os', title: 'OS quiz', questions: [q('q1'), q('q2', 1), q('q3', 2)] };
@@ -58,5 +58,20 @@ describe('mistakeBook', () => {
   it('ignores attempts of deleted quizzes and an empty history', () => {
     expect(mistakeBook([os], [{ quizId: 'gone', answers: [1], at: '2026-12-01T10:00:00Z' }])).toEqual([]);
     expect(mistakeBook([], [])).toEqual([]);
+  });
+});
+
+describe('mistakeCards', () => {
+  const m = (question: Mistake['question']): Mistake => ({ question, quizId: 'os', quizTitle: 'OS quiz', chosen: 0, lastAt: '2026-12-10T00:00:00Z', wrongTimes: 1 });
+  it('puts the question on the front and the right answer with its explanation on the back', () => {
+    expect(mistakeCards([m(q('q2', 1))])).toEqual([{ front: 'Question q2', back: '**b**\n\nBecause q2' }]);
+  });
+  it('keeps the options when they refer to each other', () => {
+    const [card] = mistakeCards([m({ id: 'p', prompt: 'Which are deadlock conditions?', options: ['Mutual exclusion', 'Hold and wait', 'Both A and B', 'None of these'], answerIndex: 2, explanation: '' })]);
+    expect(card!.front).toBe('Which are deadlock conditions?\n\nA. Mutual exclusion\nB. Hold and wait\nC. Both A and B\nD. None of these');
+    expect(card!.back).toBe('**C. Both A and B**');
+  });
+  it('skips cards already made and repeated questions', () => {
+    expect(mistakeCards([m(q('q1')), m(q('q1')), m(q('q3', 2))], ['Question q3'])).toHaveLength(1);
   });
 });
