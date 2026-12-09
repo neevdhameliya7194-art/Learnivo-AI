@@ -76,6 +76,8 @@ export interface Health {
   version: string;
   /** Missing on servers older than 2026-12-07. */
   guestsAllowed?: boolean;
+  /** True when the server can prepare documents for search by meaning. */
+  meaningSearch?: boolean;
 }
 
 export async function getHealth(): Promise<Health> {

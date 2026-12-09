@@ -9,6 +9,7 @@ import { getState, live } from '@/stores/db';
 import type { Citation, Message } from '@/types/models';
 import { ApiError, streamPost } from './api';
 import { documentChunks, searchDocument } from './documents';
+import { searchDocumentSmart } from './meaning';
 import { awardXp, logSession, todayKey } from './learning';
 import { uuid } from '@/utils/ids';
 
@@ -35,10 +36,11 @@ export function conversationMessages(conversationId: string): Message[] {
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
-function buildPassages(documentId: string, question: string) {
+async function buildPassages(documentId: string, question: string, signal?: AbortSignal) {
   const doc = getState().data.documents[documentId];
   if (!doc || doc.scanned) return { passages: [], hits: [] as ReturnType<typeof searchDocument> };
-  const hits = searchDocument(documentId, question, 6);
+  // Keyword search, plus passages that mean the same when the student prepared this document for it.
+  const { hits } = await searchDocumentSmart(documentId, question, 6, signal);
   return {
     hits,
     passages: hits.map((h) => ({ id: h.chunk.id, docTitle: doc.title, page: h.chunk.page, text: h.chunk.text.slice(0, 1200) })),
@@ -168,7 +170,7 @@ async function runCompletion(messageId: string, conversationId: string, messages
   const s = getState();
   const ctrl = new AbortController();
   controllers.set(messageId, ctrl);
-  const { passages, hits } = documentId ? buildPassages(documentId, question) : { passages: [], hits: [] };
+  const { passages, hits } = documentId ? await buildPassages(documentId, question, ctrl.signal) : { passages: [], hits: [] };
   const memory = s.settings.memoryEnabled ? live(s.data.memory).filter((m) => m.enabled).slice(0, 10).map((m) => m.text.slice(0, 300)) : undefined;
   const req: ChatRequest = {
     requestId: uuid(),
