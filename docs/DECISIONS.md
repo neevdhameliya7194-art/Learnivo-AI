@@ -128,6 +128,11 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
 - **Update 2026-12-09:** the list grew from 47 to 87 orderings (more DSA, OOP, OS, DBMS, networks, maths, circuits and ML) with more short forms (BFS, DFS, CNN, ER diagrams, TCP/IP, Big O, Thevenin, hash tables). Still original, still loop-free (tested), still only between the student's own topics in one subject.
+## ADR-169 · Move all overdue tasks to today
+- **Context:** after a missed day, students had to open every overdue task to change its date.
+- **Decision:** the planner's Overdue heading has "Move all to today". Each task keeps its time, repeat and other details. A toast confirms the count. Past reminders are not rescheduled.
+- **Consequences:** each change is an ordinary synced edit; one task's date can still be changed on its own.
+
 ## ADR-168 · Checklists in notes
 - **Context:** students keep lab-prep and revision lists in notes, but "- [ ]" showed as literal brackets.
 - **Decision:**
