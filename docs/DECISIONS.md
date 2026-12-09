@@ -128,6 +128,17 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
 - **Update 2026-12-09:** the list grew from 47 to 87 orderings (more DSA, OOP, OS, DBMS, networks, maths, circuits and ML) with more short forms (BFS, DFS, CNN, ER diagrams, TCP/IP, Big O, Thevenin, hash tables). Still original, still loop-free (tested), still only between the student's own topics in one subject.
+## ADR-152 · Scientific calculator
+- **Context:** engineering students constantly switch to a separate calculator app for trigonometry, combinations, constants and powers of ten.
+- **Decision:**
+  - `calculate` (packages/shared/src/calc.ts) is a recursive-descent parser. It never uses eval or Function, and runs no code.
+  - Precedence: ^ is right-associative and binds tighter than unary minus, so -2^2 = -4.
+  - Supported: implicit multiplication (2pi, 3(4)); factorial; % as ÷100; 28 named functions; 11 SI constants (CODATA 2018); `ans`; degree/radian mode.
+  - In degree mode, sin/cos results that are whole numbers within 1e-14 snap to them, so sin(180°) shows 0. tan(90°) reports "undefined".
+  - Errors are plain language. Input is capped at 300 characters and nesting at 60 levels.
+  - Results show 12 significant digits, plus engineering notation with an SI prefix (4.7 × 10^-3 = 4.7 m).
+- **Consequences:** offline and instant. History lasts only while the app is open. No units arithmetic yet (constants show their units for reference).
+
 ## ADR-151 · Mistake book
 - **Context:** quiz results listed misses per attempt, but nothing collected wrong answers across quizzes for revision.
 - **Decision:**

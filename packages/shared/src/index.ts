@@ -137,3 +137,4 @@ export * from './searchAll';
 export * from './cloze';
 export * from './formulaSheet';
 export * from './mistakes';
+export * from './calc';

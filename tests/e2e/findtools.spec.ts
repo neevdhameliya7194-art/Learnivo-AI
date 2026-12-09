@@ -174,3 +174,40 @@ test('website about: offers the Android app only when one is published', async (
   await expect(page.getByTestId('get-android')).toHaveCount(0);
   expect(findings).toEqual([]);
 });
+
+test('calculator: live preview, degrees and radians, history with ans, plain-language errors', async ({ page }) => {
+  const findings: Finding[] = [];
+  await onboard(page);
+  await page.goto('/tools');
+  await page.getByText('Calculator', { exact: true }).first().click();
+  await expect(page).toHaveURL(/\/calculator$/);
+
+  const input = page.getByTestId('calc-input');
+  await input.fill('2 sin(30) + sqrt(16)');
+  await expect(page.getByTestId('calc-preview')).toHaveText('= 5');
+  await page.getByTestId('calc-equals').click();
+  await expect(page.getByTestId('calc-entry')).toHaveCount(1);
+  await expect(input).toHaveValue('');
+
+  // The keypad builds on the previous answer.
+  await page.getByRole('button', { name: 'Insert ans' }).click();
+  await page.getByRole('button', { name: 'Insert ×' }).click();
+  await page.getByRole('button', { name: 'Insert 2', exact: true }).click();
+  await expect(page.getByTestId('calc-preview')).toHaveText('= 10');
+  await input.press('Enter');
+  await expect(page.getByTestId('calc-entry')).toHaveCount(2);
+
+  await page.getByTestId('calc-rad').click();
+  await input.fill('cos(pi)');
+  await expect(page.getByTestId('calc-preview')).toHaveText('= -1');
+
+  await input.fill('4.7e-3');
+  await expect(page.getByText('4.7 × 10^-3 (4.7 m)')).toBeVisible();
+
+  await input.fill('1/0');
+  await page.getByTestId('calc-equals').click();
+  await expect(page.getByText('Division by zero.')).toBeVisible();
+  await expect(page.getByTestId('calc-entry')).toHaveCount(2);
+  await both(page, '/calculator', findings);
+  expect(findings).toEqual([]);
+});
