@@ -30,6 +30,8 @@
     "test:groups": "node scripts/test-groups-live.mjs",
     "test:openrouter": "node scripts/run-live-openrouter.mjs",
     "test:native": "node scripts/run-maestro.mjs",
+    "test:feedback": "node scripts/test-feedback-live.mjs",
+    "test:modes": "node scripts/test-tutor-modes-live.mjs",
     "test:embed": "node scripts/test-embed-live.mjs https://learnivo-api.neevora.workers.dev",
     "test:moderation": "node scripts/test-moderation-live.mjs",
     "moderator": "node scripts/moderator.mjs"

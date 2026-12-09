@@ -29,7 +29,7 @@ export default function ExamRescue() {
     try {
       const list = (JSON.parse(params.topics) as ExamTopicInput[]).filter((t) => typeof t?.name === 'string' && t.name.trim()).slice(0, 20);
       if (!list.length) return null;
-      const topics = list.map((t) => ({ name: t.name.trim().slice(0, 80), priority: ([1, 2, 3].includes(t.priority) ? t.priority : 2) as 1 | 2 | 3, confidence: 3 as const }));
+      const topics = list.map((t) => ({ name: t.name.trim().slice(0, 80), priority: ([1, 2, 3].includes(t.priority) ? t.priority : 2) as 1 | 2 | 3, confidence: ([1, 2, 3, 4, 5].includes(t.confidence) ? t.confidence : 3) as ExamTopicInput['confidence'] }));
       return { title: (params.title ?? '').slice(0, 80), examDate: addDaysToKey(today, 14), dailyMinutes: String(defaultDaily), topics };
     } catch {
       return null;

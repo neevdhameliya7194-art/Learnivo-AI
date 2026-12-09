@@ -5,7 +5,7 @@
  */
 import { create } from 'zustand';
 import { useAuth } from './auth';
-import { groupsEnabled } from './config';
+import { cloudConfigured, groupsEnabled } from './config';
 import { GroupError, groupErrorMessage } from './groups';
 import { supabase } from './supabase';
 
@@ -67,6 +67,8 @@ export interface ModAppeal {
 export interface ModAlerts {
   open_reports: number;
   open_appeals: number;
+  /** Feedback messages from students that nobody has closed yet. */
+  open_feedback?: number;
   oldest_waiting: string | null;
 }
 
@@ -140,15 +142,15 @@ export const loadAppeals = (status: 'open' | 'decided') => call<ModAppeal[]>('ad
 export const decideAppeal = (id: string, accept: boolean, reply: string) => call<void>('admin_decide_appeal', { p_appeal: id, p_accept: accept, p_reply: reasonOf(reply) });
 
 /**
- * Reports and appeals waiting for this moderator, shown on Home and Study groups so they do not
- * have to open the console to find out. Always null for students. Once an account is known not to
+ * Reports, appeals and feedback waiting for this moderator, shown on Home and Study groups so they
+ * do not have to open the console to find out. Always null for students. Once an account is known not to
  * be a moderator it is not asked about again until the app restarts or the account changes.
  */
 export const useModAlerts = create<{ alerts: ModAlerts | null; notModerator: string | null }>(() => ({ alerts: null, notModerator: null }));
 
 export async function refreshModAlerts(): Promise<void> {
   const userId = useAuth.getState().session?.user.id;
-  if (!userId || !groupsEnabled()) {
+  if (!userId || !cloudConfigured()) {
     useModAlerts.setState({ alerts: null, notModerator: null });
     return;
   }
@@ -164,10 +166,16 @@ export async function refreshModAlerts(): Promise<void> {
 
 /** "2 reports and 1 appeal waiting", or null when nothing is waiting. */
 export function alertsText(a: ModAlerts | null): string | null {
-  if (!a || a.open_reports + a.open_appeals === 0) return null;
+  if (!a || !groupsEnabled() || a.open_reports + a.open_appeals === 0) return null;
   const parts = [
     a.open_reports ? `${a.open_reports} report${a.open_reports === 1 ? '' : 's'}` : null,
     a.open_appeals ? `${a.open_appeals} appeal${a.open_appeals === 1 ? '' : 's'}` : null,
   ].filter(Boolean);
   return `${parts.join(' and ')} waiting`;
+}
+
+/** "3 feedback messages waiting", or null when none is waiting (or the account is not a moderator). */
+export function feedbackText(a: ModAlerts | null): string | null {
+  const n = a?.open_feedback ?? 0;
+  return n ? `${n} feedback message${n === 1 ? '' : 's'} waiting` : null;
 }

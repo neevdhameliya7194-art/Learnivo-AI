@@ -108,6 +108,10 @@ A suspended student sees a box under the suspension notice in **Study groups** a
 
 A declined appeal cannot be sent again for the same suspension. If the student writes by email afterwards, a moderator can still lift the suspension by hand from the same tab. Aim to answer appeals within two days.
 
+## 8a. Feedback inbox and numbers
+
+Profile → **Team inbox** (`/team`, moderators only; Home shows a card when feedback is waiting). **Feedback:** students' reports of wrong answers, bugs and ideas, oldest first, without the account. Read the attached question and answer, fix or note the problem, then **Close** with an optional short reply (up to 500 characters) that the student sees under "Your messages". **Closed** lists past ones. **Numbers:** AI success rate and opt-in usage totals, defined in `docs/METRICS.md`. Never try to work out who a student is from their feedback or numbers.
+
 ## 9. Switching groups off
 
 If moderation cannot keep up, the owner can hide study groups for everyone: set `EXPO_PUBLIC_GROUPS=0` in `mobile/.env`, then rebuild and republish (`npm run deploy:web`, `npm run build:apk`). Existing groups and their content stay in the database and reappear if it is switched on again.

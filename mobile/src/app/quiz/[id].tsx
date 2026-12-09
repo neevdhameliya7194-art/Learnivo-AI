@@ -1,8 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Check, CheckCircle2, ListChecks, Play, RotateCcw, Trash2, X, XCircle } from 'lucide-react-native';
+import { Check, CheckCircle2, Flag, ListChecks, Play, RotateCcw, Trash2, X, XCircle } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import type { QuizScore } from '@learnivo/shared';
+import { gainSentence, quizGains, type QuizScore } from '@learnivo/shared';
 import { Badge, Button, Card, EmptyState, ProgressBar, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
 import { confirm, xpToast } from '@/components/ui/feedback';
 import { Markdown } from '@/components/ui/Markdown';
@@ -36,6 +36,8 @@ export default function QuizScreen() {
     );
   }
   const qs = quiz.questions;
+  // First try against the latest one, once the quiz has been taken at least twice.
+  const gain = gainSentence(quizGains(attempts.map((a) => ({ quizId: quiz.id, percent: a.percent, at: a.at })))[0]);
 
   const start = () => {
     setAnswers(qs.map(() => null));
@@ -64,7 +66,7 @@ export default function QuizScreen() {
         </Row>
         {quiz.origin === 'ai' ? (
           <T variant="caption" tone="faint">
-            AI-generated questions were checked for format (one correct option, no duplicates), not for factual accuracy. Report anything wrong to your notes.
+            AI-generated questions were checked for format (one correct option, no duplicates), not for factual accuracy. If one is wrong, report it from the review after you finish.
           </T>
         ) : null}
         <Card>
@@ -74,6 +76,11 @@ export default function QuizScreen() {
         {attempts.length ? (
           <>
             <SectionHeader title="Past attempts" />
+            {gain ? (
+              <T variant="smallStrong" testID="quiz-gain">
+                {gain}
+              </T>
+            ) : null}
             {attempts.slice(0, 8).map((a) => (
               <Row key={a.id} style={{ justifyContent: 'space-between' }}>
                 <T variant="small" tone="muted">
@@ -120,6 +127,11 @@ export default function QuizScreen() {
               +{result.xp} XP
             </T>
           ) : null}
+          {gain ? (
+            <T variant="smallStrong" testID="quiz-gain">
+              {gain} The questions were the same, so part of any rise is remembering them.
+            </T>
+          ) : null}
           <T variant="small" tone="muted">
             {score.percent >= 90 ? 'Excellent — this topic is getting solid.' : score.percent >= 60 ? 'Good progress. Review the misses below, then try again in a day or two.' : 'This topic needs another pass. Read the explanations, then make flashcards for the misses.'}
           </T>
@@ -148,6 +160,17 @@ export default function QuizScreen() {
                 Correct: {q.options[q.answerIndex]}
               </T>
               {q.explanation ? <Markdown source={q.explanation} compact /> : null}
+              <Row>
+                <Button
+                  title="Report a mistake"
+                  icon={Flag}
+                  size="sm"
+                  variant="ghost"
+                  onPress={() => router.push({ pathname: '/feedback', params: { kind: 'wrong_answer', area: 'quiz', quiz: quiz.id, q: String(i) } })}
+                  accessibilityLabel={`Report a mistake in question ${i + 1}`}
+                  testID="report-question"
+                />
+              </Row>
             </Card>
           );
         })}

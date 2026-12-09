@@ -1,4 +1,4 @@
-import type { AiInterviewReport, AiResumeReview, CheckedPoint, InterviewTopicId, InterviewTurn, CitationStyle, DeckSlide, DeckTheme, DoubtMode, EvidenceEvent, ExamTopicInput, FocusTimer, MindNode, MockQuestion, OutlineSection, PaperQuestion, QuizQuestion, Rating, ResearchSource, RubricCriterion, RubricFeedback, SrsState, TranscriptSegment, TutorMode, WrittenMark, XpEvent as SharedXpEvent } from '@learnivo/shared';
+import type { ClassMark, SlotKind, SyllabusUnit, AiInterviewReport, AiResumeReview, CheckedPoint, InterviewTopicId, InterviewTurn, CitationStyle, DeckSlide, DeckTheme, DoubtMode, EvidenceEvent, ExamTopicInput, FocusTimer, MindNode, MockQuestion, OutlineSection, PaperQuestion, QuizQuestion, Rating, ResearchSource, RubricCriterion, RubricFeedback, SrsState, TranscriptSegment, TutorMode, WrittenMark, XpEvent as SharedXpEvent } from '@learnivo/shared';
 
 /** Fields every stored record has. `demo` marks clearly-labelled sample content. */
 export interface Base {
@@ -394,6 +394,31 @@ export interface SemesterRec extends Base {
   credits?: number | null;
 }
 
+/** A syllabus the student pasted or imported, as units and topics they tick off (shared/syllabus.ts). */
+export interface SyllabusRec extends Base {
+  title: string;
+  subjectId?: string | null;
+  units: SyllabusUnit[];
+  /** Where the text came from. */
+  origin: 'paste' | 'document';
+  documentId?: string | null;
+}
+
+/** One weekly class (shared/timetable.ts). Times are minutes since midnight. */
+export interface TimetableRec extends Base {
+  /** 0 = Monday … 6 = Sunday. */
+  day: number;
+  start: number;
+  end: number;
+  subject: string;
+  room?: string | null;
+  kind: SlotKind;
+  /** What happened on each date this class was held (YYYY-MM-DD → mark); newest 60 kept. */
+  marks?: Record<string, ClassMark>;
+  /** The Attendance tracker subject these marks count towards, once one has been marked. */
+  attendanceId?: string | null;
+}
+
 export interface Models {
   subjects: Subject;
   topics: Topic;
@@ -427,12 +452,14 @@ export interface Models {
   papers: PaperSetRec;
   attendance: AttendanceRec;
   semesters: SemesterRec;
+  syllabi: SyllabusRec;
+  timetable: TimetableRec;
 }
 
 export type CollectionName = keyof Models;
 
 export const COLLECTIONS: CollectionName[] = [
-  'subjects', 'topics', 'notes', 'documents', 'chunks', 'decks', 'cards', 'reviews', 'quizzes', 'attempts', 'tasks', 'sessions', 'evidence', 'memory', 'xp', 'conversations', 'messages', 'exams', 'mocks', 'mindmaps', 'assignments', 'written', 'research', 'presentations', 'doubts', 'lectures', 'dsa', 'interviews', 'resumes', 'papers', 'attendance', 'semesters',
+  'subjects', 'topics', 'notes', 'documents', 'chunks', 'decks', 'cards', 'reviews', 'quizzes', 'attempts', 'tasks', 'sessions', 'evidence', 'memory', 'xp', 'conversations', 'messages', 'exams', 'mocks', 'mindmaps', 'assignments', 'written', 'research', 'presentations', 'doubts', 'lectures', 'dsa', 'interviews', 'resumes', 'papers', 'attendance', 'semesters', 'syllabi', 'timetable',
 ];
 
 /** Append-only collections: synced as union-by-id, never edited. */
@@ -469,4 +496,10 @@ export interface Settings {
   focus?: FocusTimer | null;
   /** How the grades screen turns a CGPA into a percentage (universities differ). */
   percentRule?: 'x95' | 'minus075' | 'x10';
+  /** Account that opted in, on this device, to sharing basic usage numbers with Learnivo's team (off by default; services/measure.ts). */
+  measureFor?: string | null;
+  /** Account whose shared numbers still have to be deleted from the server (switched off while offline). */
+  measurePurgeFor?: string | null;
+  /** Times the "something went wrong" screen showed today; sent only as part of the opt-in numbers. */
+  errorsToday?: { day: string; count: number } | null;
 }

@@ -13,10 +13,14 @@
 | Account | Supabase Auth (email, or Google/Apple identity) | — |
 | Usage counters | Supabase (count per user per day) | Kept for quota only. `purge_old_ai_usage()` removes old rows |
 | Logs | Cloudflare Worker logs | Metadata only: request ID, route, provider, latency, status. **Never** prompts, documents or tokens |
+| AI request outcomes (since 2026-12-09) | Supabase `ai_request_logs`, written only by the API | Route, provider, model, outcome, time taken and token counts. No question, answer, user or guest id. Kept 90 days (ADR-141) |
+| Syllabi and timetable (since 2026-12-09) | On the device; synced like notes when signed in | No. Never sent to AI unless the student taps a topic's "Ask the tutor" |
+| Feedback (since 2026-12-09) | Supabase `feedback_reports`, only when a signed-in student sends it | The message, and the question and answer only if the student leaves "attach" on. The team sees it **without** the account; the student can delete it. Deleted with the account |
+| Usage numbers (since 2026-12-09) | Supabase `usage_days`, **only if the student switches on Privacy → Help improve Learnivo** (off by default) | Per day: number of activities, study minutes, kinds of activity, error-screen count, platform. No content or times of day. Switching off deletes all rows. The team sees totals only, and only when at least 5 students share (`docs/METRICS.md`) |
 
 **Study groups (switched on by the owner 2026-12-07):** a student who creates or joins a group chooses a display name that other members see; email addresses are never shown to members. What they share is a copy of a note, quiz or deck, readable by every member of that group until the author or owner removes it or the group is deleted. Reports (with the reason) are visible only to the group owner. Blocks are private. When the owner removes a member, the group keeps a record of that (the name they used and when) so they cannot rejoin until the owner allows it. Deleting the account deletes the student's groups, memberships, shared items, reports and blocks.
 
-**Not collected:** contacts, precise location, advertising IDs, analytics or tracking SDKs. There are no ads.
+**Not collected:** contacts, precise location, advertising IDs, analytics or tracking SDKs (the opt-in usage numbers above are stored in Learnivo's own database, not sent to an analytics company). There are no ads.
 
 **Student controls:**
 
@@ -95,6 +99,9 @@ The app's Privacy screen lists the configured providers with these notes, fetche
   - If you create an account: your email (or Google/Apple sign-in identity) and the study material you choose to sync.
   - If you use AI: the questions and material you send, which pass through our server to an AI provider.
   - We count how many AI requests you make each day, to share the free allowance fairly.
+  - If you send feedback: your message, and the question and answer you report if you choose to attach them.
+  - Only if you switch it on: daily counts of how much you used the app (no content), to see whether Learnivo helps students. You can switch it off, which deletes them.
+  - For each AI request, whether it worked and how long it took (no content, not linked to you).
 - **What we don't collect:** we don't sell data, show ads, track you across apps, or access your contacts or precise location.
 - **Where it goes:**
   - Synced data is stored with Supabase.

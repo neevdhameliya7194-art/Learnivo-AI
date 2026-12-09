@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { BookOpen, GraduationCap, Repeat, ShieldCheck, Sparkles, Target } from 'lucide-react-native';
+import { BookOpen, GraduationCap, MessageSquareWarning, Repeat, ShieldCheck, Sparkles, Target } from 'lucide-react-native';
 import { Card, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
 import { Logo } from '@/components/Logo';
 import { AI_STATUS_LABEL, useAiStatus } from '@/hooks/useAiStatus';
@@ -51,9 +51,15 @@ export default function About() {
           <T variant="bodyStrong">Privacy, data & AI providers</T>
         </Row>
       </Card>
-      <T variant="caption" tone="faint">
-        Found a wrong answer or a bug? Save the answer as a note with what went wrong — feedback reporting inside the app is planned for the beta.
-      </T>
+      <Card onPress={() => router.push('/feedback')} label="Open feedback" testID="about-feedback">
+        <Row>
+          <MessageSquareWarning size={20} color={c.accent} />
+          <T variant="bodyStrong">Found a wrong answer or a bug? Tell the team</T>
+        </Row>
+        <T variant="small" tone="muted">
+          You can also report an answer from the tutor itself, or a quiz question from its review.
+        </T>
+      </Card>
       <T variant="caption" tone="faint">
         Version 0.1.0 · Icons by Lucide (ISC) · Fonts: Inter and Space Grotesk (SIL OFL).
       </T>
