@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BLANK, blankOut, clozeFromText, plainSentence } from '../src/cloze';
+import { BLANK, blankOut, clozeFromText, plainSentence, reversedCards } from '../src/cloze';
 import { formulaSheet, formulaSheetMarkdown } from '../src/formulaSheet';
 
 const note = `# Deadlock
@@ -86,5 +86,32 @@ describe('formulaSheet', () => {
   it('writes Markdown with one section per note', () => {
     const md = formulaSheetMarkdown('Physics formula sheet', formulaSheet(sources));
     expect(md).toBe('# Physics formula sheet\n\n## Kinematics\n\n- v = u + a t\n- s = u t + 0.5 a t^2\n\n## Sorting\n\n- Merge sort runs in O(n log n) time.\n');
+  });
+});
+
+describe('reversedCards', () => {
+  it('makes back-to-front copies of short-answer cards, once', () => {
+    const deck = [
+      { front: 'Port of HTTPS', back: '443' },
+      { front: 'Protocol on port 22', back: 'SSH' },
+      { front: 'SSH', back: 'Protocol on port 22' }, // already the reverse of the card above
+    ];
+    expect(reversedCards(deck)).toEqual([{ front: '443', back: 'Port of HTTPS' }]);
+    expect(reversedCards([...deck, ...reversedCards(deck)])).toEqual([]);
+  });
+
+  it('skips fill-in-the-blank cards, long answers and identical sides', () => {
+    const deck = [
+      { front: `A deadlock needs ${BLANK} conditions.`, back: 'four' },
+      { front: 'Explain paging', back: 'x'.repeat(121) },
+      { front: 'TCP', back: ' tcp ' },
+      { front: 'BCNF', back: 'Boyce–Codd normal form' },
+    ];
+    expect(reversedCards(deck)).toEqual([{ front: 'Boyce–Codd normal form', back: 'BCNF' }]);
+  });
+
+  it('ignores case and spacing when looking for an existing reverse, and handles an empty deck', () => {
+    expect(reversedCards([{ front: 'RAM', back: 'Random  access memory' }, { front: 'random access memory', back: 'ram' }])).toEqual([]);
+    expect(reversedCards([])).toEqual([]);
   });
 });

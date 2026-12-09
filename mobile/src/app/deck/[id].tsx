@@ -1,8 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Download, FileUp, Layers, Pencil, Play, Plus, Save, Trash2 } from 'lucide-react-native';
+import { ArrowLeftRight, Download, FileUp, Layers, Pencil, Play, Plus, Save, Trash2 } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { isDueOn, newSrsState } from '@learnivo/shared';
+import { isDueOn, newSrsState, reversedCards } from '@learnivo/shared';
 import { Badge, Button, Chip, EmptyState, IconButton, Input, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
 import { confirm, toast } from '@/components/ui/feedback';
 import { Sheet } from '@/components/ui/Sheet';
@@ -81,6 +81,15 @@ export default function DeckScreen() {
     setEditCard(card);
   };
 
+  // Back-to-front copies of short-answer cards (ADR-156); running it again adds nothing.
+  const addReversed = () => {
+    const add = reversedCards(cards);
+    if (!add.length) return toast('Every short-answer card already has its reverse');
+    const now = new Date();
+    for (const c of add) getState().create('cards', { deckId: deck.id, front: c.front, back: c.back, srs: newSrsState(now) });
+    toast(`Added ${add.length} reversed card${add.length === 1 ? '' : 's'}`, 'success');
+  };
+
   const saveCard = () => {
     if (!front.trim() || !back.trim()) return toast('Both sides need text', 'error');
     if (editCard === 'new') getState().create('cards', { deckId: deck.id, front: front.trim(), back: back.trim(), srs: newSrsState(new Date()) });
@@ -97,13 +106,14 @@ export default function DeckScreen() {
         <Button title={due ? `Review ${due} due` : 'Practice all'} icon={Play} disabled={!cards.length} onPress={() => router.push({ pathname: '/review', params: { deck: deck.id, all: due ? '0' : '1' } })} testID="review-deck" />
         <Button title="Add card" icon={Plus} variant="secondary" onPress={() => openCard('new')} testID="add-card" />
         <Button title="Import lines" icon={FileUp} variant="secondary" onPress={() => setImporting(true)} />
+        {cards.length ? <Button title="Add reversed cards" icon={ArrowLeftRight} variant="secondary" onPress={addReversed} testID="add-reversed" /> : null}
       </Row>
 
       <SectionHeader title="Cards" />
       {cards.length ? (
         <Stack gap={space.sm}>
           {cards.map((card) => (
-            <Pressable key={card.id} accessibilityRole="button" accessibilityLabel={`Edit card ${card.front}`} onPress={() => openCard(card)} style={({ pressed }) => [{ borderWidth: 1, borderColor: c.border, borderRadius: radius.lg, padding: space.md, backgroundColor: pressed ? c.cardAlt : c.card, gap: 4 }]}>
+            <Pressable key={card.id} accessibilityRole="button" accessibilityHint="Opens the card to edit" onPress={() => openCard(card)} style={({ pressed }) => [{ borderWidth: 1, borderColor: c.border, borderRadius: radius.lg, padding: space.md, backgroundColor: pressed ? c.cardAlt : c.card, gap: 4 }]}>
               <T variant="bodyStrong" numberOfLines={2}>
                 {card.front}
               </T>
