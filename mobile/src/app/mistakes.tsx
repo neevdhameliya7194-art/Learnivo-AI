@@ -1,9 +1,10 @@
-import { mistakeBook } from '@learnivo/shared';
+import { mistakeBook, mistakeCards, newSrsState } from '@learnivo/shared';
 import { router } from 'expo-router';
-import { BookX, CheckCircle2, Play, XCircle } from 'lucide-react-native';
+import { BookX, CheckCircle2, Layers, Play, XCircle } from 'lucide-react-native';
 import { useMemo } from 'react';
 import { View } from 'react-native';
 import { Badge, Button, Card, EmptyState, Row, Screen, Stack, T } from '@/components/ui/core';
+import { toast } from '@/components/ui/feedback';
 import { Markdown } from '@/components/ui/Markdown';
 import { useCollection } from '@/hooks/useCollection';
 import { getState, live } from '@/stores/db';
@@ -13,6 +14,7 @@ import { relativeTime } from '@/utils/format';
 
 const PRACTICE_TITLE = 'My mistakes — practice';
 const MAX_PRACTICE = 20;
+const CARDS_TITLE = 'My mistakes — cards';
 
 const practiceQuiz = () => live(getState().data.quizzes).find((q) => q.title === PRACTICE_TITLE && q.origin === 'offline') ?? null;
 
@@ -35,6 +37,23 @@ export default function MistakesScreen() {
     router.push(`/quiz/${id}`);
   };
 
+  // Flashcards from mistakes (ADR-170): one deck, topped up with new mistakes only.
+  const makeCards = () => {
+    const s = getState();
+    let deck = live(s.data.decks).find((d) => d.title === CARDS_TITLE && d.origin === 'manual');
+    const fronts = deck ? live(s.data.cards).filter((x) => x.deckId === deck!.id).map((x) => x.front) : [];
+    const drafts = mistakeCards(book, fronts);
+    if (!drafts.length) {
+      if (deck) router.push(`/deck/${deck.id}`);
+      return toast('These mistakes are already in your cards', 'info');
+    }
+    deck ??= s.create('decks', { title: CARDS_TITLE, subjectId: null, topicName: null, origin: 'manual', sourceDocId: null });
+    const now = new Date();
+    s.createMany('cards', drafts.map((d) => ({ deckId: deck!.id, front: d.front, back: d.back, srs: newSrsState(now) })));
+    toast(`Added ${drafts.length} card${drafts.length === 1 ? '' : 's'}`, 'success');
+    router.push(`/deck/${deck.id}`);
+  };
+
   return (
     <Screen title="Mistake book" subtitle="Questions you got wrong last time" back>
       {!book.length ? (
@@ -54,7 +73,10 @@ export default function MistakesScreen() {
             <T variant="small" tone="muted">
               Practise them as a quiz{book.length > MAX_PRACTICE ? ` (the ${MAX_PRACTICE} missed most often first)` : ''}. A question leaves the book when you answer it right.
             </T>
-            <Button title="Practise my mistakes" icon={Play} onPress={practise} testID="practise-mistakes" style={{ alignSelf: 'flex-start' }} />
+            <Row wrap>
+              <Button title="Practise my mistakes" icon={Play} onPress={practise} testID="practise-mistakes" />
+              <Button title="Make flashcards" icon={Layers} variant="secondary" onPress={makeCards} testID="mistake-cards" />
+            </Row>
           </Card>
           {book.map((m) => (
             <Card key={m.question.id} testID="mistake">

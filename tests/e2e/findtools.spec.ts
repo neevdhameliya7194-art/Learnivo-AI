@@ -623,3 +623,27 @@ test('planner: move all overdue tasks to today in one tap', async ({ page }) => 
   await expect(page.getByRole('button', { name: 'CN lab record Today 17:00 30 min' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'DBMS assignment Today 30 min' })).toBeVisible();
 });
+
+test('mistake book: make flashcards from mistakes, without duplicates the second time', async ({ page }) => {
+  await onboard(page);
+  await waitForSample(page);
+  const { quizzes } = await sampleIds(page);
+  await page.goto(`/quiz/${quizzes}`);
+  await page.getByTestId('start-quiz').click();
+  for (let i = 0; i < 5; i++) {
+    await page.getByTestId('option-0').click();
+    await page.getByTestId('check-answer').click();
+    await page.getByTestId('next-question').click();
+  }
+  await expect(page.getByText(/of 5 correct/)).toBeVisible();
+  const wrong = 5 - Number((await page.getByText(/of 5 correct/).first().textContent())!.match(/(\d) of 5/)![1]);
+  test.skip(wrong === 0, 'option A was right every time');
+  await page.goto('/mistakes');
+  await page.getByTestId('mistake-cards').click();
+  await expect(page).toHaveURL(/\/deck\//);
+  await expect(page.getByText(`${wrong} cards · ${wrong} due now`).or(page.getByText(`${wrong} card · ${wrong} due now`))).toBeVisible();
+  await page.goto('/mistakes');
+  await page.getByTestId('mistake-cards').click();
+  await expect(page).toHaveURL(/\/deck\//);
+  await expect(page.getByText(new RegExp(`^${wrong} cards? · `))).toBeVisible();
+});

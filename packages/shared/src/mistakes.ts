@@ -4,6 +4,7 @@
  * (which reuses the original question ids) takes it out of the book.
  */
 import type { QuizQuestion } from './quiz';
+import { isPositional } from './shuffle';
 
 export interface MistakeQuiz {
   id: string;
@@ -60,4 +61,24 @@ export function mistakeBook(quizzes: MistakeQuiz[], attempts: MistakeAttempt[], 
     out.push({ question: h.question, quizId: h.quiz.id, quizTitle: h.quiz.title, chosen: last.chosen, lastAt: last.at, wrongTimes: wrong.get(id) ?? 1 });
   }
   return out.sort((a, b) => b.wrongTimes - a.wrongTimes || b.lastAt.localeCompare(a.lastAt));
+}
+
+/**
+ * Flashcards from mistakes (ADR-170): the question on the front, the right answer and its
+ * explanation on the back. A question whose options refer to each other ("Both A and B") keeps its
+ * options on the front so the answer still makes sense. `existingFronts` skips cards already made.
+ */
+export function mistakeCards(mistakes: readonly Mistake[], existingFronts: readonly string[] = []): { front: string; back: string }[] {
+  const seen = new Set(existingFronts.map((f) => f.trim()));
+  const out: { front: string; back: string }[] = [];
+  for (const { question: q } of mistakes) {
+    const answer = q.options[q.answerIndex];
+    if (answer === undefined || !q.prompt.trim()) continue;
+    const front = isPositional(q.options) ? `${q.prompt.trim()}\n\n${q.options.map((o, i) => `${String.fromCharCode(65 + i)}. ${o}`).join('\n')}` : q.prompt.trim();
+    if (seen.has(front)) continue;
+    seen.add(front);
+    const letter = isPositional(q.options) ? `${String.fromCharCode(65 + q.answerIndex)}. ` : '';
+    out.push({ front, back: `**${letter}${answer.trim()}**${q.explanation.trim() ? `\n\n${q.explanation.trim()}` : ''}` });
+  }
+  return out;
 }
