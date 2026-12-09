@@ -99,11 +99,14 @@ Learnivo has not had its moderation, privacy or child-safety arrangements review
 
 ## 8. Appeals
 
-A suspended student is told to reply to any account email they received from Learnivo. Those replies reach the Learnivo mailbox. When one arrives:
+A suspended student sees a box under the suspension notice in **Study groups** and can send **one appeal per suspension** (20 to 1,000 characters). Moderators see "1 appeal waiting" on their Home screen and on the Moderator console button. Appeals are in **Moderator console → Suspended**, above the list of suspended accounts.
 
-1. A moderator **other than the one who acted** reads the record (**Moderator console → Record**) and the report.
-2. If the action was wrong or too harsh, lift the suspension with a reason that says so.
-3. Reply to the student either way, briefly and politely.
+1. A moderator **other than the one who acted** should decide. The console shows "You suspended this account" on appeals against your own action; leave those to the other moderator unless nobody else is available.
+2. Read the student's message, the reason for the suspension, and the record (**Record** tab).
+3. Write a short, polite reply in the reason box. The student sees it word for word.
+4. **Accept and lift suspension** if the action was wrong or too harsh, or **Decline**. Both are recorded.
+
+A declined appeal cannot be sent again for the same suspension. If the student writes by email afterwards, a moderator can still lift the suspension by hand from the same tab. Aim to answer appeals within two days.
 
 ## 9. Switching groups off
 
@@ -111,11 +114,11 @@ If moderation cannot keep up, the owner can hide study groups for everyone: set 
 
 ## 10. What is checked automatically
 
-`npm run test:moderation` runs 47 checks against the real database with throwaway accounts: who can read and post, the posting limits, that reports record the real text and author, that nobody can make themselves a moderator, that moderators see reports but not whole groups or emails, and that removal, suspension, freezing and the record all work. `npm run test:groups` runs 44 more on membership, sharing and owner tools. Both clean up after themselves.
+`npm run test:moderation` runs 66 checks against the real database with throwaway accounts: who can read and post, the posting limits, that reports record the real text and author, that nobody can make themselves a moderator, that moderators see reports but not whole groups or emails, that removal, suspension, freezing and the record all work, and that appeals can be sent once, read only by their author and decided only by a moderator. `npm run test:groups` runs 44 more on membership, sharing and owner tools. Both clean up after themselves.
 
 ## 11. Known gaps
 
 - No automatic detection of abusive text, and the contact-detail check is basic.
-- No in-app appeal form; appeals come by email.
-- Moderators are not notified of new reports; they have to open the console.
+- Moderators are told about waiting reports and appeals only when they open the app (a count on Home and Study groups). There is no email or push notification.
+- An appeal cannot be edited or withdrawn once sent.
 - Blocking hides content for the blocker only; it does not stop the blocked student seeing the blocker's posts.

@@ -160,6 +160,49 @@ test.describe('group discussion and moderation', () => {
     await expect(b.getByTestId('groups-suspended')).toContainText('Your account is suspended from study groups until');
     await expect(b.getByTestId('groups-suspended')).toContainText('e2e test: advertising, rule 4');
     await both(b, '/groups (suspended)', findings);
+
+    // B appeals from inside the app: too short is refused, then one appeal is sent.
+    await b.getByTestId('appeal-text').fill('Not fair');
+    await b.getByTestId('appeal-send').click();
+    await expect(b.getByTestId('appeal-error')).toContainText('at least 20 characters');
+    const appealText = 'It was a link to free lecture notes for our own course, not an advert.';
+    await b.getByTestId('appeal-text').fill(appealText);
+    await b.getByTestId('appeal-send').click();
+    await expect(b.getByTestId('appeal-state')).toContainText('Your appeal has been sent');
+    await expect(b.getByTestId('appeal-text')).toHaveCount(0);
+    await b.reload();
+    await expect(b.getByTestId('appeal-status')).toContainText(appealText);
+    await both(b, '/groups (appeal sent)', findings);
+    // A student never sees the moderator alert.
+    await b.goto('/');
+    await expect(b.getByTestId('home-ask')).toBeVisible();
+    await expect(b.getByTestId('home-moderation')).toHaveCount(0);
+
+    // The moderator is told on Home and on Study groups that an appeal is waiting.
+    await m.goto('/');
+    await expect(m.getByTestId('home-moderation')).toContainText(/appeals? waiting/);
+    await m.goto('/groups');
+    await expect(m.getByTestId('groups-moderation')).toContainText(/appeals? waiting/);
+    await m.getByTestId('groups-moderation').click();
+    await m.getByText(/^Suspended \(\d+\)$/).click();
+    const appealCard = m.getByTestId('mod-appeal').filter({ hasText: appealText });
+    await expect(appealCard).toContainText('Suspended for: e2e test: advertising, rule 4');
+    await expect(appealCard).toContainText('From Ravi');
+    await expect(appealCard).toContainText('You suspended this account');
+    expect(await m.content()).not.toContain('@example.test');
+    await both(m, '/moderation (appeal waiting)', findings);
+    await appealCard.getByTestId('mod-appeal-decline').click();
+    await expect(m.getByText('Write a short reason first')).toBeVisible();
+    await m.getByTestId('mod-reason').fill('e2e test: declined, links to outside sites need the owner to agree first');
+    await appealCard.getByTestId('mod-appeal-decline').click();
+    await expect(m.getByText('Appeal declined')).toBeVisible();
+    await expect(appealCard).toHaveCount(0);
+    await expect(m.getByTestId('mod-appeal-decided').filter({ hasText: appealText })).toContainText('Declined');
+    // B reads the reply and cannot appeal the same suspension twice.
+    await b.goto('/groups');
+    await expect(b.getByTestId('appeal-state')).toContainText('read and declined');
+    await expect(b.getByTestId('appeal-reply')).toContainText('links to outside sites need the owner to agree first');
+    await expect(b.getByTestId('appeal-text')).toHaveCount(0);
     await b.getByTestId('group-item').first().click();
     await expect(b.getByTestId('post-thread')).toHaveCount(1);
     await b.getByTestId('post-text').last().fill('Can I still post?');
@@ -172,8 +215,8 @@ test.describe('group discussion and moderation', () => {
     await expect(a.getByTestId('group-report')).toHaveCount(0);
     await expect(a.getByTestId('post-thread')).toHaveCount(1);
 
-    // The moderator lifts the suspension; the record shows all three actions.
-    await m.getByText('Suspended', { exact: true }).click();
+    // The moderator lifts the suspension; the record shows every action.
+    await m.getByText(/^Suspended( \(\d+\))?$/).click();
     await expect(m.getByTestId('mod-suspended').filter({ hasText: 'e2e test: advertising, rule 4' })).toContainText('Ravi');
     await m.getByTestId('mod-reason').fill('e2e test: lifting after the check');
     await m.getByTestId('mod-suspended').filter({ hasText: 'e2e test: advertising, rule 4' }).getByTestId('mod-lift').click();
@@ -193,7 +236,7 @@ test.describe('group discussion and moderation', () => {
     await expect(frozenCard).toHaveCount(0);
     await m.getByText('Record', { exact: true }).click();
     const mine = m.getByTestId('mod-action').filter({ hasText: 'e2e test' });
-    await expect(mine).toHaveCount(4);
+    await expect(mine).toHaveCount(5);
     await expect(mine.first()).toContainText('Unfroze a group');
     await expect(mine.first()).toContainText('By you');
     await both(m, '/moderation (record)', findings);

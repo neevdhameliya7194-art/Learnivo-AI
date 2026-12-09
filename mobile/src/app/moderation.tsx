@@ -9,10 +9,13 @@ import { groupsEnabled } from '@/services/config';
 import {
   ACTION_LABEL,
   closeReport,
+  decideAppeal,
   freezeGroup,
   isModerator,
   liftSuspension,
   loadActions,
+  loadAppeals,
+  refreshModAlerts,
   loadFrozen,
   loadOverview,
   loadReports,
@@ -20,6 +23,7 @@ import {
   removeReported,
   suspendAccount,
   type ModAction,
+  type ModAppeal,
   type ModFrozenGroup,
   type ModOverview,
   type ModReport,
@@ -42,6 +46,8 @@ export default function ModerationScreen() {
   const [reports, setReports] = useState<ModReport[] | null>(null);
   const [suspended, setSuspended] = useState<ModSuspension[] | null>(null);
   const [frozen, setFrozen] = useState<ModFrozenGroup[] | null>(null);
+  const [appeals, setAppeals] = useState<ModAppeal[] | null>(null);
+  const [decided, setDecided] = useState<ModAppeal[] | null>(null);
   const [actions, setActions] = useState<ModAction[] | null>(null);
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -64,6 +70,7 @@ export default function ModerationScreen() {
     loadOverview()
       .then((o) => alive && (setOverview(o), setError(null)))
       .catch(fail);
+    void refreshModAlerts(); // keeps the count on Home and Study groups in step with what is done here
     if (tab === 'open' || tab === 'resolved') {
       loadReports(tab)
         .then((r) => alive && setReports(r))
@@ -74,6 +81,12 @@ export default function ModerationScreen() {
         .catch(fail);
       loadFrozen()
         .then((r) => alive && setFrozen(r))
+        .catch(fail);
+      loadAppeals('open')
+        .then((r) => alive && setAppeals(r))
+        .catch(fail);
+      loadAppeals('decided')
+        .then((r) => alive && setDecided(r))
         .catch(fail);
     } else {
       loadActions()
@@ -126,6 +139,7 @@ export default function ModerationScreen() {
     <Screen title="Moderator console" subtitle="Reports from every study group. Every action is recorded with your reason." back>
       <Row gap={space.sm} wrap>
         {stat('Open reports', overview?.open_reports, 'open')}
+        {stat('Open appeals', overview?.open_appeals, 'appeals')}
         {stat('Groups', overview?.groups, 'groups')}
         {stat('Messages in 24 h', overview?.posts_last_day, 'posts')}
         {stat('Suspended accounts', overview?.suspended_accounts, 'suspended')}
@@ -142,7 +156,7 @@ export default function ModerationScreen() {
           options={[
             { value: 'open', label: 'Open' },
             { value: 'resolved', label: 'Closed' },
-            { value: 'suspended', label: 'Suspended' },
+            { value: 'suspended', label: overview?.open_appeals ? `Suspended (${overview.open_appeals})` : 'Suspended' },
             { value: 'log', label: 'Record' },
           ]}
           value={tab}
@@ -152,7 +166,7 @@ export default function ModerationScreen() {
           }}
         />
         {tab === 'open' || tab === 'suspended' ? (
-          <Input label="Reason for your next action (kept in the record)" value={reason} onChangeText={setReason} placeholder="e.g. insulting another member, rule 1" maxLength={500} testID="mod-reason" />
+          <Input label={tab === 'suspended' ? 'Reason for your next action, or your reply to an appeal (kept in the record)' : 'Reason for your next action (kept in the record)'} value={reason} onChangeText={setReason} placeholder="e.g. insulting another member, rule 1" maxLength={500} testID="mod-reason" />
         ) : null}
       </Stack>
 
@@ -209,6 +223,36 @@ export default function ModerationScreen() {
 
       {tab === 'suspended' ? (
         <Stack gap={space.sm} style={{ marginTop: space.sm }}>
+          {appeals?.length ? <SectionHeader title="Appeals waiting" /> : null}
+          {appeals?.map((a) => (
+            <Card key={a.id} testID="mod-appeal">
+              <Stack gap={space.xs}>
+                <Row gap={space.xs} wrap>
+                  <Badge label="Appeal" tone="secondary" />
+                  {!a.still_suspended ? <Badge label="Suspension already over" tone="muted" /> : null}
+                  {a.suspended_by_me ? <Badge label="You suspended this account" tone="warning" /> : null}
+                </Row>
+                <T variant="bodyStrong" testID="mod-appeal-message">{`"${a.message}"`}</T>
+                <T variant="small">Suspended for: {a.suspension_reason}</T>
+                <T variant="caption" tone="faint">
+                  {`From ${a.name} · sent ${relativeTime(a.created_at)}${a.still_suspended ? ` · ${a.until ? `suspension ends ${new Date(a.until).toLocaleDateString()}` : 'suspended until lifted'}` : ''}`}
+                </T>
+                {a.suspended_by_me ? (
+                  <T variant="caption" tone="faint">
+                    Where possible, leave this decision to another moderator, so the student gets a second opinion.
+                  </T>
+                ) : null}
+                <T variant="caption" tone="faint">
+                  The student will see what you write in the box above as your reply.
+                </T>
+                <Row gap={space.xs} wrap style={{ marginTop: space.xs }}>
+                  <Chip label="Accept and lift suspension" onPress={() => void act(() => decideAppeal(a.id, true, reason), 'Appeal accepted and suspension lifted')} testID="mod-appeal-accept" />
+                  <Chip label="Decline" onPress={() => void act(() => decideAppeal(a.id, false, reason), 'Appeal declined')} testID="mod-appeal-decline" />
+                </Row>
+              </Stack>
+            </Card>
+          ))}
+          {appeals?.length ? <SectionHeader title="Suspended accounts" /> : null}
           {suspended?.map((s) => (
             <Card key={s.user_id} testID="mod-suspended">
               <T variant="bodyStrong">{s.name}</T>
@@ -223,6 +267,19 @@ export default function ModerationScreen() {
           ))}
           {suspended && !suspended.length ? <EmptyState icon={ShieldAlert} title="No suspended accounts" /> : null}
           {suspended === null ? <T tone="faint">Loading…</T> : null}
+          {decided?.length ? <SectionHeader title="Appeals already decided" /> : null}
+          {decided?.slice(0, 20).map((a) => (
+            <Card key={a.id} testID="mod-appeal-decided">
+              <Row gap={space.xs} wrap>
+                <Badge label={a.status === 'accepted' ? 'Accepted' : 'Declined'} tone="muted" />
+              </Row>
+              <T variant="small">{`"${a.message}"`}</T>
+              <T variant="small">Reply: {a.reply}</T>
+              <T variant="caption" tone="faint">
+                {`From ${a.name}${a.decided_at ? ` · decided ${relativeTime(a.decided_at)}` : ''}`}
+              </T>
+            </Card>
+          ))}
           {frozen?.length ? <SectionHeader title="Frozen groups" /> : null}
           {frozen?.map((g) => (
             <Card key={g.group_id} testID="mod-frozen">

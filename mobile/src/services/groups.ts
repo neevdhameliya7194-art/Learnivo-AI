@@ -98,6 +98,12 @@ const MESSAGES: Record<string, string> = {
   report_not_found: 'That report no longer exists.',
   cannot_suspend_moderator: 'A moderator account cannot be suspended.',
   user_not_found: 'That account no longer exists.',
+  not_suspended: 'Your account is not suspended, so there is nothing to appeal.',
+  appeal_exists: 'You have already sent an appeal about this suspension. The moderators will reply here.',
+  appeal_bad_message: 'Write between 20 and 1,000 characters.',
+  appeal_not_found: 'That appeal no longer exists.',
+  appeal_decided: 'Another moderator has already decided that appeal.',
+  appeal_bad_reply: 'Write a short reply for the student first.',
 };
 
 /** Plain-language message for a Supabase error (never shows raw database text). */
@@ -267,11 +273,46 @@ export async function reportPost(groupId: string, postId: string, reason: string
 }
 
 /** The student's own suspension from groups, if any (null when not suspended or it has ended). */
-export async function mySuspension(): Promise<{ reason: string; until: string | null } | null> {
+export interface Suspension {
+  reason: string;
+  until: string | null;
+  created_at: string;
+}
+
+export async function mySuspension(): Promise<Suspension | null> {
   const { sb, userId } = client();
-  const rows = (await run(sb.from('user_suspensions').select('reason,until').eq('user_id', userId))) as { reason: string; until: string | null }[];
+  const rows = (await run(sb.from('user_suspensions').select('reason,until,created_at').eq('user_id', userId))) as Suspension[];
   const s = rows[0];
   return s && (!s.until || new Date(s.until).getTime() > Date.now()) ? s : null;
+}
+
+export interface Appeal {
+  id: string;
+  message: string;
+  status: 'open' | 'accepted' | 'declined';
+  reply: string | null;
+  created_at: string;
+  decided_at: string | null;
+  suspension_created_at: string;
+}
+
+export const APPEAL_LIMITS = { min: 20, max: 1000 } as const;
+
+/** The student's most recent appeal, if they have ever sent one (so a reply can still be read after the suspension ends). */
+export async function myLatestAppeal(): Promise<Appeal | null> {
+  const { sb, userId } = client();
+  const rows = (await run(
+    sb.from('suspension_appeals').select('id,message,status,reply,created_at,decided_at,suspension_created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(1),
+  )) as Appeal[];
+  return rows[0] ?? null;
+}
+
+/** One appeal per suspension; the database enforces it. */
+export async function submitAppeal(message: string): Promise<void> {
+  const m = message.trim();
+  if (m.length < APPEAL_LIMITS.min) throw new GroupError(`Write at least ${APPEAL_LIMITS.min} characters so the moderators can understand your side.`);
+  const { sb } = client();
+  await run(sb.rpc('submit_appeal', { p_message: m.slice(0, APPEAL_LIMITS.max) }));
 }
 
 export async function resolveReport(reportId: string): Promise<void> {
