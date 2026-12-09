@@ -133,3 +133,6 @@ export * from './goals';
 export * from './syllabus';
 export * from './timetable';
 export * from './learningGain';
+export * from './searchAll';
+export * from './cloze';
+export * from './formulaSheet';

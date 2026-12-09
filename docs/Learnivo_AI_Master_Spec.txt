@@ -257,11 +257,26 @@ All 19 modules in section 2 are built. "Live-tested" means checked against a rea
 
 Still blocked or limited, and why:
 - **Sign in with Apple** and **installable iPhone app:** need a paid Apple Developer membership; not purchased (free-first rule). iPhone users can use the website (PWA).
-- **Gemini:** off until the owner accepts its free-tier data terms (`GEMINI_TERMS_ACK`).
+- **Gemini:** stays off (decided 2026-12-09): Groq and OpenRouter already back each other up, and Gemini's free tier may use students' questions for training with human review.
 - **Background reminders on the website:** browsers do not allow them reliably; reminders work in the Android app.
 - **Real-phone testing:** done on an Android emulator; a physical phone test is still the owner's step.
 
 ### 14.2 Change log
+
+**2026-12-10 (overnight) — "continue building new features"**
+- Added: Search everything — one search across notes, flashcards, quizzes, document pages, tutor chats and tasks, with highlighted snippets; Ctrl+K or "/" on the website. Offline, on the device.
+- Added: fill-in-the-blank flashcards made from a note's own sentences (bold terms first). Offline, not AI.
+- Added: Formula sheet — every formula from a subject's notes on one page; save as a note, copy or export.
+- Removed: nothing.
+
+**2026-12-09 (late night) — update from the app, 18+ rule, free running**
+- Added: update the Android app from inside the app. Home shows "Update available" when a newer version is published, Help & about has "Check for updates", and the download opens Android's own install screen (notes and progress stay). The website shows a Reload button when a new version is ready.
+- Added: a private release signing key, so every new Android version installs over the previous one. Android download about 72 MB → 24 MB (64-bit phones).
+- Added: Learnivo is for students aged 18 and over; onboarding says so (no age question, nothing stored).
+- Added: a free daily job that deletes AI usage counters older than 35 days and keeps the free database from pausing.
+- Changed: website first download about a third smaller (single icons, no unused animation library on the website, per-file shared logic).
+- Decided: Gemini stays off.
+- Removed: nothing.
 
 **2026-12-09 (night) — "do next steps"**
 - Added: a short success vibration with the celebration on phones (only when Profile → Haptic feedback is on).

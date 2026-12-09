@@ -1,6 +1,7 @@
 import { router, type Href } from 'expo-router';
 import {
   AudioLines,
+  Sigma,
   BarChart3,
   Binary,
   Brain,
@@ -50,6 +51,8 @@ interface Tool {
 }
 
 const AVAILABLE: Tool[] = [
+  { name: 'Formula sheet', desc: 'Every formula from a subject’s notes on one page; save, copy or export', icon: Sigma, href: '/formulas', keywords: 'formulas equations exam revision cheat sheet' },
+  { name: 'Search everything', desc: 'One search across notes, cards, quizzes, document pages, tutor chats and tasks', icon: Search, href: '/search', keywords: 'find look up where locate' },
   { name: 'AI Tutor', desc: 'Ask anything; quick, deep, exam, viva, Feynman and revision modes', icon: MessageSquare, href: '/tutor', keywords: 'chat ask doubt' },
   { name: 'Guided tutor', desc: 'One hint at a time — you do the thinking', icon: Sparkles, href: { pathname: '/tutor', params: { mode: 'guided' } }, keywords: 'hint socratic' },
   { name: 'Chat with a PDF', desc: 'Import a textbook chapter, get answers with page citations', icon: FileText, href: '/import', keywords: 'pdf textbook document upload' },

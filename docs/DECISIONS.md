@@ -128,6 +128,60 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
 - **Update 2026-12-09:** the list grew from 47 to 87 orderings (more DSA, OOP, OS, DBMS, networks, maths, circuits and ML) with more short forms (BFS, DFS, CNN, ER diagrams, TCP/IP, Big O, Thevenin, hash tables). Still original, still loop-free (tested), still only between the student's own topics in one subject.
+## ADR-149 · Fill-in-the-blank cards and the formula sheet, offline
+- **Context:** the offline card maker only made "What is X?" cards from definitions. Students revising for exams also need recall in context, and one place with every formula.
+- **Decision:**
+  - `clozeFromText` (packages/shared/src/cloze.ts) blanks one key term out of a sentence the student wrote. It uses **bold** terms first, then words the note repeats (`keyTerms`, at least 4 letters), matching whole words only. It skips headings, tables, code and maths blocks. Each sentence is used once and each term at most twice, and a card needs at least 15 letters of context besides the blank.
+  - The note screen's "Fill-in-the-blank cards" button makes or extends one deck per note, labelled offline and never duplicated.
+  - `formulaSheet` gathers `formulaLines` from every note of a subject (or all subjects), grouped by note, with repeats across notes removed. Earlier formula sheets saved as notes are not read back in.
+  - `/formulas` (tools hub) shows the sheet with maths rendered, and offers Save as note (updated in place), Copy and Export .md.
+- **Consequences:** both are rules, not AI, and are labelled "Offline extract (not AI)". Notes without bold terms or repeated words produce fewer cards; the error says how to get more.
+
+## ADR-148 · Search everything
+- **Context:** Study's search box filtered the current tab by title (and note text). Students asked "where did I read about X?" across notes, card answers, document pages and old tutor chats.
+- **Decision:**
+  - `searchAll` (packages/shared/src/searchAll.ts) is pure and runs on the device. Every query word must appear in the title or the text, ignoring case and accents and keeping code words like C++ and C#. Title matches score most, then the whole phrase, then word frequency (capped at 5 per word so long documents don't win by length).
+  - Results show a snippet around the match with the words highlighted, and ties go to the newer item.
+  - `/search` covers notes, flashcards (front and back), quizzes (questions, options, explanations), document pages (opening at that page), tutor messages and tasks. It filters by kind and shows the best 60.
+  - Ways in: the tools hub, a "Search everything for …" button under Study's search, and on the website Ctrl+K (⌘K) or "/" outside a text field.
+- **Consequences:** nothing leaves the device and it works offline. The search list is rebuilt from memory when saved data changes; speed on a very large library (thousands of document pages) is not yet measured. A filter whose kind has no results for new words falls back to all results; a browser test caught that case hiding everything.
+
+## ADR-147 · Daily housekeeping on the Worker's free cron trigger
+- **Context:** the owner asked that running the app and website cost nothing. Supabase's free plan pauses a project after one week of inactivity (pricing page, checked 2026-12-09), which would stop sign-in and sync during holidays with no students. Separately, `purge_old_ai_usage()` (35-day retention promised in PRIVACY.md) existed but nothing called it.
+- **Decision:** `backend/src/cron.ts` runs once a day at 02:00 IST (`triggers.crons` in `backend/wrangler.jsonc`; cron triggers are included in the Workers Free plan) and calls `purge_old_ai_usage()` with the server key. Real database work every day keeps the project active, and the retention promise is now enforced.
+- **Consequences:** one request a day out of the free 100,000. A failure is thrown, so it appears in the Worker's logs. Supabase does not define "activity" publicly; if a pause still happens, the dashboard's Restore button brings the project back for free.
+
+## ADR-146 · Updating the app from inside the app
+- **Context:** the owner wants to update the installed Android app from the app itself, with no paid service. Each APK was signed with the template's shared debug key, which anyone can use, and Android installs an update only when the key matches.
+- **Decision:**
+  - A private release key is created once outside the project and OneDrive, in `C:\Users\<owner>\dev\learnivo-signing`. Its password is random, and the key is never in Git. `scripts/build-apk.mjs` signs every APK with it and compresses native libraries (`expo.useLegacyPackaging`) so the download is smaller.
+  - `npm run release:android` raises the version (`mobile/app.json`: `version`, `android.versionCode`), builds a phones-only APK, and writes `build/release/app-version.json` with the version, size, SHA-256 and notes.
+  - `npm run deploy:web` copies both files to the website, at `/app-version.json` and `/download/…apk`. Cloudflare Pages allows files up to 25 MiB; the script refuses anything larger.
+  - The app (`services/appUpdate.ts`) checks at most every 12 hours and from Help & about → Check for updates. It accepts only an https `.apk` on Learnivo's own site. When a newer build exists, Home shows a banner. Tapping it opens the download, and Android's own install screen does the rest: no install permission inside the app, nothing installed silently.
+  - The website already updates its service worker in the background. A page that was running the old version now shows "A new version of Learnivo is ready · Reload", and the service worker never stores downloads, the version file or non-HTML responses as the offline page.
+- **Consequences:**
+  - The first APK with the new key cannot install over an older debug-signed copy: uninstall the old test copy once.
+  - Losing the key folder means no future update can install over the app, so the owner must back it up.
+  - Anyone with the link can download the APK, like the website itself.
+  - Over-the-air JavaScript updates (expo-updates) were not chosen: they need EAS or a custom update server, and full APKs are simpler.
+
+## ADR-145 · Students 18 and over only; Gemini stays off
+- **Context:** the owner first asked to admit students under 18 too, then decided (same evening, 2026-12-09) that users are 18+ only and no age check is needed. The provider terms were checked first:
+  - Google's Gemini API terms (effective 2026-03-23) forbid apps "likely to be accessed by individuals under the age of 18", and its free tier may use inputs, with human review.
+  - Groq's agreement (2026-06-22) does not train on inputs.
+  - OpenRouter's free models may log or train, depending on the model provider.
+  - The Groq and OpenRouter accounts themselves must belong to someone 18 or older.
+- **Decision:**
+  - Onboarding states "Learnivo is for students aged 18 and over. By continuing, you confirm you are 18 or older." There is no age question and nothing is stored.
+  - An age selector with stricter AI routing for minors was built, then removed before release at the owner's instruction.
+  - Gemini stays off, decided by Claude Code as the owner delegated ("turn on gemini key if it helps, u decide"). Two providers already back each other up, and the free tier's data use (training, human review) is a worse privacy trade than the small reliability gain.
+- **Consequences:** a stated rule, not verification. Opening Learnivo to under-18s later would need DPDP parental consent, no behavioural monitoring of children, and another look at Gemini's terms.
+
+## ADR-144 · Smaller bundles: import single icons and single shared modules; no Reanimated on the website
+- **Context:** the website's first download was about 1.35 MB compressed (5.5 MB shared file plus 1.1 MB entry), heavy on Indian mobile data. Measured from source maps: 2.3 MB was the whole Lucide icon set (Metro keeps every export of an index file it imports), 0.83 MB our own shared logic loaded through `@learnivo/shared`'s 135-line index, and 0.69 MB Reanimated and Worklets, which only react-native-gesture-handler loads, as optional extras inside try/catch.
+- **Decision:** `mobile/babel-plugins.js` (used by `mobile/babel.config.js`) rewrites `import { A, B } from 'lucide-react-native'` or `'@learnivo/shared'` into imports of the single files that define A and B. Name→file maps are read from the packages' own index files at build time; unknown names and type-only imports stay unchanged, so a miss costs size, never correctness. `mobile/metro.config.js` makes gesture handler's two optional requires resolve to a file that throws, on the website only, so its try/catch skips them (pinch-zoom runs on the JS thread with `runOnJS(true)`). Phones keep Reanimated installed because Expo packages list it.
+- **Consequences:** first download about 0.92 MB compressed (−32%); service-worker precache 9.9 → 7.1 MB; the Android bundle gets the same icon and module savings. `mobile/test/babel-plugins.test.ts` checks that every value the shared index exports is mapped and identical to the file's export, and that icon aliases map to existing files. Jest keeps the original imports (its icon mock). Lab files shared by several lab screens still sit in the common file; splitting further would need restructuring.
+
 ## ADR-143 · Slide tables: typed as rows, written as native PowerPoint tables
 - **Context:** the master spec asks for "editable slide content" and an actual PPTX. Engineering slides often compare things (TCP vs UDP, sorting complexities), and tables in a student's notes were silently dropped by the notes-to-slides converter.
 - **Decision:** a slide may carry an optional `table` (header plus up to 8 rows, up to 6 columns, 60 characters a cell). Students type it as Markdown rows (`| a | b |`) or paste from a spreadsheet (tabs); `parseDeckTable` returns a plain-language error instead of guessing, and the editor keeps the typed text while only valid tables (or an empty box) change the slide. `buildPptx` writes an `<a:tbl>` graphic frame (header row in the accent colour, banded rows) (standard DrawingML, so it stays an editable table). Opened and rendered by Microsoft PowerPoint and read by python-pptx on 2026-12-09 (both themes, 3×4 with points and a full 6×9 table); Google Slides and LibreOffice not yet tried. Notes-to-slides turns each Markdown table into its own slide. Slides sync as JSON, so no database change.

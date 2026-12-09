@@ -71,7 +71,11 @@ The app's Privacy screen lists the configured providers with these notes, fetche
 
 **Status 2026-12-08:** OpenRouter is enabled on the live API as the fallback after Groq. A Gemini key is uploaded but Gemini is off.
 
-**Owner decision needed:** whether to enable Gemini, given that college students may include minors and Google's free tier may use content. Recommended: leave it off and use Groq.
+**Audience: 18 and over (owner decision, 2026-12-09).** Learnivo is for students aged 18 and over. Onboarding says so, and continuing confirms it. This is a stated rule, not age verification. If Learnivo is ever opened to under-18 students, India's DPDP Act needs verifiable parental consent and forbids behavioural monitoring of children; that would need new work and professional advice first (ADR-145).
+
+**Gemini (2026-12-09): stays off, by Claude Code's choice as delegated by the owner.** Groq and OpenRouter already back each other up. Gemini's free tier may use inputs to improve Google's products, with human review, and it is unavailable to apps serving the EEA, Switzerland or the UK without paying. `GEMINI_TERMS_ACK` stays unset.
+
+**Retention, enforced:** since 2026-12-09 a daily scheduled job (02:00 IST) deletes AI usage counters older than 35 days (`purge_old_ai_usage()`, ADR-147).
 
 ## 3. Security measures in place
 
@@ -82,7 +86,8 @@ The app's Privacy screen lists the configured providers with these notes, fetche
 - Request size limits: 10 MB per PDF, plus text limits on every field. CORS allowlist. Request IDs. Timeouts. Meaningful 4xx/5xx errors.
 - Markdown is rendered with React Native text components, so no HTML is ever injected. Only `http(s)` links open. Untrusted documents are passed to the AI as quoted data, with instructions to ignore any commands inside them.
 - Code from students is never executed anywhere.
-- The service worker never caches `/api` requests or other origins.
+- The service worker never caches `/api` requests or other origins, and never stores app downloads or the version file.
+- In-app updates (ADR-146) open only an https `.apk` on Learnivo's own website; installing is always Android's own screen after the student's tap. Releases are signed with a private key kept outside the project.
 
 **Not yet done:**
 
@@ -115,7 +120,7 @@ The app's Privacy screen lists the configured providers with these notes, fetche
   - Account data is kept until you delete it.
   - Daily usage counters are deleted after a short period.
   - AI providers' own retention is described in the app and in their policies.
-- **Age:** if you are under 18, use Learnivo with a parent or guardian's permission. *(Professional review needed on consent requirements.)*
+- **Age:** Learnivo is for students aged 18 and over. By using it you confirm you are 18 or older.
 - **Contact:** *(owner to provide a support email before launch)*.
 
 ## 5. Terms of use (draft)

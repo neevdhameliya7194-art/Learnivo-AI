@@ -87,6 +87,9 @@ export default function Study() {
         <Search size={18} color={c.textFaint} />
         <TextInput value={q} onChangeText={setQ} placeholder="Search your library" placeholderTextColor={c.textFaint} accessibilityLabel="Search your library" style={[type.body, { flex: 1, color: c.text, minHeight: 48 }]} />
       </View>
+      {q.trim() ? (
+        <Button title={`Search everything for “${q.trim()}”`} icon={Search} size="sm" variant="ghost" onPress={() => router.push({ pathname: '/search', params: { q: q.trim() } })} style={{ alignSelf: 'flex-start' }} testID="study-search-all" />
+      ) : null}
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
         {TABS.map((t) => (

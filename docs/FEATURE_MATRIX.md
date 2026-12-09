@@ -57,6 +57,9 @@ Last updated: 2026-12-09.
 | Item | Status |
 |---|---|
 | Web (Expo web, responsive sidebar and bottom tabs, light/dark) | Locally tested in the built-in browser at phone and desktop widths |
+| Search everything (ADR-148) | **Locally tested** (shared 10/10, browser: shortcuts, filters, snippets, opening a result) | One search across notes, cards, quizzes, document pages, chats and tasks; offline |
+| Fill-in-the-blank cards, formula sheet (ADR-149) | **Locally tested** (shared 10/10, browser) · Offline extract (not AI) | Cloze cards from a note's sentences; every formula of a subject on one page, saved as a note or exported |
+| In-app updates (ADR-146) | **Locally tested**: update check, banner and download rules (app tests 8/8), website reload banner; release APK signed with the private key (apksigner). Installing an update over an older build on a real phone is not yet tested |
 | PWA (manifest, service worker, icons) | **Locally tested** in desktop Chrome: no installability errors, whole app works offline including unvisited screens (`npm run test:e2e`). Not yet installed on a real phone |
 | Accessibility (WCAG 2.2 AA automated) | **Locally tested**: 0 axe violations on all screens in light, dark and desktop layouts; 44 px targets; 320 px reflow; visible keyboard focus. Screen-reader pass on a phone not done |
 | Android (Expo Go) | **Emulator-tested** 2026-12-06 (Android 16, TEST_REPORT §3g). No physical phone yet |
