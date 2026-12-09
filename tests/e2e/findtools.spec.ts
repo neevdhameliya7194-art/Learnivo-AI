@@ -772,3 +772,19 @@ test('links between notes: [[Title]] opens the note, a missing one starts it, an
   await both(page, '/note (links)', findings);
   expect(findings).toEqual([]);
 });
+
+test('planner: export dated tasks as a calendar file', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-10T10:00:00') });
+  await onboard(page);
+  await page.goto('/planner');
+  await page.getByTestId('quick-add').fill('DSA lab record fri 5pm weekly');
+  await page.getByTestId('quick-add-go').click();
+  await expect(page.getByTestId('export-ics')).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('export-ics').click()]);
+  expect(download.suggestedFilename()).toBe('learnivo-study-plan.ics');
+  const text = await (await import('node:fs/promises')).readFile((await download.path())!, 'utf8');
+  expect(text).toMatch(/^BEGIN:VCALENDAR\r\n/);
+  expect(text).toContain('SUMMARY:DSA lab record');
+  expect(text).toContain('DTSTART:20261211T170000');
+  expect(text).toContain('RRULE:FREQ=WEEKLY');
+});
