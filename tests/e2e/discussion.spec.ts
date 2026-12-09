@@ -178,10 +178,23 @@ test.describe('group discussion and moderation', () => {
     await m.getByTestId('mod-reason').fill('e2e test: lifting after the check');
     await m.getByTestId('mod-suspended').filter({ hasText: 'e2e test: advertising, rule 4' }).getByTestId('mod-lift').click();
     await expect(m.getByText('Suspension lifted')).toBeVisible();
+    // A frozen group can be unfrozen from the list, with no open report needed.
+    const gid = a.url().split('/groups/')[1]!.split(/[?#]/)[0]!;
+    const fr = await fetch(`${URL_}/rest/v1/study_groups?id=eq.${gid}`, { method: 'PATCH', headers: admin(), body: JSON.stringify({ suspended_at: new Date().toISOString(), suspended_reason: 'e2e test freeze' }) });
+    expect(fr.ok).toBe(true);
+    await m.getByTestId('mod-refresh').click();
+    const frozenCard = m.getByTestId('mod-frozen').filter({ hasText: 'e2e test freeze' });
+    await expect(frozenCard).toContainText('DBMS doubts');
+    await a.reload();
+    await expect(a.getByTestId('group-frozen')).toBeVisible();
+    await m.getByTestId('mod-reason').fill('e2e test: unfreezing');
+    await frozenCard.getByTestId('mod-unfreeze').click();
+    await expect(m.getByText('Group unfrozen')).toBeVisible();
+    await expect(frozenCard).toHaveCount(0);
     await m.getByText('Record', { exact: true }).click();
     const mine = m.getByTestId('mod-action').filter({ hasText: 'e2e test' });
-    await expect(mine).toHaveCount(3);
-    await expect(mine.first()).toContainText('Lifted a suspension');
+    await expect(mine).toHaveCount(4);
+    await expect(mine.first()).toContainText('Unfroze a group');
     await expect(mine.first()).toContainText('By you');
     await both(m, '/moderation (record)', findings);
     await m.getByText('Closed', { exact: true }).click();

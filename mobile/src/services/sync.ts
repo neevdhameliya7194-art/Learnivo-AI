@@ -36,7 +36,7 @@ export interface RemoteRow {
 
 export interface SyncRemote {
   pull(since: string | null, limit: number): Promise<RemoteRow[]>;
-  /** Upserts rows; returns ids rejected as duplicates (e.g. XP eventKey already recorded). */
+  /** Upserts rows; returns ids of XP events the server did not count (already recorded, or refused by its checks). */
   push(rows: { collection: string; id: string; payload: Base; version: number; deleted: boolean }[]): Promise<{ duplicateIds: string[] }>;
 }
 
@@ -66,6 +66,8 @@ export class SupabaseRemote implements SyncRemote {
       const { error } = await sb.from('sync_records').upsert({ ...r, user_id: this.userId }, { onConflict: 'user_id,collection,id', ignoreDuplicates: true });
       if (error) {
         if (error.code === '23505') duplicateIds.push(r.id); // unique eventKey violation → already counted
+        // The server checks XP (kind, day, daily cap across devices). An event it refuses is not counted.
+        else if (/xp_(daily_cap|bad_kind|bad_day|bad_event)/.test(error.message)) duplicateIds.push(r.id);
         else throw new Error(error.message);
       }
     }

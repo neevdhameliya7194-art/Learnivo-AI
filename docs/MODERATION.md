@@ -85,7 +85,7 @@ A suspended student keeps full use of Learnivo for their own study. They can sti
 
 To end a suspension early: **Moderator console → Suspended → Lift suspension**, with a reason.
 
-To unfreeze a group: the report that led to the freeze shows **Unfreeze group** while it is open. If the report is already closed, the owner of Learnivo can unfreeze it in the Supabase dashboard (SQL editor): `select admin_freeze_group('<group id>', false, 'reason')` does not work there because the dashboard is not signed in as a moderator, so run `update study_groups set suspended_at = null, suspended_reason = null where id = '<group id>';` instead and note it by hand. A proper unfreeze list in the console is a known gap.
+To unfreeze a group: open the **Suspended** tab of the console. Frozen groups are listed under the suspended accounts, each with its reason and an **Unfreeze group** button. Write your reason first; it goes into the record.
 
 ## 7. Serious situations
 
@@ -116,7 +116,6 @@ If moderation cannot keep up, the owner can hide study groups for everyone: set 
 ## 11. Known gaps
 
 - No automatic detection of abusive text, and the contact-detail check is basic.
-- No list of frozen groups in the console (section 6).
 - No in-app appeal form; appeals come by email.
 - Moderators are not notified of new reports; they have to open the console.
 - Blocking hides content for the blocker only; it does not stop the blocked student seeing the blocker's posts.
