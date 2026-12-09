@@ -1,6 +1,6 @@
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
-import { BookOpen, Copy, Download, Eye, GitFork, Layers, ListChecks, Pencil, Save, TextCursorInput, Trash2 } from 'lucide-react-native';
+import { BookOpen, Copy, Download, Eye, GitFork, Layers, ListChecks, Pencil, Pin, PinOff, Save, TextCursorInput, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { toggleChecklistItem, wordCount } from '@learnivo/shared';
@@ -73,6 +73,7 @@ export default function NoteScreen() {
         !editing && note ? (
           <Row gap={0}>
             <ReadAloudButton id={`note:${note.id}`} text={`${note.title}. ${note.body}`} />
+            <IconButton icon={note.pinned ? PinOff : Pin} label={note.pinned ? 'Unpin note' : 'Pin note'} onPress={() => { getState().update('notes', note.id, { pinned: !note.pinned }); toast(note.pinned ? 'Unpinned' : 'Pinned to the top of your notes', 'success'); }} testID="note-pin" />
             <IconButton icon={Pencil} label="Edit note" onPress={startEdit} />
           </Row>
         ) : null

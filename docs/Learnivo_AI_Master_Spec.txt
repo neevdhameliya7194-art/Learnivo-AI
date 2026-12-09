@@ -269,6 +269,7 @@ Still blocked or limited, and why:
 - Added: Formula sheet — every formula from a subject's notes on one page; save as a note, copy or export.
 - Added: Mistake book — every quiz question you got wrong last time, with the right answer; practise them as a quiz, and a right answer removes it.
 - Added: note templates (lecture, Cornell, lab record, problem & solution, program) and reading notes aloud with the device voice (long notes now read fully).
+- Added: pin notes to the top of the notes list.
 - Added: "Practise hardest" on decks: the 20 lowest-ease cards, due or not.
 - Added: keyboard shortcuts list on the website (press ?).
 - Added: turn the mistake book into flashcards (no duplicates).

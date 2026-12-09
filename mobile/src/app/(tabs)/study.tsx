@@ -197,12 +197,17 @@ export default function Study() {
             <Button title="Mind maps" icon={GitFork} variant="secondary" onPress={() => router.push('/mindmap')} testID="open-mindmaps" />
             <Button title="Assignments" icon={NotebookPen} variant="secondary" onPress={() => router.push('/assignment')} testID="open-assignments" />
           </Row>
-          {notes.filter((n) => (match(n.title) || match(n.body)) && bySubject(n.subjectId)).map((n) => (
+          {notes
+            .filter((n) => (match(n.title) || match(n.body)) && bySubject(n.subjectId))
+            // Pinned notes first (ADR-173); otherwise newest first, as before.
+            .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned))
+            .map((n) => (
             <Card key={n.id} onPress={() => router.push(`/note/${n.id}`)} label={`Open note ${n.title}`}>
               <Row>
                 <T variant="h3" style={{ flex: 1 }} numberOfLines={2}>
                   {n.title}
                 </T>
+                {n.pinned ? <Badge label="Pinned" tone="accent" /> : null}
                 <OriginBadge origin={n.origin} provider={n.provider} demo={n.demo} />
               </Row>
               <T variant="small" tone="muted" numberOfLines={2}>

@@ -36,6 +36,8 @@ export interface Note extends Base {
   origin: Origin;
   provider?: string | null;
   source?: { documentId: string; pages: number[] } | null;
+  /** Pinned to the top of the notes list (ADR-173). */
+  pinned?: boolean;
 }
 
 export interface DocumentRec extends Base {

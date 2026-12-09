@@ -706,3 +706,43 @@ test('practise hardest: after five reviewed cards, the forgotten one comes first
   await expect(page.getByText(/^Card 1 of 5$/)).toBeVisible();
   await expect(page.getByTestId('flashcard').getByText('Heap insert', { exact: true })).toBeVisible();
 });
+
+test('pin a note: it moves to the top of the notes list', async ({ page }) => {
+  await onboard(page);
+  await waitForSample(page);
+  const savedNotes = () =>
+    page.evaluate(
+      () =>
+        new Promise<{ title: string; pinned: boolean }[]>((resolve) => {
+          const req = indexedDB.open('learnivo');
+          req.onsuccess = () => {
+            const all = req.result.transaction('records').objectStore('records').getAll();
+            all.onsuccess = () =>
+              resolve(
+                (all.result as { collection: string; data: string }[])
+                  .filter((r) => r.collection === 'notes')
+                  .map((r) => JSON.parse(r.data) as { title: string; pinned?: boolean })
+                  .map((n) => ({ title: n.title, pinned: !!n.pinned })),
+              );
+          };
+        }),
+    );
+  const { notes } = await sampleIds(page);
+  await page.goto('/note/new');
+  await page.getByTestId('note-title').fill('Pin me later');
+  await page.getByTestId('note-body').fill('Written last, so it starts at the top.');
+  await page.getByTestId('save-note').click();
+  await expect.poll(async () => (await savedNotes()).some((n) => n.title === 'Pin me later')).toBe(true);
+  const cards = page.getByRole('button').filter({ hasText: /Pin me later|Deadlocks — quick notes/ });
+  await page.goto('/study?tab=notes');
+  await expect(cards.first()).toContainText('Pin me later');
+
+  // Pin the older sample note: it moves above the newer one.
+  await page.goto(`/note/${notes}`);
+  await page.getByTestId('note-pin').click();
+  await expect(page.getByRole('button', { name: 'Unpin note' })).toBeVisible();
+  await expect.poll(async () => (await savedNotes()).filter((n) => n.pinned).length).toBe(1);
+  await page.goto('/study?tab=notes');
+  await expect(cards.first()).toContainText('Deadlocks — quick notes');
+  await expect(page.getByText('Pinned', { exact: true })).toHaveCount(1);
+});
