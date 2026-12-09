@@ -113,6 +113,8 @@ export * from './rectifier';
 export * from './checksum';
 export * from './ztest';
 export * from './flexure';
+export * from './hx';
+export * from './reliability';
 export * from './labPractice';
 export * from './oslab';
 export * from './pastPapers';

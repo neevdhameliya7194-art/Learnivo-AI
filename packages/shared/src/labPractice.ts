@@ -73,6 +73,8 @@ import { showRect, solveRectifier } from './rectifier';
 import { checksumHex, solveChecksum } from './checksum';
 import { showZ, solveZ } from './ztest';
 import { solveFlexure } from './flexure';
+import { solveHx } from './hx';
+import { solveRel } from './reliability';
 import { kruskal } from './mst';
 import { analyseArq, analyseLink, fmtRate } from './netflow';
 import { parseGraph } from './graphlab';
@@ -81,7 +83,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -170,6 +172,8 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'checksum', name: 'Internet checksum', subject: 'Computer Networks', href: '/lab/checksum', difficulty: 2 },
   { id: 'ztest', name: 'z-test statistic', subject: 'Probability and Statistics', href: '/lab/ztest', difficulty: 1 },
   { id: 'flexure', name: 'Bending stress', subject: 'Mechanics of Solids', href: '/lab/flexure', difficulty: 2 },
+  { id: 'lmtd', name: 'LMTD of a heat exchanger', subject: 'Thermodynamics', href: '/lab/hx', difficulty: 2 },
+  { id: 'availability', name: 'Availability from MTBF and MTTR', subject: 'Software Engineering', href: '/lab/reliability', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
   { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
   { id: 'gaswork', name: 'Work in a gas process', subject: 'Thermodynamics', href: '/lab/thermo', difficulty: 2 },
@@ -2434,6 +2438,53 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(value),
       hint: shape === 'rect' ? 'σ = M/Z with Z = bh²/6. Put the moment in N·mm (1 kN·m = 10⁶ N·mm) and the sizes in mm to get MPa.' : 'σ = M/Z with Z = πd³/32. Put the moment in N·mm (1 kN·m = 10⁶ N·mm) and the diameter in mm to get MPa.',
       working: out.lines.map((l) => (l.text.endsWith('.') ? l.text : l.text + '.')),
+    };
+  },
+  lmtd(r) {
+    const flow = pick(r, ['parallel', 'counter'] as const);
+    const coldIn = pick(r, [20, 25, 30, 40] as const);
+    const coldOut = coldIn + pick(r, [20, 30, 40] as const);
+    const hotOut = coldOut + pick(r, [10, 20, 30, 40] as const);
+    const hotIn = hotOut + pick(r, [30, 50, 60, 70] as const);
+    const out = solveHx({ flow, hotIn, hotOut, coldIn, coldOut, duty: 100, u: 500 });
+    const value = Number(out.lmtd.toPrecision(4));
+    return {
+      prompt: [
+        `In a ${flow === 'parallel' ? 'parallel-flow' : 'counter-flow'} heat exchanger the hot fluid cools from ${hotIn} °C to ${hotOut} °C while the cold fluid warms from ${coldIn} °C to ${coldOut} °C.`,
+        'What is the log mean temperature difference, in °C?',
+      ],
+      ask: 'LMTD (°C)',
+      kind: 'number',
+      value,
+      tolerance: value * 0.005,
+      answer: String(value),
+      hint:
+        flow === 'parallel'
+          ? 'Both fluids enter at the same end, so ΔT₁ = hot in − cold in and ΔT₂ = hot out − cold out. Then LMTD = (ΔT₁ − ΔT₂)/ln(ΔT₁/ΔT₂).'
+          : 'The fluids enter at opposite ends, so ΔT₁ = hot in − cold out and ΔT₂ = hot out − cold in. Then LMTD = (ΔT₁ − ΔT₂)/ln(ΔT₁/ΔT₂); if the two are equal, that is the answer.',
+      working: out.lines.slice(0, 3).map((l) => l.text + '.'),
+    };
+  },
+  availability(r) {
+    const mtbf = pick(r, [200, 400, 500, 800, 1000, 2000] as const);
+    const mttr = pick(r, [2, 4, 5, 8, 10, 20] as const);
+    const units = pick(r, [1, 1, 2, 3] as const);
+    const out = solveRel({ mtbf, mttr, units, layout: 'series' });
+    const value = Number((out.systemAvailability * 100).toFixed(2));
+    return {
+      prompt: [
+        units === 1
+          ? `A server runs for ${mtbf} hours on average between failures (MTBF) and takes ${mttr} hours on average to repair (MTTR).`
+          : `A service needs ${units} identical servers in a chain, and it is down whenever any one of them is down. Each server has an MTBF of ${mtbf} hours and an MTTR of ${mttr} hours.`,
+        units === 1 ? 'What is its availability, as a percentage to 2 decimal places?' : 'What is the availability of the service, as a percentage to 2 decimal places?',
+      ],
+      ask: 'Availability (%)',
+      kind: 'number',
+      value,
+      tolerance: 0.011,
+      answer: String(value),
+      hint: units === 1 ? 'Availability = MTBF/(MTBF + MTTR): the share of the time the server is up.' : 'First one server: A = MTBF/(MTBF + MTTR). In series every server must be up, so multiply: A(system) = A × A × …',
+      working: out.lines.filter((l) => l.id === 'avail' || l.id === 'system').map((l) => l.text + '.'),
     };
   },
   conv(r) {
