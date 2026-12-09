@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { BookOpen, Copy, Download, Eye, GitFork, Layers, ListChecks, Pencil, Save, TextCursorInput, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { wordCount } from '@learnivo/shared';
+import { toggleChecklistItem, wordCount } from '@learnivo/shared';
 import { Badge, Button, Card, Chip, EmptyState, IconButton, Input, Row, Screen, Stack, T } from '@/components/ui/core';
 import { confirm, toast } from '@/components/ui/feedback';
 import { Markdown } from '@/components/ui/Markdown';
@@ -90,7 +90,7 @@ export default function NoteScreen() {
               </Row>
             </>
           ) : null}
-          <Input label="Note (Markdown supported)" value={body} onChangeText={setBody} multiline placeholder={'# Heading\n- bullet\n**bold**, `code`, $E=mc^2$'} style={{ minHeight: 260 }} testID="note-body" />
+          <Input label="Note (Markdown supported)" value={body} onChangeText={setBody} multiline placeholder={'# Heading\n- bullet\n- [ ] a checklist item\n**bold**, `code`, $E=mc^2$'} style={{ minHeight: 260 }} testID="note-body" />
           {subjects.length ? (
             <>
               <T variant="smallStrong">Subject</T>
@@ -136,7 +136,11 @@ export default function NoteScreen() {
             </Card>
           ) : null}
           <Card>
-            <Markdown source={note.body} onCitePress={doc ? (page) => router.push({ pathname: '/document/[id]', params: { id: doc.id, page: String(page) } }) : undefined} />
+            <Markdown
+              source={note.body}
+              onCitePress={doc ? (page) => router.push({ pathname: '/document/[id]', params: { id: doc.id, page: String(page) } }) : undefined}
+              onToggleCheck={(line) => getState().update('notes', note.id, { body: toggleChecklistItem(note.body, line) })}
+            />
           </Card>
           <T variant="smallStrong">Next step</T>
           <Row wrap>

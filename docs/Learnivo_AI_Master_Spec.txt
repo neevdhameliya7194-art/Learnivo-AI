@@ -269,6 +269,7 @@ Still blocked or limited, and why:
 - Added: Formula sheet — every formula from a subject's notes on one page; save as a note, copy or export.
 - Added: Mistake book — every quiz question you got wrong last time, with the right answer; practise them as a quiz, and a right answer removes it.
 - Added: note templates (lecture, Cornell, lab record, problem & solution, program) and reading notes aloud with the device voice (long notes now read fully).
+- Added: tick-box checklists in notes ("- [ ] item"), tappable in the note view.
 - Added: type the answer in flashcard review, checked on the device with a suggested rating.
 - Released: Android 0.2.2 with tonight's features; website updated.
 - Added: pause (and resume) a flashcard: kept, but left out of reviews and due counts.
