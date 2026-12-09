@@ -22,6 +22,7 @@ import { startAutoSync, syncNow } from '@/services/sync';
 import { flushNow, useDb } from '@/stores/db';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 import { palettes } from '@/theme/tokens';
+import { applyWebStyles } from '@/theme/webStyles';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
@@ -107,10 +108,11 @@ export { ErrorScreen as ErrorBoundary } from '@/components/ErrorScreen';
 
 function Shell() {
   const { c, scheme, reducedMotion } = useTheme();
+  useEffect(() => applyWebStyles(c, scheme, reducedMotion), [c, scheme, reducedMotion]);
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: reducedMotion ? 'none' : 'default' }} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: reducedMotion ? 'none' : 'slide_from_right', animationDuration: 280, fullScreenGestureEnabled: true }} />
       <ToastHost />
     </View>
   );

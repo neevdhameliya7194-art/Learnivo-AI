@@ -1,25 +1,9 @@
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
-import {
-  ArrowDown,
-  ArrowUp,
-  ChevronDown,
-  ChevronRight,
-  Copy,
-  Download,
-  GitFork,
-  ImageDown,
-  Maximize2,
-  Minus,
-  NotebookPen,
-  Pencil,
-  Plus,
-  Save,
-  Trash2,
-  X,
-} from 'lucide-react-native';
+import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Copy, Download, GitFork, ImageDown, Maximize2, Minus, NotebookPen, Pencil, Plus, Save, Trash2, X } from 'lucide-react-native';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Animated, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Svg, { Path } from 'react-native-svg';
 import {
   addMindChild,
@@ -45,7 +29,7 @@ import { newNodeId, saveMindNodes } from '@/services/mindmap';
 import { getState } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
-import { exportTextFile, safeFileName } from '@/utils/exportFile';
+import { exportBinaryFile, exportTextFile, safeFileName, svgToPng } from '@/utils/exportFile';
 
 type View_ = 'map' | 'outline';
 const ZOOMS = [0.4, 0.5, 0.67, 0.8, 1, 1.25, 1.5];
@@ -60,6 +44,8 @@ export default function MindMapScreen() {
   // null = fit to the screen automatically (until the student zooms).
   const [userZoom, setZoom] = useState<number | null>(null);
   const [viewportW, setViewportW] = useState(0);
+  // Live scale while two fingers pinch the map (1 = not pinching).
+  const [pinchLive] = useState(() => new Animated.Value(1));
 
   // Screen-reader users start on the outline: the same content, as a nested list.
   // (Browsers can't report a screen reader; react-native-web always answers yes.)
@@ -108,45 +94,66 @@ export default function MindMapScreen() {
   const branchIds = nodes.filter((n) => kids.has(n.id) && n.parentId !== null).map((n) => n.id);
   const anyCollapsed = collapsed.size > 0;
 
+  const pictureSvg = () => mindMapSvg(nodes, { background: c.bg, card: c.card, rootFill: c.accent, rootText: c.accentText, text: c.text, border: c.border, line: c.textFaint });
   const exportSvg = async () => {
-    const svg = mindMapSvg(nodes, { background: c.bg, card: c.card, rootFill: c.accent, rootText: c.accentText, text: c.text, border: c.border, line: c.textFaint });
     try {
-      await exportTextFile(safeFileName(map.title, 'svg'), svg, 'image/svg+xml');
+      await exportTextFile(safeFileName(map.title, 'svg'), pictureSvg(), 'image/svg+xml');
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'Export failed', 'error');
+    }
+  };
+  const exportPng = async () => {
+    try {
+      await exportBinaryFile(safeFileName(map.title, 'png'), await svgToPng(pictureSvg(), 2), 'image/png');
+      toast('Picture saved');
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Export failed', 'error');
     }
   };
 
-  const panel = selected && nodes.some((n) => n.id === selected) ? (
-    <NodePanel
-      key={selected}
-      node={nodes.find((n) => n.id === selected)!}
-      childCount={kids.get(selected)?.length ?? 0}
-      collapsed={collapsed.has(selected)}
-      atLimit={nodes.length >= MIND_LIMITS.maxNodes}
-      onToggle={() => toggleCollapse(selected)}
-      onClose={() => setSelected(null)}
-      onAdd={(label) => {
-        const nid = newNodeId();
-        save(addMindChild(nodes, selected, label, nid));
-        // Show the new branch even if this one was collapsed.
-        setCollapsed((prev) => {
-          const next = new Set(prev);
-          next.delete(selected);
-          return next;
-        });
-        toast('Branch added', 'success');
-      }}
-      onEdit={(patch) => save(editMindNode(nodes, selected, patch))}
-      onMove={(dir) => save(reorderMindNode(nodes, selected, dir))}
-      onDelete={async () => {
-        const n = subtreeIds(nodes, selected).size;
-        if (n > 1 && !(await confirm('Delete this branch?', `This removes “${nodes.find((x) => x.id === selected)?.label}” and ${n - 1} idea${n === 2 ? '' : 's'} under it.`, 'Delete', true))) return;
-        save(removeMindNode(nodes, selected));
-        setSelected(null);
-      }}
-    />
-  ) : null;
+  // Pinch to zoom on phones: the map follows the fingers, then settles on the new zoom.
+  const minZoom = ZOOMS[0] ?? 0.4;
+  const maxZoom = ZOOMS[ZOOMS.length - 1] ?? 1.5;
+  const pinch = Gesture.Pinch()
+    .runOnJS(true)
+    .onUpdate((e) => pinchLive.setValue(Math.max(minZoom / zoom, Math.min(maxZoom / zoom, e.scale))))
+    .onEnd((e) => {
+      pinchLive.setValue(1);
+      setZoom(Math.max(minZoom, Math.min(maxZoom, Math.round(zoom * e.scale * 100) / 100)));
+    });
+
+  const panel =
+    selected && nodes.some((n) => n.id === selected) ? (
+      <NodePanel
+        key={selected}
+        node={nodes.find((n) => n.id === selected)!}
+        childCount={kids.get(selected)?.length ?? 0}
+        collapsed={collapsed.has(selected)}
+        atLimit={nodes.length >= MIND_LIMITS.maxNodes}
+        onToggle={() => toggleCollapse(selected)}
+        onClose={() => setSelected(null)}
+        onAdd={(label) => {
+          const nid = newNodeId();
+          save(addMindChild(nodes, selected, label, nid));
+          // Show the new branch even if this one was collapsed.
+          setCollapsed((prev) => {
+            const next = new Set(prev);
+            next.delete(selected);
+            return next;
+          });
+          toast('Branch added', 'success');
+        }}
+        onEdit={(patch) => save(editMindNode(nodes, selected, patch))}
+        onMove={(dir) => save(reorderMindNode(nodes, selected, dir))}
+        onDelete={async () => {
+          const n = subtreeIds(nodes, selected).size;
+          if (n > 1 && !(await confirm('Delete this branch?', `This removes “${nodes.find((x) => x.id === selected)?.label}” and ${n - 1} idea${n === 2 ? '' : 's'} under it.`, 'Delete', true)))
+            return;
+          save(removeMindNode(nodes, selected));
+          setSelected(null);
+        }}
+      />
+    ) : null;
 
   return (
     <Screen title={map.title} subtitle={subjectName(map.subjectId) ?? 'Mind map'} back>
@@ -194,62 +201,68 @@ export default function MindMapScreen() {
             testID="mindmap-viewport"
             onLayout={(e) => setViewportW(e.nativeEvent.layout.width)}
             style={[styles.viewport, { borderColor: c.border, backgroundColor: c.cardAlt, height: Math.max(220, Math.min(520, layout.height * zoom + 4)) }]}>
-            <ScrollView horizontal contentContainerStyle={{ flexGrow: 1 }}>
-              <ScrollView nestedScrollEnabled>
-                <View style={{ width: layout.width * zoom, height: layout.height * zoom }}>
-                  <View style={{ width: layout.width, height: layout.height, transform: [{ scale: zoom }], transformOrigin: 'top left' }}>
-                    <Svg width={layout.width} height={layout.height} style={StyleSheet.absoluteFill} pointerEvents="none" aria-hidden>
+            <GestureDetector gesture={pinch}>
+              <ScrollView horizontal contentContainerStyle={{ flexGrow: 1 }}>
+                <ScrollView nestedScrollEnabled>
+                  <Animated.View style={{ width: layout.width * zoom, height: layout.height * zoom, transform: [{ scale: pinchLive }], transformOrigin: 'top left' }}>
+                    <View style={{ width: layout.width, height: layout.height, transform: [{ scale: zoom }], transformOrigin: 'top left' }}>
+                      <Svg width={layout.width} height={layout.height} style={StyleSheet.absoluteFill} pointerEvents="none" aria-hidden>
+                        {layout.boxes.map((b) => {
+                          const p = b.parentId ? layout.boxes.find((x) => x.id === b.parentId) : undefined;
+                          if (!p) return null;
+                          const x1 = p.x + p.w;
+                          const y1 = p.y + p.h / 2;
+                          const x2 = b.x;
+                          const y2 = b.y + b.h / 2;
+                          const mx = (x1 + x2) / 2;
+                          return <Path key={b.id} d={`M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`} stroke={c.textFaint} strokeWidth={1.6} fill="none" />;
+                        })}
+                      </Svg>
                       {layout.boxes.map((b) => {
-                        const p = b.parentId ? layout.boxes.find((x) => x.id === b.parentId) : undefined;
-                        if (!p) return null;
-                        const x1 = p.x + p.w;
-                        const y1 = p.y + p.h / 2;
-                        const x2 = b.x;
-                        const y2 = b.y + b.h / 2;
-                        const mx = (x1 + x2) / 2;
-                        return <Path key={b.id} d={`M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`} stroke={c.textFaint} strokeWidth={1.6} fill="none" />;
+                        const n = nodes.find((x) => x.id === b.id)!;
+                        const isRoot = b.parentId === null;
+                        const isSel = selected === b.id;
+                        return (
+                          <Pressable
+                            key={b.id}
+                            testID={`mind-node-${b.depth}`}
+                            accessibilityRole="button"
+                            accessibilityLabel={`${n.label}${b.hiddenChildren ? `, ${b.hiddenChildren} hidden idea${b.hiddenChildren === 1 ? '' : 's'}` : ''}`}
+                            accessibilityState={{ selected: isSel }}
+                            onPress={() => select(b.id)}
+                            style={[
+                              styles.node,
+                              {
+                                left: b.x,
+                                top: b.y,
+                                width: b.w,
+                                height: b.h,
+                                backgroundColor: isRoot ? c.accent : c.card,
+                                borderColor: isSel ? c.secondary : isRoot ? c.accent : c.border,
+                                borderWidth: isSel ? 2.5 : 1,
+                              },
+                            ]}>
+                            {/* One text with line breaks (not one element per line), so the visible words match the spoken label. */}
+                            <T
+                              variant={isRoot ? 'smallStrong' : 'small'}
+                              tone={isRoot ? 'onAccent' : 'default'}
+                              numberOfLines={b.lines.length}
+                              style={{ lineHeight: MIND_LAYOUT.lineH, textAlign: 'center' }}>
+                              {b.lines.join('\n')}
+                            </T>
+                            {b.hiddenChildren ? (
+                              <View style={[styles.more, { backgroundColor: c.secondary }]}>
+                                <T variant="caption" style={{ color: '#FFFFFF', fontWeight: '700' }}>{`+${b.hiddenChildren}`}</T>
+                              </View>
+                            ) : null}
+                          </Pressable>
+                        );
                       })}
-                    </Svg>
-                    {layout.boxes.map((b) => {
-                      const n = nodes.find((x) => x.id === b.id)!;
-                      const isRoot = b.parentId === null;
-                      const isSel = selected === b.id;
-                      return (
-                        <Pressable
-                          key={b.id}
-                          testID={`mind-node-${b.depth}`}
-                          accessibilityRole="button"
-                          accessibilityLabel={`${n.label}${b.hiddenChildren ? `, ${b.hiddenChildren} hidden idea${b.hiddenChildren === 1 ? '' : 's'}` : ''}`}
-                          accessibilityState={{ selected: isSel }}
-                          onPress={() => select(b.id)}
-                          style={[
-                            styles.node,
-                            {
-                              left: b.x,
-                              top: b.y,
-                              width: b.w,
-                              height: b.h,
-                              backgroundColor: isRoot ? c.accent : c.card,
-                              borderColor: isSel ? c.secondary : isRoot ? c.accent : c.border,
-                              borderWidth: isSel ? 2.5 : 1,
-                            },
-                          ]}>
-                          {/* One text with line breaks (not one element per line), so the visible words match the spoken label. */}
-                          <T variant={isRoot ? 'smallStrong' : 'small'} tone={isRoot ? 'onAccent' : 'default'} numberOfLines={b.lines.length} style={{ lineHeight: MIND_LAYOUT.lineH, textAlign: 'center' }}>
-                            {b.lines.join('\n')}
-                          </T>
-                          {b.hiddenChildren ? (
-                            <View style={[styles.more, { backgroundColor: c.secondary }]}>
-                              <T variant="caption" style={{ color: '#FFFFFF', fontWeight: '700' }}>{`+${b.hiddenChildren}`}</T>
-                            </View>
-                          ) : null}
-                        </Pressable>
-                      );
-                    })}
-                  </View>
-                </View>
+                    </View>
+                  </Animated.View>
+                </ScrollView>
               </ScrollView>
-            </ScrollView>
+            </GestureDetector>
           </View>
           {panel ?? (
             <T variant="caption" tone="faint">
@@ -258,20 +271,7 @@ export default function MindMapScreen() {
           )}
         </>
       ) : (
-        <Card>
-          {root ? (
-            <OutlineRows
-              node={root}
-              depth={0}
-              kids={kids}
-              collapsed={collapsed}
-              selected={selected}
-              onSelect={select}
-              onToggle={toggleCollapse}
-              panel={panel}
-            />
-          ) : null}
-        </Card>
+        <Card>{root ? <OutlineRows node={root} depth={0} kids={kids} collapsed={collapsed} selected={selected} onSelect={select} onToggle={toggleCollapse} panel={panel} /> : null}</Card>
       )}
 
       <T variant="smallStrong">Export</T>
@@ -300,6 +300,7 @@ export default function MindMapScreen() {
           }}
         />
         <Button title="Export image (.svg)" icon={ImageDown} size="sm" variant="ghost" onPress={() => void exportSvg()} testID="mindmap-export-svg" />
+        {Platform.OS === 'web' ? <Button title="Export picture (.png)" icon={ImageDown} size="sm" variant="ghost" onPress={() => void exportPng()} testID="mindmap-export-png" /> : null}
         <Button
           title="Delete map"
           icon={Trash2}
@@ -417,7 +418,16 @@ function NodePanel({
   if (mode === 'add') {
     return (
       <Card accent>
-        <Input label={`New branch under “${node.label}”`} value={label} onChangeText={setLabel} placeholder="e.g. Recovery methods" autoFocus maxLength={MIND_LIMITS.maxLabel} testID="mind-new-label" onSubmitEditing={() => label.trim() && (onAdd(label), setLabel(''), setMode('view'))} />
+        <Input
+          label={`New branch under “${node.label}”`}
+          value={label}
+          onChangeText={setLabel}
+          placeholder="e.g. Recovery methods"
+          autoFocus
+          maxLength={MIND_LIMITS.maxLabel}
+          testID="mind-new-label"
+          onSubmitEditing={() => label.trim() && (onAdd(label), setLabel(''), setMode('view'))}
+        />
         <Row>
           <Button
             title="Add"

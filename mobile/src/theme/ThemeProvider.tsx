@@ -2,6 +2,7 @@ import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
 import { palettes, type Palette, type SchemeName } from './tokens';
 import { useDb } from '@/stores/db';
+import { useSystemReducedMotion } from './reducedMotion';
 
 interface ThemeValue {
   scheme: SchemeName;
@@ -14,7 +15,9 @@ const ThemeContext = createContext<ThemeValue>({ scheme: 'dark', c: palettes.dar
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
   const pref = useDb((s) => s.settings.theme);
-  const reducedMotion = useDb((s) => s.settings.reducedMotion);
+  // The app's own switch, or the phone's / browser's reduced-motion setting.
+  const systemReduce = useSystemReducedMotion();
+  const reducedMotion = useDb((s) => s.settings.reducedMotion) || systemReduce;
   const scheme: SchemeName = pref === 'system' ? (system === 'light' ? 'light' : 'dark') : pref;
   const value = useMemo(() => ({ scheme, c: palettes[scheme], reducedMotion }), [scheme, reducedMotion]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

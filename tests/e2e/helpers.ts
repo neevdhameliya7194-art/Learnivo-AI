@@ -66,6 +66,11 @@ export async function smallTargets(page: Page) {
 export type Finding = { screen: string; mode: string; kind: string; detail: string };
 
 export async function audit(page: Page, screen: string, mode: string, findings: Finding[]) {
+  // Let colour fades (light/dark switch) and entrance animations finish, so contrast is measured on final colours.
+  await page.evaluate(() => Promise.race([Promise.all(document.getAnimations().map((a) => a.finished.catch(() => null))), new Promise((r) => setTimeout(r, 1500))]));
+  // JavaScript-driven entrances (fade, slide, springs) take up to about 0.7 s when motion is allowed.
+  const reduced = await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  await page.waitForTimeout(reduced ? 120 : 800);
   const axe = await new AxeBuilder({ page }).withTags(TAGS).exclude('[aria-hidden="true"]').analyze();
   for (const v of axe.violations) {
     for (const n of v.nodes.slice(0, 6)) {

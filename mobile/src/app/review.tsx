@@ -5,6 +5,7 @@ import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { previewIntervals, RATINGS, type Rating } from '@learnivo/shared';
 import { Badge, Button, Card, EmptyState, ProgressBar, Row, Screen, Stack, T } from '@/components/ui/core';
 import { xpToast } from '@/components/ui/feedback';
+import { Celebrate } from '@/components/ui/motion';
 import { Markdown } from '@/components/ui/Markdown';
 import { dueCards, logSession, reviewCardAction } from '@/services/learning';
 import { getState, live } from '@/stores/db';
@@ -92,6 +93,7 @@ export default function Review() {
     const total = stats.again + stats.hard + stats.good + stats.easy;
     return (
       <Screen title="Session complete" back>
+        <Celebrate trigger={total > 0 ? `session-${total}` : null} />
         <Card accent>
           <Row>
             <CheckCircle2 size={28} color={c.accent} />

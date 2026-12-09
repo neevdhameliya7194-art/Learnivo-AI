@@ -1,9 +1,10 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { ChevronLeft, type LucideIcon } from 'lucide-react-native';
-import { type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
+  Animated,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -13,6 +14,7 @@ import {
   Text,
   TextInput,
   View,
+  type PressableProps,
   type StyleProp,
   type SwitchProps,
   type TextInputProps,
@@ -24,6 +26,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/ThemeProvider';
 import { MAX_CONTENT_WIDTH, MIN_TOUCH, radius, space, type, type TypeVariant } from '@/theme/tokens';
 import { useDb } from '@/stores/db';
+import { EASE_OUT, FadeIn, usePressScale, usePulse } from './motion';
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 export function haptic(kind: 'light' | 'success' | 'warning' = 'light') {
   if (Platform.OS === 'web' || !useDb.getState().settings.haptics) return;
@@ -98,6 +103,7 @@ export function Screen({
       {children}
     </View>
   );
+  const shown = <FadeIn offset={8}>{inner}</FadeIn>;
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'left', 'right']}>
       {scroll ? (
@@ -105,11 +111,13 @@ export function Screen({
         // keyboard: pad the screen ourselves so a focused text box is never hidden behind it.
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'web' ? undefined : 'padding'}>
           <ScrollView contentContainerStyle={{ paddingBottom: 120 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
-            {inner}
+            {shown}
           </ScrollView>
         </KeyboardAvoidingView>
       ) : (
-        <View style={{ flex: 1 }}>{inner}</View>
+        <FadeIn offset={8} style={{ flex: 1 }}>
+          {inner}
+        </FadeIn>
       )}
       {/* Bottom bars stay above the phone's gesture bar / home indicator. */}
       {footer ? (
@@ -128,6 +136,9 @@ export function Screen({
  */
 export function Card({ children, onPress, style, accent, label, testID, action, checked }: { children: ReactNode; onPress?: () => void; style?: StyleProp<ViewStyle>; accent?: boolean; label?: string; testID?: string; action?: ReactNode; checked?: boolean }) {
   const { c } = useTheme();
+  const press = usePressScale(0.985);
+  const [hovered, setHovered] = useState(false);
+  const [pressed, setPressed] = useState(false);
   const a11y = checked === undefined ? ({ accessibilityRole: 'button' } as const) : ({ accessibilityRole: 'checkbox', accessibilityState: { checked }, 'aria-checked': checked } as const);
   const base = [styles.card, { backgroundColor: c.card, borderColor: accent ? c.accent : c.border }, style];
   if (!onPress)
@@ -157,7 +168,7 @@ export function Card({ children, onPress, style, accent, label, testID, action, 
     );
   }
   return (
-    <Pressable
+    <AnimatedPressable
       testID={testID}
       {...a11y}
       accessibilityHint={label}
@@ -165,9 +176,19 @@ export function Card({ children, onPress, style, accent, label, testID, action, 
         haptic();
         onPress();
       }}
-      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [base, (pressed || hovered) && { backgroundColor: c.cardAlt }, pressed && { transform: [{ scale: 0.99 }] }]}>
+      onPressIn={() => {
+        setPressed(true);
+        press.pressIn();
+      }}
+      onPressOut={() => {
+        setPressed(false);
+        press.pressOut();
+      }}
+      onHoverIn={() => setHovered(true)}
+      onHoverOut={() => setHovered(false)}
+      style={[base, (pressed || hovered) && { backgroundColor: c.cardAlt, borderColor: accent ? c.accent : c.textFaint }, { transform: [{ scale: press.scale }] }]}>
       {children}
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 
@@ -204,7 +225,7 @@ export function Button({
   const pad = size === 'sm' ? 12 : size === 'lg' ? 22 : 16;
   const isDisabled = disabled || loading;
   return (
-    <Pressable
+    <ButtonPressable
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? title}
@@ -215,18 +236,36 @@ export function Button({
         haptic();
         onPress();
       }}
-      style={({ pressed }) => [
-        styles.button,
-        { backgroundColor: bg, borderColor: border, paddingHorizontal: pad, minHeight: size === 'sm' ? 44 : MIN_TOUCH },
-        pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
-        isDisabled && { opacity: 0.5 },
-        style,
-      ]}>
+      hoverStyle={variant === 'primary' ? { opacity: 0.92 } : { backgroundColor: variant === 'ghost' ? c.accentSoft : c.cardAlt }}
+      style={[styles.button, { backgroundColor: bg, borderColor: border, paddingHorizontal: pad, minHeight: size === 'sm' ? 44 : MIN_TOUCH }, isDisabled && { opacity: 0.5 }, style]}>
       {loading ? <ActivityIndicator color={fg} size="small" /> : Icon ? <Icon size={18} color={fg} strokeWidth={2.2} /> : null}
       <Text style={[type.bodyStrong, { color: fg }]} maxFontSizeMultiplier={1.5} numberOfLines={1}>
         {title}
       </Text>
-    </Pressable>
+    </ButtonPressable>
+  );
+}
+
+/** A pressable with a spring press and a hover style, for buttons and chips. */
+function ButtonPressable({ style, hoverStyle, onPressIn, onPressOut, scaleTo = 0.96, children, ...rest }: Omit<PressableProps, 'style' | 'children'> & { style: StyleProp<ViewStyle>; hoverStyle?: ViewStyle; scaleTo?: number; children: ReactNode }) {
+  const press = usePressScale(scaleTo);
+  const [hovered, setHovered] = useState(false);
+  return (
+    <AnimatedPressable
+      {...rest}
+      onPressIn={(e) => {
+        press.pressIn();
+        onPressIn?.(e);
+      }}
+      onPressOut={(e) => {
+        press.pressOut();
+        onPressOut?.(e);
+      }}
+      onHoverIn={() => setHovered(true)}
+      onHoverOut={() => setHovered(false)}
+      style={[style, hovered && !rest.disabled && hoverStyle, { transform: [{ scale: press.scale }] }]}>
+      {children}
+    </AnimatedPressable>
   );
 }
 
@@ -234,7 +273,9 @@ export function IconButton({ icon: Icon, label, onPress, tone = 'default', size 
   const { c } = useTheme();
   const color = { default: c.text, accent: c.accent, danger: c.danger, muted: c.textMuted }[tone];
   return (
-    <Pressable
+    <ButtonPressable
+      scaleTo={0.9}
+      hoverStyle={{ backgroundColor: c.cardAlt }}
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
@@ -244,31 +285,30 @@ export function IconButton({ icon: Icon, label, onPress, tone = 'default', size 
         haptic();
         onPress();
       }}
-      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.iconButton, (pressed || hovered) && { backgroundColor: c.cardAlt }, disabled && { opacity: 0.4 }]}>
+      style={[styles.iconButton, disabled && { opacity: 0.4 }]}>
       <Icon size={size} color={color} strokeWidth={2} />
-    </Pressable>
+    </ButtonPressable>
   );
 }
 
 export function Chip({ label, selected, onPress, icon: Icon, testID }: { label: string; selected?: boolean; onPress?: () => void; icon?: LucideIcon; testID?: string }) {
   const { c } = useTheme();
   return (
-    <Pressable
+    <ButtonPressable
+      scaleTo={0.94}
+      disabled={!onPress}
+      hoverStyle={{ borderColor: selected ? c.accent : c.textFaint }}
       testID={testID}
       accessibilityRole={onPress ? 'button' : 'text'}
       accessibilityState={{ selected: !!selected }}
       accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.chip,
-        { backgroundColor: selected ? c.accentSoft : c.card, borderColor: selected ? c.accent : c.border },
-        pressed && { opacity: 0.8 },
-      ]}>
+      style={[styles.chip, { backgroundColor: selected ? c.accentSoft : c.card, borderColor: selected ? c.accent : c.border }]}>
       {Icon ? <Icon size={15} color={selected ? c.accent : c.textMuted} /> : null}
       <T variant="smallStrong" tone={selected ? 'accent' : 'muted'}>
         {label}
       </T>
-    </Pressable>
+    </ButtonPressable>
   );
 }
 
@@ -293,6 +333,7 @@ export function Badge({ label, tone = 'accent' }: { label: string; tone?: 'accen
 
 export function Input({ label, hint, error, style, ...rest }: TextInputProps & { label?: string; hint?: string; error?: string | null }) {
   const { c } = useTheme();
+  const [focused, setFocused] = useState(false);
   return (
     <View style={{ gap: 6 }}>
       {label ? <T variant="smallStrong">{label}</T> : null}
@@ -301,10 +342,18 @@ export function Input({ label, hint, error, style, ...rest }: TextInputProps & {
         accessibilityLabel={label ?? rest.placeholder}
         maxFontSizeMultiplier={1.6}
         {...rest}
+        onFocus={(e) => {
+          setFocused(true);
+          rest.onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          rest.onBlur?.(e);
+        }}
         style={[
           styles.input,
           type.body,
-          { color: c.text, backgroundColor: c.bgElevated, borderColor: error ? c.danger : c.border },
+          { color: c.text, backgroundColor: c.bgElevated, borderColor: error ? c.danger : focused ? c.accent : c.border },
           rest.multiline && { minHeight: 110, textAlignVertical: 'top', paddingTop: 12 },
           style,
         ]}
@@ -363,13 +412,25 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
 export function ProgressBar({ value, color, height = 8, label }: { value: number; color?: string; height?: number; label?: string }) {
   const { c } = useTheme();
   const pct = Math.max(0, Math.min(1, value));
+  const { reducedMotion } = useTheme();
+  const [w] = useState(() => new Animated.Value(reducedMotion ? pct : 0));
+  useEffect(() => {
+    if (reducedMotion) {
+      w.setValue(pct);
+      return;
+    }
+    // Width cannot use the native driver; it is one small bar, so the JS driver is fine.
+    const a = Animated.timing(w, { toValue: pct, duration: 520, easing: EASE_OUT, useNativeDriver: false });
+    a.start();
+    return () => a.stop();
+  }, [pct, reducedMotion, w]);
   return (
     <View
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(pct * 100) }}
       style={{ height, borderRadius: height, backgroundColor: c.cardAlt, overflow: 'hidden' }}>
-      <View style={{ width: `${pct * 100}%`, height, borderRadius: height, backgroundColor: color ?? c.accent }} />
+      <Animated.View style={{ width: w.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }), height, borderRadius: height, backgroundColor: color ?? c.accent }} />
     </View>
   );
 }
@@ -396,7 +457,8 @@ export function EmptyState({ icon: Icon, title, body, action, onAction }: { icon
 
 export function Skeleton({ height = 16, width = '100%' as const, style }: { height?: number; width?: number | `${number}%`; style?: StyleProp<ViewStyle> }) {
   const { c } = useTheme();
-  return <View accessibilityLabel="Loading" style={[{ height, width, borderRadius: radius.sm, backgroundColor: c.cardAlt }, style]} />;
+  const pulse = usePulse();
+  return <Animated.View accessibilityLabel="Loading" style={[{ height, width, borderRadius: radius.sm, backgroundColor: c.cardAlt, opacity: pulse }, style]} />;
 }
 
 export function Segmented<V extends string>({ options, value, onChange }: { options: { value: V; label: string }[]; value: V; onChange: (v: V) => void }) {

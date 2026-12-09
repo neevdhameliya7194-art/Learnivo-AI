@@ -1,10 +1,12 @@
-import { Platform, Alert, View, StyleSheet } from 'react-native';
+import { Platform, Alert, View, StyleSheet, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 import { Sparkles } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius, space } from '@/theme/tokens';
+import { radius, SIDEBAR_BREAKPOINT, space } from '@/theme/tokens';
 import { T } from './core';
+import { FadeIn } from './motion';
 
 interface ToastState {
   message: string | null;
@@ -32,6 +34,10 @@ export function xpToast(amount: number, label = '') {
 export function ToastHost() {
   const { c } = useTheme();
   const { message, tone, hide } = useToast();
+  const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  // Near the thumb and clear of the screen title: just above the bottom tab bar on phones.
+  const bottom = (width >= SIDEBAR_BREAKPOINT ? space.xl : 76) + insets.bottom;
   useEffect(() => {
     if (!message) return;
     const t = setTimeout(hide, 2800);
@@ -40,13 +46,16 @@ export function ToastHost() {
   if (!message) return null;
   const color = tone === 'error' ? c.danger : tone === 'success' ? c.accent : c.text;
   return (
-    <View pointerEvents="none" style={styles.wrap}>
-      <View accessibilityLiveRegion="polite" accessibilityRole="alert" style={[styles.toast, { backgroundColor: c.card, borderColor: color }]}>
-        {tone === 'success' ? <Sparkles size={16} color={color} /> : null}
-        <T variant="smallStrong" style={{ color }}>
-          {message}
-        </T>
-      </View>
+    <View pointerEvents="none" style={[styles.wrap, { bottom }]}>
+      {/* Keyed by the message, so each new toast drops in afresh. */}
+      <FadeIn key={message} offset={16} duration={260}>
+        <View accessibilityLiveRegion="polite" accessibilityRole="alert" style={[styles.toast, { backgroundColor: c.card, borderColor: color }]}>
+          {tone === 'success' ? <Sparkles size={16} color={color} /> : null}
+          <T variant="smallStrong" style={{ color }}>
+            {message}
+          </T>
+        </View>
+      </FadeIn>
     </View>
   );
 }
@@ -65,6 +74,6 @@ export function confirm(title: string, message: string, confirmLabel = 'OK', des
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: 'absolute', top: 56, left: 0, right: 0, alignItems: 'center', zIndex: 1000 },
+  wrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 1000 },
   toast: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.lg, paddingVertical: space.md, borderRadius: radius.pill, borderWidth: 1, maxWidth: 520, marginHorizontal: space.lg, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 6 },
 });

@@ -6,6 +6,7 @@ import { gainSentence, quizGains, type QuizScore } from '@learnivo/shared';
 import { Badge, Button, Card, EmptyState, ProgressBar, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
 import { confirm, xpToast } from '@/components/ui/feedback';
 import { Markdown } from '@/components/ui/Markdown';
+import { Celebrate, FadeIn } from '@/components/ui/motion';
 import { OriginBadge } from '@/components/OriginBadge';
 import { useCollection, useRecord } from '@/hooks/useCollection';
 import { completeQuiz } from '@/services/learning';
@@ -25,7 +26,7 @@ export default function QuizScreen() {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<(number | null)[]>([]);
   const [checked, setChecked] = useState(false);
-  const [result, setResult] = useState<{ score: QuizScore; xp: number } | null>(null);
+  const [result, setResult] = useState<{ score: QuizScore; xp: number; at: number } | null>(null);
   const started = useRef(0);
 
   if (!quiz) {
@@ -50,7 +51,7 @@ export default function QuizScreen() {
 
   const finish = (final: (number | null)[]) => {
     const res = completeQuiz(quiz, final, Math.round((Date.now() - started.current) / 1000));
-    setResult({ score: res.score, xp: res.xp });
+    setResult({ score: res.score, xp: res.xp, at: Date.now() });
     xpToast(res.xp, 'quiz');
     setPhase('result');
   };
@@ -113,10 +114,13 @@ export default function QuizScreen() {
     const { score } = result;
     return (
       <Screen title="Results" subtitle={quiz.title} back>
+        <Celebrate trigger={score.percent >= 90 ? result.at : null} />
         <Card accent>
           <Row>
             <CheckCircle2 size={28} color={score.percent >= 70 ? c.success : c.warning} />
-            <T variant="hero">{score.percent}%</T>
+            <FadeIn offset={6} duration={360}>
+              <T variant="hero">{score.percent}%</T>
+            </FadeIn>
           </Row>
           <T variant="body">
             {score.correct} of {score.total} correct

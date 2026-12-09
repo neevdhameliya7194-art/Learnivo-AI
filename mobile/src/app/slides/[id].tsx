@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { ArrowDown, ArrowUp, FileDown, FileText, Plus, Presentation, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { DECK_LIMITS, DECK_PALETTES, deckWarnings, type DeckSlide, type DeckTheme } from '@learnivo/shared';
+import { DECK_LIMITS, DECK_PALETTES, deckTableText, deckWarnings, parseDeckTable, type DeckSlide, type DeckTable, type DeckTheme } from '@learnivo/shared';
 import { OriginBadge } from '@/components/OriginBadge';
 import { Badge, Button, Card, Chip, EmptyState, IconButton, Input, Row, Screen, SectionHeader, Segmented, Stack, T } from '@/components/ui/core';
 import { confirm, toast, xpToast } from '@/components/ui/feedback';
@@ -16,7 +16,7 @@ import { relativeTime } from '@/utils/format';
 const NL = '\n';
 
 /** A scaled-down picture of one slide, in the same colours and layout as the exported file. */
-function SlidePreview({ theme, title, subtitle, bullets, number }: { theme: DeckTheme; title: string; subtitle?: string; bullets?: string[]; number: number }) {
+function SlidePreview({ theme, title, subtitle, bullets, table, number }: { theme: DeckTheme; title: string; subtitle?: string; bullets?: string[]; table?: DeckTable; number: number }) {
   const pal = DECK_PALETTES[theme];
   const hex = (h: string) => `#${h}`;
   const isTitle = number === 1;
@@ -26,7 +26,7 @@ function SlidePreview({ theme, title, subtitle, bullets, number }: { theme: Deck
       style={[styles.slide, { backgroundColor: hex(pal.bg), borderColor: hex(pal.muted) }]}
       accessible
       accessibilityRole="image"
-      accessibilityLabel={`Preview of slide ${number}: ${title || 'untitled'}${points.length ? `. Points: ${points.join('; ')}` : ''}`}
+      accessibilityLabel={`Preview of slide ${number}: ${title || 'untitled'}${points.length ? `. Points: ${points.join('; ')}` : ''}${table ? `. Table with ${table.header.length} columns (${table.header.join(', ')}) and ${table.rows.length} rows` : ''}`}
       testID="slides-preview">
       {isTitle ? (
         <View style={styles.titleWrap}>
@@ -52,6 +52,19 @@ function SlidePreview({ theme, title, subtitle, bullets, number }: { theme: Deck
               {b}
             </Text>
           ))}
+          {table ? (
+            <View style={[styles.table, { borderColor: hex(pal.line) }]} testID="slides-preview-table">
+              {[table.header, ...table.rows].map((r, k) => (
+                <View key={k} style={[styles.tableRow, { backgroundColor: hex(k === 0 ? pal.accent : k % 2 ? pal.cell : pal.cellAlt) }]}>
+                  {r.map((cell, j) => (
+                    <Text key={j} numberOfLines={1} style={[styles.tableCell, { color: hex(k === 0 ? pal.onAccent : pal.text), borderColor: hex(pal.line), fontFamily: k === 0 ? fonts.bodySemi : fonts.body }]}>
+                      {cell}
+                    </Text>
+                  ))}
+                </View>
+              ))}
+            </View>
+          ) : null}
         </View>
       )}
       <Text style={[styles.pageNo, { color: hex(pal.muted) }]}>{number}</Text>
@@ -140,7 +153,7 @@ export default function SlidesEditorScreen() {
         ))}
       </Row>
 
-      <SlidePreview theme={p.theme} number={idx + 1} title={current ? current.title : p.title} subtitle={p.subtitle} bullets={current?.bullets} />
+      <SlidePreview theme={p.theme} number={idx + 1} title={current ? current.title : p.title} subtitle={p.subtitle} bullets={current?.bullets} table={current?.table} />
 
       {current ? (
         <Card>
@@ -154,6 +167,7 @@ export default function SlidesEditorScreen() {
               style={{ minHeight: 120 }}
               testID="slides-bullets"
             />
+            <TableField key={current.id} table={current.table} onChange={(table) => patchSlide({ table })} />
             <Input
               label="Speaker notes"
               hint="What you will say. Kept in the file's notes, not shown on the slide."
@@ -215,14 +229,45 @@ export default function SlidesEditorScreen() {
           testID="slides-export-md"
         />
         <T variant="caption" tone="faint">
-          The file is made on this device as a standard .pptx with your speaker notes (checked in Microsoft PowerPoint). Text only: add your own images, and cite the sources you used.
+          The file is made on this device as a standard .pptx with your speaker notes and real, editable tables (checked in Microsoft PowerPoint). No images: add your own, and cite the sources you used.
         </T>
       </Stack>
     </Screen>
   );
 }
 
+/**
+ * The slide's optional table, typed as rows with | between columns or pasted from a spreadsheet.
+ * The box keeps exactly what was typed; the slide only changes when the text is a valid table
+ * (or empty), so half-typed rows never wipe the saved table.
+ */
+function TableField({ table, onChange }: { table?: DeckTable; onChange: (t: DeckTable | undefined) => void }) {
+  const [text, setText] = useState(() => (table ? deckTableText(table) : ''));
+  const { error } = parseDeckTable(text);
+  return (
+    <Input
+      label="Table (optional)"
+      hint={`First row = column headings. Separate columns with |, one row per line, or paste from a spreadsheet. Up to ${DECK_LIMITS.tableCols} columns and ${DECK_LIMITS.tableRows} rows.`}
+      error={error}
+      value={text}
+      placeholder={`| Feature | TCP | UDP |${NL}| Connection | Yes | No |`}
+      onChangeText={(t) => {
+        setText(t);
+        const r = parseDeckTable(t);
+        if (!r.error) onChange(r.table ?? undefined);
+      }}
+      multiline
+      autoCapitalize="none"
+      style={{ minHeight: 100, fontFamily: fonts.mono }}
+      testID="slides-table"
+    />
+  );
+}
+
 const styles = StyleSheet.create({
+  table: { marginTop: space.sm, borderWidth: StyleSheet.hairlineWidth, borderRadius: 3, overflow: 'hidden' },
+  tableRow: { flexDirection: 'row' },
+  tableCell: { flex: 1, fontSize: 10, lineHeight: 15, paddingHorizontal: 5, paddingVertical: 2, borderRightWidth: StyleSheet.hairlineWidth },
   slide: { width: '100%', maxWidth: 640, aspectRatio: 16 / 9, borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden', alignSelf: 'center' },
   titleWrap: { flex: 1, justifyContent: 'center', paddingHorizontal: '8%' },
   titleBar: { width: 56, height: 5, borderRadius: 3, marginBottom: space.md },
