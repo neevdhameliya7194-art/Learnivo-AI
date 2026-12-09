@@ -1424,7 +1424,7 @@ Run on the LearnivoTest emulator with the 101-lab APK from §3cl, driven through
 | Score screen: "0 of 5 correct", XP line and the Knowledge DNA note | PASS |
 | `logcat` for JavaScript errors and native crashes | PASS: none |
 
-Found while testing: on a phone the Start button sat below all 97 topic chips. Fixed with a second Start button above the list (browser-tested in §3cn; the APK needs a rebuild to include it). Not tested: a typed correct answer on Android (marking is shared code, covered in the browser); a real phone.
+Found while testing: on a phone the Start button sat below all 97 topic chips. Fixed with a second Start button above the list (browser-tested in §3cn; in the APK from §3co). Not tested: a typed correct answer on Android (marking is shared code, covered in the browser); a real phone.
 
 ## 3cn. Heat exchanger and reliability labs (2026-12-09)
 
@@ -1438,7 +1438,19 @@ Found while testing: on a phone the Start button sat below all 97 topic chips. F
 | Lab list tests updated for 103 simulations in 16 subjects | PASS |
 | Full Playwright suite (`npx playwright test`, 146 tests) | **145 passed**, 1 skipped (16.3 min) |
 
-Not tested: these two labs on Android (the APK is from before them); anything on a real phone.
+Both labs were then checked on Android in §3co. Not tested: anything on a real phone.
+
+## 3co. Android APK rebuilt with 103 labs (2026-12-09, 09:41)
+
+| Check | Result |
+|---|---|
+| `npm run build:apk` at commit 26d7da4 | PASS: `build/learnivo-ai-0.1.0.apk`, 72.8 MB |
+| Installed on the LearnivoTest emulator; the lab list shows "103 simulations in 16 subjects" | PASS |
+| Heat exchanger and reliability labs opened by deep link and show their real answers | PASS: 2 of 2 |
+| Lab practice: the new top Start button is on the first screen ("Start 5 questions (1 topic)") and starts a set | PASS |
+| `logcat` for JavaScript errors and native crashes | PASS: none |
+
+Not tested: the walk through every lab route was not repeated for this build (last done on the 100-lab build, §3cj); any real phone; iOS.
 
 ## 4. Security checks
 
