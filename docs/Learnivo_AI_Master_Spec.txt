@@ -263,6 +263,12 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-09 (night) — "do next steps"**
+- Added: a short success vibration with the celebration on phones (only when Profile → Haptic feedback is on).
+- Added: 40 more built-in "learn X before Y" suggestions (87 in total) across DSA, OOP, OS, DBMS, networks, maths, circuits and machine learning, with more short forms (BFS, DFS, CNN, ER diagrams, TCP/IP, Big O).
+- Tested: feedback, usage sharing and the team inbox signed in, in a real browser against the live database.
+- Removed: nothing.
+
 **2026-12-09 (night) — "make the look smooth, surprise me"**
 - Added: smooth motion across the app (screen entrances, press feedback on buttons, chips and cards, hover states on the website, animated tab indicator, rising toast messages, animated progress bars, loading shimmer). Off automatically with Profile → Reduce motion or the phone/browser's reduced-motion setting. (ADR-142)
 - Added: a slow "aurora" glow behind Home and the welcome screens, and an accent glow on the Home ask field.

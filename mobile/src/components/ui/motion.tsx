@@ -9,8 +9,10 @@
  * - Short and quiet: 160–320 ms with an ease-out curve; springs for touch, without overshoot on
  *   the way down.
  */
+import * as Haptics from 'expo-haptics';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, Easing, Platform, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
 
 /** The native driver exists only on phones; on the web Animated runs on requestAnimationFrame. */
@@ -153,9 +155,17 @@ const BURST_DOTS = Array.from({ length: BURST }, (_, i) => {
   };
 });
 
+/** A light tap on supported phones (Profile → Haptic feedback); nothing on the web. */
+export function haptic(kind: 'light' | 'success' | 'warning' = 'light') {
+  if (Platform.OS === 'web' || !useDb.getState().settings.haptics) return;
+  if (kind === 'light') void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+  else void Haptics.notificationAsync(kind === 'success' ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Warning);
+}
+
 /**
  * A short, quiet burst of dots for a real achievement (a quiz at 90% or more, a finished review).
  * Purely decorative: hidden from screen readers, never blocks touches, skipped with reduced motion.
+ * On phones it comes with a short success vibration when Haptic feedback is on.
  * Changing `trigger` to a new value plays it again.
  */
 export function Celebrate({ trigger, testID = 'celebrate' }: { trigger: string | number | null | undefined; testID?: string }) {
@@ -166,6 +176,8 @@ export function Celebrate({ trigger, testID = 'celebrate' }: { trigger: string |
   useEffect(() => {
     if (trigger === null || trigger === undefined || reducedMotion) return;
     p.setValue(0);
+    // A success vibration with the burst (phones only, if haptic feedback is on).
+    haptic('success');
     const a = Animated.timing(p, {
       toValue: 1,
       duration: 1100,

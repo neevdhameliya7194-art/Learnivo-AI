@@ -39,7 +39,7 @@ Last updated: 2026-12-09.
 | Feature | Status | Notes |
 |---|---|---|
 | One Upload, Complete Learning | **Live-tested (Groq)** | `/create`: choose notes, quiz and/or flashcards from a topic, document page range or pasted text. All linked to subject and source. |
-| Knowledge DNA | Locally tested | See #8. **Learning order (2026-12-07):** "learn X before Y" links between topics. A short built-in list of common orderings (DSA, OOP, OS, DBMS, networks, maths, digital logic, ML) applies only between topics the student already has in the same subject; the student can add their own links on Progress and switch any off; loops are refused. When a topic is weak, recommendations go down the chain to the weakest unmeasured or weak foundation and say what it is for (ADR-029; 10 shared + 5 app + 1 browser test). |
+| Knowledge DNA | Locally tested | See #8. **Learning order (2026-12-07; 87 built-in orderings since 2026-12-09):** "learn X before Y" links between topics. A built-in list of common orderings (DSA, OOP, OS, DBMS, networks, maths, digital logic, ML) applies only between topics the student already has in the same subject; the student can add their own links on Progress and switch any off; loops are refused. When a topic is weak, recommendations go down the chain to the weakest unmeasured or weak foundation and say what it is for (ADR-029; 10 shared + 5 app + 1 browser test). |
 | Exam Rescue Mode | Locally tested | Exam date, topics with priority and confidence, daily minutes. Builds learn/revise/practice blocks, warns when the plan doesn't fit, adds tasks to the planner (deduplicated). |
 | Learnivo Brain | Locally tested | See #11. |
 | Daily Learning Missions | Locally tested | 3 per day, derived from due cards, quizzes and tasks. |

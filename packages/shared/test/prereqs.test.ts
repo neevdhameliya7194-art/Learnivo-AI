@@ -34,6 +34,19 @@ describe('suggested links', () => {
     expect(links.every((l) => keys.includes(l.topicKey) && keys.includes(l.requires))).toBe(true);
   });
 
+  it('cover more subjects and short forms (added 2026-12-09)', () => {
+    expect(suggestedLinks(['dsa/BFS', 'dsa/graphs'])).toEqual([{ topicKey: 'dsa/BFS', requires: 'dsa/graphs' }]);
+    expect(suggestedLinks(['ml/CNNs', 'ml/neural networks'])).toEqual([{ topicKey: 'ml/CNNs', requires: 'ml/neural networks' }]);
+    expect(suggestedLinks(['dbms/ER diagrams', 'dbms/relational model'])).toEqual([{ topicKey: 'dbms/ER diagrams', requires: 'dbms/relational model' }]);
+    expect(suggestedLinks(['cn/congestion control', 'cn/TCP/IP'])).toEqual([{ topicKey: 'cn/congestion control', requires: 'cn/TCP/IP' }]);
+    expect(suggestedLinks(['os/page replacement', 'os/virtual memory'])).toEqual([{ topicKey: 'os/page replacement', requires: 'os/virtual memory' }]);
+    expect(suggestedLinks(['circuits/Thevenin theorem', 'circuits/KVL'])).toEqual([{ topicKey: 'circuits/Thevenin theorem', requires: 'circuits/KVL' }]);
+    // Backpropagation now also points back to partial derivatives (same subject only).
+    const bp = suggestedLinks(['ml/backpropagation', 'ml/neural networks', 'ml/partial derivatives']);
+    expect(bp).toContainEqual({ topicKey: 'ml/backpropagation', requires: 'ml/partial derivatives' });
+    expect(bp).toContainEqual({ topicKey: 'ml/backpropagation', requires: 'ml/neural networks' });
+  });
+
   it('match plurals and short forms ("DP", "Heap")', () => {
     expect(suggestedLinks(['dsa/dp', 'dsa/recursion'])).toEqual([{ topicKey: 'dsa/dp', requires: 'dsa/recursion' }]);
     expect(suggestedLinks(['dsa/heap', 'dsa/binary tree'])).toEqual([{ topicKey: 'dsa/heap', requires: 'dsa/binary tree' }]);

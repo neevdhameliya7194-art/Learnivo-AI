@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import { Button, Chip } from '@/components/ui/core';
@@ -31,6 +32,24 @@ describe('motion', () => {
     expect(burst.props.accessibilityElementsHidden).toBe(true);
     expect(burst.props.importantForAccessibility).toBe('no-hide-descendants');
     await waitFor(() => expect(screen.queryByTestId('celebrate', { includeHiddenElements: true })).toBeNull(), { timeout: 3000 });
+  });
+
+  it('on phones the celebration comes with one success vibration, only when Haptic feedback is on', async () => {
+    const spy = jest.spyOn(Haptics, 'notificationAsync').mockResolvedValue(undefined);
+    getState().setSettings({ haptics: true });
+    await wrap(<Celebrate trigger={7} />);
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(spy).toHaveBeenCalledWith(Haptics.NotificationFeedbackType.Success);
+    spy.mockRestore();
+  });
+
+  it('no vibration when Haptic feedback is off', async () => {
+    const spy = jest.spyOn(Haptics, 'notificationAsync').mockResolvedValue(undefined);
+    getState().setSettings({ haptics: false });
+    await wrap(<Celebrate trigger={8} />);
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
+    getState().setSettings({ haptics: true });
   });
 
   it('nothing plays without an achievement', async () => {
