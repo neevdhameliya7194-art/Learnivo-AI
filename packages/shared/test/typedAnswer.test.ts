@@ -45,3 +45,16 @@ describe('typed answers', () => {
     expect(checkTypedAnswer('   ', 'TCP')).toMatchObject({ match: 'miss', coverage: 0 });
   });
 });
+
+describe('typed answers: numbers, symbols and short words', () => {
+  it('never calls a different number, complexity or short term right', () => {
+    for (const [typed, answer] of [['O(1)', 'O(n)'], ['3', '2'], ['ROM', 'RAM'], ['1024', '1025'], ['n^2', 'n^3'], ['O(n^2)', 'O(n log n)']]) {
+      expect(checkTypedAnswer(typed!, answer!).suggested, `${typed} vs ${answer}`).not.toBe('good');
+    }
+  });
+  it('still accepts the same number with different wording or spacing', () => {
+    expect(checkTypedAnswer('o(n log n)', 'O(n log n)').suggested).toBe('good');
+    expect(checkTypedAnswer('1024 bytes', '1024 bytes').match).toBe('exact');
+    expect(checkTypedAnswer('Data link layr', 'Data link layer').match).toBe('close');
+  });
+});

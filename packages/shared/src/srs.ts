@@ -9,7 +9,7 @@
  * Guarantees (tested): hard <= good <= easy for the same state, intervals never
  * shrink on a successful (good/easy) review, interval capped at MAX_INTERVAL_DAYS.
  */
-import { addDays, addMinutes, localDateKey } from './dates';
+import { addDays, addDaysToKey, addMinutes, localDateKey } from './dates';
 
 export type Rating = 'again' | 'hard' | 'good' | 'easy';
 export const RATINGS: Rating[] = ['again', 'hard', 'good', 'easy'];
@@ -129,7 +129,8 @@ export function leechAdvice(front: string, back: string): string {
  */
 export function reviewForecast(states: readonly Pick<SrsState, 'due'>[], now: Date, days = 7, timeZone?: string): { day: string; count: number }[] {
   const today = localDateKey(now, timeZone);
-  const keys = Array.from({ length: Math.max(1, days) }, (_, i) => localDateKey(addDays(now, i), timeZone));
+  // Step calendar days, not 24-hour blocks, so a daylight-saving change never skips a day.
+  const keys = Array.from({ length: Math.max(1, days) }, (_, i) => addDaysToKey(today, i));
   const counts = new Map(keys.map((k) => [k, 0]));
   for (const s of states) {
     const due = new Date(s.due);

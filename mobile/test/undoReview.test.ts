@@ -35,3 +35,18 @@ describe('paused cards', () => {
     expect(dueCards().map((c) => c.id)).toContain(card.id);
   });
 });
+
+describe('undo and the 10-review study session', () => {
+  it('undoing the 10th review removes its session, so redoing it logs only one', () => {
+    const s = getState();
+    const deck = s.create('decks', { title: 'DBMS', origin: 'manual' });
+    const cards = Array.from({ length: 10 }, (_, i) => s.create('cards', { deckId: deck.id, front: `Q${i}`, back: `A${i}`, srs: newSrsState(new Date(Date.now() - 60_000)) }));
+    let res = reviewCardAction(cards[0]!, 'good');
+    for (const c of cards.slice(1)) res = reviewCardAction(c, 'good');
+    expect(live(getState().data.sessions)).toHaveLength(1);
+    undoReview(res.undo);
+    expect(live(getState().data.sessions)).toHaveLength(0);
+    reviewCardAction(getState().data.cards[cards[9]!.id]!, 'good');
+    expect(live(getState().data.sessions)).toHaveLength(1);
+  });
+});

@@ -60,3 +60,10 @@ describe('hardestFirst', () => {
     expect(hardestFirst(cards, 2).map((c) => c.id)).toEqual(['b', 'a']);
   });
 });
+
+describe('reviewForecast across a daylight-saving change', () => {
+  it('lists every calendar day', () => {
+    const now = new Date('2026-03-08T04:30:00Z'); // 23:30 on 7 March in New York, the night clocks go forward
+    expect(reviewForecast([], now, 3, 'America/New_York').map((d) => d.day)).toEqual(['2026-03-07', '2026-03-08', '2026-03-09']);
+  });
+});
