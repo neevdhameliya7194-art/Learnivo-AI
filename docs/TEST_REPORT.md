@@ -1648,6 +1648,16 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
   - The deck screen stays mounted behind the review screen, so review tests must look inside the card.
 - Published 0.2.3 (versionCode 5): the live APK returned 200, 25,544,971 bytes, and its SHA-256 matches `app-version.json`. On the emulator, `adb install -r` over 0.2.2 succeeded with the first-install time unchanged, and the app launched with no crash in the log.
 
+## 3dd. Note links, calendar export, deck search and release 0.2.4 (2026-12-10, 02:10–03:05)
+- Features: links between notes with [[Title]] and "Linked from" (ADR-174); planner export to an .ics calendar file (ADR-175); search within decks over 10 cards (ADR-176).
+- `npm run check`: shared 1,193, backend 107 (+4 skipped), app 222, all passed.
+  - One earlier commit (8e109af) was pushed with a failing typecheck: a test used `TextEncoder`, which the shared package's types don't include. Fixed in the next commit (792786c); since then I only commit after a passing check.
+- Full browser suite: 193 passed, 1 skipped, 1 failed (21.8 min). The failure was the new deck search test: under full-suite load, its search text was typed while the import sheet was still closing, and was lost. The test now waits for the sheet to close and all 11 cards to show, and checks the box holds the text. It then passed 5 of 5 repeats with 3 parallel workers.
+- Self-review fix: if an earlier copy of a repeating task was un-ticked, the calendar file could contain the same UID twice. It now keeps the earliest copy (unit test added).
+- Accessibility audit: the small-tap-target rule now also exempts React Native Web's inline `role="link"` spans inside sentences (WCAG 2.5.8 inline exception), as it already did for `<a>`.
+- The .ics file is checked by unit tests and by reading the downloaded file in the browser test. It has **not** been imported into a real calendar app; no iCalendar validator is installed, and installing one needs the owner's permission.
+- Published 0.2.4 (versionCode 6): the live APK returned 200, 25,553,551 bytes, and its SHA-256 (`dff0249b…5ff3d`) matches `app-version.json`. On the emulator, `adb install -r` over 0.2.3 succeeded with the first-install time unchanged (2026-12-09 23:25:27), versionName 0.2.4. The app launched and kept running with no FATAL in the log.
+
 ## 4. Security checks
 
 | Check | Result |
