@@ -22,6 +22,7 @@ import {
   type Rating,
   type XpKind,
 } from '@learnivo/shared';
+import { noteActivity } from '@/services/measure';
 import { getState, live } from '@/stores/db';
 import type { Card, Deck, Quiz, QuizAttempt, ReviewEvent, StudySession, StudyTask } from '@/types/models';
 import { nowIso, uuid } from '@/utils/ids';
@@ -71,6 +72,7 @@ export function checkMilestones(topicKey: string): number {
 /** Logs study time. Returns XP from the weekly goal if this session completes it. */
 export function logSession(kind: StudySession['kind'], minutes: number): number {
   getState().create('sessions', { kind, minutes: Math.max(1, Math.round(minutes)), at: nowIso(), day: todayKey() });
+  noteActivity(); // does nothing unless the student switched sharing on
   return checkWeeklyGoal();
 }
 

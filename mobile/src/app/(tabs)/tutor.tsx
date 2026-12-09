@@ -1,6 +1,6 @@
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Copy, FileText, History, Layers, MessageSquarePlus, NotebookPen, RotateCcw, Send, Square, Trash2, X } from 'lucide-react-native';
+import { Copy, FileText, Flag, History, Layers, MessageSquarePlus, NotebookPen, RotateCcw, Send, Square, Trash2, X } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -352,6 +352,7 @@ function Bubble({ m, mode, isLast, onQuick, docId }: { m: Message; mode: TutorMo
             }}
           />
           <IconButton icon={Layers} label="Make flashcards and quiz from this" size={17} tone="muted" onPress={() => router.push({ pathname: '/create', params: { fromMessage: m.id } })} />
+          <IconButton icon={Flag} label="Report a mistake in this answer" size={17} tone="muted" onPress={() => router.push({ pathname: '/feedback', params: { kind: 'wrong_answer', area: 'tutor', message: m.id } })} testID="report-answer" />
           {isLast ? <IconButton icon={RotateCcw} label="Retry" size={17} tone="muted" onPress={() => void retryMessage(m.id)} /> : null}
           <IconButton icon={Trash2} label="Delete message" size={17} tone="muted" onPress={() => getState().remove('messages', m.id)} />
         </Row>

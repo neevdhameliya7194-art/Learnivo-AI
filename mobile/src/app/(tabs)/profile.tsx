@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { BarChart3, Brain, ChevronRight, CircleHelp, Cloud, GraduationCap, Moon, Shield, Sparkles, Trash2, type LucideIcon } from 'lucide-react-native';
+import { BarChart3, Brain, ChevronRight, CircleHelp, Cloud, GraduationCap, Inbox, MessageSquareWarning, Moon, Shield, Sparkles, Trash2, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { levelProgress, totalXp } from '@learnivo/shared';
@@ -9,6 +9,7 @@ import { Sheet } from '@/components/ui/Sheet';
 import { clearDemoData, hasDemoData, loadDemoData } from '@/data/demo';
 import { useCollection } from '@/hooks/useCollection';
 import { useAuth } from '@/services/auth';
+import { useModAlerts } from '@/services/moderation';
 import { remindersSupported, requestReminderPermission } from '@/services/notifications';
 import { getState, useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -25,6 +26,8 @@ export default function Profile() {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(profile);
   const demo = useDb(() => hasDemoData());
+  // Set only for Learnivo's own moderators (asked on Home); students never see the team inbox row.
+  const teamAlerts = useModAlerts((x) => x.alerts);
 
   return (
     <Screen title="Profile">
@@ -59,7 +62,9 @@ export default function Profile() {
         <LinkRow icon={Brain} label="Learnivo Brain (AI memory)" hint={settings.memoryEnabled ? 'On — you control every entry' : 'Off — opt-in'} onPress={() => router.push('/memory')} />
         <LinkRow icon={Cloud} label="Account & sync" hint={session ? `Signed in · ${session.user.email ?? ''}` : 'Local mode — sign in to sync'} onPress={() => router.push('/account')} />
         <LinkRow icon={Shield} label="Privacy, data & AI usage" hint="Export, delete, providers, daily limits" onPress={() => router.push('/privacy')} />
-        <LinkRow icon={CircleHelp} label="Help & about" hint="How Learnivo works, fair use, feedback" onPress={() => router.push('/about')} />
+        <LinkRow icon={MessageSquareWarning} label="Send feedback" hint="Report a wrong answer or a bug, or send an idea" onPress={() => router.push('/feedback')} testID="profile-feedback" />
+        {teamAlerts ? <LinkRow icon={Inbox} label="Team inbox" hint={teamAlerts.open_feedback ? `${teamAlerts.open_feedback} feedback message${teamAlerts.open_feedback === 1 ? '' : 's'} waiting · product numbers` : 'Feedback from students · product numbers'} onPress={() => router.push('/team')} testID="profile-team" /> : null}
+        <LinkRow icon={CircleHelp} label="Help & about" hint="How Learnivo works and fair use" onPress={() => router.push('/about')} />
       </Stack>
 
       <SectionHeader title="Appearance" />
@@ -159,10 +164,10 @@ export default function Profile() {
   );
 }
 
-function LinkRow({ icon: Icon, label, hint, onPress }: { icon: LucideIcon; label: string; hint?: string; onPress: () => void }) {
+function LinkRow({ icon: Icon, label, hint, onPress, testID }: { icon: LucideIcon; label: string; hint?: string; onPress: () => void; testID?: string }) {
   const { c } = useTheme();
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, minHeight: 60, borderRadius: 14, borderWidth: 1, borderColor: c.border, backgroundColor: pressed ? c.cardAlt : c.card }]}>
+    <Pressable accessibilityRole="button" onPress={onPress} testID={testID} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, minHeight: 60, borderRadius: 14, borderWidth: 1, borderColor: c.border, backgroundColor: pressed ? c.cardAlt : c.card }]}>
       <Icon size={20} color={c.accent} />
       <View style={{ flex: 1 }}>
         <T variant="bodyStrong">{label}</T>

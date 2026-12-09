@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { ArrowRight, Award, BarChart3, Flame, Info, Minus, Plus, Sparkles, Target, Trophy } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { addDaysToKey, clampWeeklyGoal, computeAllMastery, HALF_LIFE_DAYS, levelProgress, MASTERY_MILESTONES, MIN_ATTEMPTS, recommendNext, totalXp, WEEKLY_GOAL_LIMITS, XP_RULES, type MasteryLevel } from '@learnivo/shared';
+import { addDaysToKey, clampWeeklyGoal, computeAllMastery, GAIN_LABEL, gainSummary, HALF_LIFE_DAYS, quizGains, levelProgress, MASTERY_MILESTONES, MIN_ATTEMPTS, recommendNext, totalXp, WEEKLY_GOAL_LIMITS, XP_RULES, type MasteryLevel } from '@learnivo/shared';
 import { Badge, Button, Card, Chip, EmptyState, ProgressBar, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
 import { useCollection } from '@/hooks/useCollection';
 import { xpToast } from '@/components/ui/feedback';
@@ -67,6 +67,10 @@ export default function Progress() {
         .sort((a, b) => b.day.localeCompare(a.day)),
     [xpEvents],
   );
+  const quizzes = useDb((s) => s.data.quizzes);
+  // Before and after: quizzes taken at least twice, first try against the latest (CLAUDE.md §10).
+  const gains = useMemo(() => quizGains(attempts.map((a) => ({ quizId: a.quizId, percent: a.percent, at: a.at }))).filter((g) => quizzes[g.quizId] && !quizzes[g.quizId]!.deletedAt), [attempts, quizzes]);
+  const gainTotals = gainSummary(gains);
   const avgQuiz = attempts.length ? Math.round(attempts.reduce((s, a) => s + a.percent, 0) / attempts.length) : null;
 
   const xpByKind = useMemo(() => {
@@ -137,6 +141,46 @@ export default function Progress() {
           {minutesLabel(week.reduce((s, w) => s + w.minutes, 0))} in the last 7 days · {reviews.length} card reviews all-time
         </T>
       </Card>
+
+      {attempts.length ? (
+        <>
+          <SectionHeader title="Before and after" />
+          <Card testID="gain-card">
+            {gains.length ? (
+              <Stack gap={space.sm}>
+                <T variant="bodyStrong" testID="gain-summary">
+                  {gainTotals.quizzes} quiz{gainTotals.quizzes === 1 ? '' : 'zes'} retaken: first try {gainTotals.averageFirst}% on average, latest {gainTotals.averageLatest}% ({gainTotals.averageChange > 0 ? '+' : ''}
+                  {gainTotals.averageChange} points)
+                </T>
+                <T variant="small" tone="muted" testID="gain-counts">
+                  {gainTotals.improved} higher · {gainTotals.same} the same · {gainTotals.lower} lower
+                </T>
+                {gains.slice(0, 6).map((g) => (
+                  <Row key={g.quizId} style={{ alignItems: 'center' }} testID="gain-row">
+                    <View style={{ flex: 1 }}>
+                      <T variant="smallStrong" numberOfLines={1}>
+                        {quizzes[g.quizId]?.title ?? 'Quiz'}
+                      </T>
+                      <T variant="caption" tone="muted">
+                        {g.first}% → {g.latest}% · {GAIN_LABEL[g.size]} · {g.attempts} attempts{g.days ? ` over ${g.days} day${g.days === 1 ? '' : 's'}` : ''}
+                      </T>
+                    </View>
+                    <Badge label={`${g.change > 0 ? '+' : ''}${g.change}`} tone={g.change > 0 ? 'accent' : g.change < 0 ? 'danger' : 'muted'} />
+                    <Button title="Open" size="sm" variant="ghost" onPress={() => router.push(`/quiz/${g.quizId}`)} accessibilityLabel={`Open ${quizzes[g.quizId]?.title ?? 'quiz'}`} />
+                  </Row>
+                ))}
+                <T variant="caption" tone="faint">
+                  This compares your first try at a quiz with your latest one. The questions are the same each time, so part of a rise is remembering them: a new quiz on the same topic is a stronger check.
+                </T>
+              </Stack>
+            ) : (
+              <T variant="small" tone="muted" testID="gain-empty">
+                Take a quiz again after studying and your first and latest scores are compared here.
+              </T>
+            )}
+          </Card>
+        </>
+      ) : null}
 
       <SectionHeader title="Knowledge DNA" action={showFormula ? 'Hide method' : 'How it works'} onAction={() => setShowFormula((v) => !v)} />
       {showFormula ? (

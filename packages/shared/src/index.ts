@@ -130,3 +130,6 @@ export * from './semantic';
 export * from './groups';
 export * from './aptitudeMock';
 export * from './goals';
+export * from './syllabus';
+export * from './timetable';
+export * from './learningGain';

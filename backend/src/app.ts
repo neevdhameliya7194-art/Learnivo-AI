@@ -66,6 +66,7 @@ import {
 import type { Env } from './env';
 import { intVar, supabaseServiceHeaders } from './env';
 import { apiError, logEvent } from './http';
+import { recordAiOutcome, type AiOutcome, type AiStatus } from './aiLog';
 import { requireAuth, type AppVars } from './middleware/auth';
 import { eligibleCandidates, loadProviders, type Candidate, type TaskKind } from './ai/providers';
 import { completeWithFallback, NoProviderError, streamWithFallback } from './ai/router';
@@ -192,6 +193,18 @@ async function refund(c: Ctx, requestId: string) {
   }
 }
 
+/** Keeps the outcome of an AI request (never its text or who asked), after the response has gone. */
+function record(c: Ctx, o: AiOutcome) {
+  recordAiOutcome(c.env, o, (work) => c.executionCtx.waitUntil(work));
+}
+
+/** Why a request that reached the providers did not produce an answer. */
+function failureStatus(e: unknown, cancelled: boolean): AiStatus {
+  if (cancelled) return 'stopped';
+  if (e instanceof NoProviderError) return e.attempts.some((a) => a.status === 422) ? 'invalid' : e.allRateLimited ? 'busy' : 'failed';
+  return 'failed';
+}
+
 function providerFailure(c: Ctx, e: unknown) {
   if (e instanceof NoProviderError) {
     logEvent({ level: 'warn', requestId: c.get('requestId'), attempts: e.attempts });
@@ -215,12 +228,14 @@ function sseStream(c: Ctx, requestId: string, candidates: Candidate[], messages:
       await refund(c, requestId);
       const busy = e instanceof NoProviderError && e.allRateLimited;
       if (e instanceof NoProviderError) logEvent({ level: 'warn', requestId, attempts: e.attempts });
+      record(c, { requestId, route: c.req.path, status: failureStatus(e, ctrl.signal.aborted), latencyMs: Date.now() - started });
       await stream.writeSSE({ data: JSON.stringify({ type: 'error', code: busy ? 'providers_busy' : 'providers_unavailable', message: busy ? 'Free AI providers are busy. Please try again in a minute.' : 'AI providers are temporarily unavailable. Your request was not counted.' }) });
       return;
     }
     const { candidate, tokens, attempts } = opened;
     await stream.writeSSE({ data: JSON.stringify({ type: 'meta', provider: candidate.provider.name, model: candidate.model, requestId, remainingToday: remaining }) });
     let chars = 0;
+    let interrupted = false;
     try {
       for await (const t of tokens) {
         if (ctrl.signal.aborted) break;
@@ -231,9 +246,12 @@ function sseStream(c: Ctx, requestId: string, candidates: Candidate[], messages:
     } catch (e) {
       // No silent fallback mid-answer: tell the client the answer is partial.
       await stream.writeSSE({ data: JSON.stringify({ type: 'error', code: 'stream_interrupted', partial: true, message: 'The answer was interrupted. You can retry.' }) });
+      interrupted = true;
       logEvent({ level: 'warn', requestId, msg: 'stream interrupted', error: String(e).slice(0, 120) });
     }
     logEvent({ level: 'info', requestId, route: c.req.path, provider: candidate.provider.id, model: candidate.model, attempts: attempts.length, outChars: chars, latencyMs: Date.now() - started });
+    // A student pressing Stop is not a failure; an answer that broke off on its own is.
+    record(c, { requestId, route: c.req.path, provider: candidate.provider.id, model: candidate.model, status: ctrl.signal.aborted ? 'stopped' : interrupted ? 'interrupted' : 'ok', latencyMs: Date.now() - started });
   });
 }
 
@@ -275,6 +293,7 @@ async function handleGenerate(c: Ctx, forcedKind?: 'notes' | 'quiz' | 'flashcard
   if (!g.ok) return g.res;
   const schema = VALIDATORS[req.kind]!;
   const validate = (text: string) => schema.safeParse(extractJson(text)).success;
+  const started = Date.now();
   try {
     const { result, candidate, attempts } = await completeWithFallback(g.candidates, buildGenerateMessages(req), {
       maxTokens: 3000,
@@ -286,9 +305,11 @@ async function handleGenerate(c: Ctx, forcedKind?: 'notes' | 'quiz' | 'flashcard
     });
     const data = schema.parse(extractJson(result.text));
     logEvent({ level: 'info', requestId: req.requestId, route: 'generate', kind: req.kind, provider: candidate.provider.id, model: candidate.model, attempts: attempts.length, promptTokens: result.promptTokens, completionTokens: result.completionTokens });
+    record(c, { requestId: req.requestId, route: `generate:${req.kind}`, provider: candidate.provider.id, model: candidate.model, status: 'ok', latencyMs: Date.now() - started, inputTokens: result.promptTokens, outputTokens: result.completionTokens });
     return c.json({ kind: req.kind, data, meta: { provider: candidate.provider.name, model: candidate.model, requestId: req.requestId, remainingToday: g.remaining } });
   } catch (e) {
     await refund(c, req.requestId);
+    record(c, { requestId: req.requestId, route: `generate:${req.kind}`, status: failureStatus(e, c.req.raw.signal.aborted), latencyMs: Date.now() - started });
     if (e instanceof NoProviderError && e.attempts.some((a) => a.status === 422)) {
       return apiError(c, 502, 'invalid_ai_output', 'The AI returned content that failed our quality checks, so we discarded it. Please try again or rephrase.');
     }
@@ -313,6 +334,7 @@ async function structured<T>(c: Ctx, o: { requestId: string; route: string; sche
     const r = o.schema.safeParse(extractJson(text));
     return r.success && (!o.accept || o.accept(r.data));
   };
+  const started = Date.now();
   try {
     const { result, candidate, attempts } = await completeWithFallback(g.candidates, o.messages, {
       maxTokens: o.maxTokens,
@@ -327,9 +349,11 @@ async function structured<T>(c: Ctx, o: { requestId: string; route: string; sche
     });
     const data = o.schema.parse(extractJson(result.text));
     logEvent({ level: 'info', requestId: o.requestId, route: o.route, provider: candidate.provider.id, model: candidate.model, attempts: attempts.length, promptTokens: result.promptTokens, completionTokens: result.completionTokens });
+    record(c, { requestId: o.requestId, route: o.route, provider: candidate.provider.id, model: candidate.model, status: 'ok', latencyMs: Date.now() - started, inputTokens: result.promptTokens, outputTokens: result.completionTokens });
     return c.json({ data, meta: { provider: candidate.provider.name, model: candidate.model, requestId: o.requestId, remainingToday: g.remaining } });
   } catch (e) {
     await refund(c, o.requestId);
+    record(c, { requestId: o.requestId, route: o.route, status: failureStatus(e, c.req.raw.signal.aborted), latencyMs: Date.now() - started });
     if (e instanceof NoProviderError && e.attempts.some((a) => a.status === 422)) {
       return apiError(c, 502, 'invalid_ai_output', 'The AI returned content that failed our quality checks, so we discarded it. Please try again.');
     }

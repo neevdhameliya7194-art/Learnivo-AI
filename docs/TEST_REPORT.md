@@ -1554,6 +1554,19 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 
 **Not covered:** a real phone, iOS, and anything that needs an account (sync, groups, moderation). The flows are not part of CI; they need an emulator.
 
+## 3cw. Syllabus, timetable, feedback, usage numbers, learning gain, AI outcomes (2026-12-09, late night)
+
+| Check | Result |
+|---|---|
+| `npm run check` | **Exit 0.** shared 1071, backend 103 (+4 skipped), app 190; typecheck 0 errors; lint 0 problems |
+| New unit tests | shared: syllabus 19, timetable 17, learning gain 10; app: syllabus and timetable services 12, feedback and usage numbers 14; API: AI outcome log 8 (counts only, no text or ids, never breaks an answer, nothing recorded for a 400) |
+| Migrations `20261209130000_syllabus_timetable_feedback_usage.sql`, `20261209140000_ai_request_outcomes.sql` | Dry run listed only each new file; applied to the live database (additive) |
+| Live database (`npm run test:feedback`, 8 throwaway accounts, all deleted) | **55/55**: own feedback only; limits (10 a day, no repeat in 10 min, one rating a week); team sees no account; close with reply; usage rows only for today ±1 and known kinds; totals hidden under 5 students; students and guests cannot write or read AI outcomes; the API key can; a retry keeps one row; team sees counts with no text |
+| Browser (`tests/e2e/organiser.spec.ts`, 4 tests, axe light and dark) | **4 passed**: syllabus paste → tick → add topic → plan → reload → delete; timetable with a fixed clock (India time): bad times explained, overlap warning, next class "now, until 9:50 am", marking updates attendance once, earlier days, Home card, reload; quiz retake shows 0% → 100% on the quiz and Progress; feedback and usage sharing ask for an account, no team inbox for students. Fixed on the way: a syllabus deleted from its page left two list screens behind; two button names did not contain their visible words (axe) |
+| Live tutor modes (`npm run test:modes`, published API, 4 free Groq requests) | **5/5**: Exam Prep gives a structured exam answer with marks and follow-up questions; Viva asks one question and waits; Feynman names what is right and catches "a stack is first in, first out"; Revision gives a recap, three recall questions and the answers last. First run failed only on the test's own pattern (lost backslashes), fixed |
+
+**Not tested:** sending feedback, the team inbox and usage sharing in a browser with a signed-in account (the database rules behind them are live-tested above); the timetable on a phone.
+
 ## 4. Security checks
 
 | Check | Result |
@@ -1561,7 +1574,7 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 | Secret scan of `mobile/src`, `mobile/dist`, `backend/src` and `packages` for Groq, OpenRouter, Google and service-role key patterns | None found |
 | `.gitignore` covers `.env`, `.dev.vars`, keystores, native build folders and `.claude/settings.local.json` | Yes |
 | `npm audit --omit=dev` | 20 moderate, 0 high/critical. All in `glob`/`minimatch`, used by Expo's CLI/build tooling, not by app runtime code. `npm audit fix --force` would downgrade Expo, so it was not applied. Recheck on the next Expo update |
-| RLS pgTAP tests (`supabase/tests/rls_test.sql`, 10 tests: A/B isolation, no `user_id` change, no quota access) | pgTAP file **not executed** (needs Docker). The same isolation rules were verified live against the real project with `npm run test:supabase` (§3c) |
+| RLS pgTAP tests (`supabase/tests/rls_test.sql`) | **14/14 passed** in GitHub Actions (`Database rules`, throwaway database with every migration, 2026-12-09, §3ct). The same rules are also checked live by the `test:*` scripts |
 
 ## 5. Not yet verified (honest gaps)
 

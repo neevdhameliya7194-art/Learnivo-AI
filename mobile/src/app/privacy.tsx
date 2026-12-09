@@ -1,16 +1,20 @@
 import { router } from 'expo-router';
 import { Download, RefreshCw, ShieldCheck, Trash2, UserX } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
+import { View } from 'react-native';
 import type { UsageStatus } from '@learnivo/shared';
-import { Badge, Button, Card, ProgressBar, Row, Screen, SectionHeader, Skeleton, Stack, T } from '@/components/ui/core';
+import { Badge, Button, Card, ProgressBar, Row, Screen, SectionHeader, Skeleton, Stack, T, Toggle } from '@/components/ui/core';
 import { confirm, toast } from '@/components/ui/feedback';
 import { ApiError, deleteCloudAccount, getUsage } from '@/services/api';
 import { signOut, useAuth } from '@/services/auth';
+import { cloudConfigured } from '@/services/config';
+import { deleteMyUsage, measureOn, myUsage, setMeasure, usageSentence, type UsageDay } from '@/services/measure';
 import { resetSyncState } from '@/services/sync';
-import { getState, live } from '@/stores/db';
+import { getState, live, useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
 import { COLLECTIONS, type Base } from '@/types/models';
 import { exportTextFile } from '@/utils/exportFile';
+import { shortDate } from '@/utils/format';
 
 export default function Privacy() {
   const { c } = useTheme();
@@ -19,6 +23,8 @@ export default function Privacy() {
   const [usageError, setUsageError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
+  const sharing = useDb((s) => measureOn(s.settings, session?.user.id ?? null));
+  const [shared, setShared] = useState<UsageDay[] | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -39,6 +45,42 @@ export default function Privacy() {
     void load();
     getState().setSettings({ aiDisclosureSeen: true });
   }, [load]);
+
+  const toggleSharing = async (on: boolean) => {
+    setBusy('measure');
+    try {
+      await setMeasure(on);
+      setShared(null);
+      toast(on ? 'Sharing is on. Thank you — you can switch it off at any time.' : 'Sharing is off and what you shared was deleted.', 'success');
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'Could not change the setting.', 'error');
+    } finally {
+      setBusy(null);
+    }
+  };
+  const showShared = async () => {
+    setBusy('shared');
+    try {
+      setShared(await myUsage());
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'Could not load what you shared.', 'error');
+    } finally {
+      setBusy(null);
+    }
+  };
+  const deleteShared = async () => {
+    if (!(await confirm('Delete the usage numbers you shared?', 'Every day you shared will be removed from Learnivo’s server. Your study data is not affected.', 'Delete', true))) return;
+    setBusy('unshare');
+    try {
+      await deleteMyUsage();
+      setShared([]);
+      toast('Deleted', 'success');
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'Could not delete.', 'error');
+    } finally {
+      setBusy(null);
+    }
+  };
 
   const exportAll = async () => {
     setBusy('export');
@@ -66,6 +108,8 @@ export default function Privacy() {
             <T variant="small">• When you use AI, your question (plus selected document passages, recent chat and any memory you enabled) is sent to one AI provider listed below. Learnivo logs only usage counts and timings, not your text.</T>
             <T variant="small">• Search by meaning is off unless you set it up for a document. Setting it up sends that document’s text once to Learnivo’s server, which turns it into numbers and keeps nothing; the numbers stay on this device. While it is on, each question you ask about that document is sent the same way.</T>
             <T variant="small">• In study groups, what you post or share is seen by that group’s members under the name you chose. If someone reports it, the group owner and Learnivo’s moderators can see the reported part. Moderators never see your email. If you appeal a suspension, the moderators read what you wrote and it is kept with your account until you delete it.</T>
+            <T variant="small">• Feedback you send goes to Learnivo’s team with whatever you chose to attach. They do not see your name or email, and you can delete a message at any time.</T>
+            <T variant="small">• Usage numbers are shared only if you switch that on below. It is off unless you choose it.</T>
             <T variant="small">• Code you write for practice problems runs only on this device.</T>
             <T variant="small">• No ads, no tracking, no selling data. Learnivo is free for students.</T>
           </Stack>
@@ -117,6 +161,50 @@ export default function Privacy() {
           <Button title="Try again" icon={RefreshCw} size="sm" variant="secondary" onPress={() => void load()} />
         </Card>
       )}
+
+      <SectionHeader title="Help improve Learnivo" />
+      <Card testID="measure-card">
+        <Stack>
+          <Row>
+            <Stack gap={2} style={{ flex: 1 }}>
+              <T variant="bodyStrong">Share basic usage numbers</T>
+              <T variant="small" tone="muted" testID="measure-state">
+                {!cloudConfigured() ? 'Not available in this copy of the app.' : !session ? 'Off. Sign in to choose this.' : sharing ? 'On for this account on this device.' : 'Off.'}
+              </T>
+            </Stack>
+            <Toggle label="Share basic usage numbers" value={sharing} disabled={!session || !cloudConfigured() || busy === 'measure'} onValueChange={(on) => void toggleSharing(on)} testID="measure-toggle" />
+          </Row>
+          <T variant="small" tone="muted">
+            When this is on, Learnivo keeps one line per day for your account: how many learning activities you finished, the minutes you studied, which kinds of tool you used (for example “quiz” or “flashcard review”), how many times an error screen appeared, and whether you used the website or the Android app. It never includes what you studied, your notes, questions, answers or scores. The team sees totals for all students together, and only when at least five students are sharing. Switching it off deletes every line you shared.
+          </T>
+          {session && cloudConfigured() ? (
+            <Row wrap>
+              <Button title="See what I have shared" size="sm" variant="secondary" loading={busy === 'shared'} onPress={() => void showShared()} testID="measure-show" />
+              <Button title="Delete what I shared" size="sm" variant="ghost" loading={busy === 'unshare'} onPress={() => void deleteShared()} testID="measure-delete" />
+            </Row>
+          ) : null}
+          {shared ? (
+            shared.length ? (
+              <View style={{ gap: 2 }} testID="measure-list">
+                {shared.slice(0, 30).map((d) => (
+                  <T key={d.day} variant="caption" tone="muted" testID="measure-row">
+                    {shortDate(d.day)}: {usageSentence(d)}
+                  </T>
+                ))}
+                {shared.length > 30 ? (
+                  <T variant="caption" tone="faint">
+                    …and {shared.length - 30} earlier days.
+                  </T>
+                ) : null}
+              </View>
+            ) : (
+              <T variant="caption" tone="muted" testID="measure-none">
+                Nothing is stored for your account.
+              </T>
+            )
+          ) : null}
+        </Stack>
+      </Card>
 
       <SectionHeader title="Your data" />
       <Stack>

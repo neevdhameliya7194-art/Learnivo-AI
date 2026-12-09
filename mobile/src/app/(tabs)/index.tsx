@@ -8,8 +8,9 @@ import {
   FileUp,
   Flame,
   Hourglass,
-  LayoutGrid,
+  Inbox,
   Layers,
+  LayoutGrid,
   LifeBuoy,
   Send,
   ShieldAlert,
@@ -20,16 +21,17 @@ import {
 } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
-import { addDaysToKey, attendanceStatus, computeAllMastery, levelProgress, recommendNext, totalXp } from '@learnivo/shared';
+import { addDaysToKey, attendanceStatus, computeAllMastery, describeNext, levelProgress, nextClass, recommendNext, SLOT_KIND_LABEL, totalXp } from '@learnivo/shared';
 import { LogoMark } from '@/components/Logo';
 import { Badge, Card, EmptyState, ProgressBar, Row, Screen, SectionHeader, Stack, T, SrOnly } from '@/components/ui/core';
 import { AI_STATUS_LABEL, AI_STATUS_SHORT, useAiStatus } from '@/hooks/useAiStatus';
+import { useClock } from '@/hooks/useClock';
 import { byUpdatedDesc, useCollection } from '@/hooks/useCollection';
 import { useToday } from '@/hooks/useToday';
 import { syncFocus } from '@/services/focus';
 import { useAuth } from '@/services/auth';
 import { currentMissions, dueCards, streak } from '@/services/learning';
-import { alertsText, refreshModAlerts, useModAlerts } from '@/services/moderation';
+import { alertsText, feedbackText, refreshModAlerts, useModAlerts } from '@/services/moderation';
 import { prereqLinks } from '@/services/prereqs';
 import { live, useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -49,6 +51,10 @@ export default function Home() {
   // Only moderators ever get a value here; for students the question is asked once and then dropped.
   const userId = useAuth((x) => x.session?.user.id);
   const waiting = alertsText(useModAlerts((x) => x.alerts));
+  const feedbackWaiting = feedbackText(useModAlerts((x) => x.alerts));
+  const clock = useClock();
+  const classes = useCollection('timetable');
+  const classNext = nextClass(classes, clock.day, clock.minutes);
   useFocusEffect(
     useCallback(() => {
       void userId;
@@ -158,6 +164,26 @@ export default function Home() {
         </T>
       ) : null}
 
+      {classNext ? (
+        <Card onPress={() => router.push('/timetable')} label={`${classNext.ongoing ? 'Class going on' : 'Next class'}: ${classNext.slot.subject}, ${describeNext(classNext, clock.day)}. Open the timetable`} testID="home-next-class">
+          <Row>
+            <CalendarClock size={20} color={c.accent} />
+            <View style={{ flex: 1 }}>
+              <T variant="caption" tone="muted">
+                {classNext.ongoing ? 'Class going on' : 'Next class'}
+              </T>
+              <T variant="h3" numberOfLines={1} testID="home-next-class-subject">
+                {classNext.slot.subject}
+              </T>
+              <T variant="small" tone="muted" testID="home-next-class-when">
+                {describeNext(classNext, clock.day)}
+                {classNext.slot.room ? ` · ${classNext.slot.room}` : ''} · {SLOT_KIND_LABEL[classNext.slot.kind]}
+              </T>
+            </View>
+          </Row>
+        </Card>
+      ) : null}
+
       <View style={[styles.grid, twoCol && { flexDirection: 'row' }]}>
         {/* Streak & XP */}
         <Card style={cell} onPress={() => router.push('/progress')} label="Open progress">
@@ -263,6 +289,20 @@ export default function Home() {
           </Row>
           <T variant="small" tone="muted">
             Reports and appeals from study groups need a moderator to look at them.
+          </T>
+        </Card>
+      ) : null}
+
+      {feedbackWaiting ? (
+        <Card onPress={() => router.push('/team')} label={`Team: ${feedbackWaiting}. Open the team inbox`} testID="home-feedback">
+          <Row>
+            <Inbox size={20} color={c.accent} />
+            <T variant="h3" style={{ flex: 1 }}>
+              {`Team: ${feedbackWaiting}`}
+            </T>
+          </Row>
+          <T variant="small" tone="muted">
+            Students reported a wrong answer or a bug, or sent an idea.
           </T>
         </Card>
       ) : null}

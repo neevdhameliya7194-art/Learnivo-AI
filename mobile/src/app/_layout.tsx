@@ -16,6 +16,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ToastHost } from '@/components/ui/feedback';
 import { T } from '@/components/ui/core';
 import { initAuth, useAuth } from '@/services/auth';
+import { startMeasure } from '@/services/measure';
 import { setupPwa } from '@/services/pwa';
 import { startAutoSync, syncNow } from '@/services/sync';
 import { flushNow, useDb } from '@/stores/db';
@@ -55,6 +56,8 @@ export default function RootLayout() {
   useEffect(() => {
     if (!ready || !session) return;
     void syncNow().catch(() => undefined);
+    void startMeasure().catch(() => undefined); // only if this account switched sharing on
+
     const isWeb = Platform.OS === 'web' && typeof window !== 'undefined';
     const stopAuto = startAutoSync({
       isVisible: () => (isWeb ? document.visibilityState === 'visible' : AppState.currentState === 'active'),
@@ -98,6 +101,9 @@ export default function RootLayout() {
     </GestureHandlerRootView>
   );
 }
+
+// Shown instead of a screen that crashed while drawing (expo-router reads this export).
+export { ErrorScreen as ErrorBoundary } from '@/components/ErrorScreen';
 
 function Shell() {
   const { c, scheme, reducedMotion } = useTheme();
