@@ -267,6 +267,9 @@ Still blocked or limited, and why:
 - Added: Search everything — one search across notes, flashcards, quizzes, document pages, tutor chats and tasks, with highlighted snippets; Ctrl+K or "/" on the website. Offline, on the device.
 - Added: fill-in-the-blank flashcards made from a note's own sentences (bold terms first). Offline, not AI.
 - Added: Formula sheet — every formula from a subject's notes on one page; save as a note, copy or export.
+- Added: Mistake book — every quiz question you got wrong last time, with the right answer; practise them as a quiz, and a right answer removes it.
+- Added: note templates (lecture, Cornell, lab record, problem & solution, program) and reading notes aloud with the device voice (long notes now read fully).
+- Added: a search button on Home, and a phone test that "Check for updates" reaches the website.
 - Removed: nothing.
 
 **2026-12-09 (late night) — update from the app, 18+ rule, free running**

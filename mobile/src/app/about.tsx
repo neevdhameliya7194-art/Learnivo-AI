@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
-import { BookOpen, GraduationCap, MessageSquareWarning, Repeat, ShieldCheck, Sparkles, Target } from 'lucide-react-native';
+import { BookOpen, Download, GraduationCap, MessageSquareWarning, Repeat, ShieldCheck, Sparkles, Target } from 'lucide-react-native';
 import { Button, Card, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
 import { Platform } from 'react-native';
+import { useEffect, useState } from 'react';
 import { UpdateBanner } from '@/components/UpdateBanner';
-import { checkForUpdate, installedVersion, useAppUpdate } from '@/services/appUpdate';
+import { checkForUpdate, installedVersion, parseRelease, sizeLabel, startUpdate, useAppUpdate, type ReleaseInfo } from '@/services/appUpdate';
 import { Logo } from '@/components/Logo';
 import { AI_STATUS_LABEL, useAiStatus } from '@/hooks/useAiStatus';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -102,12 +103,38 @@ function AppVersion() {
             ) : null}
           </>
         ) : (
-          <T variant="small" tone="muted">
-            The website updates itself. When a new version is ready you’ll see a Reload button.
-          </T>
+          <>
+            <T variant="small" tone="muted">
+              The website updates itself. When a new version is ready you’ll see a Reload button.
+            </T>
+            <AndroidDownload />
+          </>
         )}
       </Card>
       <UpdateBanner />
+    </>
+  );
+}
+
+/** Website: offers the Android app published with this site (/app-version.json, ADR-146). Hidden when there is none. */
+function AndroidDownload() {
+  const [release, setRelease] = useState<ReleaseInfo | null>(null);
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const ctrl = new AbortController();
+    fetch('/app-version.json', { cache: 'no-store', signal: ctrl.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((raw: unknown) => setRelease(raw ? parseRelease(raw, window.location.origin) : null))
+      .catch(() => undefined);
+    return () => ctrl.abort();
+  }, []);
+  if (!release) return null;
+  return (
+    <>
+      <Button title={`Get the Android app ${release.version}${release.sizeBytes ? ` (${sizeLabel(release.sizeBytes)})` : ''}`} icon={Download} size="sm" variant="secondary" onPress={() => void startUpdate(release)} testID="get-android" style={{ alignSelf: 'flex-start' }} />
+      <T variant="caption" tone="faint">
+        For 64-bit Android phones. Android asks once to allow installs from your browser. On the phone your material is kept separately; sign in on both to sync it.
+      </T>
     </>
   );
 }

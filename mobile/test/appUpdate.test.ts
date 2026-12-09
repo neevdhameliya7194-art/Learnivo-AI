@@ -20,6 +20,12 @@ describe('parseRelease', () => {
     }
   });
 
+  it('allows plain http only for a site on this computer', () => {
+    expect(parseRelease({ android: { ...good.android, url: '/download/x.apk' } }, 'http://localhost:8090')?.url).toBe('http://localhost:8090/download/x.apk');
+    expect(parseRelease({ android: { ...good.android, url: 'http://evil.example/x.apk' } }, 'http://localhost:8090')).toBeNull();
+    expect(parseRelease({ android: { ...good.android, url: 'http://192.168.1.5/x.apk' } }, 'http://192.168.1.5')).toBeNull();
+  });
+
   it('rejects malformed versions', () => {
     expect(parseRelease({ android: { ...good.android, versionCode: 0 } }, SITE)).toBeNull();
     expect(parseRelease({ android: { ...good.android, versionCode: 2.5 } }, SITE)).toBeNull();

@@ -42,7 +42,11 @@ export function parseRelease(raw: unknown, site: string = SITE_URL): ReleaseInfo
   } catch {
     return null;
   }
-  if (u.protocol !== 'https:' || u.host !== new URL(site).host || !u.pathname.endsWith('.apk')) return null;
+  const home = new URL(site);
+  // https only, except a site served from this computer (local testing).
+  const local = home.hostname === 'localhost' || home.hostname === '127.0.0.1';
+  const okProtocol = u.protocol === 'https:' || (local && u.protocol === 'http:' && home.protocol === 'http:');
+  if (!okProtocol || u.host !== home.host || !u.pathname.endsWith('.apk')) return null;
   return {
     version,
     versionCode,
