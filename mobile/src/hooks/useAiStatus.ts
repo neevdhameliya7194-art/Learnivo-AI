@@ -10,7 +10,7 @@ import { useAuth } from '@/services/auth';
 export type AiStatus = 'checking' | 'online' | 'sign_in' | 'not_configured' | 'offline';
 
 type ServerStatus = Exclude<AiStatus, 'sign_in'>;
-const useStatus = create<{ status: ServerStatus; guestsAllowed: boolean | null; checkedAt: number }>(() => ({ status: 'checking', guestsAllowed: null, checkedAt: 0 }));
+const useStatus = create<{ status: ServerStatus; guestsAllowed: boolean | null; meaningSearch: boolean; checkedAt: number }>(() => ({ status: 'checking', guestsAllowed: null, meaningSearch: false, checkedAt: 0 }));
 
 let inFlight: Promise<ServerStatus> | null = null;
 
@@ -21,7 +21,7 @@ export function refreshAiStatus(): Promise<ServerStatus> {
       const h = await getHealth();
       const status: ServerStatus = h.aiConfigured ? 'online' : 'not_configured';
       // Older servers don't report this; then nothing changes for guests.
-      useStatus.setState({ status, guestsAllowed: typeof h.guestsAllowed === 'boolean' ? h.guestsAllowed : null, checkedAt: Date.now() });
+      useStatus.setState({ status, guestsAllowed: typeof h.guestsAllowed === 'boolean' ? h.guestsAllowed : null, meaningSearch: h.meaningSearch === true, checkedAt: Date.now() });
       return status;
     } catch {
       useStatus.setState({ status: 'offline', checkedAt: Date.now() });
@@ -46,6 +46,16 @@ export function useAiStatus(): AiStatus {
     if (Date.now() - checkedAt > 30_000) void refreshAiStatus();
   }, [checkedAt]);
   return effectiveAiStatus(status, guestsAllowed, signedIn);
+}
+
+/** True when the server offers search by meaning and this device may use it. */
+export function useMeaningAvailable(): boolean {
+  const { status, guestsAllowed, meaningSearch, checkedAt } = useStatus();
+  const signedIn = useAuth((s) => !!s.session);
+  useEffect(() => {
+    if (Date.now() - checkedAt > 30_000) void refreshAiStatus();
+  }, [checkedAt]);
+  return status !== 'offline' && status !== 'checking' && meaningSearch && (signedIn || guestsAllowed !== false);
 }
 
 export const AI_STATUS_LABEL: Record<AiStatus, string> = {

@@ -12,6 +12,7 @@ import type { ChunkRec, DocumentRec } from '@/types/models';
 import { extractPdf } from './api';
 import { logSession } from './learning';
 import { nowIso, uuid } from '@/utils/ids';
+import { storage } from '@/storage/backend';
 
 export class ImportError extends Error {}
 
@@ -144,7 +145,10 @@ export function documentChunks(documentId: string, chunks = getState().data.chun
     .sort((a, b) => a.page - b.page || a.index - b.index);
 }
 
-function indexFor(documentId: string): Bm25Index {
+/** Where a document's search-by-meaning vectors are kept on this device (see services/meaning.ts). */
+export const meaningKey = (documentId: string) => `vec:${documentId}`;
+
+export function documentIndex(documentId: string): Bm25Index {
   let idx = indexCache.get(documentId);
   if (!idx) {
     idx = buildIndex(documentChunks(documentId));
@@ -154,7 +158,7 @@ function indexFor(documentId: string): Bm25Index {
 }
 
 export function searchDocument(documentId: string, query: string, k = 5): SearchHit[] {
-  return search(indexFor(documentId), query, k);
+  return search(documentIndex(documentId), query, k);
 }
 
 /** Text of selected pages (or the whole document), capped for AI requests. */
@@ -183,6 +187,7 @@ export function deleteDocument(documentId: string) {
     chunks.map((c) => c.id),
   );
   invalidateIndex(documentId);
+  void storage.setMeta(meaningKey(documentId), '');
 }
 
 // ---- optional sync of a document's text to the student's other devices (ADR-031) ----

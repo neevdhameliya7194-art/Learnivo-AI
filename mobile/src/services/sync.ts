@@ -17,6 +17,7 @@ import { useAuth } from './auth';
 import { storage } from '@/storage/backend';
 import { adoptUsedDemoSubjects } from '@/data/adopt';
 import { invalidateIndex } from './documents';
+import { resetMeaning } from './meaning';
 
 /** Collections whose deleted rows keep no content in the cloud (private document text). */
 const CONTENT_FREE_TOMBSTONES = new Set(['documents', 'chunks']);
@@ -94,6 +95,7 @@ async function saveBase() {
 }
 
 export function resetSyncState() {
+  resetMeaning();
   baseVersions = {};
   void storage.setMeta(BASE_KEY, '{}');
   void storage.setMeta('syncCursor', '');

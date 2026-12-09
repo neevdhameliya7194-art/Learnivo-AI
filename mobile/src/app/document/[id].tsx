@@ -1,12 +1,15 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { AlertTriangle, ChevronLeft, ChevronRight, Cloud, FileText, MessageSquare, ScanText, Search, Sparkles, Trash2 } from 'lucide-react-native';
+import { AlertTriangle, ChevronLeft, ChevronRight, Cloud, FileText, MessageSquare, Radar, ScanText, Search, Sparkles, Trash2 } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Badge, Button, Card, EmptyState, IconButton, Input, Row, Screen, SectionHeader, Stack, T, Toggle } from '@/components/ui/core';
 import { confirm, toast } from '@/components/ui/feedback';
 import { useRecord } from '@/hooks/useCollection';
+import type { HybridHit } from '@learnivo/shared';
+import { useMeaningAvailable } from '@/hooks/useAiStatus';
 import { useAuth } from '@/services/auth';
-import { CLOUD_DOC_BYTES, cloudBytesUsed, CloudLimitError, deleteDocument, documentChunks, documentCloudBytes, searchDocument, setDocumentCloud } from '@/services/documents';
+import { prepareMeaning, refreshMeaning, removeMeaning, searchDocumentSmart, useMeaning } from '@/services/meaning';
+import { CLOUD_DOC_BYTES, cloudBytesUsed, CloudLimitError, deleteDocument, documentChunks, documentCloudBytes, setDocumentCloud } from '@/services/documents';
 import { useDb, type Data } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
@@ -30,6 +33,22 @@ export default function DocumentScreen() {
   const [current, setCurrent] = useState(() => Number(page) || 1);
   const [query, setQuery] = useState('');
   const [submitted, setSubmitted] = useState('');
+  const [found, setFound] = useState<{ hits: HybridHit[]; meaning: boolean } | null>(null);
+  const meaning = useMeaning((m) => (id ? m[id] : undefined));
+  const meaningAvailable = useMeaningAvailable();
+
+  useEffect(() => {
+    if (id) void refreshMeaning(id);
+  }, [id, chunkMap]);
+
+  const runSearch = async () => {
+    const q = query.trim();
+    setSubmitted(q);
+    setFound(null);
+    if (!q || !doc) return;
+    const r = await searchDocumentSmart(doc.id, q, 8);
+    setFound(r);
+  };
 
   useEffect(() => {
     // Follow citation links that open this screen at a different page.
@@ -43,7 +62,6 @@ export default function DocumentScreen() {
     const data = { chunks: chunkMap, documents: docMap } as unknown as Data;
     return { mine: documentCloudBytes(doc.id, data), used: cloudBytesUsed(data) };
   }, [doc, chunkMap, docMap]);
-  const hits = useMemo(() => (doc && submitted ? searchDocument(doc.id, submitted, 8) : []), [doc, submitted]);
 
   if (!doc) {
     return (
@@ -101,6 +119,59 @@ export default function DocumentScreen() {
           Stored on this device only. Sign in to keep documents on your other devices.
         </T>
       )}
+      {doc.scanned || !chunks.length || (!meaningAvailable && !meaning?.ready) ? null : (
+        <Card testID="meaning-card">
+          <Row style={{ alignItems: 'flex-start' }}>
+            <Radar size={18} color={c.textMuted} />
+            <View style={{ flex: 1 }}>
+              <T variant="bodyStrong">Search by meaning</T>
+              <T variant="caption" tone="faint" testID="meaning-hint">
+                {meaning?.busy
+                  ? `Preparing ${meaning.ready} of ${meaning.total} passages…`
+                  : meaning?.ready && meaning.ready >= meaning.total
+                    ? `On for this document on this device (${meaning.ready} passage${meaning.ready === 1 ? '' : 's'}). Search and the tutor also find passages that say the same thing in other words. Each question you ask is sent to Learnivo's server to be compared.`
+                    : meaning?.ready
+                      ? `${meaning.ready} of ${meaning.total} passages are ready. Continue to finish.`
+                      : "Finds passages that say the same thing as your question in different words. To set it up, this document's text is sent once to Learnivo's server, which turns each passage into numbers and sends them back. The numbers stay on this device; the server keeps nothing and the text is not used to train AI."}
+              </T>
+            </View>
+          </Row>
+          <Row wrap>
+            {meaning && meaning.ready >= meaning.total && meaning.total > 0 ? null : (
+              <Button
+                title={meaning?.ready ? 'Continue' : 'Set up'}
+                variant="secondary"
+                size="sm"
+                loading={!!meaning?.busy}
+                disabled={!!meaning?.busy || !meaningAvailable}
+                onPress={async () => {
+                  try {
+                    await prepareMeaning(doc.id);
+                    toast('Search by meaning is ready for this document', 'success');
+                  } catch (e) {
+                    toast(e instanceof Error ? e.message : 'Could not prepare this document', 'error');
+                  }
+                }}
+                testID="meaning-setup"
+              />
+            )}
+            {meaning?.ready && !meaning.busy ? (
+              <Button
+                title="Turn off"
+                variant="ghost"
+                size="sm"
+                onPress={async () => {
+                  await removeMeaning(doc.id);
+                  setFound(null);
+                  setSubmitted('');
+                  toast('Search by meaning removed from this device');
+                }}
+                testID="meaning-remove"
+              />
+            ) : null}
+          </Row>
+        </Card>
+      )}
       {doc.kind === 'photos' ? (
         <Card>
           <Row style={{ alignItems: 'flex-start' }}>
@@ -128,15 +199,15 @@ export default function DocumentScreen() {
       </Row>
 
       <Stack gap={space.sm}>
-        <Input value={query} onChangeText={setQuery} placeholder="Search inside this document" returnKeyType="search" onSubmitEditing={() => setSubmitted(query.trim())} accessibilityLabel="Search inside this document" />
-        {submitted ? (
-          hits.length ? (
-            hits.map((h) => (
-              <Pressable key={h.chunk.id} accessibilityRole="button" accessibilityLabel={`Go to page ${h.chunk.page}`} onPress={() => setCurrent(h.chunk.page)} style={({ pressed }) => [{ padding: space.md, borderRadius: radius.md, borderWidth: 1, borderColor: c.border, backgroundColor: pressed ? c.cardAlt : c.card, gap: 4 }]}>
+        <Input value={query} onChangeText={setQuery} placeholder="Search inside this document" returnKeyType="search" onSubmitEditing={() => void runSearch()} accessibilityLabel="Search inside this document" />
+        {submitted && found ? (
+          found.hits.length ? (
+            found.hits.map((h) => (
+              <Pressable key={h.chunk.id} accessibilityRole="button" accessibilityHint={`Opens page ${h.chunk.page}`} testID="search-hit" onPress={() => setCurrent(h.chunk.page)} style={({ pressed }) => [{ padding: space.md, borderRadius: radius.md, borderWidth: 1, borderColor: c.border, backgroundColor: pressed ? c.cardAlt : c.card, gap: 4 }]}>
                 <Row>
                   <Badge label={`p.${h.chunk.page}`} tone="secondary" />
-                  <T variant="caption" tone="faint">
-                    matches: {h.matchedTerms.slice(0, 5).join(', ')}
+                  <T variant="caption" tone="faint" testID="search-hit-why">
+                    {h.matchedTerms.length ? `matches: ${h.matchedTerms.slice(0, 5).join(', ')}` : 'similar meaning'}
                   </T>
                 </Row>
                 <T variant="small" numberOfLines={3}>
@@ -148,7 +219,7 @@ export default function DocumentScreen() {
             <Row>
               <Search size={16} color={c.textFaint} />
               <T variant="small" tone="muted">
-                No passage matches “{submitted}”.
+                No passage matches “{submitted}”{found.meaning ? ', by words or by meaning' : ''}.
               </T>
             </Row>
           )

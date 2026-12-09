@@ -126,6 +126,7 @@ export * from './oslab';
 export * from './pastPapers';
 export * from './placement';
 export * from './dsaJudge';
+export * from './semantic';
 export * from './groups';
 export * from './aptitudeMock';
 export * from './goals';

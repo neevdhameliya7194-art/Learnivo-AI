@@ -96,7 +96,7 @@ test.describe('document sync between two devices', () => {
     await expect(two.getByText(/synced to your devices$/)).toBeVisible();
     await two.getByPlaceholder('Search inside this document').fill('working-set');
     await two.getByPlaceholder('Search inside this document').press('Enter');
-    await expect(two.getByRole('button', { name: /Go to page/ }).first()).toBeVisible();
+    await expect(two.getByTestId('search-hit').first()).toBeVisible();
 
     // Device 1 switches it off (after confirming): it stays there, and leaves device 2.
     await one.goto(docUrl);

@@ -28,6 +28,7 @@
     "deploy:web": "node scripts/deploy-web.mjs",
     "eval:ai": "node scripts/eval-ai.mjs",
     "test:groups": "node scripts/test-groups-live.mjs",
+    "test:embed": "node scripts/test-embed-live.mjs https://learnivo-api.neevora.workers.dev",
     "test:moderation": "node scripts/test-moderation-live.mjs",
     "moderator": "node scripts/moderator.mjs"
   },

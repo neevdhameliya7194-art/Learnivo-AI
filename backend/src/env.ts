@@ -37,6 +37,16 @@ export interface Env {
   OPENALEX_API_KEY?: string;
   DAILY_RESEARCH_LIMIT?: string;
   DAILY_GUEST_RESEARCH_LIMIT?: string;
+
+  /**
+   * Cloudflare Workers AI binding, used only for document embeddings (search by meaning).
+   * Free daily allowance; on the free Workers plan requests beyond it fail instead of being billed.
+   */
+  AI?: { run(model: string, input: Record<string, unknown>): Promise<unknown> };
+  /** Embedding requests per day (each up to 32 passages). */
+  DAILY_EMBED_LIMIT?: string;
+  DAILY_GUEST_EMBED_LIMIT?: string;
+  DAILY_GLOBAL_EMBED_LIMIT?: string;
 }
 
 export function intVar(v: string | undefined, fallback: number): number {

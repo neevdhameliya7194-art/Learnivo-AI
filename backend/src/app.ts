@@ -52,6 +52,12 @@ import {
   LIMITS,
   PresentationRequestSchema,
   ResearchSearchRequestSchema,
+  EMBED_LIMITS,
+  EMBED_MODEL,
+  EmbedRequestSchema,
+  type EmbedResponse,
+  encodeVector,
+  quantize,
   type ResearchSearchResponse,
   ResearchSynthesisRequestSchema,
   type UsageStatus,
@@ -117,7 +123,7 @@ app.notFound((c) => apiError(c, 404, 'not_found', 'Unknown endpoint.'));
 app.get('/api/health', (c) => {
   const providers = loadProviders(c.env);
   // guestsAllowed lets the app say "sign in to use AI" instead of "AI online" to guests.
-  return c.json({ ok: true, version: VERSION, time: new Date().toISOString(), aiConfigured: providers.some((p) => p.enabled), guestsAllowed: c.env.ALLOW_GUEST === 'true' });
+  return c.json({ ok: true, version: VERSION, time: new Date().toISOString(), aiConfigured: providers.some((p) => p.enabled), guestsAllowed: c.env.ALLOW_GUEST === 'true', meaningSearch: !!c.env.AI });
 });
 
 app.get('/api/usage', requireAuth, async (c) => {
@@ -468,6 +474,60 @@ app.post('/api/research/search', requireAuth, jsonLimit, async (c) => {
   }
   logEvent({ level: 'info', requestId, route: 'research_search', results: r.sources.length, indexes: r.indexes });
   const res: ResearchSearchResponse = { sources: r.sources, indexes: r.indexes, remainingToday: Math.max(0, limit - q.used) };
+  return c.json(res);
+});
+
+/**
+ * Search by meaning: turns passages of a student's own document (or one question) into compact
+ * vectors with a small open embedding model on Workers AI. Nothing is stored or logged here; the
+ * vectors go back to the device. Separate daily allowance, per student and for the whole service,
+ * kept well inside the free Workers AI allocation.
+ */
+const CF_EMBED_MODEL = '@cf/baai/bge-small-en-v1.5';
+const QUERY_PREFIX = 'Represent this sentence for searching relevant passages: ';
+app.post('/api/documents/embed', requireAuth, jsonLimit, async (c) => {
+  const body = await parseBody(c, EmbedRequestSchema);
+  if (!body.ok) return body.res;
+  const { requestId, kind, texts } = body.data;
+  if (!c.env.AI) return apiError(c, 503, 'embed_unavailable', 'Search by meaning is not switched on for this server. Keyword search still works.');
+  const user = c.get('user');
+  const limit = user.isGuest ? intVar(c.env.DAILY_GUEST_EMBED_LIMIT, 30) : intVar(c.env.DAILY_EMBED_LIMIT, 150);
+  const globalLimit = intVar(c.env.DAILY_GLOBAL_EMBED_LIMIT, 250);
+  const quota = researchQuota(c.env);
+  const day = quotaDay();
+  const retry = () => Math.ceil((new Date(nextResetIso()).getTime() - Date.now()) / 1000);
+  const q = await quota.consume(`emb:${user.key}`, requestId, day, limit);
+  if (q.reason === 'duplicate') return apiError(c, 409, 'duplicate_request', 'This request was already sent. Please try again.');
+  if (!q.allowed) return apiError(c, 429, 'embed_limit', 'You’ve used today’s allowance for search by meaning. It resets at 05:30 IST. Keyword search still works.', { retryAfterSeconds: retry() });
+  const g = await quota.consume('emb:all', requestId, day, globalLimit);
+  if (!g.allowed) {
+    await quota.refund(`emb:${user.key}`, requestId, day).catch(() => undefined);
+    return apiError(c, 429, 'embed_busy', 'Search by meaning has reached today’s shared free allowance. It resets at 05:30 IST. Keyword search still works.', { retryAfterSeconds: retry() });
+  }
+  const refund = async () => {
+    await quota.refund(`emb:${user.key}`, requestId, day).catch(() => undefined);
+    await quota.refund('emb:all', requestId, day).catch(() => undefined);
+  };
+  let vectors: string[] | null = null;
+  let localOnly = false;
+  try {
+    const out = (await c.env.AI.run(CF_EMBED_MODEL, { text: kind === 'query' ? texts.map((t) => QUERY_PREFIX + t) : texts, pooling: 'cls' })) as { data?: unknown };
+    const data = Array.isArray(out?.data) ? (out.data as unknown[]) : [];
+    const packed = data.map((v) => (Array.isArray(v) && v.length === EMBED_LIMITS.dims ? quantize(v as number[]) : null));
+    if (packed.length === texts.length && packed.every((v) => v)) vectors = packed.map((v) => encodeVector(v!));
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e);
+    // A local development server has no embedding model; only the deployed API does.
+    localOnly = /run remotely/i.test(message);
+    logEvent({ level: 'warn', requestId, route: 'embed', error: message.slice(0, 160) });
+  }
+  if (!vectors) {
+    await refund();
+    if (localOnly) return apiError(c, 503, 'embed_unavailable', 'Search by meaning is not switched on for this server. Keyword search still works.');
+    return apiError(c, 502, 'embed_failed', 'Search by meaning is not answering right now. Keyword search still works; try again later.');
+  }
+  logEvent({ level: 'info', requestId, route: 'embed', kind, count: texts.length });
+  const res: EmbedResponse = { model: EMBED_MODEL, dims: EMBED_LIMITS.dims, vectors, remainingToday: Math.max(0, limit - q.used) };
   return c.json(res);
 });
 
