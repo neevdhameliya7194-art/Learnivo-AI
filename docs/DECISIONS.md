@@ -128,6 +128,15 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
 - **Update 2026-12-09:** the list grew from 47 to 87 orderings (more DSA, OOP, OS, DBMS, networks, maths, circuits and ML) with more short forms (BFS, DFS, CNN, ER diagrams, TCP/IP, Big O, Thevenin, hash tables). Still original, still loop-free (tested), still only between the student's own topics in one subject.
+## ADR-157 · Shuffled options on quiz retakes
+- **Context:** on a retake, students could remember that the answer was "C" rather than the answer itself.
+- **Decision:**
+  - The first try shows the options in the written order. Every retake shows them in a new order.
+  - Each question's order comes from the attempt's start time (a seeded Fisher–Yates shuffle using the existing `seededRandom`), so it stays fixed during the attempt.
+  - Answers are still saved as the original option index, so scoring, history, before-and-after comparison and the Mistake book are unchanged. Letters A–D follow the displayed order.
+  - Questions whose options refer to positions ("All of the above", "Both A and B", "Only (b)", "A or B") are never shuffled. Ambiguous wording errs towards not shuffling.
+- **Consequences:** the "before and after" comparison note already says retakes reuse the same questions; the new order makes rises a little more meaningful. Mock exams keep their own fixed papers.
+
 ## ADR-156 · Reversed flashcards
 - **Context:** recalling a term from its definition (443 → "port of HTTPS") is a separate skill from the usual direction, and students had to type the reverses by hand.
 - **Decision:**
