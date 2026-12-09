@@ -1,0 +1,21 @@
+appId: com.learnivo.ai
+name: First run reaches Home
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: get-started
+- repeat:
+    while:
+      notVisible:
+        id: finish-onboarding
+    commands:
+      - tapOn:
+          id: onboarding-next
+- tapOn:
+    id: finish-onboarding
+- assertVisible: Home
+- assertVisible: AI Tutor
+- assertVisible: Study
+- assertVisible: Planner
+- assertVisible: Profile
