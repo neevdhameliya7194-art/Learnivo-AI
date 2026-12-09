@@ -1617,6 +1617,21 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - Published 0.2.1: the live APK's SHA-256 matches `app-version.json`. The main address took about 20 seconds after the deploy to serve the new file; until then it returned the web page.
 - Seen once: a deep link sent while the app was still cold-starting was ignored. It opened normally once the app had settled. Not investigated further.
 
+## 3db. Overnight features and release 0.2.2 (2026-12-10, 00:00–01:15)
+- Features: scientific calculator, unit converter, repeating tasks, study calendar, reversed cards, shuffled options on retakes, planner quick add, quiz keyboard shortcuts, exam countdown, cards that keep slipping, review forecast, daily study nudge, note word count, deck recall rate, undo last review, pause a card (ADR-152 to ADR-166).
+- `npm run check`: shared 1,169, backend 107 (+4 skipped), app 221, all passed.
+- Full browser suite (`npx playwright test`, before the last six features): 179 passed, 1 skipped, 22.4 min.
+- New browser tests (`findtools.spec.ts`), all passed after two test fixes:
+  - card forgotten five times is flagged with "one card per item" advice, the filter works, and the deck shows "Recall 50%";
+  - review forecast counts the sample deck;
+  - note shows "N words · M min read";
+  - undo brings the card back with its answer showing and leaves no review record;
+  - a paused card is left out of practice and due counts, and comes back when resumed.
+  - The two fixes were in the tests, not the app: a text locator also matched the hidden editor, and the sample deck already exists right after onboarding.
+- Unit: leech threshold and advice; forecast window, overdue and time-zone boundary; recall rate minimum and window; daily reminder request; undo restores schedule and removes review and evidence; paused cards never due.
+- Published 0.2.2 (versionCode 4): the live APK returned 200, 25,522,799 bytes, and its SHA-256 matches `app-version.json`.
+- Emulator: `adb install -r` of the live 0.2.2 over 0.2.1 succeeded with the first-install time unchanged. Maestro `07-daily-nudge.yaml` passed: reminders on, nudge set for 20:00 (the app only says so after the system returns a scheduled id), reminders off hides and cancels it. The notification firing at 20:00 was not waited for.
+
 ## 4. Security checks
 
 | Check | Result |

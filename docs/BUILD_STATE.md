@@ -1,6 +1,6 @@
 # Build state
 
-**Last updated:** 2026-12-09 (late night: in-app updates live, Android 0.2.1 published and the update cycle verified on the emulator, mistake book, note templates, search, cloze cards, formula sheet; TEST_REPORT §3cz–§3da. Earlier: night, third batch: signed-in browser test of feedback and the team inbox, 87 learning-order links, vibration with celebrations; TEST_REPORT §3cy. Second batch: smooth motion and website polish, slide tables in real .pptx, mind-map pinch-to-zoom and PNG picture; ADR-142 and ADR-143, TEST_REPORT §3cx; the master spec copy in `docs/Learnivo_AI_Master_Spec.txt` now has an implementation log. Earlier, late night: syllabus tracker, class timetable with attendance marking, feedback and team inbox, opt-in usage numbers, before-and-after learning gain, AI success counting; ADR-139 to ADR-141, TEST_REPORT §3cw)
+**Last updated:** 2026-12-10 (overnight: 15 study features (ADR-152 to ADR-166) and Android 0.2.2 published, checksum verified and updated over 0.2.1 on the emulator; TEST_REPORT §3db. Earlier, 2026-12-09 late night: in-app updates live, Android 0.2.1 published and the update cycle verified on the emulator, mistake book, note templates, search, cloze cards, formula sheet; TEST_REPORT §3cz–§3da. Earlier: night, third batch: signed-in browser test of feedback and the team inbox, 87 learning-order links, vibration with celebrations; TEST_REPORT §3cy. Second batch: smooth motion and website polish, slide tables in real .pptx, mind-map pinch-to-zoom and PNG picture; ADR-142 and ADR-143, TEST_REPORT §3cx; the master spec copy in `docs/Learnivo_AI_Master_Spec.txt` now has an implementation log. Earlier, late night: syllabus tracker, class timetable with attendance marking, feedback and team inbox, opt-in usage numbers, before-and-after learning gain, AI success counting; ADR-139 to ADR-141, TEST_REPORT §3cw)
 
 **Current milestone:** MVP (M0–M6) implemented and locally tested. M3 live AI verified with Groq. M2: Supabase project `learnivo` (Mumbai, free plan) created 2026-12-06, schema applied, RLS/auth/deletion live-tested; in-app email sign-in and two-browser sync tested in the web app. M7 started: timed mock exams done and locally tested (2026-12-06); their database migration was applied to the live project with the owner's approval the same day.
 
@@ -98,7 +98,8 @@
     - The 18+ rule in onboarding.
     - Search everything; fill-in-the-blank cards; formula sheet; note templates; read notes aloud; Mistake book; search button on Home; "Get the Android app" on the website.
     - After midnight: scientific calculator; unit converter; repeating tasks; study calendar; reversed cards; shuffled options on quiz retakes; planner quick add; quiz keyboard shortcuts; exam countdown on Home; cards that keep slipping; review forecast; daily study nudge; note word count; deck recall rate (ADR-152 to ADR-164).
-    - ADR-144 to ADR-164; TEST_REPORT §3cz, §3da and §3db.
+    - ADR-144 to ADR-166; TEST_REPORT §3cz, §3da and §3db. Undo last review and pause a card added (ADR-165/166).
+    - Release 0.2.2 (versionCode 4) published with the website; checksum verified; updated over 0.2.1 on the emulator.
     - **To publish a new Android version:** `npm run release:android -- --notes "a|b"`, commit `mobile/app.json`, then `npm run deploy:web`.
 
 ## Known defects / limitations
