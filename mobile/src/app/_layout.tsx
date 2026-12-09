@@ -32,7 +32,7 @@ export default function RootLayout() {
   const [dbError, setDbError] = useState<string | null>(null);
 
   useEffect(() => {
-    // Website: Ctrl+K (⌘K), or "/" outside a text field, opens Search everything (ADR-148).
+    // Website: Ctrl+K (⌘K), or "/" outside a text field, opens Search everything (ADR-148); "?" lists shortcuts.
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       const onKey = (e: KeyboardEvent) => {
         const el = e.target as HTMLElement | null;
@@ -40,6 +40,10 @@ export default function RootLayout() {
         if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey)) {
           e.preventDefault();
           router.push('/search');
+        } else if (e.key === '?' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          // '?' lists every shortcut (ADR-171).
+          e.preventDefault();
+          router.push('/shortcuts');
         }
       };
       window.addEventListener('keydown', onKey);

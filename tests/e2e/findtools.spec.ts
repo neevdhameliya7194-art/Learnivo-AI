@@ -647,3 +647,17 @@ test('mistake book: make flashcards from mistakes, without duplicates the second
   await expect(page).toHaveURL(/\/deck\//);
   await expect(page.getByText(new RegExp(`^${wrong} cards? · `))).toBeVisible();
 });
+
+test('keyboard shortcuts: "?" opens the list, but not while typing', async ({ page }) => {
+  const findings: Finding[] = [];
+  await onboard(page);
+  await page.getByTestId('home-ask').fill('what is a?');
+  await expect(page).not.toHaveURL(/\/shortcuts$/);
+  await page.getByTestId('home-ask').blur();
+  await page.keyboard.press('Shift+Slash');
+  await expect(page).toHaveURL(/\/shortcuts$/);
+  await expect(page.getByTestId('shortcut-group')).toHaveCount(5);
+  await expect(page.getByText('Undo the last rating')).toBeVisible();
+  await both(page, '/shortcuts', findings);
+  expect(findings).toEqual([]);
+});

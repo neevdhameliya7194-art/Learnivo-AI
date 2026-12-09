@@ -59,6 +59,7 @@ Last updated: 2026-12-09.
 | Web (Expo web, responsive sidebar and bottom tabs, light/dark) | Locally tested in the built-in browser at phone and desktop widths |
 | Search everything (ADR-148) | **Locally tested** (shared 10/10, browser: shortcuts, filters, snippets, opening a result) | One search across notes, cards, quizzes, document pages, chats and tasks; offline |
 | Fill-in-the-blank cards, formula sheet (ADR-149) | **Locally tested** (shared 10/10, browser) · Offline extract (not AI) | Cloze cards from a note's sentences; every formula of a subject on one page, saved as a note or exported |
+| Keyboard shortcuts list (ADR-171) | **Locally tested** (browser: "?" opens it, not while typing; accessibility audit clean) | Website |
 | Flashcards from mistakes (ADR-170) | **Locally tested** (shared 3/3; browser: one card per mistake, second press adds none) | |
 | Move overdue to today (ADR-169) | **Locally tested** (browser: two tasks made overdue with a fixed clock, both moved to today keeping their time) | Reminders not rescheduled |
 | Checklists in notes (ADR-168) | **Locally tested** (shared 3/3: parsing, source lines, toggle keeps line endings; browser: tick saved across reload, accessibility audit clean) | |
