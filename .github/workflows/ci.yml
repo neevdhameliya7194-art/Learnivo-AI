@@ -1,0 +1,44 @@
+# Checks every push and pull request: types, lint, all unit tests, the production web build and a
+# short browser test of that build. Needs no secrets and never deploys.
+# Private repositories get a free monthly allowance of Actions minutes; when it runs out GitHub
+# stops running workflows, it does not charge (no payment method is on file).
+name: Checks
+
+on:
+  push:
+    branches: [master]
+    paths-ignore: ['docs/**', '**/*.md']
+  pull_request:
+    paths-ignore: ['docs/**', '**/*.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Generate typed routes
+        # Expo writes mobile/.expo/types/router.d.ts when the dev server starts; the type check needs it.
+        working-directory: mobile
+        run: |
+          CI=1 timeout 60 npx expo start --port 8099 > /dev/null 2>&1 || true
+          test -f .expo/types/router.d.ts
+      - name: Types, lint and unit tests
+        run: npm run check
+      - name: Production web build
+        run: npm run export:web
+      - name: Browser test of the build (offline features)
+        run: npx playwright test tests/e2e/judge.spec.ts tests/e2e/meaning-search.spec.ts

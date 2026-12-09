@@ -1,0 +1,18 @@
+appId: com.learnivo.ai
+name: Review a card from the sample deck
+---
+- runFlow: _onboard.yaml
+- tapOn: Study
+- scrollUntilVisible:
+    element: OS essentials
+- tapOn: OS essentials
+- tapOn:
+    id: review-deck
+- assertVisible:
+    id: flashcard
+- tapOn:
+    id: show-answer
+- tapOn:
+    id: rate-good
+- assertVisible:
+    id: flashcard

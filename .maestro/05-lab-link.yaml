@@ -1,0 +1,6 @@
+appId: com.learnivo.ai
+name: A lab link opens the lab
+---
+- runFlow: _onboard.yaml
+- openLink: learnivo://lab/sorting
+- assertVisible: .*[Ss]orting.*

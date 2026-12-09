@@ -1,0 +1,17 @@
+appId: com.learnivo.ai
+name: (helper) fresh app through onboarding
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: get-started
+- repeat:
+    while:
+      notVisible:
+        id: finish-onboarding
+    commands:
+      - tapOn:
+          id: onboarding-next
+- tapOn:
+    id: finish-onboarding
+- assertVisible: Home
