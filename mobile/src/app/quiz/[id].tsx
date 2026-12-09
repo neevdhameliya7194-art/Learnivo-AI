@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { BookX, Check, CheckCircle2, Flag, ListChecks, Play, RotateCcw, Trash2, X, XCircle } from 'lucide-react-native';
-import { useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { gainSentence, optionOrder, quizGains, type QuizScore } from '@learnivo/shared';
 import { Badge, Button, Card, EmptyState, ProgressBar, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
 import { confirm, xpToast } from '@/components/ui/feedback';
@@ -30,6 +30,36 @@ export default function QuizScreen() {
   const started = useRef(0);
   // Retakes show the options in a new order (ADR-157); null keeps the written order.
   const [seed, setSeed] = useState<number | null>(null);
+
+  // Keyboard on the website (ADR-159): 1–4 or A–D choose the option shown in that place, Enter checks
+  // and then moves on. Ignored while typing, with modifier keys, and when Enter is pressed on a
+  // focused button (which already activates it).
+  useEffect(() => {
+    if (Platform.OS !== 'web' || phase !== 'play' || !quiz) return;
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el?.tagName === 'INPUT' || el?.tagName === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return;
+      const q = quiz.questions[index];
+      if (!q) return;
+      const k = e.key.toLowerCase();
+      const pos = k.length === 1 ? Math.max('1234'.indexOf(k), 'abcd'.indexOf(k)) : -1;
+      if (pos >= 0) {
+        const order = seed === null ? q.options.map((_, i) => i) : optionOrder(q.options, seed + index * 7919);
+        if (!checked && pos < order.length) setAnswers((a) => a.map((x, i) => (i === index ? order[pos]! : x)));
+      } else if (e.key === 'Enter') {
+        if (el?.tagName === 'BUTTON' || el?.getAttribute('role') === 'button' || el?.getAttribute('role') === 'radio') return;
+        e.preventDefault();
+        if (!checked) {
+          if (answers[index] !== null && answers[index] !== undefined) setChecked(true);
+        } else {
+          // The same button a click would press, so "next" and "see results" stay in one place.
+          document.querySelector<HTMLElement>('[data-testid="next-question"]')?.click();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [phase, quiz, index, seed, checked, answers]);
 
   if (!quiz) {
     return (
@@ -198,6 +228,11 @@ export default function QuizScreen() {
   return (
     <Screen title={quiz.title} subtitle={`Question ${index + 1} of ${qs.length}`} back>
       <ProgressBar value={index / qs.length} label="Quiz progress" />
+      {Platform.OS === 'web' ? (
+        <T variant="caption" tone="faint">
+          Keys: 1–4 or A–D to choose, Enter to check and continue.
+        </T>
+      ) : null}
       <Card>
         <Markdown source={q.prompt} />
         {q.difficulty ? <Badge label={q.difficulty} tone="muted" /> : null}

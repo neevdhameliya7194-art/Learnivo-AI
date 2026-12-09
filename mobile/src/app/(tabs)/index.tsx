@@ -1,5 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
 import { UpdateBanner } from '@/components/UpdateBanner';
+import { ExamCountdown } from '@/components/ExamCountdown';
 import {
   ArrowUpRight,
   BrainCircuit,
@@ -343,6 +344,8 @@ export default function Home() {
           ) : null}
         </Card>
       ) : null}
+
+      <ExamCountdown today={today} />
 
       {latest ? (
         <>

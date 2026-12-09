@@ -128,6 +128,24 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
 - **Update 2026-12-09:** the list grew from 47 to 87 orderings (more DSA, OOP, OS, DBMS, networks, maths, circuits and ML) with more short forms (BFS, DFS, CNN, ER diagrams, TCP/IP, Big O, Thevenin, hash tables). Still original, still loop-free (tested), still only between the student's own topics in one subject.
+## ADR-160 · Exam countdown on Home
+- **Context:** exam dates lived in Exam Rescue plans and exam-type tasks, but Home only listed this week's deadlines.
+- **Decision:**
+  - Home shows up to three exams within 60 days, from Exam Rescue plans and open exam-type tasks, soonest first.
+  - Each shows "Today", "Tomorrow", "In N days", or weeks plus days.
+  - A task with the same title and date as a plan is folded into the plan.
+  - Counting uses calendar days in the student's own date (`countdown.ts`), so clock changes can't shift it. The card is hidden when no exam is near.
+- **Consequences:** no new data.
+
+## ADR-159 · Quiz keyboard shortcuts on the website
+- **Context:** flashcard review already had keys (Space, 1–4); quizzes needed the mouse.
+- **Decision:**
+  - On the website, 1–4 or A–D choose the option shown in that place, so they still work with shuffled retakes.
+  - Enter checks the answer, then moves on by pressing the visible Next / See results button, keeping that logic in one place.
+  - Keys are ignored while typing, with Ctrl/Alt/⌘, and when Enter lands on a focused button that already activates itself.
+  - A one-line hint shows the keys.
+- **Consequences:** web only; phones are unchanged.
+
 ## ADR-158 · Planner quick add
 - **Context:** adding a task meant opening a form with several fields; students jot tasks the way they say them.
 - **Decision:**
