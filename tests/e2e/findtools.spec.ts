@@ -149,3 +149,28 @@ test('mistake book: wrong answers appear with the right one; practising a questi
   await expect(page.getByTestId('mistake')).toHaveCount(wrong - 1);
   expect(findings).toEqual([]);
 });
+
+test('website about: offers the Android app only when one is published', async ({ page }) => {
+  const findings: Finding[] = [];
+  await onboard(page);
+  await page.route('**/app-version.json', (r) => r.fulfill({ status: 404, body: 'none' }));
+  await page.goto('/about');
+  await expect(page.getByTestId('app-version')).toBeVisible();
+  await expect(page.getByTestId('get-android')).toHaveCount(0);
+
+  await page.unroute('**/app-version.json');
+  await page.route('**/app-version.json', (r) =>
+    r.fulfill({ json: { android: { version: '0.2.1', versionCode: 3, url: '/download/learnivo-ai-0.2.1.apk', sizeBytes: 25_000_000, notes: [] } } }),
+  );
+  await page.reload();
+  await expect(page.getByTestId('get-android')).toHaveText(/Get the Android app 0\.2\.1 \(24 MB\)/);
+  await both(page, '/about (Android download)', findings);
+
+  // A file pointing anywhere but this website is ignored.
+  await page.unroute('**/app-version.json');
+  await page.route('**/app-version.json', (r) => r.fulfill({ json: { android: { version: '9.9.9', versionCode: 99, url: 'https://example.com/x.apk' } } }));
+  await page.reload();
+  await expect(page.getByTestId('app-version')).toBeVisible();
+  await expect(page.getByTestId('get-android')).toHaveCount(0);
+  expect(findings).toEqual([]);
+});

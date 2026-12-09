@@ -128,6 +128,24 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
 - **Update 2026-12-09:** the list grew from 47 to 87 orderings (more DSA, OOP, OS, DBMS, networks, maths, circuits and ML) with more short forms (BFS, DFS, CNN, ER diagrams, TCP/IP, Big O, Thevenin, hash tables). Still original, still loop-free (tested), still only between the student's own topics in one subject.
+## ADR-151 · Mistake book
+- **Context:** quiz results listed misses per attempt, but nothing collected wrong answers across quizzes for revision.
+- **Decision:**
+  - `mistakeBook` (packages/shared/src/mistakes.ts) follows each question by id across all attempts, oldest first. A question is open when its latest answer was wrong; skipped answers count for nothing. Questions missed most often come first, then the most recent.
+  - `/mistakes` shows each open question with the student's answer, the right one and the explanation.
+  - "Practise my mistakes" fills one quiz, "My mistakes — practice", with up to 20 of them, keeping the original question ids, so a right answer there closes the question.
+  - Quiz attempts now save `questionIds` (the order answered), so refilling the practice quiz never re-labels its old answers. Older attempts fall back to the quiz's current order.
+  - Ways in: the tools hub, and a button on quiz results when something was missed.
+- **Consequences:** offline and local; synced like other records. Mock exams keep their own copied papers and are not included yet.
+
+## ADR-150 · Note templates and reading notes aloud
+- **Context:** students write the same structures again and again (lecture notes, lab records, worked problems, programs), and some revise by listening.
+- **Decision:**
+  - A new, empty note offers five templates (Lecture notes, Cornell notes, Lab record, Problem & solution, Program), with original wording. The lab record follows the usual Indian lab-manual order: Aim, Apparatus, Theory, Procedure, Observations table, Calculations, Result, Viva questions.
+  - Notes get the existing read-aloud button (device voice, nothing sent).
+  - `speak()` now queues sentence-sized pieces of at most 1,200 characters. Android's speech engine rejects text over about 4,000 characters, and Chrome stops long single utterances early, so long notes would otherwise fail silently.
+- **Consequences:** templates disappear once the note has text, so they never overwrite work. Reading uses the phone's or browser's own voices; quality varies by device.
+
 ## ADR-149 · Fill-in-the-blank cards and the formula sheet, offline
 - **Context:** the offline card maker only made "What is X?" cards from definitions. Students revising for exams also need recall in context, and one place with every formula.
 - **Decision:**
