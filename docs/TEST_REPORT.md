@@ -1474,6 +1474,19 @@ Not tested: any real phone; iOS.
 
 Not tested: these two labs on Android until the APK is rebuilt (see the next section if present); anything on a real phone.
 
+## 3cr. Markov chain and chi-square labs (2026-12-09)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 989, backend 87, app 155 |
+| Unit tests (new, 11): chains step by step, **the stationary distribution unchanged by a step and reached after 50 steps for three chains**, a swapping chain, an absorbing state, two separate parts, fractions; a die, the 9 : 3 : 3 : 1 ratio, a rejection, the small-count warning, **all 33 table critical values against the computed tail probability**, reading mistakes | PASS |
+| Practice: two new topics covered by the 60-seed test (now 103 topics, 6,180 questions) | PASS |
+| Browser (`markov.spec.ts`, `chisq.spec.ts`, API blocked): every example, a 30-step run, changing the level, mistakes that keep the last answer, practice questions | PASS; **0 accessibility findings** in light and dark |
+| Lab list tests updated for 107 simulations in 16 subjects | PASS |
+| Full Playwright suite (`npx playwright test`, 150 tests) | **149 passed**, 1 skipped (16.8 min) |
+
+Not tested: anything on a real phone.
+
 ## 4. Security checks
 
 | Check | Result |
