@@ -569,7 +569,7 @@ test('type answers in review: checked against the card, with a suggested rating'
   }
   await page.getByTestId('review-deck').click();
   await page.getByTestId('type-answers').click();
-  const q = await page.getByText(/^Layer that (routes packets|frames bits)$/).first().textContent();
+  const q = await page.getByTestId('flashcard').getByText(/^Layer that (routes packets|frames bits)$/).textContent();
   // Right answer with a typo, then a wrong one.
   await page.getByTestId('typed-answer').fill(q!.includes('routes') ? 'netwrok layer' : 'data link layr');
   await page.getByTestId('typed-answer').press('Enter');
@@ -660,4 +660,49 @@ test('keyboard shortcuts: "?" opens the list, but not while typing', async ({ pa
   await expect(page.getByText('Undo the last rating')).toBeVisible();
   await both(page, '/shortcuts', findings);
   expect(findings).toEqual([]);
+});
+
+test('practise hardest: after five reviewed cards, the forgotten one comes first', async ({ page }) => {
+  await onboard(page);
+  await page.goto('/deck/new');
+  await page.getByTestId('deck-title').fill('DSA — complexities');
+  await page.getByTestId('create-deck').click();
+  await expect(page).toHaveURL(/\/deck\/(?!new)/);
+  const deckUrl = page.url();
+  const cards = [['Binary search', 'O(log n)'], ['Merge sort', 'O(n log n)'], ['Heap insert', 'O(log n)'], ['Hash lookup', 'O(1) average'], ['BFS', 'O(V + E)']];
+  for (const [front, back] of cards) {
+    await page.getByTestId('add-card').click();
+    await page.getByTestId('card-front').fill(front!);
+    await page.getByTestId('card-back').fill(back!);
+    await page.getByTestId('save-card').click();
+  }
+  await expect(page.getByTestId('practise-hardest')).toHaveCount(0);
+  await page.getByTestId('review-deck').click();
+  for (let i = 0; i < 5; i++) {
+    await expect(page.getByText(new RegExp(`^Card ${i + 1} of`))).toBeVisible();
+    // The deck screen stays mounted behind the review, so look only inside the card.
+    const front = await page.getByTestId('flashcard').getByText(/^(Binary search|Merge sort|Heap insert|Hash lookup|BFS)$/).textContent();
+    await page.keyboard.press('Space');
+    await page.keyboard.press(front === 'Heap insert' ? '1' : '3');
+  }
+  // Wait until all five reviews are saved before reloading.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          new Promise<number>((resolve) => {
+            const req = indexedDB.open('learnivo');
+            req.onsuccess = () => {
+              const all = req.result.transaction('records').objectStore('records').getAll();
+              all.onsuccess = () => resolve((all.result as { collection: string }[]).filter((r) => r.collection === 'reviews').length);
+            };
+          }),
+      ),
+    )
+    .toBe(5);
+  await page.goto(deckUrl);
+  await page.getByTestId('practise-hardest').click();
+  await expect(page.getByRole('heading', { name: 'Hardest cards' })).toBeVisible();
+  await expect(page.getByText(/^Card 1 of 5$/)).toBeVisible();
+  await expect(page.getByTestId('flashcard').getByText('Heap insert', { exact: true })).toBeVisible();
 });

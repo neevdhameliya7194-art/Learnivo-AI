@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { CheckCircle2, Layers, RotateCcw, Undo2 } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
-import { checkTypedAnswer, previewIntervals, RATINGS, type Rating, type TypedAnswerResult } from '@learnivo/shared';
+import { checkTypedAnswer, hardestFirst, previewIntervals, RATINGS, type Rating, type TypedAnswerResult } from '@learnivo/shared';
 import { Badge, Button, Card, Chip, EmptyState, Input, ProgressBar, Row, Screen, Stack, T } from '@/components/ui/core';
 import { toast, xpToast } from '@/components/ui/feedback';
 import { Celebrate } from '@/components/ui/motion';
@@ -15,8 +15,10 @@ import type { Card as FlashCard } from '@/types/models';
 
 const LABEL: Record<Rating, string> = { again: 'Again', hard: 'Hard', good: 'Good', easy: 'Easy' };
 
-function buildQueue(deckId?: string, all?: boolean): FlashCard[] {
+function buildQueue(deckId?: string, all?: boolean, hardest?: boolean): FlashCard[] {
   const s = getState();
+  // Practise hardest (ADR-172): the deck's 20 lowest-ease reviewed cards, due or not.
+  if (hardest && deckId) return hardestFirst(live(s.data.cards).filter((c) => c.deckId === deckId && !c.suspended));
   let list = all && deckId ? live(s.data.cards).filter((c) => c.deckId === deckId && !c.suspended) : dueCards();
   if (deckId) list = list.filter((c) => c.deckId === deckId);
   // New cards last, then oldest-due first; cap a session at 50 so it stays short.
@@ -25,8 +27,8 @@ function buildQueue(deckId?: string, all?: boolean): FlashCard[] {
 
 export default function Review() {
   const { c } = useTheme();
-  const { deck, all } = useLocalSearchParams<{ deck?: string; all?: string }>();
-  const [queue, setQueue] = useState<FlashCard[]>(() => buildQueue(deck, all === '1'));
+  const { deck, all, hardest } = useLocalSearchParams<{ deck?: string; all?: string; hardest?: string }>();
+  const [queue, setQueue] = useState<FlashCard[]>(() => buildQueue(deck, all === '1', hardest === '1'));
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [stats, setStats] = useState<Record<Rating, number>>({ again: 0, hard: 0, good: 0, easy: 0 });
@@ -153,7 +155,7 @@ export default function Review() {
             icon={RotateCcw}
             variant="secondary"
             onPress={() => {
-              const q = buildQueue(deck, all === '1');
+              const q = buildQueue(deck, all === '1', hardest === '1');
               setQueue(q);
               setIndex(0);
               setStats({ again: 0, hard: 0, good: 0, easy: 0 });
@@ -172,7 +174,7 @@ export default function Review() {
   const intervals = previewIntervals(card!.srs);
 
   return (
-    <Screen title="Review" subtitle={deckTitle} back>
+    <Screen title={hardest === '1' ? 'Hardest cards' : 'Review'} subtitle={deckTitle} back>
       <Stack gap={space.sm}>
         <Row style={{ justifyContent: 'space-between' }}>
           <T variant="small" tone="muted">

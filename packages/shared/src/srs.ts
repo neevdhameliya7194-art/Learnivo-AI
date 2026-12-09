@@ -155,3 +155,15 @@ export function recallRate(reviews: readonly { rating: Rating; at: string }[], n
   const remembered = recent.filter((r) => r.rating !== 'again').length;
   return { percent: Math.round((remembered / recent.length) * 100), reviews: recent.length };
 }
+
+/**
+ * Hardest cards first (ADR-172): cards reviewed at least once, ordered by ease (lowest first), then
+ * by times forgotten, then by the shortest interval. For a short practice before an exam.
+ */
+export function hardestFirst<T extends { srs: Pick<SrsState, 'ease' | 'lapses' | 'reps' | 'intervalDays'> }>(cards: readonly T[], max = 20): T[] {
+  return cards
+    .filter((c) => c.srs.reps > 0 || c.srs.lapses > 0)
+    .slice()
+    .sort((a, b) => a.srs.ease - b.srs.ease || b.srs.lapses - a.srs.lapses || a.srs.intervalDays - b.srs.intervalDays)
+    .slice(0, max);
+}
