@@ -361,3 +361,27 @@ test('quiz retake: options come in a new order, and scoring still follows the an
   expect(moved).toBeGreaterThan(0);
   await expect(page.getByText('5 of 5 correct')).toBeVisible();
 });
+
+test('planner quick add: one line becomes a dated, timed, repeating task', async ({ page }) => {
+  const findings: Finding[] = [];
+  await page.clock.install({ time: new Date('2026-12-10T10:00:00') }); // Thursday
+  await onboard(page);
+  await page.goto('/planner');
+  const box = page.getByTestId('quick-add');
+  await box.fill('DBMS assignment fri 5pm weekly !high');
+  const preview = page.getByTestId('quick-add-preview');
+  await expect(preview).toContainText('“DBMS assignment”');
+  for (const label of ['Tomorrow', '17:00', 'Every week', 'High priority']) await expect(preview.getByText(label, { exact: true })).toBeVisible();
+  await audit(page, '/planner (quick add)', 'light', findings);
+  await box.press('Enter');
+  await expect(box).toHaveValue('');
+  const row = page.getByRole('checkbox', { name: 'Mark DBMS assignment done' });
+  await expect(row).toHaveCount(1);
+  await expect(page.getByText(/Every week/).first()).toBeVisible();
+
+  // Nothing but a date is not a task.
+  await box.fill('tomorrow');
+  await page.getByTestId('quick-add-go').click();
+  await expect(page.getByText('Add a few words for the task itself')).toBeVisible();
+  expect(findings).toEqual([]);
+});

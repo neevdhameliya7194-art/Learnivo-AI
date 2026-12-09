@@ -128,6 +128,20 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
 - **Update 2026-12-09:** the list grew from 47 to 87 orderings (more DSA, OOP, OS, DBMS, networks, maths, circuits and ML) with more short forms (BFS, DFS, CNN, ER diagrams, TCP/IP, Big O, Thevenin, hash tables). Still original, still loop-free (tested), still only between the student's own topics in one subject.
+## ADR-158 · Planner quick add
+- **Context:** adding a task meant opening a form with several fields; students jot tasks the way they say them.
+- **Decision:**
+  - A one-line box at the top of the Planner. `parseQuickTask` (packages/shared/src/quickAdd.ts) reads, anywhere in the line:
+    - dates: today, tomorrow, weekdays, next Mon, in 3 days, 15 Dec, 12/1 (day first, as in India), 2026-12-31;
+    - times: 5pm, 5:30 pm, 17:30, "at 4" (1–7 are read as afternoon);
+    - repeats: daily, weekdays, weekly, every Mon, monthly;
+    - !high or !low; a length such as 45m or 1.5h;
+    - exam, viva, midsem or endsem (exam), and revise (revision).
+  - Everything else becomes the title. "test" is deliberately not an exam word: CS students write test cases.
+  - A dateless day or month rolls into next year once passed. Impossible dates (31/2) are ignored.
+  - A preview shows the title and what was understood before anything is saved; nothing is sent anywhere.
+- **Consequences:** a title word that looks like a date ("sat") can be misread; the preview shows it, and the full form is still there.
+
 ## ADR-157 · Shuffled options on quiz retakes
 - **Context:** on a retake, students could remember that the answer was "C" rather than the answer itself.
 - **Decision:**

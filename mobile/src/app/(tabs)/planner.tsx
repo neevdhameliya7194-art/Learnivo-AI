@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { addDaysToKey, planToday, repeatLabel } from '@learnivo/shared';
 import { Badge, Button, Card, EmptyState, Row, Screen, SectionHeader, Stack, T, SrOnly } from '@/components/ui/core';
 import { xpToast } from '@/components/ui/feedback';
+import { QuickAddTask } from '@/components/QuickAddTask';
 import { useCollection } from '@/hooks/useCollection';
 import { useToday } from '@/hooks/useToday';
 import { dueCardsOn, setTaskDone } from '@/services/learning';
@@ -63,6 +64,8 @@ export default function Planner() {
           );
         })}
       </ScrollView>
+
+      <QuickAddTask />
 
       <Card accent>
         <Row style={{ justifyContent: 'space-between' }}>
