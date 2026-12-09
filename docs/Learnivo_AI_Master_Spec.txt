@@ -269,6 +269,7 @@ Still blocked or limited, and why:
 - Added: Formula sheet — every formula from a subject's notes on one page; save as a note, copy or export.
 - Added: Mistake book — every quiz question you got wrong last time, with the right answer; practise them as a quiz, and a right answer removes it.
 - Added: note templates (lecture, Cornell, lab record, problem & solution, program) and reading notes aloud with the device voice (long notes now read fully).
+- Added: unit converter — 13 quantities (length to data rate), every unit at once, decimal vs binary data sizes, refuses temperatures below absolute zero; works offline.
 - Added: scientific calculator — degrees/radians, nCr/nPr, factorials, logs, physical constants (SI), engineering notation with SI prefixes, history with "ans"; works offline.
 - Added: "Get the Android app" on the website's About screen; Android 0.2.1 published and the in-app update verified on the emulator.
 - Added: a search button on Home, and a phone test that "Check for updates" reaches the website.

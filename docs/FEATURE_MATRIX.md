@@ -59,6 +59,7 @@ Last updated: 2026-12-09.
 | Web (Expo web, responsive sidebar and bottom tabs, light/dark) | Locally tested in the built-in browser at phone and desktop widths |
 | Search everything (ADR-148) | **Locally tested** (shared 10/10, browser: shortcuts, filters, snippets, opening a result) | One search across notes, cards, quizzes, document pages, chats and tasks; offline |
 | Fill-in-the-blank cards, formula sheet (ADR-149) | **Locally tested** (shared 10/10, browser) · Offline extract (not AI) | Cloze cards from a note's sentences; every formula of a subject on one page, saved as a note or exported |
+| Unit converter (ADR-153) | **Locally tested** (shared 7/7 incl. round trip of every unit pair; browser: inch→cm, °C→°F/K, absolute-zero refusal, KiB vs KB) | Offline |
 | Scientific calculator (ADR-152) | **Locally tested** (shared 11/11: precedence, implicit ×, degree special angles, errors, nesting limit; browser: preview, ans, radians, engineering notation, division-by-zero message) | Parser only, no eval; offline |
 | Mistake book (ADR-151) | **Locally tested** (shared 6/6, browser: wrong answers listed, practising one right removes it) | Across all quizzes; practice quiz keeps question ids |
 | Note templates, read notes aloud (ADR-150) | **Locally tested** (browser: lab record template; app: speech pieces 4/4) | Device voice; quality varies by phone/browser |

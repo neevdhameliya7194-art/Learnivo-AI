@@ -1,5 +1,6 @@
 import { CALC_CONSTANTS, CALC_FUNCTIONS, CalcError, calculate, engineering, formatNumber, type AngleMode } from '@learnivo/shared';
-import { Calculator as CalcIcon, Copy, Delete, Equal, Trash2 } from 'lucide-react-native';
+import { router } from 'expo-router';
+import { Calculator as CalcIcon, Copy, Delete, Equal, Ruler, Trash2 } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { create } from 'zustand';
@@ -146,6 +147,7 @@ export default function CalculatorScreen() {
         </>
       ) : null}
 
+      <Button title="Unit converter" icon={Ruler} variant="ghost" onPress={() => router.push('/units')} testID="open-units" style={{ alignSelf: 'flex-start' }} />
       <SectionHeader title="Constants (SI units)" />
       <Card>
         {CALC_CONSTANTS.map((k) => (

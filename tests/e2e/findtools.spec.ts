@@ -211,3 +211,37 @@ test('calculator: live preview, degrees and radians, history with ans, plain-lan
   await both(page, '/calculator', findings);
   expect(findings).toEqual([]);
 });
+
+test('unit converter: every unit at once, temperature offsets, KB vs KiB, absolute zero', async ({ page }) => {
+  const findings: Finding[] = [];
+  await onboard(page);
+  await page.goto('/calculator');
+  await page.getByTestId('open-units').click();
+  await expect(page).toHaveURL(/\/units$/);
+
+  const value = page.getByTestId('units-value');
+  await value.fill('1');
+  await page.getByTestId('units-from-in').click();
+  await expect(page.getByTestId('units-row-cm')).toContainText('2.54 cm');
+
+  await page.getByTestId('units-cat-temperature').click();
+  await page.getByTestId('units-from-C').click();
+  await value.fill('100');
+  await expect(page.getByTestId('units-row-F')).toContainText('212 °F');
+  await expect(page.getByTestId('units-row-K')).toContainText('373.15 K');
+  await value.fill('-300');
+  await expect(page.getByText(/below absolute zero/).first()).toBeVisible();
+  await expect(page.getByTestId('units-row-F')).toHaveCount(0);
+
+  await page.getByTestId('units-cat-data').click();
+  await page.getByTestId('units-from-KiB').click();
+  await value.fill('1');
+  await expect(page.getByTestId('units-row-B')).toContainText('1024 B');
+  await expect(page.getByTestId('units-row-KB')).toContainText('1.024 KB');
+
+  await value.fill('abc');
+  await expect(page.getByText('Type a number, such as 2.5 or 1e-3.')).toBeVisible();
+  await value.fill('5');
+  await both(page, '/units', findings);
+  expect(findings).toEqual([]);
+});
