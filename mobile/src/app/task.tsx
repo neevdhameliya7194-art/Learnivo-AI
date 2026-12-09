@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Bell, Save, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { addDaysToKey, isValidDateKey } from '@learnivo/shared';
+import { addDaysToKey, isValidDateKey, TASK_REPEATS, type TaskRepeat } from '@learnivo/shared';
 import { Button, Chip, Input, Row, Screen, Segmented, Stack, T, Toggle } from '@/components/ui/core';
 import { confirm, toast } from '@/components/ui/feedback';
 import { useCollection, useRecord } from '@/hooks/useCollection';
@@ -27,12 +27,14 @@ export default function TaskEditor() {
   const [kind, setKind] = useState<StudyTask['kind']>(existing?.kind ?? 'task');
   const [subjectId, setSubjectId] = useState<string | null>(existing?.subjectId ?? null);
   const [remind, setRemind] = useState(!!existing?.reminderId);
+  const [repeat, setRepeat] = useState<TaskRepeat | null>(existing?.repeat ?? null);
   const [error, setError] = useState<string | null>(null);
 
   const save = async () => {
     if (title.trim().length < 2) return setError('Give the task a short title.');
     if (due && !isValidDateKey(due)) return setError('Use the date format YYYY-MM-DD.');
     if (dueTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(dueTime)) return setError('Use 24-hour time like 18:30.');
+    if (repeat && !due) return setError('A repeating task needs a date to start from.');
     const estMinutes = Math.min(600, Math.max(5, Number.parseInt(est, 10) || 30));
     await cancelReminder(existing?.reminderId);
     let reminderId: string | null = null;
@@ -43,7 +45,8 @@ export default function TaskEditor() {
         if (!reminderId) toast('That time has already passed, so no reminder was set.');
       } else toast('Notifications are off for Learnivo, so no reminder was set.', 'error');
     }
-    const patch = { title: title.trim(), due: due || null, dueTime: dueTime || null, estMinutes, priority, kind, subjectId, reminderId };
+    const repeatAnchor = repeat === 'monthly' && due ? Number(due.slice(8, 10)) : null;
+    const patch = { title: title.trim(), due: due || null, dueTime: dueTime || null, estMinutes, priority, kind, subjectId, reminderId, repeat, repeatAnchor };
     if (existing) getState().update('tasks', existing.id, patch);
     else getState().create('tasks', { ...patch, done: false });
     toast('Task saved', 'success');
@@ -75,6 +78,27 @@ export default function TaskEditor() {
             <Input label="Time (optional)" value={dueTime} onChangeText={setDueTime} placeholder="18:30" autoCapitalize="none" />
           </View>
         </Row>
+        <T variant="smallStrong">Repeat</T>
+        <Row wrap>
+          <Chip label="Doesn’t repeat" selected={!repeat} onPress={() => setRepeat(null)} testID="repeat-none" />
+          {TASK_REPEATS.map((r) => (
+            <Chip
+              key={r.value}
+              label={r.label}
+              selected={repeat === r.value}
+              onPress={() => {
+                setRepeat(r.value);
+                if (!due) setDue(today);
+              }}
+              testID={`repeat-${r.value}`}
+            />
+          ))}
+        </Row>
+        {repeat ? (
+          <T variant="caption" tone="faint">
+            When you tick it off, the next one is added to your planner.
+          </T>
+        ) : null}
         <Input label="Estimated minutes" value={est} onChangeText={(v) => setEst(v.replace(/[^0-9]/g, ''))} keyboardType="number-pad" hint="Used to fit tasks into your daily study budget." />
         <T variant="smallStrong">Priority</T>
         <Segmented value={String(priority) as '1' | '2' | '3'} onChange={(v) => setPriority(Number(v) as 1 | 2 | 3)} options={[{ value: '1', label: 'Low' }, { value: '2', label: 'Medium' }, { value: '3', label: 'High' }]} />

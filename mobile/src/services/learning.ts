@@ -12,6 +12,8 @@ import {
   weeklyProgress,
   dailyMissions,
   isDueOn,
+  isTaskRepeat,
+  nextOccurrence,
   localDateKey,
   missionsComplete,
   reviewCard,
@@ -23,6 +25,7 @@ import {
   type XpKind,
 } from '@learnivo/shared';
 import { noteActivity } from '@/services/measure';
+import { localDateTime, remindersSupported, scheduleReminder } from '@/services/notifications';
 import { getState, live } from '@/stores/db';
 import type { Card, Deck, Quiz, QuizAttempt, ReviewEvent, StudySession, StudyTask } from '@/types/models';
 import { nowIso, uuid } from '@/utils/ids';
@@ -131,10 +134,46 @@ export function setTaskDone(task: StudyTask, done: boolean, opts: { timeAlreadyL
   const s = getState();
   s.update('tasks', task.id, { done, doneAt: done ? nowIso() : null });
   if (!done) return 0;
+  addNextRepeat(task);
   let xp = awardXp('session', `task:${task.id}`);
   xp += opts.timeAlreadyLogged ? checkWeeklyGoal() : logSession('task', task.estMinutes);
   xp += checkMissionReward();
   return xp;
+}
+
+/**
+ * Repeating tasks (ADR-154): completing one adds the next copy once. Any earlier copy made from this
+ * task, even one since deleted, counts, so un-ticking and ticking again never adds a second.
+ * Returns the new copy's due date, or null.
+ */
+export function addNextRepeat(task: StudyTask, today = todayKey()): string | null {
+  if (!isTaskRepeat(task.repeat) || !task.due) return null;
+  const s = getState();
+  if (Object.values(s.data.tasks).some((t) => t.repeatFrom === task.id)) return null;
+  const due = nextOccurrence(task.due, task.repeat, today, task.repeatAnchor ?? undefined);
+  if (!due) return null;
+  const next = s.create('tasks', {
+    title: task.title,
+    subjectId: task.subjectId ?? null,
+    due,
+    dueTime: task.dueTime ?? null,
+    estMinutes: task.estMinutes,
+    priority: task.priority,
+    kind: task.kind,
+    done: false,
+    reminderId: null,
+    repeat: task.repeat,
+    repeatAnchor: task.repeatAnchor ?? null,
+    repeatFrom: task.id,
+  });
+  // The next copy keeps its reminder: the same lead time before the new due date.
+  if (task.reminderId && remindersSupported) {
+    const at = localDateTime(due, task.dueTime || '09:00');
+    void scheduleReminder('Study reminder', task.title, new Date(at.getTime() - (task.dueTime ? 30 * 60_000 : 0))).then((reminderId) => {
+      if (reminderId) getState().update('tasks', next.id, { reminderId });
+    });
+  }
+  return due;
 }
 
 /**

@@ -1,4 +1,4 @@
-import type { ClassMark, SlotKind, SyllabusUnit, AiInterviewReport, AiResumeReview, CheckedPoint, InterviewTopicId, InterviewTurn, CitationStyle, DeckSlide, DeckTheme, DoubtMode, EvidenceEvent, ExamTopicInput, FocusTimer, MindNode, MockQuestion, OutlineSection, PaperQuestion, QuizQuestion, Rating, ResearchSource, RubricCriterion, RubricFeedback, SrsState, TranscriptSegment, TutorMode, WrittenMark, XpEvent as SharedXpEvent } from '@learnivo/shared';
+import type { TaskRepeat, ClassMark, SlotKind, SyllabusUnit, AiInterviewReport, AiResumeReview, CheckedPoint, InterviewTopicId, InterviewTurn, CitationStyle, DeckSlide, DeckTheme, DoubtMode, EvidenceEvent, ExamTopicInput, FocusTimer, MindNode, MockQuestion, OutlineSection, PaperQuestion, QuizQuestion, Rating, ResearchSource, RubricCriterion, RubricFeedback, SrsState, TranscriptSegment, TutorMode, WrittenMark, XpEvent as SharedXpEvent } from '@learnivo/shared';
 
 /** Fields every stored record has. `demo` marks clearly-labelled sample content. */
 export interface Base {
@@ -275,6 +275,12 @@ export interface StudyTask extends Base {
   doneAt?: string | null;
   kind: 'task' | 'revision' | 'exam';
   reminderId?: string | null;
+  /** Repeating task (ADR-154): completing it adds the next copy. */
+  repeat?: TaskRepeat | null;
+  /** Day of the month a monthly task keeps (31 stays 31 after a short month). */
+  repeatAnchor?: number | null;
+  /** The task this copy was made from, so completing twice never adds two copies. */
+  repeatFrom?: string | null;
 }
 
 export interface StudySession extends Base {
