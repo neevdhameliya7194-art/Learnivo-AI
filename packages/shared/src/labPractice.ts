@@ -75,6 +75,8 @@ import { showZ, solveZ } from './ztest';
 import { solveFlexure } from './flexure';
 import { solveHx } from './hx';
 import { solveRel } from './reliability';
+import { solveDivision } from './division';
+import { solveSs } from './sserror';
 import { kruskal } from './mst';
 import { analyseArq, analyseLink, fmtRate } from './netflow';
 import { parseGraph } from './graphlab';
@@ -83,7 +85,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -174,6 +176,8 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'flexure', name: 'Bending stress', subject: 'Mechanics of Solids', href: '/lab/flexure', difficulty: 2 },
   { id: 'lmtd', name: 'LMTD of a heat exchanger', subject: 'Thermodynamics', href: '/lab/hx', difficulty: 2 },
   { id: 'availability', name: 'Availability from MTBF and MTTR', subject: 'Software Engineering', href: '/lab/reliability', difficulty: 1 },
+  { id: 'division', name: 'Restoring and non-restoring division', subject: 'Computer Organisation', href: '/lab/division', difficulty: 3 },
+  { id: 'sserror', name: 'Steady-state error', subject: 'Control Systems', href: '/lab/sserror', difficulty: 2 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
   { id: 'beam', name: 'Beam reactions and bending moment', subject: 'Mechanics of Solids', href: '/lab/beam', difficulty: 2 },
   { id: 'gaswork', name: 'Work in a gas process', subject: 'Thermodynamics', href: '/lab/thermo', difficulty: 2 },
@@ -2485,6 +2489,47 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(value),
       hint: units === 1 ? 'Availability = MTBF/(MTBF + MTTR): the share of the time the server is up.' : 'First one server: A = MTBF/(MTBF + MTTR). In series every server must be up, so multiply: A(system) = A × A × …',
       working: out.lines.filter((l) => l.id === 'avail' || l.id === 'system').map((l) => l.text + '.'),
+    };
+  },
+  division(r) {
+    const method = pick(r, ['restoring', 'nonrestoring'] as const);
+    const divisor = int(r, 2, 7);
+    const dividend = int(r, divisor + 1, 15);
+    const out = solveDivision({ dividend, divisor, bits: 4, method });
+    return {
+      prompt: [
+        `Divide ${dividend} by ${divisor} with the ${method === 'restoring' ? 'restoring' : 'non-restoring'} division algorithm, using a 4-bit Q and M and a 5-bit A.`,
+        `Q = ${out.rows[0]!.q}, M = ${out.m}, and A starts at 00000.`,
+      ],
+      ask: 'Contents of A and Q at the end (9 bits)',
+      kind: 'text',
+      answer: out.finalBits,
+      hint:
+        method === 'restoring'
+          ? 'Four cycles. In each: shift A and Q left, then A = A − M. If A is negative, add M back and put 0 in Q₀; otherwise put 1 in Q₀.'
+          : 'Four cycles. In each: shift A and Q left; subtract M if A was not negative before the shift, add M if it was. Q₀ = 1 when the new A is not negative. If A ends negative, add M once more.',
+      working: [...out.rows.map((row) => `${row.cycle ? `Cycle ${row.cycle}. ` : ''}${row.action} → A = ${row.a}, Q = ${row.q}`), `${out.result}.`],
+    };
+  },
+  sserror(r) {
+    const ramp = pick(r, [true, false] as const);
+    const a = pick(r, [2, 4, 5, 8] as const);
+    const b = pick(r, [1, 2, 5, 10] as const);
+    const k = pick(r, [4, 5, 8, 10, 20, 40] as const);
+    const den = ramp ? [1, a, 0] : [1, a + b, a * b];
+    const out = solveSs({ num: [k], den, amplitude: 1 });
+    const value = Number((ramp ? out.rampError : out.stepError).toPrecision(4));
+    return {
+      prompt: ['A unity-feedback control system has the open-loop transfer function', `G(s) = ${k}/(${showPoly(den)})`, `What is the steady-state error for a unit ${ramp ? 'ramp' : 'step'} input?`],
+      ask: `Steady-state error for a unit ${ramp ? 'ramp' : 'step'}`,
+      kind: 'number',
+      value,
+      tolerance: value * 0.005,
+      answer: String(value),
+      hint: ramp
+        ? 'One pole at the origin makes this a type 1 system. Find Kv = lim s·G(s) as s → 0, then e(ss) = 1/Kv.'
+        : 'No pole at the origin makes this a type 0 system. Find Kp = G(0), then e(ss) = 1/(1 + Kp).',
+      working: out.lines.filter((l) => l.id === 'type' || l.id === (ramp ? 'kv' : 'kp') || l.id === (ramp ? 'ramp' : 'step')).map((l) => (l.text.endsWith('.') ? l.text : l.text + '.')),
     };
   },
   conv(r) {
