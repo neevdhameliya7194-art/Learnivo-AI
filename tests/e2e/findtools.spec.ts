@@ -800,7 +800,11 @@ test('deck search: appears for bigger decks, every word must match front or back
   await page.getByPlaceholder(/^Deadlock :: a set/).fill(lines.join('\n'));
   await page.getByRole('button', { name: 'Add 11 cards' }).click();
   await expect(page.getByTestId('deck-search')).toBeVisible();
+  // Let the import sheet finish closing and all cards render before typing.
+  await expect(page.getByText('Import cards from lines')).toBeHidden();
+  await expect(page.getByRole('button', { name: /^(SSH|FTP|SMTP|Telnet|HTTPS?|DNS|POP3|IMAP|DHCP|SNMP) / })).toHaveCount(11);
   await page.getByTestId('deck-search').fill('port 2');
+  await expect(page.getByTestId('deck-search')).toHaveValue('port 2');
   // Both words must appear: SSH 22, FTP 20 and 21, SMTP 25, Telnet 23.
   await expect(page.getByRole('button', { name: /^(SSH|FTP|SMTP|Telnet|HTTPS?|DNS|POP3|IMAP|DHCP|SNMP) / })).toHaveCount(4);
   await page.getByTestId('deck-search').fill('quantum');

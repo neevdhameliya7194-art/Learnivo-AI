@@ -46,6 +46,19 @@ describe('calendar export', () => {
     expect(ics).toContain('RRULE:FREQ=MONTHLY;BYMONTHDAY=15');
   });
 
+  it('never repeats a UID when two copies of one repeating task are open', () => {
+    const { ics, count } = tasksToIcs(
+      [
+        task({ id: 'second', repeat: 'weekly', repeatFrom: 'first', due: '2026-12-19' }),
+        task({ id: 'first', repeat: 'weekly', due: '2026-12-12' }),
+      ],
+      now,
+    );
+    expect(count).toBe(1);
+    expect(ics.match(/UID:first@/g)).toHaveLength(1);
+    expect(ics).toContain('DTSTART;VALUE=DATE:20261212');
+  });
+
   it('crosses the year boundary for an all-day event on 31 December', () => {
     expect(tasksToIcs([task({ due: '2026-12-31' })], now).ics).toContain('DTEND;VALUE=DATE:20270101');
   });

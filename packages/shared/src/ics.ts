@@ -90,10 +90,18 @@ export function tasksToIcs(tasks: readonly IcsTask[], now: Date): { ics: string;
   const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Learnivo AI//Study planner//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Learnivo study plan'];
   let count = 0;
-  for (const t of tasks) {
-    if (t.done || !t.due || !/^\d{4}-\d{2}-\d{2}$/.test(t.due)) continue;
+  // Earliest first, so if two open copies of one repeating chain exist (an earlier one was
+  // un-ticked), the earlier one is kept: a calendar file must not repeat a UID.
+  const open = tasks.filter((t) => !t.done && t.due && /^\d{4}-\d{2}-\d{2}$/.test(t.due));
+  open.sort((a, b) => `${a.due} ${a.dueTime ?? ''}`.localeCompare(`${b.due} ${b.dueTime ?? ''}`));
+  const uids = new Set<string>();
+  for (const t of open) {
+    if (!t.due) continue;
+    const uid = root(t);
+    if (uids.has(uid)) continue;
+    uids.add(uid);
     count++;
-    lines.push('BEGIN:VEVENT', `UID:${root(t)}@learnivo.app`, `DTSTAMP:${stamp}`);
+    lines.push('BEGIN:VEVENT', `UID:${uid}@learnivo.app`, `DTSTAMP:${stamp}`);
     if (t.dueTime && /^([01]\d|2[0-3]):[0-5]\d$/.test(t.dueTime)) {
       lines.push(`DTSTART:${compactDate(t.due)}T${t.dueTime.replace(':', '')}00`, `DURATION:PT${Math.max(5, Math.round(t.estMinutes))}M`);
     } else {
