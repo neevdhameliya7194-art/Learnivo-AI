@@ -1522,6 +1522,19 @@ Not tested: anything on a real phone.
 
 **Mistake caught by CI:** the live OpenRouter test was pushed without re-running the type check; it used Node file helpers the Worker project has no types for. CI failed on the first complete run, the types were declared (`backend/test/node-fixtures.d.ts`) and the next run is the result above.
 
+## 3cu. Appeals and the moderator alert (2026-12-09 night)
+
+| Check | Result |
+|---|---|
+| `npm run check` | **Exit 0.** shared 1025, backend 95 (+4 skipped), app 164; typecheck 0 errors; lint 0 problems |
+| Migration `20261209120000_appeals_and_moderator_alerts.sql` | Dry run listed only this file; applied to the live database (additive) |
+| Live moderation (`npm run test:moderation`) | **66/66** (was 47). New: an account that is not suspended cannot appeal; too short refused; direct insert refused; one appeal per suspension; only the author can read it, not the owner and not the moderator through the table; the student cannot edit it or mark it accepted; the alert count rises by one for the moderator and is `null` for students and refused when signed out; students cannot list or decide appeals; the moderator sees the message with no email; a reply is required; declining keeps the suspension and shows the reply; a decided appeal cannot be decided again; a new suspension can be appealed again and accepting lifts it; both outcomes listed; both in the record |
+| Browser (`tests/e2e/discussion.spec.ts`, live database, 3 throwaway accounts) | Passed (38 s). Suspended student: short appeal refused, appeal sent, form replaced by its status, survives reload; no alert on the student's Home. Moderator: "appeal waiting" card on Home and on the console button; the appeal with the suspension reason and "You suspended this account"; a reply is required; declined; student reads the reply and has no form; five actions in the record. axe 0 violations on the new states |
+| Browser: `a11y`, `groups`, `pwa` specs | 10 passed, 1 skipped |
+| Co-moderator | `npm run moderator -- list` shows two moderators |
+
+**Not tested:** the appeal form and alert card in the Android app with a signed-in account. First run of the extended browser test failed on a mistyped pattern in the test itself (lost backslashes), not in the app.
+
 ## 4. Security checks
 
 | Check | Result |

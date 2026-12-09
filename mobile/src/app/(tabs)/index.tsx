@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import {
   ArrowUpRight,
   BrainCircuit,
@@ -12,12 +12,13 @@ import {
   Layers,
   LifeBuoy,
   Send,
+  ShieldAlert,
   Sparkles,
   Target,
   TrendingUp,
   UserCheck,
 } from 'lucide-react-native';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 import { addDaysToKey, attendanceStatus, computeAllMastery, levelProgress, recommendNext, totalXp } from '@learnivo/shared';
 import { LogoMark } from '@/components/Logo';
@@ -26,7 +27,9 @@ import { AI_STATUS_LABEL, AI_STATUS_SHORT, useAiStatus } from '@/hooks/useAiStat
 import { byUpdatedDesc, useCollection } from '@/hooks/useCollection';
 import { useToday } from '@/hooks/useToday';
 import { syncFocus } from '@/services/focus';
+import { useAuth } from '@/services/auth';
 import { currentMissions, dueCards, streak } from '@/services/learning';
+import { alertsText, refreshModAlerts, useModAlerts } from '@/services/moderation';
 import { prereqLinks } from '@/services/prereqs';
 import { live, useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -43,6 +46,15 @@ function greeting(): string {
 
 export default function Home() {
   const { c } = useTheme();
+  // Only moderators ever get a value here; for students the question is asked once and then dropped.
+  const userId = useAuth((x) => x.session?.user.id);
+  const waiting = alertsText(useModAlerts((x) => x.alerts));
+  useFocusEffect(
+    useCallback(() => {
+      void userId;
+      void refreshModAlerts();
+    }, [userId]),
+  );
   const { width } = useWindowDimensions();
   const name = useDb((s) => s.profile.name);
   const data = useDb((s) => s.data);
@@ -240,6 +252,20 @@ export default function Home() {
           )}
         </Card>
       </View>
+
+      {waiting ? (
+        <Card onPress={() => router.push('/moderation')} label={`Moderator: ${waiting}. Open the moderator console`} testID="home-moderation">
+          <Row>
+            <ShieldAlert size={20} color={c.warning} />
+            <T variant="h3" style={{ flex: 1 }}>
+              {`Moderator: ${waiting}`}
+            </T>
+          </Row>
+          <T variant="small" tone="muted">
+            Reports and appeals from study groups need a moderator to look at them.
+          </T>
+        </Card>
+      ) : null}
 
       {atRisk.length ? (
         <Card onPress={() => router.push('/attendance')} label={`Attendance needs attention in ${atRisk.length} subject${atRisk.length === 1 ? '' : 's'}. Open the attendance tracker`} testID="home-attendance">

@@ -3,7 +3,9 @@
  * records the action (see supabase/migrations/20261209100000_group_discussion_admin.sql), so nothing
  * here is trusted for access control. Moderators see only reported content, never whole groups.
  */
+import { create } from 'zustand';
 import { useAuth } from './auth';
+import { groupsEnabled } from './config';
 import { GroupError, groupErrorMessage } from './groups';
 import { supabase } from './supabase';
 
@@ -15,6 +17,7 @@ export interface ModOverview {
   posts: number;
   posts_last_day: number;
   open_reports: number;
+  open_appeals: number;
   suspended_accounts: number;
 }
 
@@ -44,6 +47,29 @@ export interface ModSuspension {
   created_at: string;
 }
 
+export interface ModAppeal {
+  id: string;
+  user_id: string;
+  name: string;
+  message: string;
+  status: 'open' | 'accepted' | 'declined';
+  reply: string | null;
+  created_at: string;
+  decided_at: string | null;
+  suspension_reason: string;
+  still_suspended: boolean;
+  until: string | null;
+  /** True when the moderator reading it is the one who suspended the account. */
+  suspended_by_me: boolean;
+}
+
+/** Work waiting for a moderator. */
+export interface ModAlerts {
+  open_reports: number;
+  open_appeals: number;
+  oldest_waiting: string | null;
+}
+
 export interface ModFrozenGroup {
   group_id: string;
   name: string;
@@ -54,7 +80,7 @@ export interface ModFrozenGroup {
 
 export interface ModAction {
   id: string;
-  action: 'remove_content' | 'resolve_report' | 'suspend_user' | 'lift_suspension' | 'freeze_group' | 'unfreeze_group';
+  action: 'remove_content' | 'resolve_report' | 'suspend_user' | 'lift_suspension' | 'freeze_group' | 'unfreeze_group' | 'accept_appeal' | 'decline_appeal';
   reason: string;
   created_at: string;
   group_name: string | null;
@@ -68,6 +94,8 @@ export const ACTION_LABEL: Record<ModAction['action'], string> = {
   lift_suspension: 'Lifted a suspension',
   freeze_group: 'Froze a group',
   unfreeze_group: 'Unfroze a group',
+  accept_appeal: 'Accepted an appeal and lifted the suspension',
+  decline_appeal: 'Declined an appeal',
 };
 
 function sb() {
@@ -108,3 +136,38 @@ export const removeReported = (id: string, reason: string) => call<void>('admin_
 export const suspendAccount = (userId: string, days: number | null, reason: string) => call<void>('admin_suspend_user', { p_user: userId, p_days: days, p_reason: reasonOf(reason) });
 export const liftSuspension = (userId: string, reason: string) => call<void>('admin_lift_suspension', { p_user: userId, p_reason: reasonOf(reason) });
 export const freezeGroup = (groupId: string, freeze: boolean, reason: string) => call<void>('admin_freeze_group', { p_group: groupId, p_freeze: freeze, p_reason: reasonOf(reason) });
+export const loadAppeals = (status: 'open' | 'decided') => call<ModAppeal[]>('admin_appeals', { p_status: status });
+export const decideAppeal = (id: string, accept: boolean, reply: string) => call<void>('admin_decide_appeal', { p_appeal: id, p_accept: accept, p_reply: reasonOf(reply) });
+
+/**
+ * Reports and appeals waiting for this moderator, shown on Home and Study groups so they do not
+ * have to open the console to find out. Always null for students. Once an account is known not to
+ * be a moderator it is not asked about again until the app restarts or the account changes.
+ */
+export const useModAlerts = create<{ alerts: ModAlerts | null; notModerator: string | null }>(() => ({ alerts: null, notModerator: null }));
+
+export async function refreshModAlerts(): Promise<void> {
+  const userId = useAuth.getState().session?.user.id;
+  if (!userId || !groupsEnabled()) {
+    useModAlerts.setState({ alerts: null, notModerator: null });
+    return;
+  }
+  if (useModAlerts.getState().notModerator === userId) return;
+  try {
+    const a = await call<ModAlerts | null>('moderator_alerts');
+    if (useAuth.getState().session?.user.id !== userId) return; // the account changed while waiting
+    useModAlerts.setState(a ? { alerts: a, notModerator: null } : { alerts: null, notModerator: userId });
+  } catch {
+    // Offline or the server is busy: keep what was shown last.
+  }
+}
+
+/** "2 reports and 1 appeal waiting", or null when nothing is waiting. */
+export function alertsText(a: ModAlerts | null): string | null {
+  if (!a || a.open_reports + a.open_appeals === 0) return null;
+  const parts = [
+    a.open_reports ? `${a.open_reports} report${a.open_reports === 1 ? '' : 's'}` : null,
+    a.open_appeals ? `${a.open_appeals} appeal${a.open_appeals === 1 ? '' : 's'}` : null,
+  ].filter(Boolean);
+  return `${parts.join(' and ')} waiting`;
+}

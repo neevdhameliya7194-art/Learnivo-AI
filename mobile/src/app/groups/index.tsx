@@ -4,8 +4,8 @@ import { useCallback, useState } from 'react';
 import { Button, Card, EmptyState, Input, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
 import { useAuth } from '@/services/auth';
 import { groupsEnabled } from '@/services/config';
-import { createGroup, joinGroup, listMyGroups, mySuspension, type GroupRow } from '@/services/groups';
-import { isModerator } from '@/services/moderation';
+import { APPEAL_LIMITS, createGroup, joinGroup, listMyGroups, myLatestAppeal, mySuspension, submitAppeal, type Appeal, type GroupRow, type Suspension } from '@/services/groups';
+import { alertsText, isModerator, refreshModAlerts, useModAlerts } from '@/services/moderation';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 import { relativeTime } from '@/utils/format';
@@ -21,8 +21,14 @@ export default function GroupsScreen() {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState<'create' | 'join' | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [suspension, setSuspension] = useState<{ reason: string; until: string | null } | null>(null);
+  const [suspension, setSuspension] = useState<Suspension | null>(null);
+  const [appeal, setAppeal] = useState<Appeal | null>(null);
+  const [appealText, setAppealText] = useState('');
+  const [appealBusy, setAppealBusy] = useState(false);
+  const [appealError, setAppealError] = useState<string | null>(null);
   const [moderator, setModerator] = useState(false);
+  const [openedAt] = useState(() => Date.now());
+  const waiting = alertsText(useModAlerts((x) => x.alerts));
 
   useFocusEffect(
     useCallback(() => {
@@ -34,7 +40,11 @@ export default function GroupsScreen() {
       mySuspension()
         .then((x) => alive && setSuspension(x))
         .catch(() => undefined); // the group list above already reports connection problems
+      myLatestAppeal()
+        .then((x) => alive && setAppeal(x))
+        .catch(() => undefined);
       void isModerator().then((m) => alive && setModerator(m));
+      void refreshModAlerts();
       return () => {
         alive = false;
       };
@@ -56,6 +66,26 @@ export default function GroupsScreen() {
       </Screen>
     );
   }
+
+  // An appeal belongs to one suspension. Show it while that suspension lasts, and for two weeks
+  // after it was accepted so the student can read the reply.
+  const sameSuspension = !!(suspension && appeal && new Date(appeal.suspension_created_at).getTime() === new Date(suspension.created_at).getTime());
+  const acceptedLately = !suspension && appeal?.status === 'accepted' && !!appeal.decided_at && openedAt - new Date(appeal.decided_at).getTime() < 14 * 86_400_000;
+  const shownAppeal = sameSuspension || acceptedLately ? appeal : null;
+
+  const sendAppeal = async () => {
+    setAppealBusy(true);
+    setAppealError(null);
+    try {
+      await submitAppeal(appealText);
+      setAppealText('');
+      setAppeal(await myLatestAppeal());
+    } catch (e) {
+      setAppealError(e instanceof Error ? e.message : 'Something went wrong');
+    } finally {
+      setAppealBusy(false);
+    }
+  };
 
   const act = async (kind: 'create' | 'join') => {
     setBusy(kind);
@@ -91,12 +121,43 @@ export default function GroupsScreen() {
           </T>
           <T variant="small">Reason given by the moderators: {suspension.reason}</T>
           <T variant="caption" tone="faint">
-            You can still read your groups, but not post, share, join or create. The rest of Learnivo works as usual. If you think this is a mistake, reply to any account email you received from Learnivo.
+            You can still read your groups, but not post, share, join or create. The rest of Learnivo works as usual.
           </T>
+          {!shownAppeal ? (
+            <Stack gap={space.sm} style={{ marginTop: space.sm }}>
+              <Input
+                label="Think this is a mistake? Tell the moderators your side"
+                value={appealText}
+                onChangeText={setAppealText}
+                placeholder="What happened, and why the suspension should be lifted"
+                multiline
+                maxLength={APPEAL_LIMITS.max}
+                testID="appeal-text"
+              />
+              <T variant="caption" tone="faint">
+                You can send one appeal about this suspension. A moderator reads it and replies here. Do not include phone numbers or other private details.
+              </T>
+              {appealError ? (
+                <T variant="small" tone="danger" accessibilityRole="alert" testID="appeal-error">
+                  {appealError}
+                </T>
+              ) : null}
+              <Button title="Send appeal" variant="secondary" onPress={() => void sendAppeal()} loading={appealBusy} disabled={appealBusy} testID="appeal-send" />
+            </Stack>
+          ) : null}
+        </Card>
+      ) : null}
+      {shownAppeal ? (
+        <Card style={{ marginTop: space.md }} testID="appeal-status">
+          <T variant="smallStrong" testID="appeal-state">
+            {shownAppeal.status === 'open' ? 'Your appeal has been sent. A moderator will reply here.' : shownAppeal.status === 'accepted' ? 'Your appeal was accepted and the suspension was lifted.' : 'Your appeal was read and declined.'}
+          </T>
+          <T variant="small" tone="muted">{`You wrote: "${shownAppeal.message}"`}</T>
+          {shownAppeal.reply ? <T variant="small" testID="appeal-reply">{`Moderators' reply: ${shownAppeal.reply}`}</T> : null}
         </Card>
       ) : null}
       {moderator ? (
-        <Button title="Moderator console" icon={ShieldAlert} variant="secondary" onPress={() => router.push('/moderation')} testID="groups-moderation" style={{ marginTop: space.md }} />
+        <Button title={waiting ? `Moderator console: ${waiting}` : 'Moderator console'} icon={ShieldAlert} variant="secondary" onPress={() => router.push('/moderation')} testID="groups-moderation" style={{ marginTop: space.md }} />
       ) : null}
 
       <Stack gap={space.sm} style={{ marginTop: space.md }}>

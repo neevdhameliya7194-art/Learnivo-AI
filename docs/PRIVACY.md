@@ -102,7 +102,7 @@ The app's Privacy screen lists the configured providers with these notes, fetche
   - AI requests go to the provider shown in the app (Groq, OpenRouter free models, or Google Gemini if enabled).
   - Your uploaded documents are only sent to providers that don't train on data.
   - If you switch on search by meaning for a document, its text is sent once to our server's host (Cloudflare) to be turned into numbers that stay on your device.
-  - If you use study groups: what you post or share is seen by that group's members; anything reported is also seen by Learnivo's moderators.
+  - If you use study groups: what you post or share is seen by that group's members; anything reported is also seen by Learnivo's moderators. If you appeal a suspension, your appeal and the moderators' reply are stored with your account, read only by you and the moderators, and deleted with your account.
 - **Your choices:** use the app without an account; turn Memory on or off; export your data; delete local data or your whole account at any time from Privacy & data.
 - **Retention:**
   - Account data is kept until you delete it.

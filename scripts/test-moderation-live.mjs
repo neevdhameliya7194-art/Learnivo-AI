@@ -146,6 +146,43 @@ try {
   check('a suspended account can still read its groups', (await rows(B.token, `study_groups?id=eq.${g.id}`)).length === 1);
   const listed = await j(await rpc(M.token, 'admin_suspended'));
   check('the suspension is listed for moderators', Array.isArray(listed) && listed.some((x) => x.user_id === B.id && x.name === 'Bala'));
+  // Appeals: one per suspension, read only by their author, decided by a moderator.
+  const longEnough = 'I was quoting a line from the textbook, not insulting anyone in the group.';
+  check('an account that is not suspended cannot appeal', await says(await rpc(A.token, 'submit_appeal', { p_message: longEnough }), 'not_suspended'));
+  check('a very short appeal is refused', await says(await rpc(B.token, 'submit_appeal', { p_message: 'unfair' }), 'appeal_bad_message'));
+  check('an appeal cannot be inserted directly', !(await rest(B.token, 'suspension_appeals', { method: 'POST', body: JSON.stringify({ user_id: B.id, suspension_created_at: new Date().toISOString(), suspension_reason: 'x', message: longEnough, status: 'accepted' }) })).ok);
+  let alerts = await j(await rpc(M.token, 'moderator_alerts'));
+  const appealsBefore = alerts?.open_appeals ?? -1;
+  r = await rpc(B.token, 'submit_appeal', { p_message: longEnough });
+  check('a suspended student sends an appeal', r.ok, String(r.status));
+  check('a second appeal about the same suspension is refused', await says(await rpc(B.token, 'submit_appeal', { p_message: longEnough + ' Again.' }), 'appeal_exists'));
+  const myAppeals = await rows(B.token, 'suspension_appeals?select=id,status,message,reply');
+  check('the student can read their own appeal', myAppeals.length === 1 && myAppeals[0].status === 'open' && myAppeals[0].message === longEnough);
+  check('nobody else can read it', (await rows(A.token, 'suspension_appeals?select=id')).length === 0 && (await rows(M.token, 'suspension_appeals?select=id')).length === 0);
+  check('the student cannot change their appeal or mark it accepted', (await j(await rest(B.token, `suspension_appeals?id=eq.${myAppeals[0]?.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'accepted' }) }))).length === 0 && (await rows(B.token, 'suspension_appeals?select=status'))[0]?.status === 'open');
+  alerts = await j(await rpc(M.token, 'moderator_alerts'));
+  check('the moderator is told an appeal is waiting', alerts && alerts.open_appeals === appealsBefore + 1 && typeof alerts.open_reports === 'number' && !!alerts.oldest_waiting, JSON.stringify(alerts));
+  check('students are told nothing by the alert function', (await j(await rpc(A.token, 'moderator_alerts'))) === null);
+  check('the alert function needs a signed-in account', !(await rpc(null, 'moderator_alerts')).ok);
+  check('students cannot list or decide appeals', (await says(await rpc(B.token, 'admin_appeals'), 'not_moderator')) && (await says(await rpc(B.token, 'admin_decide_appeal', { p_appeal: myAppeals[0]?.id, p_accept: true, p_reply: 'let me back in' }), 'not_moderator')));
+  const waitingAppeals = await j(await rpc(M.token, 'admin_appeals', { p_status: 'open' }));
+  const ap = Array.isArray(waitingAppeals) ? waitingAppeals.find((x) => x.user_id === B.id) : null;
+  check('the moderator sees the appeal with the reason for the suspension and no email', !!ap && ap.message === longEnough && ap.name === 'Bala' && ap.still_suspended === true && ap.suspended_by_me === true && ap.suspension_reason.length >= 3 && !JSON.stringify(ap).includes('@'));
+  check('a decision needs a written reply', await says(await rpc(M.token, 'admin_decide_appeal', { p_appeal: ap?.id, p_accept: false, p_reply: ' ' }), 'appeal_bad_reply'));
+  r = await rpc(M.token, 'admin_decide_appeal', { p_appeal: ap?.id, p_accept: false, p_reply: 'automated test: the message was reported by two members' });
+  const declined = (await rows(B.token, 'suspension_appeals?select=status,reply'))[0];
+  check('declining keeps the suspension and shows the student the reply', r.ok && declined?.status === 'declined' && declined.reply.includes('two members') && (await says(await post(B.token, g.id, 'still suspended?'), 'account_suspended')), String(r.status));
+  check('a decided appeal cannot be decided again', await says(await rpc(M.token, 'admin_decide_appeal', { p_appeal: ap?.id, p_accept: true, p_reply: 'automated test: changed my mind' }), 'appeal_decided'));
+  // A fresh suspension allows a fresh appeal; accepting it lifts that suspension.
+  await rpc(M.token, 'admin_suspend_user', { p_user: B.id, p_days: 3, p_reason: 'automated test: second suspension' });
+  r = await rpc(B.token, 'submit_appeal', { p_message: longEnough + ' Second time.' });
+  const second = (await j(await rpc(M.token, 'admin_appeals', { p_status: 'open' }))).find((x) => x.user_id === B.id);
+  check('a new suspension can be appealed once more', r.ok && !!second, String(r.status));
+  r = await rpc(M.token, 'admin_decide_appeal', { p_appeal: second?.id, p_accept: true, p_reply: 'automated test: accepted on review' });
+  check('accepting lifts the suspension', r.ok && (await rows(B.token, 'user_suspensions?select=user_id')).length === 0 && (await post(B.token, g.id, 'after the appeal')).status === 201, String(r.status));
+  const decidedList = await j(await rpc(M.token, 'admin_appeals', { p_status: 'decided' }));
+  check('decided appeals are listed with their outcome', Array.isArray(decidedList) && decidedList.filter((x) => x.user_id === B.id).map((x) => x.status).sort().join() === 'accepted,declined');
+  await rpc(M.token, 'admin_suspend_user', { p_user: B.id, p_days: 7, p_reason: 'automated test: third, for the lift check' });
   r = await rpc(M.token, 'admin_lift_suspension', { p_user: B.id, p_reason: 'automated test: lifting' });
   check('lifting the suspension lets B post again', r.ok && (await post(B.token, g.id, 'back again')).status === 201, String(r.status));
 
@@ -161,7 +198,7 @@ try {
 
   const log = await j(await rpc(M.token, 'admin_actions'));
   const kinds = Array.isArray(log) ? log.filter((x) => x.by_me).map((x) => x.action) : [];
-  check('every moderator action is in the record with its reason', ['remove_content', 'suspend_user', 'lift_suspension', 'freeze_group', 'unfreeze_group'].every((k) => kinds.includes(k)) && log.every((x) => x.reason.length >= 3));
+  check('every moderator action is in the record with its reason', ['remove_content', 'suspend_user', 'lift_suspension', 'freeze_group', 'unfreeze_group', 'accept_appeal', 'decline_appeal'].every((k) => kinds.includes(k)) && log.every((x) => x.reason.length >= 3));
   r = await rpc(A.token, 'admin_actions');
   check('the record cannot be read without the role', await says(r, 'not_moderator'), String(r.status));
 } catch (e) {
