@@ -127,6 +127,18 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Consequences:** suggestions cover only names on the list; other topics need the student's own links. Mastery itself is unchanged: links only change what is recommended next.
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
+## ADR-128 · Steady-state error lab
+- **Context:** the control labs covered Routh–Hurwitz stability and the second-order step response; system type, the error constants and steady-state error are the next standard control systems numerical.
+- **Decision:** `packages/shared/src/sserror.ts` and `/lab/sserror` under Signals and control. The numerator and denominator coefficients of G(s) with unity feedback give the system type (after cancelling common factors of s), Kp, Kv and Ka, and the error for step, ramp and parabolic inputs of a chosen size. The closed-loop polynomial is checked with the existing root finder. One practice topic.
+- **Honesty:** when the closed loop is not stable the answer line says so and the errors are marked as not applying, because the final value theorem does not hold there. The notes say unity feedback only.
+- **Limits:** no non-unity feedback, no disturbance inputs, no time delay, no factored (zero-pole-gain) entry.
+
+## ADR-127 · Hardware division lab
+- **Context:** computer organisation had Booth multiplication but no division; restoring and non-restoring division with register contents is a standard exam trace.
+- **Decision:** `packages/shared/src/division.ts` and `/lab/division` under Computer organisation. Unsigned dividend and divisor up to 8 bits; A has one more bit than Q and M. Every shift, subtraction, restore and quotient bit is listed with A and Q, then the quotient, remainder and a check line. One practice topic asks for A and Q at the end.
+- **Honesty:** both methods are tested against ordinary division for every pair of 6-bit numbers. The notes say a left shift can push the sign bit of A out for a moment, as in the real circuit.
+- **Limits:** unsigned numbers only, no signed or floating-point division, no SRT or array dividers.
+
 ## ADR-126 · Reliability and availability lab
 - **Context:** availability from MTBF and MTTR and the reliability of series and parallel systems are standard software engineering and system design numericals; the subject had estimation and scheduling labs only.
 - **Decision:** `packages/shared/src/reliability.ts` and `/lab/reliability` under Software engineering. MTBF and MTTR give the availability of one unit, its expected downtime in a year and its failure rate; an optional mission time gives R = e^(−λt); 2 to 20 identical units in series or in parallel give the system availability, downtime and mission reliability. Percentages keep enough decimals to show what is missing from 100% (99.9902%, not 100%). One practice topic (single unit or a series chain).

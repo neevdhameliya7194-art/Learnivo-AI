@@ -1452,6 +1452,28 @@ Both labs were then checked on Android in §3co. Not tested: anything on a real 
 
 Not tested: the walk through every lab route was not repeated for this build (last done on the 100-lab build, §3cj); any real phone; iOS.
 
+## 3cp. Remaining Android checks on the 103-lab APK (2026-12-09, 10:15)
+
+| Check | Result |
+|---|---|
+| Every lab route opened by deep link on the LearnivoTest emulator, looking for error screens, crashes and JavaScript errors | PASS: 103 of 103 routes open, no error screens, no JavaScript errors or crashes |
+| Lab practice with a fixed seed: the five right answers typed on the Android keyboard | PASS: all five marked Correct, score screen shows 5 of 5 correct |
+
+Not tested: any real phone; iOS.
+
+## 3cq. Hardware division and steady-state error labs (2026-12-09)
+
+| Check | Result |
+|---|---|
+| `npm run check` | PASS: shared 978, backend 87, app 155 |
+| Unit tests (new, 12): 13 ÷ 4 by both methods row by row, a final correction, **both methods against ordinary division for all 8,064 pairs of 6-bit numbers**, edge cases; system types 0, 1 and 2, an unstable loop, cancelling s, a larger gain giving a smaller error, reading mistakes | PASS |
+| Practice: two new topics covered by the 60-seed test (now 101 topics, 6,060 questions) | PASS |
+| Browser (`division.spec.ts`, `sserror.spec.ts`, API blocked): every example, switching method, mistakes that keep the last answer, practice questions | PASS; **0 accessibility findings** in light and dark |
+| Lab list tests updated for 105 simulations in 16 subjects | PASS |
+| Full Playwright suite (`npx playwright test`, 148 tests) | **147 passed**, 1 skipped (17.2 min) |
+
+Not tested: these two labs on Android until the APK is rebuilt (see the next section if present); anything on a real phone.
+
 ## 4. Security checks
 
 | Check | Result |
