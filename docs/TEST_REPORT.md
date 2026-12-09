@@ -1597,6 +1597,26 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 
 **Not tested:** the vibration on a real phone.
 
+## 3cz. In-app updates, release signing, search, cloze cards, formula sheet (2026-12-09, late night)
+- `npm run check`: shared 1,104, backend 107 (+4 skipped, live), app 212, all passed.
+- Browser (`tests/e2e/findtools.spec.ts`): search everything with kind filters and the Ctrl+K and "/" shortcuts; fill-in-the-blank cards from a note; formula sheet saved as a note. A filter with no results used to hide every result and its own chip; fixed before release.
+- Release APK 0.2.0: signed with the Learnivo release key (apksigner: CN=Learnivo AI), arm64-v8a only, 24.3 MiB, under the 25 MiB Pages limit.
+- Published to https://learnivo-ai.pages.dev: `/app-version.json` returns 200 with `Cache-Control: no-cache`, and the downloaded APK's SHA-256 matches the one in the file.
+- Emulator (LearnivoTest, release-key build): Maestro 5/5, plus new flow 06 (Check for updates reaches the website).
+- Daily housekeeping job: `purge_old_ai_usage` returned HTTP 204 against production; the Worker is deployed with cron `30 20 * * *`.
+
+## 3da. Mistake book, note templates, read notes aloud, release 0.2.1 (2026-12-09, late night)
+- `npm run check`: shared 1,110, backend 107 (+4 skipped), app 213, all passed.
+- Unit: mistake book 6/6 (latest answer wins, practice answers count for the original questions, saved question ids survive quiz edits); speech pieces 4/4 (never over the limit, no words lost); release parsing 9/9 (plain http accepted only for a site on this computer).
+- Browser (`findtools.spec.ts`, 5/5): lab-record template; mistake book lists the wrong answers, and practising one right removes it; the website's "Get the Android app" button appears only when a valid release is published, and not for a file pointing elsewhere.
+- **The complete update cycle on the emulator:**
+  1. With 0.2.0 installed, About → Check for updates showed "Update available … 0.2.1" from the live website.
+  2. `adb install -r` of the published 0.2.1 APK succeeded over 0.2.0: same key, and the first-install time was unchanged.
+  3. 0.2.1 opened straight to Home with the earlier data, and reported "You have the latest version".
+  The download-and-install tap through the phone's installer was not automated, because it needs the system "install unknown apps" permission.
+- Published 0.2.1: the live APK's SHA-256 matches `app-version.json`. The main address took about 20 seconds after the deploy to serve the new file; until then it returned the web page.
+- Seen once: a deep link sent while the app was still cold-starting was ignored. It opened normally once the app had settled. Not investigated further.
+
 ## 4. Security checks
 
 | Check | Result |

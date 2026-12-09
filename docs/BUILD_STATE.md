@@ -1,6 +1,6 @@
 # Build state
 
-**Last updated:** 2026-12-09 (night, third batch: signed-in browser test of feedback and the team inbox, 87 learning-order links, vibration with celebrations; TEST_REPORT §3cy. Second batch: smooth motion and website polish, slide tables in real .pptx, mind-map pinch-to-zoom and PNG picture; ADR-142 and ADR-143, TEST_REPORT §3cx; the master spec copy in `docs/Learnivo_AI_Master_Spec.txt` now has an implementation log. Earlier, late night: syllabus tracker, class timetable with attendance marking, feedback and team inbox, opt-in usage numbers, before-and-after learning gain, AI success counting; ADR-139 to ADR-141, TEST_REPORT §3cw)
+**Last updated:** 2026-12-09 (late night: in-app updates live, Android 0.2.1 published and the update cycle verified on the emulator, mistake book, note templates, search, cloze cards, formula sheet; TEST_REPORT §3cz–§3da. Earlier: night, third batch: signed-in browser test of feedback and the team inbox, 87 learning-order links, vibration with celebrations; TEST_REPORT §3cy. Second batch: smooth motion and website polish, slide tables in real .pptx, mind-map pinch-to-zoom and PNG picture; ADR-142 and ADR-143, TEST_REPORT §3cx; the master spec copy in `docs/Learnivo_AI_Master_Spec.txt` now has an implementation log. Earlier, late night: syllabus tracker, class timetable with attendance marking, feedback and team inbox, opt-in usage numbers, before-and-after learning gain, AI success counting; ADR-139 to ADR-141, TEST_REPORT §3cw)
 
 **Current milestone:** MVP (M0–M6) implemented and locally tested. M3 live AI verified with Groq. M2: Supabase project `learnivo` (Mumbai, free plan) created 2026-12-06, schema applied, RLS/auth/deletion live-tested; in-app email sign-in and two-browser sync tested in the web app. M7 started: timed mock exams done and locally tested (2026-12-06); their database migration was applied to the live project with the owner's approval the same day.
 
@@ -91,6 +91,14 @@
 12. **Built 2026-12-09 late night ("make many features together"):** syllabus tracker (`/syllabus`), class timetable with one-tap attendance (`/timetable`, next class on Home), feedback from any answer or quiz question plus a team inbox (`/feedback`, `/team`), opt-in usage numbers (Privacy, off by default; `docs/METRICS.md`), before-and-after quiz gain (quiz results, Progress), and AI success counting on the API (ADR-139 to ADR-141). Live tutor modes checked. **Next candidates:** a signed-in browser test of feedback and the team inbox; read the first real numbers once 5 students share.
 13. **Built 2026-12-09 night ("make the look smooth… surprise me"):** motion layer and website finishing touches (ADR-142), slide tables (ADR-143), mind-map pinch-to-zoom and PNG export. Every change is also logged in §14 of `docs/Learnivo_AI_Master_Spec.txt` (copied to the owner's Downloads file). Next: test animations on a real phone.
 14. **Done 2026-12-09 night ("do next steps"):** the signed-in browser test of feedback, usage sharing and the team inbox (item 12's candidate) passes against the live project; learning-order list 47 → 87; a success vibration with celebrations. **Next candidates:** read the first real usage numbers once 5 students share; a domain-based email sender before launch (needs a domain, owner decision).
+
+15. **Built 2026-12-09 late night/overnight (owner asleep, "continue building… publish when tests pass"):**
+    - In-app updates with release signing; Android 0.2.0 and then 0.2.1 published on the website, and the full update cycle verified on the emulator.
+    - Daily housekeeping job.
+    - The 18+ rule in onboarding.
+    - Search everything; fill-in-the-blank cards; formula sheet; note templates; read notes aloud; Mistake book; search button on Home; "Get the Android app" on the website.
+    - ADR-144 to ADR-151; TEST_REPORT §3cz and §3da.
+    - **To publish a new Android version:** `npm run release:android -- --notes "a|b"`, commit `mobile/app.json`, then `npm run deploy:web`.
 
 ## Known defects / limitations
 
