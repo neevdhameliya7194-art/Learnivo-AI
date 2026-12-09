@@ -326,3 +326,38 @@ test('reversed cards: short answers get a back-to-front copy once; long answers 
   await audit(page, '/deck (reversed)', 'light', findings);
   expect(findings).toEqual([]);
 });
+
+test('quiz retake: options come in a new order, and scoring still follows the answer, not the position', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-10T10:00:00') });
+  await onboard(page);
+  await waitForSample(page);
+  const { quizzes } = await sampleIds(page);
+  await page.goto(`/quiz/${quizzes}`);
+
+  // First try: written order (option-0 is shown as A).
+  await page.getByTestId('start-quiz').click();
+  const firstLabels: string[] = [];
+  for (let i = 0; i < 5; i++) {
+    firstLabels.push((await page.getByTestId('option-0').getAttribute('aria-label'))!);
+    await page.getByTestId('option-0').click();
+    await page.getByTestId('check-answer').click();
+    await page.getByTestId('next-question').click();
+  }
+  expect(firstLabels.every((l) => l.startsWith('Option A:'))).toBe(true);
+  const rights = (await page.getByText(/^Correct: /).allTextContents()).map((t) => t.replace('Correct: ', ''));
+  expect(rights).toHaveLength(5);
+
+  // Retake: shuffled, and picking each right answer by its text scores 5 of 5.
+  await page.getByText('Retake', { exact: true }).click();
+  let moved = 0;
+  for (let i = 0; i < 5; i++) {
+    if (!(await page.getByTestId('option-0').getAttribute('aria-label'))!.startsWith('Option A:')) moved++;
+    const esc = rights[i]!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    await page.getByLabel(new RegExp(`^Option [A-D]: ${esc}$`)).click();
+    await page.getByTestId('check-answer').click();
+    await expect(page.getByText('Correct', { exact: true })).toBeVisible();
+    await page.getByTestId('next-question').click();
+  }
+  expect(moved).toBeGreaterThan(0);
+  await expect(page.getByText('5 of 5 correct')).toBeVisible();
+});

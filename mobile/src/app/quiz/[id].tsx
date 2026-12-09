@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { BookX, Check, CheckCircle2, Flag, ListChecks, Play, RotateCcw, Trash2, X, XCircle } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { gainSentence, quizGains, type QuizScore } from '@learnivo/shared';
+import { gainSentence, optionOrder, quizGains, type QuizScore } from '@learnivo/shared';
 import { Badge, Button, Card, EmptyState, ProgressBar, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
 import { confirm, xpToast } from '@/components/ui/feedback';
 import { Markdown } from '@/components/ui/Markdown';
@@ -28,6 +28,8 @@ export default function QuizScreen() {
   const [checked, setChecked] = useState(false);
   const [result, setResult] = useState<{ score: QuizScore; xp: number; at: number } | null>(null);
   const started = useRef(0);
+  // Retakes show the options in a new order (ADR-157); null keeps the written order.
+  const [seed, setSeed] = useState<number | null>(null);
 
   if (!quiz) {
     return (
@@ -46,6 +48,7 @@ export default function QuizScreen() {
     setChecked(false);
     setResult(null);
     started.current = Date.now();
+    setSeed(attempts.length ? Date.now() : null);
     setPhase('play');
   };
 
@@ -71,7 +74,10 @@ export default function QuizScreen() {
           </T>
         ) : null}
         <Card>
-          <T variant="body">Answer each question, check it, and read the explanation. Scoring happens on your device and works offline.</T>
+          <T variant="body">
+            Answer each question, check it, and read the explanation. Scoring happens on your device and works offline.
+            {attempts.length ? ' On a retake the options come in a new order, so you recall the answer, not its position.' : ''}
+          </T>
           <Button title={attempts.length ? 'Retake quiz' : 'Start quiz'} icon={Play} onPress={start} disabled={!qs.length} testID="start-quiz" />
         </Card>
         {attempts.length ? (
@@ -186,6 +192,8 @@ export default function QuizScreen() {
   const q = qs[index]!;
   const chosen = answers[index] ?? null;
   const last = index === qs.length - 1;
+  // Each question gets its own order from the attempt's seed; answers keep the original option index.
+  const order = seed === null ? q.options.map((_, i) => i) : optionOrder(q.options, seed + index * 7919);
 
   return (
     <Screen title={quiz.title} subtitle={`Question ${index + 1} of ${qs.length}`} back>
@@ -195,7 +203,8 @@ export default function QuizScreen() {
         {q.difficulty ? <Badge label={q.difficulty} tone="muted" /> : null}
       </Card>
       <Stack gap={space.sm}>
-        {q.options.map((opt, oi) => {
+        {order.map((oi, pi) => {
+          const opt = q.options[oi]!;
           const isChosen = chosen === oi;
           const isRight = checked && oi === q.answerIndex;
           const isWrong = checked && isChosen && oi !== q.answerIndex;
@@ -206,7 +215,7 @@ export default function QuizScreen() {
               accessibilityRole="radio"
               accessibilityState={{ checked: isChosen, disabled: checked }}
               aria-checked={isChosen}
-              accessibilityLabel={`Option ${String.fromCharCode(65 + oi)}: ${opt}${isRight ? ', correct answer' : isWrong ? ', incorrect' : ''}`}
+              accessibilityLabel={`Option ${String.fromCharCode(65 + pi)}: ${opt}${isRight ? ', correct answer' : isWrong ? ', incorrect' : ''}`}
               disabled={checked}
               onPress={() => setAnswers((a) => a.map((x, i) => (i === index ? oi : x)))}
               style={[
@@ -214,7 +223,7 @@ export default function QuizScreen() {
                 { borderColor: isRight ? c.success : isWrong ? c.danger : isChosen ? c.accent : c.border, backgroundColor: isChosen && !checked ? c.accentSoft : c.card },
               ]}>
               <View style={[styles.letter, { borderColor: isRight ? c.success : isWrong ? c.danger : isChosen ? c.accent : c.border }]}>
-                {isRight ? <Check size={16} color={c.success} /> : isWrong ? <X size={16} color={c.danger} /> : <T variant="smallStrong">{String.fromCharCode(65 + oi)}</T>}
+                {isRight ? <Check size={16} color={c.success} /> : isWrong ? <X size={16} color={c.danger} /> : <T variant="smallStrong">{String.fromCharCode(65 + pi)}</T>}
               </View>
               <View style={{ flex: 1 }}>
                 <Markdown source={opt} compact />
