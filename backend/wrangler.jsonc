@@ -9,6 +9,8 @@
   // on the free Workers plan anything beyond it fails with an error, it is never billed.
   "ai": { "binding": "AI" },
   "dev": { "port": 8787 },
+  // Daily at 02:00 IST: usage cleanup, which also keeps the free Supabase project from pausing (src/cron.ts). Cron triggers are free.
+  "triggers": { "crons": ["30 20 * * *"] },
   "vars": {
     "ALLOW_GUEST": "false",
     // Browser origins allowed to call the API (the phone apps send no Origin): the published website and local previews.

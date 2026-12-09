@@ -1,6 +1,9 @@
 import { router } from 'expo-router';
 import { BookOpen, GraduationCap, MessageSquareWarning, Repeat, ShieldCheck, Sparkles, Target } from 'lucide-react-native';
-import { Card, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
+import { Button, Card, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
+import { Platform } from 'react-native';
+import { UpdateBanner } from '@/components/UpdateBanner';
+import { checkForUpdate, installedVersion, useAppUpdate } from '@/services/appUpdate';
 import { Logo } from '@/components/Logo';
 import { AI_STATUS_LABEL, useAiStatus } from '@/hooks/useAiStatus';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -60,9 +63,51 @@ export default function About() {
           You can also report an answer from the tutor itself, or a quiz question from its review.
         </T>
       </Card>
+      <AppVersion />
       <T variant="caption" tone="faint">
-        Version 0.1.0 · Icons by Lucide (ISC) · Fonts: Inter and Space Grotesk (SIL OFL).
+        Version {installedVersion().version} · Icons by Lucide (ISC) · Fonts: Inter and Space Grotesk (SIL OFL).
       </T>
     </Screen>
+  );
+}
+
+const STATUS_TEXT: Record<string, string> = {
+  idle: '',
+  checking: 'Checking…',
+  current: 'You have the latest version.',
+  available: '',
+  error: 'Couldn’t check right now. Try again when you’re online.',
+  unsupported: '',
+};
+
+/** Version and "Check for updates" (Android); the website updates itself (ADR-146). */
+function AppVersion() {
+  const status = useAppUpdate((s) => s.status);
+  const v = installedVersion();
+  return (
+    <>
+      <SectionHeader title="App version" />
+      <Card testID="app-version">
+        <T variant="bodyStrong">
+          Learnivo {v.version}
+          {Platform.OS === 'android' ? ` (build ${v.versionCode})` : ''}
+        </T>
+        {Platform.OS === 'android' ? (
+          <>
+            <Button title="Check for updates" size="sm" variant="secondary" loading={status === 'checking'} onPress={() => void checkForUpdate()} testID="check-updates" style={{ alignSelf: 'flex-start' }} />
+            {STATUS_TEXT[status] ? (
+              <T variant="small" tone="muted" testID="update-status">
+                {STATUS_TEXT[status]}
+              </T>
+            ) : null}
+          </>
+        ) : (
+          <T variant="small" tone="muted">
+            The website updates itself. When a new version is ready you’ll see a Reload button.
+          </T>
+        )}
+      </Card>
+      <UpdateBanner />
+    </>
   );
 }

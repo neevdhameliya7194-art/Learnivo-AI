@@ -17,7 +17,7 @@
  * only the public API address and the Supabase publishable key.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -75,7 +75,22 @@ const headers = `/*
   Cache-Control: no-cache
 `;
 // Written after the service-worker build, so it is not part of the offline cache.
-writeFileSync(join(ROOT, 'mobile', 'dist', '_headers'), headers);
+writeFileSync(join(ROOT, 'mobile', 'dist', '_headers'), headers + '\n/app-version.json\n  Cache-Control: no-cache\n');
+
+// The latest Android release (npm run release:android), also outside the offline cache (ADR-146).
+const release = join(ROOT, 'build', 'release');
+if (existsSync(join(release, 'app-version.json'))) {
+  const info = JSON.parse(readFileSync(join(release, 'app-version.json'), 'utf8')).android;
+  const apk = join(release, info.url.replace(/^\//, ''));
+  if (!existsSync(apk)) {
+    console.error(`✖ ${apk} is missing; run npm run release:android again.`);
+    process.exit(1);
+  }
+  mkdirSync(join(ROOT, 'mobile', 'dist', 'download'), { recursive: true });
+  copyFileSync(apk, join(ROOT, 'mobile', 'dist', info.url.replace(/^\//, '')));
+  copyFileSync(join(release, 'app-version.json'), join(ROOT, 'mobile', 'dist', 'app-version.json'));
+  console.log(`▶ Including Android ${info.version} (build ${info.versionCode}) for in-app updates`);
+}
 
 console.log('▶ Deploying the website (mobile/wrangler.jsonc)');
 // Explicit config path, so the API's backend/wrangler.jsonc can never be picked up by mistake.

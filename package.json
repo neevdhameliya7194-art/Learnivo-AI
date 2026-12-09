@@ -26,6 +26,7 @@
     "test:e2e": "npm run export:web && playwright test",
     "build:apk": "node scripts/build-apk.mjs",
     "deploy:web": "node scripts/deploy-web.mjs",
+    "release:android": "node scripts/release-android.mjs",
     "eval:ai": "node scripts/eval-ai.mjs",
     "test:groups": "node scripts/test-groups-live.mjs",
     "test:openrouter": "node scripts/run-live-openrouter.mjs",

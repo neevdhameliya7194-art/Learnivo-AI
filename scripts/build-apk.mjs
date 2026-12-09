@@ -12,8 +12,14 @@
  * master; the build folder can be deleted at any time.
  *
  * Needs: Node, Java 17+ (JAVA_HOME), the Android SDK (ANDROID_HOME, default
- * C:\Users\<you>\dev\android-sdk). The APK is signed with the standard debug key: fine for
- * testing on your own phones, not for the Play Store (see docs/DEPLOYMENT.md).
+ * C:\Users\<you>\dev\android-sdk).
+ *
+ * Signing (ADR-146): when the private release key exists (LEARNIVO_SIGNING_DIR, default
+ * C:\Users\<you>\dev\learnivo-signing\keystore.properties) every APK is signed with it, so each new
+ * version installs over the last one and keeps the student's data. Without it the standard debug
+ * key is used (testing only). The key never enters the project folder or Git.
+ *
+ *   --phones    build for 64-bit phones only (arm64-v8a; fits the website's 25 MiB file limit), as `npm run release:android` does
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -25,7 +31,11 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const isWin = process.platform === 'win32';
 const BUILD = isWin ? process.env.LEARNIVO_BUILD_DIR || 'C:\\lv' : ROOT;
-const ABIS = process.argv.includes('--all-abis') ? 'armeabi-v7a,arm64-v8a,x86,x86_64' : 'arm64-v8a,x86_64';
+const ABIS = process.argv.includes('--all-abis')
+  ? 'armeabi-v7a,arm64-v8a,x86,x86_64'
+  : process.argv.includes('--phones')
+    ? 'arm64-v8a'
+    : 'arm64-v8a,x86_64';
 
 const sdkDefault = join(homedir(), 'dev', 'android-sdk');
 const env = { ...process.env, NODE_ENV: 'production', CI: '1' };
@@ -110,10 +120,50 @@ if (!existsSync(stamp) || readFileSync(stamp, 'utf8') !== lockHash) {
 step('Generating the Android project (expo prebuild)');
 run('npx', ['expo', 'prebuild', '--platform', 'android', '--no-install'], join(BUILD, 'mobile'));
 
+// 4b. Release signing with the private key, when present. The values reach Gradle as environment
+// variables; no password is written into any file in the build folder.
+const signingDir = env.LEARNIVO_SIGNING_DIR || join(homedir(), 'dev', 'learnivo-signing');
+const signingProps = join(signingDir, 'keystore.properties');
+if (existsSync(signingProps)) {
+  const props = Object.fromEntries(
+    readFileSync(signingProps, 'utf8')
+      .split(/\r?\n/)
+      .filter((l) => l && !l.startsWith('#') && l.includes('='))
+      .map((l) => [l.slice(0, l.indexOf('=')).trim(), l.slice(l.indexOf('=') + 1).trim()]),
+  );
+  const gradleFile = join(BUILD, 'mobile', 'android', 'app', 'build.gradle');
+  let gradle = readFileSync(gradleFile, 'utf8');
+  if (!gradle.includes('learnivoRelease')) {
+    const block = [
+      'signingConfigs {',
+      '        learnivoRelease {',
+      "            storeFile file(findProperty('learnivoStoreFile'))",
+      "            storePassword findProperty('learnivoStorePassword')",
+      "            keyAlias findProperty('learnivoKeyAlias')",
+      "            keyPassword findProperty('learnivoKeyPassword')",
+      '        }',
+      '',
+    ].join('\n');
+    gradle = gradle.replace(/signingConfigs \{\r?\n/, block).replace(/(release \{[\s\S]*?)signingConfig signingConfigs\.debug/, '$1signingConfig signingConfigs.learnivoRelease');
+    if (!gradle.includes('learnivoRelease {') || !gradle.includes('signingConfig signingConfigs.learnivoRelease')) {
+      console.error('✖ Could not add release signing to build.gradle (its layout changed).');
+      process.exit(1);
+    }
+    writeFileSync(gradleFile, gradle);
+  }
+  Object.assign(env, {
+    ORG_GRADLE_PROJECT_learnivoStoreFile: props.storeFile,
+    ORG_GRADLE_PROJECT_learnivoStorePassword: props.storePassword,
+    ORG_GRADLE_PROJECT_learnivoKeyAlias: props.keyAlias,
+    ORG_GRADLE_PROJECT_learnivoKeyPassword: props.keyPassword,
+  });
+  step('Signing with the Learnivo release key');
+} else console.warn('! No release key found: signing with the debug key (testing only; a later build with another key will not install over it).');
+
 // 5. Build
 step(`Building the release APK for ${ABIS} (first build takes 10–20 minutes)`);
 const androidDir = join(BUILD, 'mobile', 'android');
-run(isWin ? `"${join(androidDir, 'gradlew.bat')}"` : './gradlew',['assembleRelease', '--no-daemon', `-PreactNativeArchitectures=${ABIS}`], androidDir);
+run(isWin ? `"${join(androidDir, 'gradlew.bat')}"` : './gradlew',['assembleRelease', '--no-daemon', `-PreactNativeArchitectures=${ABIS}`, '-Pexpo.useLegacyPackaging=true'], androidDir);
 
 // 6. Copy the APK back
 const apk = join(androidDir, 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk');
