@@ -14,4 +14,7 @@ name: (helper) fresh app through onboarding
           id: onboarding-next
 - tapOn:
     id: finish-onboarding
-- assertVisible: Home
+# The first launch can be slow on an emulator; wait instead of failing at once.
+- extendedWaitUntil:
+    visible: Home
+    timeout: 20000

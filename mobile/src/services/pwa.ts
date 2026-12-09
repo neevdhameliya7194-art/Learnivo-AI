@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import { useAppUpdate } from '@/services/appUpdate';
 
 /**
  * Web only: link the PWA manifest and register the offline service worker.
@@ -32,6 +33,23 @@ export function setupPwa() {
   }
   const secure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
   if (!__DEV__ && secure && 'serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch((e: unknown) => console.warn('Service worker registration failed', e));
+    // A page that was already run by a service worker and then gets a new one is running the old version:
+    // offer a reload (ADR-146). The very first install also "changes" the controller, so that one is skipped.
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController) useAppUpdate.setState({ webReady: true });
+    });
+    navigator.serviceWorker
+      .register('/sw.js')
+      .then((reg) => {
+        // Look for a new version when the student comes back to the tab, at most once an hour.
+        let last = Date.now();
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState !== 'visible' || Date.now() - last < 60 * 60 * 1000) return;
+          last = Date.now();
+          reg.update().catch(() => undefined);
+        });
+      })
+      .catch((e: unknown) => console.warn('Service worker registration failed', e));
   }
 }

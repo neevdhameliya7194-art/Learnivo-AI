@@ -35,6 +35,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/') || req.headers.has('authorization')) return;
+  // App downloads and the version file always come straight from the network, and are never stored here.
+  if (url.pathname.startsWith('/download/') || url.pathname === '/app-version.json') return;
 
   // Page navigations: network first; fall back to the cached app page when offline or when the
   // network is too slow (every route serves the same page, the app then routes itself).
@@ -42,7 +44,8 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       (async () => {
         const network = fetch(req).then((res) => {
-          if (res.ok) {
+          // Only the app page itself is kept as the offline copy, never another kind of file.
+          if (res.ok && (res.headers.get('content-type') || '').includes('text/html')) {
             const copy = res.clone();
             caches.open(VERSION).then((c) => c.put('/', copy));
           }

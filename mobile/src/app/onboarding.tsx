@@ -142,6 +142,9 @@ export default function Onboarding() {
               </View>
             </Row>
           </Card>
+          <T variant="small" tone="muted" testID="age-rule">
+            Learnivo is for students aged 18 and over. By continuing, you confirm you are 18 or older.
+          </T>
           <NavButtons onBack={back} onNext={next} nextLabel={session ? 'Continue' : 'Continue without account'} />
         </Stack>
       )}

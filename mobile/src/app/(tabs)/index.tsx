@@ -1,4 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
+import { UpdateBanner } from '@/components/UpdateBanner';
 import {
   ArrowUpRight,
   BrainCircuit,
@@ -168,6 +169,8 @@ export default function Home() {
           {AI_STATUS_LABEL[status]} — questions are answered by searching your own notes and documents until AI is available.
         </T>
       ) : null}
+
+      <UpdateBanner />
 
       {classNext ? (
         <Card onPress={() => router.push('/timetable')} label={`${classNext.ongoing ? 'Class going on' : 'Next class'}: ${classNext.slot.subject}, ${describeNext(classNext, clock.day)}. Open the timetable`} testID="home-next-class">
