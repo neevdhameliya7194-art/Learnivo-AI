@@ -3,6 +3,7 @@ import { ArrowRight, Award, BarChart3, Flame, Info, Minus, Plus, Sparkles, Targe
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { addDaysToKey, clampWeeklyGoal, computeAllMastery, GAIN_LABEL, gainSummary, HALF_LIFE_DAYS, quizGains, levelProgress, MASTERY_MILESTONES, MIN_ATTEMPTS, recommendNext, totalXp, WEEKLY_GOAL_LIMITS, XP_RULES, type MasteryLevel } from '@learnivo/shared';
+import { ReviewForecast } from '@/components/ReviewForecast';
 import { StudyCalendar } from '@/components/StudyCalendar';
 import { Badge, Button, Card, Chip, EmptyState, ProgressBar, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
 import { useCollection } from '@/hooks/useCollection';
@@ -145,6 +146,8 @@ export default function Progress() {
 
       <SectionHeader title="Study calendar · 12 weeks" />
       <StudyCalendar sessions={sessions} today={today} timeZone={timeZone} />
+
+      <ReviewForecast />
 
       {attempts.length ? (
         <>

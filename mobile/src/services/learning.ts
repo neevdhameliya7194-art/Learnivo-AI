@@ -59,8 +59,12 @@ export function awardXp(kind: XpKind, eventKey: string): number {
 
 /** Records one answer as Knowledge DNA evidence. Returns XP from any mastery milestone it reaches. */
 export function recordEvidence(topicKey: string, correct: boolean, source: EvidenceSource, opts: { difficulty?: 1 | 2 | 3; hinted?: boolean } = {}): number {
-  getState().create('evidence', { topicKey, correct, source, at: nowIso(), ...opts });
-  return checkMilestones(topicKey);
+  return recordEvidenceWithId(topicKey, correct, source, opts).xp;
+}
+
+function recordEvidenceWithId(topicKey: string, correct: boolean, source: EvidenceSource, opts: { difficulty?: 1 | 2 | 3; hinted?: boolean } = {}) {
+  const rec = getState().create('evidence', { topicKey, correct, source, at: nowIso(), ...opts });
+  return { id: rec.id, xp: checkMilestones(topicKey) };
 }
 
 /**
@@ -115,9 +119,10 @@ export function reviewCardAction(card: Card, rating: Rating) {
   const now = new Date();
   const srs = reviewCard(card.srs, rating, now);
   s.update('cards', card.id, { srs });
-  s.create('reviews', { cardId: card.id, deckId: card.deckId, rating, at: now.toISOString(), intervalDays: srs.intervalDays });
+  const review = s.create('reviews', { cardId: card.id, deckId: card.deckId, rating, at: now.toISOString(), intervalDays: srs.intervalDays });
   const deck = s.data.decks[card.deckId];
-  let xp = recordEvidence(topicKeyFor(deck?.subjectId, deck?.topicName ?? deck?.title), rating !== 'again', 'flashcard', { difficulty: rating === 'hard' ? 3 : 2 });
+  const ev = recordEvidenceWithId(topicKeyFor(deck?.subjectId, deck?.topicName ?? deck?.title), rating !== 'again', 'flashcard', { difficulty: rating === 'hard' ? 3 : 2 });
+  let xp = ev.xp;
   // Every 10 reviews in a day completes a "review set".
   const today = todayKey();
   const reviewsToday = live(s.data.reviews).filter((r) => localDateKey(new Date(r.at), s.profile.timeZone) === today).length + 1;
@@ -126,7 +131,21 @@ export function reviewCardAction(card: Card, rating: Rating) {
     xp += logSession('review', 10);
   }
   xp += checkMissionReward();
-  return { srs, xp };
+  return { srs, xp, undo: { cardId: card.id, srs: card.srs, reviewId: review.id, evidenceId: ev.id } };
+}
+
+export type ReviewUndo = ReturnType<typeof reviewCardAction>['undo'];
+
+/**
+ * Undo the last rating (ADR-165): the card gets its previous schedule back and the review and its
+ * evidence are removed. XP already earned stays; its event keys are once-only, so redoing the
+ * review never earns it twice.
+ */
+export function undoReview(u: ReviewUndo) {
+  const s = getState();
+  s.update('cards', u.cardId, { srs: u.srs });
+  s.remove('reviews', u.reviewId);
+  s.remove('evidence', u.evidenceId);
 }
 
 /** `timeAlreadyLogged`: the work was timed by the focus timer, so the task's estimate is not logged again. */
@@ -182,12 +201,12 @@ export function addNextRepeat(task: StudyTask, today = todayKey()): string | nul
  */
 export function dueCards(now = new Date(), data: { cards: Record<string, Card>; decks: Record<string, Deck> } = getState().data, timeZone = getState().profile.timeZone): Card[] {
   const decks = data.decks;
-  return live(data.cards).filter((c) => decks[c.deckId] && !decks[c.deckId]!.deletedAt && isDueOn(c.srs, now, timeZone));
+  return live(data.cards).filter((c) => !c.suspended && decks[c.deckId] && !decks[c.deckId]!.deletedAt && isDueOn(c.srs, now, timeZone));
 }
 
 /** Cards due by the end of `day` (YYYY-MM-DD in the student's time zone); the same rule as isDueOn. */
 export function dueCardsOn(day: string, data: { cards: Record<string, Card>; decks: Record<string, Deck> }, timeZone?: string): Card[] {
-  return live(data.cards).filter((c) => data.decks[c.deckId] && !data.decks[c.deckId]!.deletedAt && localDateKey(new Date(c.srs.due), timeZone) <= day);
+  return live(data.cards).filter((c) => !c.suspended && data.decks[c.deckId] && !data.decks[c.deckId]!.deletedAt && localDateKey(new Date(c.srs.due), timeZone) <= day);
 }
 
 export function todayActivity() {

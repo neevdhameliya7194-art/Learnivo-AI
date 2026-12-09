@@ -438,3 +438,118 @@ test('exam countdown on Home: hidden with no exams, then counts down to one adde
   await expect(page).toHaveURL(/\/task\?id=/);
   expect(findings).toEqual([]);
 });
+
+test('cards that keep slipping: forgotten five times, flagged with a suggestion and a filter', async ({ page }) => {
+  const findings: Finding[] = [];
+  await onboard(page);
+  await page.goto('/deck/new');
+  await page.getByTestId('deck-title').fill('DBMS — keys');
+  await page.getByTestId('create-deck').click();
+  await expect(page).toHaveURL(/\/deck\/(?!new)/);
+  const deckUrl = page.url();
+  const deckId = deckUrl.split('/deck/')[1]!;
+  for (const [front, back] of [['List the ACID properties', 'Atomicity, Consistency, Isolation, Durability'], ['Primary key', 'A minimal set of attributes that identifies each row']]) {
+    await page.getByTestId('add-card').click();
+    await page.getByTestId('card-front').fill(front!);
+    await page.getByTestId('card-back').fill(back!);
+    await page.getByTestId('save-card').click();
+  }
+  await expect(page.getByTestId('leech-summary')).toHaveCount(0);
+
+  // Forget the ACID card five times (Space flips, 1 = Again), remembering the other.
+  for (let i = 0; i < 5; i++) {
+    await page.goto(`/review?deck=${deckId}&all=1`);
+    for (let c = 0; c < 2; c++) {
+      const front = await page.getByText(/List the ACID properties|Primary key/).first().textContent();
+      await page.keyboard.press('Space');
+      await page.keyboard.press(front?.includes('ACID') ? '1' : '3');
+    }
+  }
+  await page.goto(deckUrl);
+  await expect(page.getByTestId('leech-summary')).toContainText('1 card keeps slipping');
+  // Ten reviews, five of them Again.
+  await expect(page.getByText('Recall 50% · last 30 days')).toBeVisible();
+  await expect(page.getByText('Forgotten 5 times')).toBeVisible();
+  await expect(page.getByTestId('leech-advice')).toHaveText(/one card per item/);
+  await page.getByTestId('leech-filter').click();
+  await expect(page.getByText('Primary key')).toHaveCount(0);
+  await both(page, '/deck (slipping)', findings);
+  expect(findings).toEqual([]);
+});
+
+test('review forecast on Progress: counts the sample deck', async ({ page }) => {
+  const findings: Finding[] = [];
+  await onboard(page);
+  await page.goto('/progress');
+  await waitForSample(page);
+  await expect(page.getByTestId('review-forecast-summary')).toHaveText(/\d+ reviews? in the next 7 days/);
+  await audit(page, '/progress (forecast)', 'dark', findings);
+  expect(findings).toEqual([]);
+});
+
+test('note stats: word count and reading time', async ({ page }) => {
+  await onboard(page);
+  await waitForSample(page);
+  const { notes } = await sampleIds(page);
+  await page.goto(`/note/${notes}`);
+  await expect(page.getByTestId('note-stats')).toHaveText(/^\d+ words? · \d+ min read$/);
+});
+
+test('undo the last review: the card comes back with its answer showing, and the count goes back', async ({ page }) => {
+  await onboard(page);
+  await waitForSample(page);
+  const { decks } = await sampleIds(page);
+  await page.goto(`/review?deck=${decks}&all=1`);
+  await expect(page.getByText(/^Card 1 of \d+$/)).toBeVisible();
+  const first = await page.getByTestId('flashcard').innerText();
+  await page.getByTestId('show-answer').click();
+  await page.getByTestId('rate-again').click();
+  await expect(page.getByText(/^Card 2 of \d+$/)).toBeVisible();
+  await page.getByTestId('undo-review').click();
+  await expect(page.getByText(/^Card 1 of \d+$/)).toBeVisible();
+  await expect(page.getByTestId('rate-good')).toBeVisible();
+  expect((await page.getByTestId('flashcard').innerText()).length).toBeGreaterThan(0);
+  expect(first.length).toBeGreaterThan(0);
+  await expect(page.getByTestId('undo-review')).toHaveCount(0);
+  // The undone review left no record.
+  await expect
+    .poll(() =>
+      page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        const req = indexedDB.open('learnivo');
+        req.onsuccess = () => {
+          const all = req.result.transaction('records').objectStore('records').getAll();
+          all.onsuccess = () => resolve((all.result as { collection: string; data: string }[]).filter((r) => r.collection === 'reviews' && !(JSON.parse(r.data) as { deletedAt?: string | null }).deletedAt).length);
+        };
+      }),
+    ))
+    .toBe(0);
+});
+
+test('pause a card: left out of practice and due counts, and back after resuming', async ({ page }) => {
+  await onboard(page);
+  await page.goto('/deck/new');
+  await page.getByTestId('deck-title').fill('OS — memory');
+  await page.getByTestId('create-deck').click();
+  await expect(page).toHaveURL(/\/deck\/(?!new)/);
+  const deckUrl = page.url();
+  for (const [front, back] of [['TLB', 'Caches recent page-table entries'], ['Thrashing', 'Too much paging, too little work']]) {
+    await page.getByTestId('add-card').click();
+    await page.getByTestId('card-front').fill(front!);
+    await page.getByTestId('card-back').fill(back!);
+    await page.getByTestId('save-card').click();
+  }
+  await expect(page.getByTestId('review-deck')).toHaveText(/Review 2 due/);
+  await page.getByRole('button', { name: /^Thrashing Too much paging/ }).click();
+  await page.getByTestId('pause-card').click();
+  await expect(page.getByText('Paused', { exact: true })).toBeVisible();
+  await expect(page.getByTestId('review-deck')).toHaveText(/Review 1 due/);
+  await page.getByTestId('review-deck').click();
+  await expect(page.getByText(/^Card 1 of 1$/)).toBeVisible();
+  await page.goto(deckUrl);
+  await page.getByRole('button', { name: /^Thrashing Too much paging/ }).click();
+  await expect(page.getByTestId('pause-card')).toHaveText(/Resume card/);
+  await page.getByTestId('pause-card').click();
+  await expect(page.getByTestId('review-deck')).toHaveText(/Review 2 due/);
+});

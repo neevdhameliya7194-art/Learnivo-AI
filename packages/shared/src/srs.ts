@@ -100,3 +100,58 @@ export function previewIntervals(state: SrsState): Record<Rating, string> {
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
+
+/**
+ * Leech cards (ADR-161): forgotten this many times. Reviewing them again rarely helps; rewriting
+ * or splitting the card does. 5 is lower than Anki's default of 8 so students hear it sooner.
+ */
+export const LEECH_LAPSES = 5;
+
+export function isLeech(state: Pick<SrsState, 'lapses'>): boolean {
+  return state.lapses >= LEECH_LAPSES;
+}
+
+/** One concrete suggestion for a card that keeps slipping, chosen from the card's shape. */
+export function leechAdvice(front: string, back: string): string {
+  const answer = back.trim();
+  const items = answer.split(/\n|;|,(?=\s)|\s\d+[.)]\s/).filter((s) => s.trim()).length;
+  if (items >= 4 || /\b(list|name all|enumerate|types of|advantages|disadvantages)\b/i.test(front)) {
+    return 'The answer is a list. Make one card per item, or a fill-in-the-blank card for each.';
+  }
+  if (answer.length > 160) return 'The answer is long. Split it into two or three cards that each test one idea.';
+  if (front.trim().length < 12) return 'The question is very short. Add context, such as the subject or an example, so it has one clear answer.';
+  return 'Rewrite it in your own words, add an example or a memory hook, or reverse it to test it from the other side.';
+}
+
+/**
+ * Review forecast (ADR-162): how many cards fall due on each of the next `days` days, by the same
+ * rule as isDueOn. Anything already due (including overdue) counts for today.
+ */
+export function reviewForecast(states: readonly Pick<SrsState, 'due'>[], now: Date, days = 7, timeZone?: string): { day: string; count: number }[] {
+  const today = localDateKey(now, timeZone);
+  const keys = Array.from({ length: Math.max(1, days) }, (_, i) => localDateKey(addDays(now, i), timeZone));
+  const counts = new Map(keys.map((k) => [k, 0]));
+  for (const s of states) {
+    const due = new Date(s.due);
+    if (Number.isNaN(due.getTime())) continue;
+    const key = due.getTime() <= now.getTime() ? today : localDateKey(due, timeZone);
+    const day = key < today ? today : key;
+    if (counts.has(day)) counts.set(day, counts.get(day)! + 1);
+  }
+  return keys.map((day) => ({ day, count: counts.get(day)! }));
+}
+
+/**
+ * Recall rate (ADR-164): the share of reviews in the last `days` days that were not "Again".
+ * Null until there are at least `minReviews`, so a handful of reviews never shows as a score.
+ */
+export function recallRate(reviews: readonly { rating: Rating; at: string }[], now: Date, days = 30, minReviews = 10): { percent: number; reviews: number } | null {
+  const since = now.getTime() - days * 86_400_000;
+  const recent = reviews.filter((r) => {
+    const t = new Date(r.at).getTime();
+    return t >= since && t <= now.getTime();
+  });
+  if (recent.length < minReviews) return null;
+  const remembered = recent.filter((r) => r.rating !== 'again').length;
+  return { percent: Math.round((remembered / recent.length) * 100), reviews: recent.length };
+}

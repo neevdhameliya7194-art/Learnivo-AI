@@ -1,9 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowLeftRight, Download, FileUp, Layers, Pencil, Play, Plus, Save, Trash2 } from 'lucide-react-native';
+import { AlertTriangle, ArrowLeftRight, Download, FileUp, Layers, Pause, Pencil, Play, Plus, Save, Trash2 } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { isDueOn, newSrsState, reversedCards } from '@learnivo/shared';
-import { Badge, Button, Chip, EmptyState, IconButton, Input, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
+import { isDueOn, isLeech, leechAdvice, LEECH_LAPSES, newSrsState, recallRate, reversedCards } from '@learnivo/shared';
+import { Badge, Button, Card, Chip, EmptyState, IconButton, Input, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
 import { confirm, toast } from '@/components/ui/feedback';
 import { Sheet } from '@/components/ui/Sheet';
 import { OriginBadge } from '@/components/OriginBadge';
@@ -31,7 +31,13 @@ export default function DeckScreen() {
   const [importing, setImporting] = useState(false);
   const [importText, setImportText] = useState('');
   const [renaming, setRenaming] = useState(false);
-  const due = useMemo(() => cards.filter((x) => isDueOn(x.srs, new Date(), tz)).length, [cards, tz]);
+  const due = useMemo(() => cards.filter((x) => !x.suspended && isDueOn(x.srs, new Date(), tz)).length, [cards, tz]);
+  // Cards forgotten again and again (ADR-161): shown with a fix, and filterable.
+  const leeches = useMemo(() => cards.filter((x) => !x.suspended && isLeech(x.srs)), [cards]);
+  const [onlyLeeches, setOnlyLeeches] = useState(false);
+  const reviews = useCollection('reviews', { filter: (r) => r.deckId === id }, [id]);
+  const recall = useMemo(() => recallRate(reviews, new Date()), [reviews]);
+  const shown = onlyLeeches && leeches.length ? leeches : cards;
 
   if (isNew) {
     return (
@@ -101,6 +107,7 @@ export default function DeckScreen() {
     <Screen title={deck.title} subtitle={`${cards.length} cards · ${due} due now`} back right={<IconButton icon={Pencil} label="Rename deck" onPress={() => { setTitle(deck.title); setRenaming(true); }} />}>
       <Row wrap>
         <OriginBadge origin={deck.origin} demo={deck.demo} />
+        {recall ? <Badge label={`Recall ${recall.percent}% · last 30 days`} tone={recall.percent >= 85 ? 'accent' : recall.percent >= 70 ? 'muted' : 'warning'} /> : null}
       </Row>
       <Row wrap>
         <Button title={due ? `Review ${due} due` : 'Practice all'} icon={Play} disabled={!cards.length} onPress={() => router.push({ pathname: '/review', params: { deck: deck.id, all: due ? '0' : '1' } })} testID="review-deck" />
@@ -110,9 +117,26 @@ export default function DeckScreen() {
       </Row>
 
       <SectionHeader title="Cards" />
+      {leeches.length ? (
+        <Card style={{ borderColor: c.warning }} testID="leech-summary">
+          <Row>
+            <AlertTriangle size={18} color={c.warning} />
+            <T variant="bodyStrong" style={{ flex: 1 }}>
+              {leeches.length} card{leeches.length === 1 ? ' keeps' : 's keep'} slipping
+            </T>
+          </Row>
+          <T variant="small" tone="muted">
+            Forgotten {LEECH_LAPSES} or more times. More reviews rarely help; rewriting or splitting the card usually does. Each one shows a suggestion, or pause a card to skip it for now.
+          </T>
+          <Row>
+            <Chip label="All cards" selected={!onlyLeeches} onPress={() => setOnlyLeeches(false)} />
+            <Chip label="Only these" selected={onlyLeeches} onPress={() => setOnlyLeeches(true)} testID="leech-filter" />
+          </Row>
+        </Card>
+      ) : null}
       {cards.length ? (
         <Stack gap={space.sm}>
-          {cards.map((card) => (
+          {shown.map((card) => (
             <Pressable key={card.id} accessibilityRole="button" accessibilityHint="Opens the card to edit" onPress={() => openCard(card)} style={({ pressed }) => [{ borderWidth: 1, borderColor: c.border, borderRadius: radius.lg, padding: space.md, backgroundColor: pressed ? c.cardAlt : c.card, gap: 4 }]}>
               <T variant="bodyStrong" numberOfLines={2}>
                 {card.front}
@@ -121,9 +145,15 @@ export default function DeckScreen() {
                 {card.back}
               </T>
               <Row gap={6}>
-                {isDueOn(card.srs, new Date(), tz) ? <Badge label="Due" tone="accent" /> : <Badge label={`Next: ${new Date(card.srs.due).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`} tone="muted" />}
+                {card.suspended ? <Badge label="Paused" tone="muted" /> : isDueOn(card.srs, new Date(), tz) ? <Badge label="Due" tone="accent" /> : <Badge label={`Next: ${new Date(card.srs.due).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`} tone="muted" />}
                 {card.srs.reps ? <Badge label={`${card.srs.reps} reviews`} tone="muted" /> : <Badge label="New" tone="secondary" />}
+                {!card.suspended && isLeech(card.srs) ? <Badge label={`Forgotten ${card.srs.lapses} times`} tone="warning" /> : null}
               </Row>
+              {!card.suspended && isLeech(card.srs) ? (
+                <T variant="caption" tone="muted" testID="leech-advice">
+                  {leechAdvice(card.front, card.back)}
+                </T>
+              ) : null}
             </Pressable>
           ))}
         </Stack>
@@ -168,6 +198,19 @@ export default function DeckScreen() {
         <Input label="Front (question / term)" value={front} onChangeText={setFront} multiline style={{ minHeight: 80 }} testID="card-front" />
         <Input label="Back (answer)" value={back} onChangeText={setBack} multiline style={{ minHeight: 110 }} testID="card-back" />
         <Button title="Save card" icon={Save} onPress={saveCard} testID="save-card" />
+        {editCard && editCard !== 'new' ? (
+          <Button
+            title={editCard.suspended ? 'Resume card' : 'Pause card'}
+            icon={editCard.suspended ? Play : Pause}
+            variant="secondary"
+            testID="pause-card"
+            onPress={() => {
+              getState().update('cards', editCard.id, { suspended: !editCard.suspended });
+              toast(editCard.suspended ? 'Card resumed: it comes back in reviews' : 'Card paused: it won’t come up in reviews until you resume it', 'success');
+              setEditCard(null);
+            }}
+          />
+        ) : null}
         {editCard && editCard !== 'new' ? (
           <Button
             title="Delete card"

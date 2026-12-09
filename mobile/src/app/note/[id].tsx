@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { BookOpen, Copy, Download, Eye, GitFork, Layers, ListChecks, Pencil, Save, TextCursorInput, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
+import { wordCount } from '@learnivo/shared';
 import { Badge, Button, Card, Chip, EmptyState, IconButton, Input, Row, Screen, Stack, T } from '@/components/ui/core';
 import { confirm, toast } from '@/components/ui/feedback';
 import { Markdown } from '@/components/ui/Markdown';
@@ -16,6 +17,12 @@ import { getState } from '@/stores/db';
 import { space } from '@/theme/tokens';
 import { exportTextFile, safeFileName } from '@/utils/exportFile';
 import { relativeTime } from '@/utils/format';
+
+/** “820 words · 4 min read” at about 200 words a minute, a typical pace for study text. */
+function noteStats(body: string): string {
+  const words = wordCount(body);
+  return `${words} word${words === 1 ? '' : 's'} · ${Math.max(1, Math.ceil(words / 200))} min read`;
+}
 
 export default function NoteScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -107,6 +114,9 @@ export default function NoteScreen() {
             {note.subjectId ? <Badge label={getState().data.subjects[note.subjectId]?.name ?? 'Subject'} tone="muted" /> : null}
             <T variant="caption" tone="faint">
               Updated {relativeTime(note.updatedAt)}
+            </T>
+            <T variant="caption" tone="faint" testID="note-stats">
+              {noteStats(note.body)}
             </T>
           </Row>
           {note.origin === 'ai' || note.origin === 'tutor' ? (

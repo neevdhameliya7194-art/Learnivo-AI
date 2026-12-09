@@ -1,0 +1,26 @@
+appId: com.learnivo.ai
+name: The daily study nudge can be set and turned off
+# Grants the notification permission on the test device when Android asks.
+---
+- runFlow: helpers/onboard.yaml
+- openLink: learnivo://profile
+- scrollUntilVisible:
+    element:
+      id: toggle-reminders
+- tapOn:
+    id: toggle-reminders
+- runFlow:
+    when:
+      visible: 'Allow'
+    commands:
+      - tapOn: 'Allow'
+- scrollUntilVisible:
+    element:
+      id: daily-reminder-20:00
+- tapOn:
+    id: daily-reminder-20:00
+- assertVisible: '.*Daily nudge set for 20:00.*'
+- tapOn:
+    id: toggle-reminders
+- assertNotVisible:
+    id: daily-reminder

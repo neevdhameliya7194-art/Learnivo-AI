@@ -59,6 +59,12 @@ Last updated: 2026-12-09.
 | Web (Expo web, responsive sidebar and bottom tabs, light/dark) | Locally tested in the built-in browser at phone and desktop widths |
 | Search everything (ADR-148) | **Locally tested** (shared 10/10, browser: shortcuts, filters, snippets, opening a result) | One search across notes, cards, quizzes, document pages, chats and tasks; offline |
 | Fill-in-the-blank cards, formula sheet (ADR-149) | **Locally tested** (shared 10/10, browser) · Offline extract (not AI) | Cloze cards from a note's sentences; every formula of a subject on one page, saved as a note or exported |
+| Pause a flashcard (ADR-166) | **Locally tested** (app: paused card never due until resumed; browser: paused card left out of practice) | |
+| Undo last review (ADR-165) | **Locally tested** (app 1/1: schedule restored, review and evidence removed; browser: card returns, record gone) | One step |
+| Deck recall rate (ADR-164) | **Locally tested** (shared 2/2; browser: 10 reviews with 5 Again shows 50%) | |
+| Daily study nudge, note word count (ADR-163) | **Locally tested** (app: reminder request 2/2; browser: note stats) — nudge on the emulator: see TEST_REPORT | Phone app only; per device |
+| Review forecast (ADR-162) | **Locally tested** (shared 2/2: overdue→today, window, time-zone boundary; browser: sample deck counted; hiding with no cards is by code review only) | |
+| Cards that keep slipping (ADR-161) | **Locally tested** (shared 2/2: threshold, advice by card shape; browser: card forgotten five times flagged with advice and filter) | Advisory only |
 | Exam countdown (ADR-160) | **Locally tested** (shared 4/4; browser: hidden with none, quick-added midsem shows "In 5 days", opens the task) | |
 | Quiz keyboard shortcuts (ADR-159) | **Locally tested** (browser: keys choose, Enter checks and advances, Enter with no choice does nothing) | Website only |
 | Planner quick add (ADR-158) | **Locally tested** (shared 8/8: dates, times, repeats, priority, length, title numbers kept; browser: preview, Enter adds, date-only refused; planner specs 15/15) | English words only |

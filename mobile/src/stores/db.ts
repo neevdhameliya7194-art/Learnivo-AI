@@ -8,6 +8,7 @@ import { compactOutbox, DEFAULT_TIME_ZONE, type OutboxOp } from '@learnivo/share
 import { storage } from '@/storage/backend';
 import type { StoredRow } from '@/storage/types';
 import { COLLECTIONS, type Base, type ChunkRec, type CollectionName, type DocumentRec, type Models, type Profile, type Settings } from '@/types/models';
+import { cancelReminder } from '@/services/notifications';
 import { nowIso, uuid } from '@/utils/ids';
 
 export type Data = { [K in CollectionName]: Record<string, Models[K]> };
@@ -355,6 +356,11 @@ export const useDb = create<DbState>()((set, get) => {
     },
 
     resetAll: async () => {
+      // The daily study nudge belongs to this person; don't leave it ringing for the next one (ADR-163).
+      // Best effort: a failure here must not stop the sign-out or data deletion.
+      await Promise.resolve()
+        .then(() => cancelReminder(get().settings.dailyReminder?.id))
+        .catch((e: unknown) => console.warn('Could not cancel the daily reminder', e));
       // Cancel pending saves of the old data first, so none can land after the clear.
       if (flushTimer) clearTimeout(flushTimer);
       flushTimer = null;

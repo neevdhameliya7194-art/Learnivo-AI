@@ -269,6 +269,13 @@ Still blocked or limited, and why:
 - Added: Formula sheet — every formula from a subject's notes on one page; save as a note, copy or export.
 - Added: Mistake book — every quiz question you got wrong last time, with the right answer; practise them as a quiz, and a right answer removes it.
 - Added: note templates (lecture, Cornell, lab record, problem & solution, program) and reading notes aloud with the device voice (long notes now read fully).
+- Added: pause (and resume) a flashcard: kept, but left out of reviews and due counts.
+- Added: undo the last flashcard rating during review (restores the card's schedule and removes the record).
+- Added: recall rate on each deck (share of reviews in the last 30 days not marked Again; shown after 10 reviews).
+- Added: an optional daily study nudge in Profile (phone app; one gentle reminder at a chosen time; off by default).
+- Added: word count and reading time on notes.
+- Added: review forecast on Progress — flashcard reviews due on each of the next 7 days.
+- Added: flashcards that keep slipping (forgotten 5+ times) are flagged on the deck with a concrete fix (split a list, shorten, add context) and a filter.
 - Added: exam countdown on Home — the next exams from Exam Rescue plans and exam tasks ("In 5 days").
 - Added: quiz keyboard shortcuts on the website (1–4 or A–D to choose, Enter to check and continue).
 - Added: planner quick add — type "DBMS assignment fri 5pm weekly !high" and it becomes a dated, timed, repeating task; a preview shows what was understood.

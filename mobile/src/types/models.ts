@@ -72,6 +72,8 @@ export interface Card extends Base {
   front: string;
   back: string;
   srs: SrsState;
+  /** Paused by the student (ADR-166): kept, but never due until resumed. */
+  suspended?: boolean;
 }
 
 export interface ReviewEvent extends Base {
@@ -496,6 +498,8 @@ export interface Settings {
   /** Learnivo Brain: off by default (opt-in) */
   memoryEnabled: boolean;
   remindersEnabled: boolean;
+  /** Opt-in daily study nudge at a local time (ADR-163); `id` is the scheduled notification on this device. */
+  dailyReminder?: { time: string; id: string | null } | null;
   /** Has the student read the AI data disclosure? */
   aiDisclosureSeen: boolean;
   guestId: string;
