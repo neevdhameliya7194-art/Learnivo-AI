@@ -59,6 +59,7 @@ Last updated: 2026-12-09.
 | Web (Expo web, responsive sidebar and bottom tabs, light/dark) | Locally tested in the built-in browser at phone and desktop widths |
 | Search everything (ADR-148) | **Locally tested** (shared 10/10, browser: shortcuts, filters, snippets, opening a result) | One search across notes, cards, quizzes, document pages, chats and tasks; offline |
 | Fill-in-the-blank cards, formula sheet (ADR-149) | **Locally tested** (shared 10/10, browser) · Offline extract (not AI) | Cloze cards from a note's sentences; every formula of a subject on one page, saved as a note or exported |
+| Planner quick add (ADR-158) | **Locally tested** (shared 8/8: dates, times, repeats, priority, length, title numbers kept; browser: preview, Enter adds, date-only refused; planner specs 15/15) | English words only |
 | Shuffled options on retakes (ADR-157) | **Locally tested** (shared 6/6: permutation, all 24 orders occur, positional options kept; browser: retake reordered and scored 5/5 by answer text; all quiz specs 22/22) | |
 | Reversed flashcards (ADR-156) | **Locally tested** (shared 3/3; browser: one copy added, second press adds none, long answer skipped) | |
 | Study calendar (ADR-155) | **Locally tested** (shared 6/6: week columns, time-zone day boundary, runs across weeks; browser: empty state, finished task counted, audit light/dark) | Uses existing session data |
