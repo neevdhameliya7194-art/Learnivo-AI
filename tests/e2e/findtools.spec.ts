@@ -585,3 +585,22 @@ test('type answers in review: checked against the card, with a suggested rating'
   await expect(page.getByTestId('typed-answer')).toBeVisible();
   expect(findings).toEqual([]);
 });
+
+test('checklists in notes: tick an item from the note view, saved in the note', async ({ page }) => {
+  const findings: Finding[] = [];
+  await onboard(page);
+  await page.goto('/note/new');
+  await page.getByTestId('note-title').fill('Lab prep');
+  await page.getByTestId('note-body').fill('- [ ] Read the manual\n- [x] Charge the laptop\n- Bring the record');
+  await page.getByTestId('save-note').click();
+  await expect(page.getByTestId('note-check')).toHaveCount(2);
+  const manual = page.getByRole('checkbox', { name: 'Read the manual' });
+  await expect(manual).not.toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Charge the laptop' })).toBeChecked();
+  await manual.click();
+  await expect(manual).toBeChecked();
+  await page.reload();
+  await expect(page.getByRole('checkbox', { name: 'Read the manual' })).toBeChecked();
+  await both(page, '/note (checklist)', findings);
+  expect(findings).toEqual([]);
+});

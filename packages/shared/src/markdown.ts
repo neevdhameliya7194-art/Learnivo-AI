@@ -19,7 +19,15 @@ export type Block =
   | { type: 'paragraph'; children: Inline[] }
   | { type: 'code'; lang: string; text: string }
   | { type: 'math'; text: string }
-  | { type: 'list'; ordered: boolean; items: Inline[][] }
+  | {
+      type: 'list';
+      ordered: boolean;
+      items: Inline[][];
+      /** Checklist items (ADR-168): true/false for "[x]"/"[ ]", null for an ordinary item. Present only if any item is one. */
+      checks?: (boolean | null)[];
+      /** Source line (0-based) of each item, for toggling a check. */
+      lines?: number[];
+    }
   | { type: 'quote'; children: Inline[] }
   | { type: 'table'; header: Inline[][]; rows: Inline[][][] }
   | { type: 'hr' };
@@ -28,6 +36,23 @@ export function sanitizeHref(href: string): string | null {
   const h = href.trim();
   if (/^(https?:\/\/|mailto:)/i.test(h) && !/[\s<>"']/.test(h)) return h;
   return null;
+}
+
+const CHECK_RE = /^\[([ xX])\]\s+/;
+
+/**
+ * Ticks or unticks the checklist item on source line `line` (0-based, as in a list block's `lines`).
+ * Returns the source unchanged if that line is not a checklist item. Keeps the source's line endings.
+ */
+export function toggleChecklistItem(src: string, line: number): string {
+  const eol = src.includes('\r\n') ? '\r\n' : '\n';
+  const lines = src.replace(/\r\n?/g, '\n').split('\n');
+  const l = lines[line];
+  if (l === undefined) return src;
+  const m = /^(\s*[-*+]\s+)\[([ xX])\](\s)/.exec(l);
+  if (!m) return src;
+  lines[line] = `${m[1]}[${m[2] === ' ' ? 'x' : ' '}]${m[3]}${l.slice(m[0].length)}`;
+  return lines.join(eol);
 }
 
 export function parseMarkdown(src: string): Block[] {
@@ -118,11 +143,16 @@ export function parseMarkdown(src: string): Block[] {
     if (listMatch) {
       const ordered = /\d/.test(listMatch[1]!);
       const items: Inline[][] = [];
+      const checks: (boolean | null)[] = [];
+      const itemLines: number[] = [];
       while (i < lines.length) {
         const l = lines[i]!.trim();
         const m = l.match(/^([-*+]|\d+[.)])\s+(.*)$/);
         if (m && /\d/.test(m[1]!) === ordered) {
-          items.push(parseInline(m[2]!));
+          const box = ordered ? null : CHECK_RE.exec(m[2]!);
+          checks.push(box ? box[1] !== ' ' : null);
+          itemLines.push(i);
+          items.push(parseInline(box ? m[2]!.slice(box[0].length) : m[2]!));
           i++;
         } else if (l && !m && items.length && /^\s{2,}/.test(lines[i]!)) {
           // continuation line
@@ -130,7 +160,7 @@ export function parseMarkdown(src: string): Block[] {
           i++;
         } else break;
       }
-      blocks.push({ type: 'list', ordered, items });
+      blocks.push(checks.some((x) => x !== null) ? { type: 'list', ordered, items, checks, lines: itemLines } : { type: 'list', ordered, items });
       continue;
     }
     const para: string[] = [];

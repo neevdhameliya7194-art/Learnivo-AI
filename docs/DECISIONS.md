@@ -128,6 +128,15 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
 - **Update 2026-12-09:** the list grew from 47 to 87 orderings (more DSA, OOP, OS, DBMS, networks, maths, circuits and ML) with more short forms (BFS, DFS, CNN, ER diagrams, TCP/IP, Big O, Thevenin, hash tables). Still original, still loop-free (tested), still only between the student's own topics in one subject.
+## ADR-168 · Checklists in notes
+- **Context:** students keep lab-prep and revision lists in notes, but "- [ ]" showed as literal brackets.
+- **Decision:**
+  - The Markdown parser recognises "- [ ]" and "- [x]" items in bulleted lists. Numbered lists stay plain.
+  - In a note's view, tapping a box ticks or unticks it by rewriting only that line of the note. It saves and syncs like any edit.
+  - Elsewhere (tutor replies, shared material) the boxes are shown but not tappable.
+  - Boxes are real checkboxes for screen readers (role, checked state, the item's text as the name) with a 44-point tap area.
+- **Consequences:** no data change. Older app versions show the brackets as text.
+
 ## ADR-167 · Type the answer in flashcard review
 - **Context:** flipping a card makes it easy to think "I knew that". Typing the answer first is stronger recall practice.
 - **Decision:**

@@ -47,20 +47,22 @@ interface Props {
   source: string;
   onCitePress?: (page: number) => void;
   compact?: boolean;
+  /** Checklist items become tappable; called with the item's source line (ADR-168). */
+  onToggleCheck?: (line: number) => void;
 }
 
-export const Markdown = memo(function Markdown({ source, onCitePress, compact }: Props) {
+export const Markdown = memo(function Markdown({ source, onCitePress, compact, onToggleCheck }: Props) {
   const blocks = useMemo(() => parseMarkdown(source), [source]);
   return (
     <View style={{ gap: compact ? 6 : 10 }}>
       {blocks.map((b, i) => (
-        <BlockView key={i} block={b} onCitePress={onCitePress} />
+        <BlockView key={i} block={b} onCitePress={onCitePress} onToggleCheck={onToggleCheck} />
       ))}
     </View>
   );
 });
 
-function BlockView({ block, onCitePress }: { block: Block; onCitePress?: (page: number) => void }) {
+function BlockView({ block, onCitePress, onToggleCheck }: { block: Block; onCitePress?: (page: number) => void; onToggleCheck?: (line: number) => void }) {
   const { c } = useTheme();
   switch (block.type) {
     case 'heading': {
@@ -82,10 +84,14 @@ function BlockView({ block, onCitePress }: { block: Block; onCitePress?: (page: 
       return (
         <View style={{ gap: 6 }}>
           {block.items.map((item, i) => (
-            <View key={i} style={{ flexDirection: 'row', gap: 8 }}>
-              <T tone="accent" style={{ minWidth: 18 }}>
-                {block.ordered ? `${i + 1}.` : '•'}
-              </T>
+            <View key={i} style={{ flexDirection: 'row', gap: 8, alignItems: block.checks?.[i] != null ? 'center' : undefined }}>
+              {block.checks?.[i] != null ? (
+                <CheckBox checked={block.checks[i]!} label={spoken(item)} onPress={onToggleCheck && block.lines ? () => onToggleCheck(block.lines![i]!) : undefined} />
+              ) : (
+                <T tone="accent" style={{ minWidth: 18 }}>
+                  {block.ordered ? `${i + 1}.` : '•'}
+                </T>
+              )}
               {hasTall(item) ? (
                 <Flow nodes={item} onCitePress={onCitePress} style={{ flex: 1 }} />
               ) : (
@@ -241,6 +247,28 @@ function Flow({ nodes, onCitePress, style, muted }: { nodes: Inline[]; onCitePre
     <View {...a11y} style={[styles.flow, style]}>
       {pieces}
     </View>
+  );
+}
+
+/** A checklist box: tappable when the note can be edited, otherwise just shown. */
+function CheckBox({ checked, label, onPress }: { checked: boolean; label: string; onPress?: () => void }) {
+  const { c } = useTheme();
+  const box = (
+    <View style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: c.accent, backgroundColor: checked ? c.accent : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+      {checked ? <Check size={15} color={c.bg} strokeWidth={3} /> : null}
+    </View>
+  );
+  if (!onPress) {
+    return (
+      <View accessible accessibilityRole="checkbox" accessibilityState={{ checked, disabled: true }} aria-checked={checked} accessibilityLabel={label}>
+        {box}
+      </View>
+    );
+  }
+  return (
+    <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked }} aria-checked={checked} accessibilityLabel={label} hitSlop={11} style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', marginHorizontal: -11 }} testID="note-check">
+      {box}
+    </Pressable>
   );
 }
 
