@@ -10,7 +10,8 @@ describe('calendar export', () => {
     const long = `SUMMARY:${'é'.repeat(60)}`;
     const folded = foldIcsLine(long).split('\r\n');
     expect(folded.length).toBeGreaterThan(1);
-    for (const l of folded) expect(new TextEncoder().encode(l).length).toBeLessThanOrEqual(75);
+    const utf8Bytes = (s: string) => [...s].reduce((n, ch) => n + (ch.codePointAt(0)! < 0x80 ? 1 : ch.codePointAt(0)! < 0x800 ? 2 : ch.codePointAt(0)! < 0x10000 ? 3 : 4), 0);
+    for (const l of folded) expect(utf8Bytes(l)).toBeLessThanOrEqual(75);
     expect(folded.map((l, i) => (i ? l.slice(1) : l)).join('')).toBe(long);
   });
 
