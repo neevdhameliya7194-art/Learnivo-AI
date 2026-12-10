@@ -263,6 +263,13 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-10 (late night) — "make the starting screens premium"**
+- Changed: the first-run setup is now an always-dark, animated experience: drifting glows, glass cards, step dots, large headings and Skip on optional steps.
+- Added: a live, typed-out example of the AI tutor on the welcome screen (labelled "Example").
+- Added: icon tiles for branch and goals, a live count of chosen subjects, and a tutor-style preview that shows how each style would explain a topic.
+- Added: a "Build my study space" finale that shows each setup step as it is done, then confetti and "You're all set".
+- Released: Android 0.2.8.
+
 **2026-12-10 (night) — "the app looks very incomplete… my bar hides behind my keyboard"**
 - Fixed: text boxes stay above the keyboard on every screen on Android: the tutor, every form, bottom bars and pop-up sheets. The focused box scrolls into view, and the bottom tab bar steps aside while typing.
 - Changed: new Home design with a brand-gradient header (greeting, AI status, ask box), tiles for streak, level and due cards, and a progress bar for the daily mission.

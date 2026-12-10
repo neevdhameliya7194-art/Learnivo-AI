@@ -128,6 +128,22 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
 - **Update 2026-12-09:** the list grew from 47 to 87 orderings (more DSA, OOP, OS, DBMS, networks, maths, circuits and ML) with more short forms (BFS, DFS, CNN, ER diagrams, TCP/IP, Big O, Thevenin, hash tables). Still original, still loop-free (tested), still only between the student's own topics in one subject.
+## ADR-180 · A premium first-run experience (2026-12-10)
+- **Context:** the owner found the first-run setup after sign-in "very plain, simple and boring" and asked for something that makes a new student "shocked and amazed… both in functionality and look".
+- **Decision:** `mobile/src/app/onboarding.tsx` was rebuilt.
+  - **Look:** always dark, whatever the app theme (`DarkScope` in `ThemeProvider`). The stage is a midnight-navy gradient with two slowly drifting teal and indigo glows and a faint dot grid, drawn as one SVG pattern. It uses glass cards, large display headings with a teal step label, animated step dots, a round Back button and Skip on the optional steps. The main action is a full-width teal pill; on the website it has a soft breathing halo, which phones leave out because they cannot blur it.
+  - **Welcome:** the logo sits in a glass well with a widening ripple. Below it, "Learn beyond limits." and a live, typed-out tutor exchange that cycles through three questions. The exchange is labelled **Example**, so it is never presented as a real AI reply. Feature pills and "Get started" follow.
+  - **Steps:**
+    1. Account: a white Google button, "Continue with email", the sample-material toggle and the 18+ notice.
+    2. About you: name, branch as icon tiles, year, college, semester, country.
+    3. Subjects: glass chips with a live count, plus your own subjects.
+    4. Goals: four illustrated tiles.
+    5. Tutor style: picking a style shows a preview of how "What is a deadlock?" would be explained.
+  - **Finale ("Build my study space"):** the setup work itself, shown as it happens. It adds the subjects, loads the sample material if chosen, saves the profile and tutor style, and ticks each item off. Then confetti and a success vibration (`Celebrate`), "You're all set, <name>!", chips for the branch, year and goals, and "Enter Learnivo". The work is real; only the pacing (about 0.5 s per item, none with Reduce motion) is for the eye.
+  - **Removed:** the daily study time question (as decided earlier that day, ADR-179).
+- **Accessibility:** tiles are radios or checkboxes with checked state, step dots are announced as "Step n of 5", and every target is at least 44 px. The finale heading is a polite live region. All looping animations stop with Reduce motion.
+- **Testing note:** while the welcome animations run, Android's `uiautomator dump` cannot reach an idle state. Emulator checks of this flow use screenshots and coordinates instead.
+
 ## ADR-179 · Keyboard handling, Home redesign and motion polish (2026-12-10)
 - **Context:** the owner reported that "in many places when my keyboard opens the bar in which I am writing hides behind my keyboard", that the app "looks very incomplete", and asked for a refined, professional look with good animations and no daily study target during sign-up.
   - Cause of the keyboard bug: Android 15+ draws apps edge-to-edge, so the system no longer shrinks the window for the keyboard. React Native's `KeyboardAvoidingView` measures itself against its parent, not the window, so it under-padded screens below a header. The AI Tutor turned it off on Android entirely, and screen footers and sheets had none.
