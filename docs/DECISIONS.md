@@ -128,6 +128,26 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
 - **Update 2026-12-09:** the list grew from 47 to 87 orderings (more DSA, OOP, OS, DBMS, networks, maths, circuits and ML) with more short forms (BFS, DFS, CNN, ER diagrams, TCP/IP, Big O, Thevenin, hash tables). Still original, still loop-free (tested), still only between the student's own topics in one subject.
+## ADR-182 · Code colouring, glass surfaces and smoother motion (2026-12-10)
+- **Context:** the owner asked for code to be coloured "like the code editors do", and for animations that feel "buttery smooth" with "glass effects", less boxy (they cited ColorOS 17 as the feel they like; nothing is copied from it).
+- **Code colouring:**
+  - **Engine:** `packages/shared/src/syntax.ts` is a small hand-written scanner rather than a library (no new dependency). It colours keywords, function names (definitions and calls), types and class names, strings (escapes, Python triple quotes, JS template strings), numbers (hex, binary, exponents, underscores), comments, constants, preprocessor lines and annotations. Languages: Python, C, C++, Java, JavaScript, TypeScript, SQL, Go, Rust, Kotlin, C# and shell; anything else uses shared rules.
+  - **Guarantees:** the token texts always join back to the input exactly. Input beyond 20,000 characters stays plain, so typing stays fast. Covered by 13 tests.
+  - **Colours** (`SYNTAX_COLORS` in `mobile/src/components/ui/Code.tsx`): an original palette on the dark code background, every colour at least 4.5:1. Keywords lavender, functions gold, types teal, strings green, numbers and constants coral, comments slate italic, preprocessor lines and annotations pink.
+  - **Where:** code blocks in tutor answers and notes (Markdown), and the Code mentor's editor.
+  - **Editor on phones:** the text box holds coloured spans itself (React Native's rich text input), so the cursor, selection and keyboard are unchanged. A first attempt with a coloured layer behind see-through text did not show on Android.
+  - **Editor on the web:** a text area cannot hold colours, so the see-through text area sits exactly over a coloured copy in the same font and spacing. The copy also sets the height, so the box grows instead of scrolling.
+- **Glass and softer shapes:**
+  - New `glass`/`glassBorder` colour tokens. Cards are frosted glass: translucent everywhere, and blurred on the web (`backdrop-filter`). Phones have no blur without a new native module, so they stay translucent only.
+  - Corners are rounder (radius 10/14/20/26).
+  - The tab bar is now a floating rounded dock above the content: frosted on the web and solid on phones (see-through without blur let text show through). It still hides while typing. Tab screens leave room for it (`useDockSpace`; the AI Tutor composer lifts above it).
+  - Sheets have a grabber and a blurred backdrop on the web.
+- **Motion:**
+  - Screens open with the iOS-style slide on Android (`ios_from_right`, 320 ms).
+  - Switching tabs fades and lifts the new screen with a damped spring.
+  - Sheets now fade their backdrop and spring the panel up, instead of sliding the whole modal.
+  - All of it is skipped with Reduce motion.
+
 ## ADR-181 · A premium look across the whole app (2026-12-10)
 - **Context:** after the new setup screens, the owner asked for "the rest of the app" to look premium too. The app has about 45 screens, so most of the change goes into the shared building blocks in `mobile/src/components/ui/core.tsx`, where every screen picks it up.
 - **Decision (shared blocks):**

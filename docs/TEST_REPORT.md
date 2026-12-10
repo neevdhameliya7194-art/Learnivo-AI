@@ -1688,6 +1688,23 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3dj. Code colouring, glass and smoother motion, release 0.2.10 (2026-12-11)
+- **Change (ADR-182):**
+  - Code is coloured like an editor: the shared tokenizer (`syntax.ts`), the Code mentor editor, and code blocks in answers and notes.
+  - Frosted-glass cards and sheets, a floating tab dock and rounder corners.
+  - iOS-style screen slide, springy tab switching, and sheets that fade their backdrop and spring up.
+- **Unit tests:** `syntax.test.ts`, 13 tests (round-trip on 10 samples, colours for Python/C/Java/SQL, escapes, triple quotes, unclosed strings, size cap, speed). `npm run check` passed: shared 1211, backend 111 + 4 skipped, app 232.
+- **Website (Playwright screenshots, temporary spec removed):** Python and C++ typed into the Code mentor show coloured keywords, functions, types, strings, numbers and comments, aligned with the typed text. Home, Tutor, Study and Profile show the floating frosted dock; the Add subject sheet has a blurred backdrop and a grabber; both themes checked.
+- **Android emulator (LearnivoTest):**
+  - The first editor design (a coloured layer under see-through text) showed dark, unreadable text on Android. It was replaced on phones by the text box's own coloured text. Typed Python then showed the right colours, and once text alignment moved into the style, the code sat at the top of the box.
+  - The translucent dock let text show through without blur, so phones now use a solid dock.
+  - The sheet was captured mid-spring and settled.
+  - The live 0.2.10 installed over the test build (versionName 0.2.10). C code typed into the editor is coloured and top-aligned. No FATAL EXCEPTION.
+  - The in-app updater compares build numbers (12 > 11), so 0.2.10 is offered over 0.2.9.
+- **Full browser suite:** 195 passed, 1 skipped, 0 failed; the 320 px reflow check reported no overflow.
+- **Release:** Android 0.2.10 (the release script numbered it 0.2.10, not 0.3.0), versionCode 12, 25,636,799 bytes, SHA-256 `1158496d36f876fe96b2159f626f39a5c2d6c25519f1d347154175336f8e6921`. The website's app-version.json shows 0.2.10. The website download and GitHub Release v0.2.10 (tag on 9cca1c6, Latest) match this checksum.
+- **Not verified:** a real phone; iPhone (the rich-text editor is expected to work on iOS but has not been run there); real AI answers containing code (only the offline and sample paths were exercised).
+
 ## 3di. Premium look across the app, release 0.2.9 (2026-12-10, late night)
 - **Change (ADR-181):**
   - Shared components: glowing backdrops on every screen, a round Back button, pill buttons with a teal gradient on the main one, rounder cards with depth, a focus ring on text boxes, section marks, glowing empty states and sliding switches.
