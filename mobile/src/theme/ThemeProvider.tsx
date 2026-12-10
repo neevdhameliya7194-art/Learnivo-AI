@@ -26,3 +26,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 export function useTheme(): ThemeValue {
   return useContext(ThemeContext);
 }
+
+/** Renders its children in the dark palette whatever the app theme (used by the always-dark welcome flow). */
+export function DarkScope({ children }: { children: ReactNode }) {
+  const parent = useContext(ThemeContext);
+  const value = useMemo(() => ({ ...parent, scheme: 'dark' as SchemeName, c: palettes.dark }), [parent]);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}

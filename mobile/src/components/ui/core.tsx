@@ -59,6 +59,7 @@ export function Screen({
   padded = true,
   contentStyle,
   footer,
+  background,
 }: {
   title?: string;
   subtitle?: string;
@@ -69,6 +70,8 @@ export function Screen({
   padded?: boolean;
   contentStyle?: StyleProp<ViewStyle>;
   footer?: ReactNode;
+  /** Decoration drawn behind the whole screen (e.g. a gradient); it ignores touches. */
+  background?: ReactNode;
 }) {
   const { c } = useTheme();
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -103,6 +106,7 @@ export function Screen({
   const shown = <FadeIn offset={8}>{inner}</FadeIn>;
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'left', 'right']}>
+      {background}
       {/* Apps draw edge-to-edge on Android 15+, so the system no longer shrinks the window for the
           keyboard: the avoider pads exactly what the keyboard covers, footer bars included, and the
           focused text box is scrolled into view. */}
