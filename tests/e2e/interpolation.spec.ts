@@ -18,7 +18,7 @@ test('interpolation lab: Newton table, Lagrange terms, lower degree, extrapolati
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('divided differences');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 109');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 121');
   await page.getByTestId('lab-interpolation').click();
   await expect(page).toHaveURL(/\/lab\/interpolation$/);
 

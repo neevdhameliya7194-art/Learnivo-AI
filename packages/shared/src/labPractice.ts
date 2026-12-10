@@ -79,6 +79,17 @@ import { solveDivision } from './division';
 import { solveSs } from './sserror';
 import { showProb, solveMarkov } from './markov';
 import { solveChi } from './chisq';
+import { solveTransient, showAmps, sig as sig4t } from './transient';
+import { solveAlphaBeta } from './alphabeta';
+import { solveBloom } from './bloom';
+import { solveClocks, type ClockEvent } from './clocks';
+import { solveAStar } from './astar';
+import { fourierCoefficient, WAVE_INFO } from './fourier';
+import { solveSeg } from './segtree';
+import { solveThevenin } from './thevenin';
+import { sigmoid } from './logistic';
+import { solveSemaphore } from './semaphore';
+import { solveBrayton } from './brayton';
 import { nfaAccepts, parseRegex, solveRegex } from './regexlab';
 import { showEvm, solveEvm } from './evm';
 import { kruskal } from './mst';
@@ -89,7 +100,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -184,6 +195,18 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'sserror', name: 'Steady-state error', subject: 'Control Systems', href: '/lab/sserror', difficulty: 2 },
   { id: 'markov', name: 'Markov chains', subject: 'Probability and Statistics', href: '/lab/markov', difficulty: 2 },
   { id: 'chisq', name: 'Chi-square statistic', subject: 'Probability and Statistics', href: '/lab/chisq', difficulty: 2 },
+  { id: 'transient', name: 'RC and RL transients', subject: 'Circuit Theory', href: '/lab/transient', difficulty: 2 },
+  { id: 'alphabeta', name: 'Minimax and alpha-beta pruning', subject: 'Artificial Intelligence', href: '/lab/alphabeta', difficulty: 2 },
+  { id: 'bloom', name: 'Bloom filter false positives', subject: 'Data Structures', href: '/lab/bloom', difficulty: 2 },
+  { id: 'clocks', name: 'Lamport timestamps', subject: 'Distributed Systems', href: '/lab/clocks', difficulty: 2 },
+  { id: 'astar', name: 'A* search on a grid', subject: 'Artificial Intelligence', href: '/lab/astar', difficulty: 2 },
+  { id: 'fourier', name: 'Fourier series coefficients', subject: 'Signals and Systems', href: '/lab/fourier', difficulty: 2 },
+  { id: 'segtree', name: 'Segment tree range queries', subject: 'Data Structures', href: '/lab/segtree', difficulty: 2 },
+  { id: 'thevenin', name: 'Thévenin equivalent', subject: 'Circuit Theory', href: '/lab/thevenin', difficulty: 2 },
+  { id: 'consistent', name: 'Consistent hashing', subject: 'Distributed Systems', href: '/lab/consistent', difficulty: 2 },
+  { id: 'logistic', name: 'Logistic regression predictions', subject: 'Machine Learning', href: '/lab/logistic', difficulty: 2 },
+  { id: 'semaphore', name: 'Producer–consumer semaphores', subject: 'Operating Systems', href: '/lab/semaphore', difficulty: 2 },
+  { id: 'brayton', name: 'Brayton cycle efficiency', subject: 'Thermodynamics', href: '/lab/brayton', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -2640,6 +2663,241 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
             ? 'Earned value EV = % complete × budget, and CPI = EV/AC where AC is the money spent.'
             : 'Find EV = % complete × budget, then CPI = EV/AC, then EAC = budget/CPI.',
       working: out.lines.filter((l) => (what === 'spi' ? ['pv', 'ev', 'spi'] : what === 'cpi' ? ['ev', 'cpi'] : ['ev', 'cpi', 'eac']).includes(l.id)).map((l) => (l.text.endsWith('.') ? l.text : l.text + '.')),
+    };
+  },
+  transient(r) {
+    const rc = pick(r, [true, false] as const);
+    const volts = pick(r, [5, 9, 10, 12] as const);
+    const ohms = rc ? pick(r, [1000, 2200, 4700, 10000] as const) : pick(r, [10, 20, 50, 100] as const);
+    const store = rc ? pick(r, [10, 22, 47, 100] as const) : pick(r, [100, 200, 500, 1000] as const);
+    const tau = rc ? ohms * store * 1e-3 : store / ohms;
+    const ms = Number((tau * pick(r, [0.5, 1, 2, 3] as const)).toPrecision(3));
+    const out = solveTransient({ circuit: rc ? 'rc' : 'rl', mode: 'rise', volts, ohms, store, ms });
+    const value = rc ? Number(out.value.toPrecision(4)) : Number((out.value * 1000).toPrecision(4));
+    return {
+      prompt: rc
+        ? [`An uncharged ${store} µF capacitor is connected through a ${ohms} Ω resistor to a ${volts} V supply at t = 0.`, `What is the capacitor voltage after ${sig4t(ms)} ms?`]
+        : [`A ${store} mH inductor in series with a ${ohms} Ω resistor is switched onto a ${volts} V supply at t = 0, with no current at first.`, `What is the current after ${sig4t(ms)} ms, in milliamperes?`],
+      ask: rc ? 'Capacitor voltage in V' : 'Current in mA',
+      kind: 'number',
+      value,
+      tolerance: rc ? 0.01 : 0.1,
+      answer: String(value),
+      hint: rc ? 'Find τ = RC first, then v_C = V(1 − e^(−t/τ)). One time constant reaches about 63.2% of V.' : 'Find τ = L/R first; the final current is V/R, and i = (V/R)(1 − e^(−t/τ)).',
+      working: [out.lines[0]! + '.', out.lines[1]! + '.', out.lines[2]! + '.', rc ? `v_C = ${sig4t(out.value)} V.` : `i = ${showAmps(out.value)}.`],
+    };
+  },
+  alphabeta(r) {
+    const leaves = Array.from({ length: 8 }, () => int(r, -9, 9));
+    const askPruned = pick(r, [true, false] as const);
+    const out = solveAlphaBeta({ branching: 2, depth: 3, leaves });
+    const value = askPruned ? out.prunedLeaves.length : out.value;
+    return {
+      prompt: ['A game tree has MAX to move at the root, two moves at every position and depth 3. The leaf scores for MAX, left to right, are:', leaves.join(', ')],
+      ask: askPruned ? 'Leaves never evaluated by alpha-beta (searching left to right)' : 'Minimax value of the root',
+      kind: 'number',
+      value,
+      tolerance: 0,
+      answer: String(value),
+      hint: askPruned
+        ? 'Search left to right carrying α (best for MAX so far) and β (best for MIN so far). Stop looking at a node’s remaining children as soon as α ≥ β there.'
+        : 'Work up from the leaves: the bottom MAX nodes take the larger of their two leaves, the MIN nodes above take the smaller, and the root takes the larger.',
+      working: askPruned
+        ? (out.cuts.length ? out.cuts : ['No cut-off happens with this ordering.']).concat([`${out.prunedLeaves.length} of 8 leaves are never evaluated.`])
+        : [`Bottom MAX nodes: ${out.levels[2]!.map((n) => n.minimax).join(', ')}.`, `MIN nodes: ${out.levels[1]!.map((n) => n.minimax).join(', ')}.`, `Root (MAX): ${out.value}.`],
+    };
+  },
+  bloom(r) {
+    const bits = pick(r, [32, 64, 100, 128] as const);
+    const n = pick(r, [4, 5, 8, 10] as const);
+    const k = pick(r, [2, 3, 4] as const);
+    const out = solveBloom({ bits, hashes: k, added: Array.from({ length: n }, (_, i) => `w${i}`), queries: [] });
+    const value = Number((out.falsePositiveRate * 100).toPrecision(3));
+    return {
+      prompt: [`A Bloom filter has m = ${bits} bits and k = ${k} hash functions, and n = ${n} words have been added.`, 'Using the usual estimate, what is the chance (in percent) that a word never added is reported as possibly present?'],
+      ask: 'False-positive chance in %',
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.01, value * 0.01),
+      answer: String(value),
+      hint: 'A given bit is still 0 with probability e^(−kn/m). A false positive needs all k bits set: (1 − e^(−kn/m))^k.',
+      working: [`kn/m = ${k} × ${n} ÷ ${bits} = ${Number(((k * n) / bits).toPrecision(4))}.`, `1 − e^(−kn/m) = ${Number((1 - Math.exp((-k * n) / bits)).toPrecision(4))}.`, `Raised to the power ${k}: ${Number(out.falsePositiveRate.toPrecision(4))}, which is ${value}%.`],
+    };
+  },
+  clocks(r) {
+    const events: ClockEvent[] = [];
+    const open: { msg: string; from: number }[] = [];
+    let next = 1;
+    for (let i = 0; i < 7; i++) {
+      const p = int(r, 0, 2);
+      const name = String.fromCharCode(97 + i);
+      const canRecv = open.findIndex((o) => o.from !== p);
+      if (canRecv >= 0 && r() < 0.6) events.push({ name, process: p, kind: 'recv', message: open.splice(canRecv, 1)[0]!.msg });
+      else if (r() < 0.5) {
+        const msg = `m${next++}`;
+        open.push({ msg, from: p });
+        events.push({ name, process: p, kind: 'send', message: msg });
+      } else events.push({ name, process: p, kind: 'local' });
+    }
+    const out = solveClocks({ processes: 3, events });
+    const target = [...out.rows].reverse().find((e) => e.kind === 'recv') ?? out.rows[out.rows.length - 1]!;
+    return {
+      prompt: ['Three processes run these events in this order (Lamport clocks start at 0):', ...events.map((e) => `P${e.process + 1} ${e.name}${e.kind === 'local' ? '' : ` ${e.kind} ${e.message}`}`), `What is the Lamport timestamp of event ${target.name}?`],
+      ask: `Lamport timestamp of ${target.name}`,
+      kind: 'number',
+      value: target.lamport,
+      tolerance: 0,
+      answer: String(target.lamport),
+      hint: 'Every event adds 1 to its own process clock. A receive first takes the larger of its own clock and the timestamp carried by the message, then adds 1.',
+      working: out.rows.filter((e) => e.process === target.process || e.kind !== 'local').map((e) => `${e.name} (P${e.process + 1}): L = ${e.lamport}.`),
+    };
+  },
+  astar(r) {
+    // Random walls until the goal can be reached (fixed seed, so always the same grid for a seed).
+    for (;;) {
+      const rows = Array.from({ length: 5 }, () => Array.from({ length: 7 }, (): string => (r() < 0.3 ? '#' : '.')));
+      rows[0]![0] = 'S';
+      rows[4]![6] = 'G';
+      const grid = rows.map((x) => x.join(''));
+      const out = solveAStar({ grid, start: [0, 0], goal: [4, 6] });
+      if (out.astar.cost === null) continue;
+      const askH = pick(r, [true, false] as const);
+      const value = askH ? out.astar.expanded.length : out.astar.cost;
+      return {
+        prompt: ['On this grid (S start, G goal, # wall) you can move up, down, left or right, each move costing 1:', ...grid],
+        ask: askH ? 'Cells expanded by A* with the Manhattan heuristic, until the goal is taken off the open list (ties: lowest h, then first found)' : 'Length of the shortest path in moves',
+        kind: 'number',
+        value,
+        tolerance: 0,
+        answer: String(value),
+        hint: askH ? 'Always expand the open cell with the lowest f = g + h, where h is the Manhattan distance to G. Count every cell you expand, including S and G.' : 'Find the route round the walls; with the Manhattan heuristic A* takes the cells with the lowest f = g + h first.',
+        working: [`Path: ${out.astar.path.map(([a, b]) => `(${a},${b})`).join(' → ')}.`, `${out.astar.cost} moves; A* expanded ${out.astar.expanded.length} cells.`],
+      };
+    }
+  },
+  fourier(r) {
+    const wave = pick(r, ['square', 'sawtooth', 'triangle'] as const);
+    const A = pick(r, [1, 2, 3, 5, 10] as const);
+    const n = wave === 'sawtooth' ? pick(r, [1, 2, 3, 4, 5] as const) : pick(r, [1, 3, 5, 7] as const);
+    const b = fourierCoefficient(wave, A, n);
+    const value = Number(b.toPrecision(4));
+    return {
+      prompt: [`A ${WAVE_INFO[wave].name.toLowerCase()} has amplitude A = ${A}${wave === 'square' ? ' (it is +A for the first half period and −A for the second)' : wave === 'sawtooth' ? ' (2At/T for −T/2 < t < T/2)' : ' (odd, reaching +A at T/4)'}.`, `What is the sine coefficient b_${n} of its Fourier series?`],
+      ask: `b_${n}`,
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.001, Math.abs(value) * 0.005),
+      answer: String(value),
+      hint: WAVE_INFO[wave].formula + '.',
+      working: [`${WAVE_INFO[wave].formula}.`, `With A = ${A} and n = ${n}: b_${n} = ${value}.`],
+    };
+  },
+  segtree(r) {
+    const values = Array.from({ length: 8 }, () => int(r, 1, 9));
+    const l = int(r, 0, 5);
+    const hi = int(r, l + 1, 7);
+    const out = solveSeg({ values, op: 'sum', l, r: hi });
+    const used = out.visits.filter((v) => v.kind === 'used');
+    return {
+      prompt: [`A sum segment tree is built over the array [${values.join(', ')}] (positions 0 to 7, node 1 covering all of it, each node split at the middle).`, `A query asks for the sum of positions ${l} to ${hi}. How many whole nodes does it combine?`],
+      ask: 'Whole nodes combined',
+      kind: 'number',
+      value: used.length,
+      tolerance: 0,
+      answer: String(used.length),
+      hint: 'Start at the root. A node fully inside the range is used whole; one partly inside is split into its two children; one outside is skipped.',
+      working: [`Nodes used: ${used.map((v) => `[${v.lo}, ${v.hi}]`).join(', ')}.`, `Their sum: ${out.answer}.`],
+    };
+  },
+  thevenin(r) {
+    const vs = pick(r, [6, 9, 10, 12, 24] as const);
+    const r1 = pick(r, [2, 4, 6, 10] as const);
+    const r2 = pick(r, [4, 6, 12, 15] as const);
+    const r3 = pick(r, [0, 1, 2, 5] as const);
+    const ask = pick(r, ['vth', 'rth'] as const);
+    const out = solveThevenin({ vs, r1, r2, r3, rl: 10 });
+    const value = Number((ask === 'vth' ? out.vth : out.rth).toPrecision(4));
+    return {
+      prompt: [`A ${vs} V source has R1 = ${r1} Ω in series, then R2 = ${r2} Ω across the circuit, then R3 = ${r3} Ω in series to the output terminals A and B.`, ask === 'vth' ? 'What is the Thévenin voltage across A and B, in volts?' : 'What is the Thévenin resistance seen from A and B, in ohms?'],
+      ask: ask === 'vth' ? 'Vth in V' : 'Rth in Ω',
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.01, Math.abs(value) * 0.002),
+      answer: String(value),
+      hint: ask === 'vth' ? 'With A and B open, no current flows in R3, so Vth is the divider voltage across R2: Vs × R2 ÷ (R1 + R2).' : 'Replace the source with a wire: R1 and R2 are then in parallel, and R3 adds in series.',
+      working: [ask === 'vth' ? out.lines[0]! + '.' : out.lines[1]! + '.'],
+    };
+  },
+  consistent(r) {
+    // A small ring with fixed server positions, so the question is about the rule, not the hash.
+    const servers = ['A', 'B', 'C', 'D'];
+    const pos = [...new Set(Array.from({ length: 4 }, () => int(r, 0, 35) * 10))];
+    while (pos.length < 4) pos.push(((pos.at(-1)! + 50) % 360));
+    const ring = pos.map((p, i) => ({ pos: p, server: servers[i]!, label: servers[i]! })).sort((a, b) => a.pos - b.pos);
+    const key = int(r, 0, 359);
+    const owner = (ring.find((p) => p.pos >= key) ?? ring[0]!).server;
+    const value = servers.indexOf(owner) + 1;
+    return {
+      prompt: [`On a consistent-hashing ring of 0 to 359, the servers sit at: ${ring.map((p) => `${p.server} at ${p.pos}`).join(', ')}.`, `A key hashes to position ${key}. A key belongs to the first server at or clockwise after it (wrapping past 359 to 0).`],
+      ask: 'Which server stores it? Type 1 for A, 2 for B, 3 for C or 4 for D',
+      kind: 'number',
+      value,
+      tolerance: 0,
+      answer: String(value),
+      hint: 'Go clockwise (upwards) from the key until you reach a server; if none is left before 359, wrap round to the lowest position.',
+      working: [`The first server at or after ${key} is ${owner}, so the answer is ${value}.`],
+    };
+  },
+  logistic(r) {
+    const w = pick(r, [0.5, 1, 1.5, 2, 3] as const);
+    const b = pick(r, [-6, -4, -3, -2, 1] as const);
+    const x = pick(r, [0, 1, 2, 3, 4, 5] as const);
+    const value = Number(sigmoid(w * x + b).toPrecision(3));
+    return {
+      prompt: [`A trained logistic regression model has weight w = ${w} and bias b = ${b}.`, `What probability does it give to class 1 for x = ${x}?`],
+      ask: 'p = σ(w·x + b), to 3 significant figures',
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.001, value * 0.005),
+      answer: String(value),
+      hint: 'Work out z = w·x + b first, then σ(z) = 1 ÷ (1 + e^(−z)).',
+      working: [`z = ${w} × ${x} + (${b}) = ${w * x + b}.`, `σ(z) = 1 ÷ (1 + e^(${-(w * x + b)})) = ${value}.`],
+    };
+  },
+  semaphore(r) {
+    const size = int(r, 2, 4);
+    const steps = Array.from({ length: int(r, 5, 8) }, () => (r() < 0.6 ? 'P1' : 'C1'));
+    const out = solveSemaphore({ size, steps });
+    const last = out.rows.at(-1)!;
+    const askFull = pick(r, [true, false] as const);
+    const value = askFull ? last.full : last.empty;
+    return {
+      prompt: [`A bounded buffer holds ${size} items. Semaphores start at empty = ${size} and full = 0; producer P1 does wait(empty) … signal(full), consumer C1 does wait(full) … signal(empty).`, `They run in this order (a blocked process just waits; when woken it finishes): ${steps.join(' ')}.`],
+      ask: askFull ? 'Value of full at the end' : 'Value of empty at the end',
+      kind: 'number',
+      value,
+      tolerance: 0,
+      answer: String(value),
+      hint: 'Track the number of items in the buffer: a producer adds one unless the buffer is full, a consumer removes one unless it is empty. full = items, empty = size − items.',
+      working: out.rows.map((x) => `${x.step}. ${x.note}`).slice(-4).concat([`At the end: empty = ${last.empty}, full = ${last.full}.`]),
+    };
+  },
+  brayton(r) {
+    const rp = pick(r, [4, 6, 8, 10, 12, 16, 20] as const);
+    const t1 = pick(r, [290, 300] as const);
+    const t3 = pick(r, [1000, 1200, 1400] as const);
+    const out = solveBrayton({ t1, t3, rp, etaC: 1, etaT: 1, cp: 1.005, gamma: 1.4 });
+    const askEta = pick(r, [true, false] as const);
+    const value = Number((askEta ? out.eta * 100 : out.wnet).toPrecision(4));
+    return {
+      prompt: [`An ideal Brayton cycle takes in air at T1 = ${t1} K, has a pressure ratio of ${rp} and a turbine inlet temperature T3 = ${t3} K.`, 'Use γ = 1.4 and cp = 1.005 kJ/(kg·K).'],
+      ask: askEta ? 'Thermal efficiency in %' : 'Net work in kJ per kg of air',
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.05, Math.abs(value) * 0.003),
+      answer: String(value),
+      hint: askEta ? 'For the ideal cycle, η = 1 − 1 ÷ rp^((γ−1)/γ).' : 'T2 = T1 × rp^((γ−1)/γ) and T4 = T3 ÷ rp^((γ−1)/γ); net work = cp[(T3 − T4) − (T2 − T1)].',
+      working: out.lines.slice(0, 2).concat(out.lines.slice(3)),
     };
   },
   conv(r) {
