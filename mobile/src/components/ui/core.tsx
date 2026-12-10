@@ -24,8 +24,9 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/ThemeProvider';
 import { MAX_CONTENT_WIDTH, MIN_TOUCH, radius, space, type, type TypeVariant } from '@/theme/tokens';
-import { EASE_OUT, FadeIn, haptic, usePressScale, usePulse } from './motion';
+import { EASE_OUT, FadeIn, haptic, NATIVE_DRIVER, usePressScale, usePulse } from './motion';
 import { KeyboardAvoider, revealFocusedInput } from './keyboard';
+import { GradientFill, SoftGlow } from './Gradient';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -73,14 +74,16 @@ export function Screen({
   /** Decoration drawn behind the whole screen (e.g. a gradient); it ignores touches. */
   background?: ReactNode;
 }) {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const scrollY = useRef(0);
   const header =
     title || back ? (
       <View style={styles.header}>
         {back ? (
-          <IconButton icon={ChevronLeft} label="Go back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+          <View style={[styles.backWell, { backgroundColor: c.card, borderColor: c.border }]}>
+            <IconButton icon={ChevronLeft} label="Go back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+          </View>
         ) : null}
         <View style={{ flex: 1, minWidth: 0 }}>
           {title ? (
@@ -106,7 +109,7 @@ export function Screen({
   const shown = <FadeIn offset={8}>{inner}</FadeIn>;
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'left', 'right']}>
-      {background}
+      {background ?? <Ambient dark={scheme === 'dark'} />}
       {/* Apps draw edge-to-edge on Android 15+, so the system no longer shrinks the window for the
           keyboard: the avoider pads exactly what the keyboard covers, footer bars included, and the
           focused text box is scrolled into view. */}
@@ -145,12 +148,12 @@ export function Screen({
  * an on/off choice announced as a checkbox.
  */
 export function Card({ children, onPress, style, accent, label, testID, action, checked }: { children: ReactNode; onPress?: () => void; style?: StyleProp<ViewStyle>; accent?: boolean; label?: string; testID?: string; action?: ReactNode; checked?: boolean }) {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const press = usePressScale(0.985);
   const [hovered, setHovered] = useState(false);
   const [pressed, setPressed] = useState(false);
   const a11y = checked === undefined ? ({ accessibilityRole: 'button' } as const) : ({ accessibilityRole: 'checkbox', accessibilityState: { checked }, 'aria-checked': checked } as const);
-  const base = [styles.card, { backgroundColor: c.card, borderColor: accent ? c.accent : c.border }, style];
+  const base = [styles.card, { backgroundColor: c.card, borderColor: accent ? c.accent : c.border }, scheme === 'light' ? styles.cardLift : !accent && styles.cardRim, style];
   if (!onPress)
     return (
       <View style={base} testID={testID}>
@@ -234,6 +237,15 @@ export function Button({
   const border = variant === 'secondary' ? c.border : variant === 'danger' ? c.danger : 'transparent';
   const pad = size === 'sm' ? 12 : size === 'lg' ? 22 : 16;
   const isDisabled = disabled || loading;
+  const primary = variant === 'primary';
+  const content = (
+    <View style={styles.buttonInner}>
+      {loading ? <ActivityIndicator color={fg} size="small" /> : Icon ? <Icon size={18} color={fg} strokeWidth={2.2} /> : null}
+      <Text style={[type.bodyStrong, { color: fg, flexShrink: 1 }]} maxFontSizeMultiplier={1.5} numberOfLines={1}>
+        {title}
+      </Text>
+    </View>
+  );
   return (
     <ButtonPressable
       testID={testID}
@@ -247,11 +259,10 @@ export function Button({
         onPress();
       }}
       hoverStyle={variant === 'primary' ? { opacity: 0.92 } : { backgroundColor: variant === 'ghost' ? c.accentSoft : c.cardAlt }}
-      style={[styles.button, { backgroundColor: bg, borderColor: border, paddingHorizontal: pad, minHeight: size === 'sm' ? 44 : MIN_TOUCH }, isDisabled && { opacity: 0.5 }, style]}>
-      {loading ? <ActivityIndicator color={fg} size="small" /> : Icon ? <Icon size={18} color={fg} strokeWidth={2.2} /> : null}
-      <Text style={[type.bodyStrong, { color: fg }]} maxFontSizeMultiplier={1.5} numberOfLines={1}>
-        {title}
-      </Text>
+      style={[styles.button, { backgroundColor: bg, borderColor: border, paddingHorizontal: pad, minHeight: size === 'sm' ? 44 : MIN_TOUCH }, primary && !isDisabled && { boxShadow: `0 6px 18px ${c.accent}40` }, isDisabled && { opacity: 0.5 }, style]}>
+      {/* The main action gets a soft two-tone sheen in the brand teal. */}
+      {primary ? <GradientFill colors={c.accentGradient} /> : null}
+      {content}
     </ButtonPressable>
   );
 }
@@ -364,6 +375,7 @@ export function Input({ label, hint, error, style, ...rest }: TextInputProps & {
           styles.input,
           type.body,
           { color: c.text, backgroundColor: c.bgElevated, borderColor: error ? c.danger : focused ? c.accent : c.border },
+          focused && !error && { boxShadow: `0 0 0 3px ${c.accentSoft}` },
           rest.multiline && { minHeight: 110, textAlignVertical: 'top', paddingTop: 12 },
           style,
         ]}
@@ -405,9 +417,12 @@ export function SrOnly({ children }: { children: string }) {
 export function SectionHeader({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
   return (
     <View style={styles.sectionHeader}>
-      <T variant="h2" accessibilityRole="header">
-        {title}
-      </T>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, minWidth: 0 }}>
+        <SectionMark />
+        <T variant="h2" accessibilityRole="header" style={{ flexShrink: 1 }}>
+          {title}
+        </T>
+      </View>
       {action && onAction ? (
         <Pressable accessibilityRole="button" onPress={onAction} hitSlop={10} style={{ minHeight: 44, minWidth: 44, justifyContent: 'center' }}>
           <T variant="smallStrong" tone="accent">
@@ -448,9 +463,12 @@ export function ProgressBar({ value, color, height = 8, label }: { value: number
 export function EmptyState({ icon: Icon, title, body, action, onAction }: { icon: LucideIcon; title: string; body?: string; action?: string; onAction?: () => void }) {
   const { c } = useTheme();
   return (
-    <View style={[styles.empty, { borderColor: c.border }]}>
-      <View style={[styles.emptyIcon, { backgroundColor: c.accentSoft }]}>
-        <Icon size={26} color={c.accent} />
+    <View style={[styles.empty, { borderColor: c.border, backgroundColor: c.card }]}>
+      <View style={styles.emptyArt}>
+        <SoftGlow color={c.accent} size={150} opacity={0.3} style={{ top: -45, left: -45 }} />
+        <View style={[styles.emptyIcon, { backgroundColor: c.accentSoft, borderColor: c.accent + '55' }]}>
+          <Icon size={28} color={c.accent} />
+        </View>
       </View>
       <T variant="h3" style={{ textAlign: 'center' }}>
         {title}
@@ -472,9 +490,30 @@ export function Skeleton({ height = 16, width = '100%' as const, style }: { heig
 }
 
 export function Segmented<V extends string>({ options, value, onChange }: { options: { value: V; label: string }[]; value: V; onChange: (v: V) => void }) {
-  const { c } = useTheme();
+  const { c, reducedMotion } = useTheme();
+  const [width, setWidth] = useState(0);
+  const index = Math.max(0, options.findIndex((o) => o.value === value));
+  const [x] = useState(() => new Animated.Value(index));
+  useEffect(() => {
+    if (reducedMotion) {
+      x.setValue(index);
+      return;
+    }
+    const a = Animated.spring(x, { toValue: index, useNativeDriver: NATIVE_DRIVER, speed: 18, bounciness: 6 });
+    a.start();
+    return () => a.stop();
+  }, [index, reducedMotion, x]);
+  const n = options.length;
+  const seg = width > 0 ? (width - 8 - 4 * (n - 1)) / n : 0;
   return (
-    <View style={[styles.segmented, { backgroundColor: c.cardAlt }]} accessibilityRole="tablist">
+    <View style={[styles.segmented, { backgroundColor: c.cardAlt }]} accessibilityRole="tablist" onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      {/* A pill that slides to the chosen option. */}
+      {seg > 0 ? (
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.segPill, { width: seg, backgroundColor: c.card, borderColor: c.border, transform: [{ translateX: x.interpolate({ inputRange: [0, Math.max(1, n - 1)], outputRange: [0, Math.max(1, n - 1) * (seg + 4)] }) }] }]}
+        />
+      ) : null}
       {options.map((o) => {
         const sel = o.value === value;
         return (
@@ -488,8 +527,8 @@ export function Segmented<V extends string>({ options, value, onChange }: { opti
               haptic();
               onChange(o.value);
             }}
-            style={[styles.segment, sel && { backgroundColor: c.card, borderColor: c.border }]}>
-            <T variant="smallStrong" tone={sel ? 'default' : 'muted'} numberOfLines={2} style={{ textAlign: 'center' }}>
+            style={[styles.segment, sel && seg === 0 && { backgroundColor: c.card, borderColor: c.border }]}>
+            <T variant="smallStrong" tone={sel ? 'accent' : 'muted'} numberOfLines={2} style={{ textAlign: 'center' }}>
               {o.label}
             </T>
           </Pressable>
@@ -515,11 +554,38 @@ export function Stack({ children, gap = space.md, style, testID }: { children: R
   );
 }
 
+/** Soft brand glows at the top of every screen, so no page is a flat colour. */
+export function Ambient({ dark }: { dark: boolean }) {
+  return (
+    <View pointerEvents="none" aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}>
+      <SoftGlow color="#25E8C0" size={460} opacity={dark ? 0.2 : 0.13} style={{ top: -250, right: -190 }} />
+      <SoftGlow color="#818CF8" size={420} opacity={dark ? 0.16 : 0.1} style={{ top: -230, left: -220 }} />
+    </View>
+  );
+}
+
+/** The small teal-to-indigo bar in front of section titles. */
+function SectionMark() {
+  const { c } = useTheme();
+  return (
+    <View aria-hidden style={styles.sectionMark}>
+      <GradientFill colors={[c.accent, c.secondary]} angle="vertical" />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingTop: space.lg, paddingBottom: space.lg },
   inner: { width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center', gap: space.lg },
-  card: { borderRadius: radius.lg, borderWidth: 1, padding: space.lg, gap: space.sm },
-  button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, borderRadius: radius.md, borderWidth: 1 },
+  card: { borderRadius: radius.xl, borderWidth: 1, padding: space.lg, gap: space.sm },
+  button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, overflow: 'hidden' },
+  buttonInner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, flexShrink: 1 },
+  backWell: { borderRadius: radius.pill, borderWidth: 1 },
+  cardLift: { boxShadow: '0 6px 20px rgba(11,19,37,0.07)' },
+  cardRim: { borderTopColor: 'rgba(255,255,255,0.10)' },
+  sectionMark: { width: 4, height: 18, borderRadius: 2, overflow: 'hidden' },
+  emptyArt: { width: 60, height: 60, marginBottom: space.xs },
+  segPill: { position: 'absolute', top: 4, bottom: 4, left: 4, borderRadius: radius.pill, borderWidth: 1 },
   srOnly: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 },
   webSwitch: { minWidth: 48, minHeight: 44, justifyContent: 'center' },
   iconButton: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, alignItems: 'center', justifyContent: 'center' },
@@ -527,8 +593,8 @@ const styles = StyleSheet.create({
   badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill, alignSelf: 'flex-start' },
   input: { borderWidth: 1, borderRadius: radius.md, paddingHorizontal: 14, minHeight: MIN_TOUCH },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.sm },
-  empty: { alignItems: 'center', gap: space.sm, padding: space.xl, borderRadius: radius.lg, borderWidth: 1, borderStyle: 'dashed' },
-  emptyIcon: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', marginBottom: space.xs },
-  segmented: { flexDirection: 'row', borderRadius: radius.md, padding: 4, gap: 4 },
-  segment: { flex: 1, minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, borderWidth: 1, borderColor: 'transparent', paddingHorizontal: 8 },
+  empty: { alignItems: 'center', gap: space.sm, padding: space.xl, borderRadius: radius.xl, borderWidth: 1, overflow: 'hidden' },
+  emptyIcon: { width: 60, height: 60, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  segmented: { flexDirection: 'row', borderRadius: radius.pill, padding: 4, gap: 4 },
+  segment: { flex: 1, minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: 'transparent', paddingHorizontal: 8 },
 });

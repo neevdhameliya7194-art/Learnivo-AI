@@ -5,6 +5,8 @@ import { Pressable, View } from 'react-native';
 import { levelProgress, totalXp } from '@learnivo/shared';
 import { Badge, Button, Card, Chip, Input, ProgressBar, Row, Screen, SectionHeader, Segmented, Stack, T, Toggle } from '@/components/ui/core';
 import { confirm, toast } from '@/components/ui/feedback';
+import { GradientFill } from '@/components/ui/Gradient';
+import { PageHero } from '@/components/ui/PageHero';
 import { Sheet } from '@/components/ui/Sheet';
 import { clearDemoData, hasDemoData, loadDemoData } from '@/data/demo';
 import { useCollection } from '@/hooks/useCollection';
@@ -30,32 +32,31 @@ export default function Profile() {
   const teamAlerts = useModAlerts((x) => x.alerts);
 
   return (
-    <Screen title="Profile">
-      <Card>
+    <Screen>
+      <PageHero eyebrow="Profile" title={profile.name || 'Student'} subtitle={[profile.branch, profile.year && `Year ${profile.year}`, profile.semester && `Sem ${profile.semester}`, profile.university].filter(Boolean).join(' · ') || 'Add your academic details'} right={<Button title="Edit" size="sm" variant="secondary" onPress={() => { setDraft(profile); setEditing(true); }} />}>
         <Row>
-          <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-            <T variant="h1" tone="accent">
-              {(profile.name || 'S').slice(0, 1).toUpperCase()}
-            </T>
+          {/* Initial in a teal-to-indigo ring. */}
+          <View style={{ width: 60, height: 60, borderRadius: 30, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+            <GradientFill colors={['#25E8C0', '#818CF8']} />
+            <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: '#10263F', alignItems: 'center', justifyContent: 'center' }}>
+              <T variant="h1" style={{ color: '#25E8C0' }}>
+                {(profile.name || 'S').slice(0, 1).toUpperCase()}
+              </T>
+            </View>
           </View>
-          <View style={{ flex: 1 }}>
-            <T variant="h2">{profile.name || 'Student'}</T>
-            <T variant="small" tone="muted" numberOfLines={2}>
-              {[profile.branch, profile.year && `Year ${profile.year}`, profile.semester && `Sem ${profile.semester}`, profile.university].filter(Boolean).join(' · ') || 'Add your academic details'}
-            </T>
+          <View style={{ flex: 1, gap: 6 }}>
+            <Row style={{ justifyContent: 'space-between' }}>
+              <T variant="smallStrong">
+                Level {lvl.level} · {lvl.title}
+              </T>
+              <T variant="small" tone="muted">
+                {xp} XP total
+              </T>
+            </Row>
+            <ProgressBar value={lvl.fraction} label="Level progress" />
           </View>
-          <Button title="Edit" size="sm" variant="secondary" onPress={() => { setDraft(profile); setEditing(true); }} />
         </Row>
-        <Row style={{ justifyContent: 'space-between', marginTop: space.sm }}>
-          <T variant="smallStrong">
-            Level {lvl.level} · {lvl.title}
-          </T>
-          <T variant="small" tone="muted">
-            {xp} XP total
-          </T>
-        </Row>
-        <ProgressBar value={lvl.fraction} label="Level progress" />
-      </Card>
+      </PageHero>
 
       <Stack gap={space.sm}>
         <LinkRow icon={BarChart3} label="Progress & Knowledge DNA" hint="Mastery by topic, quiz history, study time" onPress={() => router.push('/progress')} />

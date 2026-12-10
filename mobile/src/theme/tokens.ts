@@ -18,6 +18,7 @@ export interface Palette {
   textFaint: string;
   accent: string; // primary actions / highlights
   accentText: string; // text placed on accent backgrounds
+  accentGradient: string[]; // the main action's two-tone fill (accentText stays readable on both ends)
   accentSoft: string; // tinted backgrounds
   secondary: string;
   secondarySoft: string;
@@ -42,6 +43,7 @@ export const palettes: Record<SchemeName, Palette> = {
     textMuted: '#A7B4C8',
     textFaint: '#94A3B8',
     accent: '#25E8C0',
+    accentGradient: ['#25E8C0', '#38D3E8'],
     accentText: '#06221C',
     accentSoft: 'rgba(37, 232, 192, 0.12)',
     secondary: '#9CA6FA',
@@ -65,6 +67,7 @@ export const palettes: Record<SchemeName, Palette> = {
     textMuted: '#475569',
     textFaint: '#5A697F',
     accent: '#076F63',
+    accentGradient: ['#076F63', '#0A6E86'],
     accentText: '#FFFFFF',
     accentSoft: 'rgba(7, 111, 99, 0.10)',
     secondary: '#4F46E5',

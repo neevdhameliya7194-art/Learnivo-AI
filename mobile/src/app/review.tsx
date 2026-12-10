@@ -1,11 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { CheckCircle2, Layers, RotateCcw, Undo2 } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { checkTypedAnswer, hardestFirst, previewIntervals, RATINGS, type Rating, type TypedAnswerResult } from '@learnivo/shared';
 import { Badge, Button, Card, Chip, EmptyState, Input, ProgressBar, Row, Screen, Stack, T } from '@/components/ui/core';
 import { toast, xpToast } from '@/components/ui/feedback';
-import { Celebrate } from '@/components/ui/motion';
+import { GradientFill } from '@/components/ui/Gradient';
+import { Celebrate, NATIVE_DRIVER } from '@/components/ui/motion';
 import { Markdown } from '@/components/ui/Markdown';
 import { dueCards, logSession, reviewCardAction, undoReview, type ReviewUndo } from '@/services/learning';
 import { getState, live, useDb } from '@/stores/db';
@@ -26,11 +27,20 @@ function buildQueue(deckId?: string, all?: boolean, hardest?: boolean): FlashCar
 }
 
 export default function Review() {
-  const { c } = useTheme();
+  const { c, reducedMotion } = useTheme();
   const { deck, all, hardest } = useLocalSearchParams<{ deck?: string; all?: string; hardest?: string }>();
   const [queue, setQueue] = useState<FlashCard[]>(() => buildQueue(deck, all === '1', hardest === '1'));
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
+  // Each side turns in like a real card (skipped with Reduce motion).
+  const [turn] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (reducedMotion) return;
+    turn.setValue(1);
+    const a = Animated.spring(turn, { toValue: 0, useNativeDriver: NATIVE_DRIVER, speed: 16, bounciness: 4 });
+    a.start();
+    return () => a.stop();
+  }, [flipped, reducedMotion, turn]);
   const [stats, setStats] = useState<Record<Rating, number>>({ again: 0, hard: 0, good: 0, easy: 0 });
   const [xp, setXp] = useState(0);
   // Undo the last rating (ADR-165): one step back, restoring queue position and counts.
@@ -188,6 +198,7 @@ export default function Review() {
         </Row>
       </Stack>
 
+      <Animated.View style={{ transform: [{ perspective: 1000 }, { rotateY: turn.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '90deg'] }) }] }}>
       <Pressable
         testID="flashcard"
         accessibilityRole="button"
@@ -195,6 +206,9 @@ export default function Review() {
         accessibilityHint={Platform.OS === 'web' ? 'Space flips, keys 1 to 4 rate, Z undoes' : flipped ? 'Tap to see the question again' : 'Tap to reveal the answer'}
         onPress={() => setFlipped((f) => !f)}
         style={[styles.card, { backgroundColor: c.card, borderColor: flipped ? c.accent : c.border }]}>
+        {/* A soft glow in the corner: indigo on the question side, teal on the answer side. */}
+        <GradientFill colors={[c.card, c.card]} glows={[{ color: flipped ? c.accent : c.secondary, x: '100%', y: '0%', r: '85%', opacity: 0.2 }, { color: c.accent, x: '0%', y: '100%', r: '60%', opacity: 0.08 }]} />
+        <View style={styles.cardBody}>
         <T variant="caption" tone={flipped ? 'accent' : 'faint'} style={{ textTransform: 'uppercase', letterSpacing: 1 }}>
           {flipped ? 'Answer' : 'Question'}
         </T>
@@ -206,7 +220,9 @@ export default function Review() {
             Recall the answer, then tap to check
           </T>
         ) : null}
+        </View>
       </Pressable>
+      </Animated.View>
 
       {flipped && typedResult ? (
         <Card style={{ borderColor: typedResult.match === 'miss' ? c.danger : typedResult.match === 'partial' ? c.warning : c.accent }} testID="typed-result">
@@ -268,6 +284,7 @@ export default function Review() {
 }
 
 const styles = StyleSheet.create({
-  card: { minHeight: 260, borderRadius: radius.xl, borderWidth: 2, padding: space.xl, alignItems: 'center', justifyContent: 'center', gap: space.md },
-  rate: { flex: 1, minHeight: 64, borderRadius: radius.md, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  card: { minHeight: 260, borderRadius: radius.xl, borderWidth: 2, padding: space.xl, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  cardBody: { width: '100%', alignItems: 'center', gap: space.md },
+  rate: { flex: 1, minHeight: 64, borderRadius: radius.lg, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', gap: 2 },
 });
