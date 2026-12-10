@@ -1688,6 +1688,31 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3dg. Keyboard, Home redesign and polish, release 0.2.7 (2026-12-10, night)
+
+- **Keyboard (emulator `LearnivoTest`, Android edge-to-edge):**
+  - Before (0.2.6): the AI Tutor's composer stayed behind the keyboard.
+  - After: the composer sits directly above the keyboard and the bottom tab bar is hidden while typing (test build and 0.2.7).
+  - Study → Add subject sheet: the text box moved from y≈2008 to y≈1190 px, above the keyboard, with "Add subject" visible.
+  - `keyboard.test.ts` 3/3 (overlap maths).
+- **Design check:** screenshots of 23 screens on the website build (390×844) and of every tab on the emulator. Fixed along the way:
+  - the tutor start icon was hidden on the website;
+  - Feedback showed two "Sign in" buttons;
+  - a subject card's mastery line wrapped onto two lines.
+- **Onboarding:** the "Daily study time" question is gone. The onboarding helper and every browser test that onboards still pass.
+- **Browser tests:**
+  - First full run: 187 passed, 8 failed, 1 skipped.
+    - 6 of the failures were the accessibility checks catching the new Home tiles and status pill (visible text not part of the accessible name; the status pill was 32 px tall; the planner arrow was 18 px). All were fixed.
+    - 1 was `pwa` "no student data in the offline cache": `/.well-known/assetlinks.json` (public, added in 0.2.6) was precached. `build-sw.mjs` now skips `/.well-known/`.
+    - 1 was `mock` offline `ERR_INTERNET_DISCONNECTED` (offline page load timing).
+  - Rerun of those seven files (a11y, academics, findtools, organiser, mock, pwa, signin): **48 passed**. After the cache fix, `pwa.spec.ts` 4/4. The whole suite was not rerun after these fixes.
+- `npm run check`: 1198 / 111 / 232.
+- **Published:** 0.2.7 (versionCode 9), 25,581,267 bytes, sha256 `62e7ecf4…c34a72`.
+  - Website: `app-version.json` advertises 0.2.7; the live download is 200 with the same size and checksum; the live `sw.js` no longer lists `.well-known`.
+  - GitHub Release **v0.2.7** (Latest, tag on commit 362c285); `releases/latest/download/Learnivo-AI.apk` has the same checksum.
+  - The live download installed over 0.2.6 on the emulator (`versionName=0.2.7`), kept the existing data (10 cards due, sample document), and no `FATAL EXCEPTION` appeared in logcat.
+- **Not yet verified:** a real phone, and iPhone keyboard behaviour (the iOS code path uses the same avoider but has not been run).
+
 ## 4. Security checks
 
 | Check | Result |
