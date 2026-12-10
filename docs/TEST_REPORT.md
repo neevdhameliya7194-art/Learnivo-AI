@@ -1688,6 +1688,15 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3dh. Premium first-run setup, release 0.2.8 (2026-12-10, late night)
+- **Change:** onboarding rebuilt as an always-dark, animated flow with a typed-out tutor example (labelled Example), icon tiles, a tutor-style preview and a "Build my study space" finale ending in confetti (ADR-180). Page citations in notes are now inline links named with their visible text, and the Copy code button is 44 px.
+- **Website (Playwright):** every step screenshotted (temporary spec, removed afterwards), including a full click-through to Home. The first review found goal and style tiles squashing their text, and that tapping a chosen branch cleared it; both fixed and screenshotted again.
+- **Android emulator (LearnivoTest, test build, then the live 0.2.8):** fresh install with cleared data. Welcome, account, about-you, subjects, goals, style, finale (mid-build and done) and Home all checked by screenshot, with no FATAL EXCEPTION. The first test build showed no background glows (their containers had no size) and a hard bar under the main button; both fixed, and the live 0.2.8 shows the glows. `uiautomator dump` cannot reach an idle state while the welcome animations run, so taps used coordinates.
+- **Checks:** `npm run check` passed (shared 1198, backend 111 + 4 skipped, app 232).
+- **Full browser suite:** 192 passed, 3 failed, 1 skipped. All 3 failures were the accessibility test on one older control, the Copy code button (49×32). After fixing it, a rerun opened a different sample note and flagged the page-citation buttons (25×22, name mismatch), which were also fixed. The accessibility, notes, PDF and tutor files then passed 5/5, and a11y + persistence + PWA ran earlier (7 passed). The full suite was not rerun after these two fixes.
+- **Release:** Android 0.2.8, versionCode 10, 25,612,887 bytes, SHA-256 `1461f77549eb7c75c16cd70c94633715aa1d4c69d7ff106ff1acd0d6ea57c7ce`. The website's app-version.json shows 0.2.8, and the website download, GitHub Release v0.2.8 (tag on 0e46a79) and releases/latest all match this checksum.
+- **Not verified:** a real phone; iPhone.
+
 ## 3dg. Keyboard, Home redesign and polish, release 0.2.7 (2026-12-10, night)
 
 - **Keyboard (emulator `LearnivoTest`, Android edge-to-edge):**
