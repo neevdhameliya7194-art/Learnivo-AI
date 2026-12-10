@@ -71,7 +71,7 @@ Brand palette: dark background `#0B1325`, dark card `#15243B`, electric teal acc
 
 Navigation tabs: **Home, AI Tutor, Study, Planner, Profile**. Home: greeting, universal ask field, continue-learning card, due reviews, quick tools, daily mission, streak/XP, upcoming deadlines. Study: subjects, documents, notes, quizzes, cards, offline status, search. Tutor: Chat and Guided tabs, composer, attachments when supported, structured messages, citations, related actions. Planner: agenda, calendar, tasks and Exam Rescue. Profile: academic context, progress, theme, notifications, memory/privacy, account and deletion, help. Put advanced tools in a searchable tool hub, not more bottom tabs. Use keyboard-safe input and back navigation. No fabricated user data in real accounts; demo can use sample CSE material clearly labeled.
 
-Onboarding: welcome → Google/Apple/email or local demo → optional country/university/branch/year/semester → subjects (editable) → goals (exams, coding, placements, concepts) → learning preferences/time budget → dashboard. Minimize friction; allow skipping optional fields. Never require contacts, precise location or unnecessary permissions. Make accessibility and screen reader labels part of acceptance testing; support text scaling and 44pt/48dp touch targets.
+Onboarding: welcome → Google/Apple/email or local demo → optional country/university/branch/year/semester → subjects (editable) → goals (exams, coding, placements, concepts) → learning preferences → dashboard (owner decision 2026-12-10: no daily time budget question at sign-up; the planner uses a default that can be changed in Profile). Minimize friction; allow skipping optional fields. Never require contacts, precise location or unnecessary permissions. Make accessibility and screen reader labels part of acceptance testing; support text scaling and 44pt/48dp touch targets.
 
 Tutor modes: Quick Answer, Deep Learning, Guided Tutor (one hint/question at a time, user can request final answer), Exam Prep, Coding Mentor, Viva, Feynman (evaluate user's own explanation), Revision. Group into simple UI; no overload. Engineering answers should show units, assumptions, worked steps, formula definitions, complexity and test cases where applicable; say when uncertain.
 
@@ -262,6 +262,14 @@ Still blocked or limited, and why:
 - **Real-phone testing:** done on an Android emulator; a physical phone test is still the owner's step.
 
 ### 14.2 Change log
+
+**2026-12-10 (night) — "the app looks very incomplete… my bar hides behind my keyboard"**
+- Fixed: text boxes stay above the keyboard on every screen on Android: the tutor, every form, bottom bars and pop-up sheets. The focused box scrolls into view, and the bottom tab bar steps aside while typing.
+- Changed: new Home design with a brand-gradient header (greeting, AI status, ask box), tiles for streak, level and due cards, and a progress bar for the daily mission.
+- Changed: smoother, softer motion and visuals: staggered entrances, soft glows instead of hard circles, coloured tool icons, a branded sign-in screen and a new tutor start screen.
+- Removed: the daily study target question from onboarding (the planner keeps a default, which can be changed in Profile).
+- Fixed: the Feedback screen showed two Sign in buttons.
+- Released: Android 0.2.7.
 
 **2026-12-10 (evening) — "login experience is not good"**
 - Fixed: Google sign-in on Android returns straight to the app (0.2.5 left it on the website).
