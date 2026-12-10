@@ -263,6 +263,13 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-11 (overnight) — "colours look mixed in; light-mode banner looks wrong; keep making labs overnight"**
+- Changed: in light mode the header panels (Home, Study, Planner, Profile, sign-in) are now a light teal wash with dark text instead of a dark navy block. Dark mode is unchanged.
+- Changed: code colours are brighter and easier to read; on Android the code editor no longer draws lines in the wrong place while typing.
+- Added: 12 new visual labs (121 in total): RC and RL transients, minimax and alpha-beta pruning, Bloom filter, Lamport and vector clocks, A* search, Fourier series, segment tree, Thévenin and Norton equivalents, consistent hashing, logistic regression, producer–consumer with semaphores, and the Brayton gas-turbine cycle. Each has practice questions.
+- Fixed: clearer segment tree and consistent hashing drawings on phones.
+- Released: Android 0.2.12, then 0.2.13.
+
 **2026-12-11 — "Yes, add blur"**
 - Added: on phones, the floating tab dock now blurs what scrolls behind it, like frosted glass (Android 12+ and iPhone; older Android shows a tint).
 - Fixed: on a desktop-width website, clicking the sidebar tabs did not switch pages.
