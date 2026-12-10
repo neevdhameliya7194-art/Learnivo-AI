@@ -128,6 +128,26 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
 - **Update 2026-12-09:** the list grew from 47 to 87 orderings (more DSA, OOP, OS, DBMS, networks, maths, circuits and ML) with more short forms (BFS, DFS, CNN, ER diagrams, TCP/IP, Big O, Thevenin, hash tables). Still original, still loop-free (tested), still only between the student's own topics in one subject.
+## ADR-185 · Twelve more visual labs (2026-12-11)
+- **Context:** the owner asked for the paused lab work to continue overnight (2026-12-11, until 04:00).
+- **Decision:** twelve new deterministic labs, each with a tested solver in `packages/shared`, a page under `/lab`, practice questions and a browser test. The lab list goes from 109 to 121 in the same 16 subjects:
+  - **Circuits:** RC and RL transients (`transient.ts`); Thévenin and Norton equivalents with maximum power transfer (`thevenin.ts`).
+  - **AI / ML:** minimax with alpha-beta pruning (`alphabeta.ts`); A* on a grid against uniform-cost search (`astar.ts`); one-feature logistic regression by gradient descent (`logistic.ts`).
+  - **DSA:** Bloom filter with double hashing (`bloom.ts`); segment tree range queries and point updates (`segtree.ts`).
+  - **Operating systems (distributed topics live here):** Lamport and vector clocks (`clocks.ts`); consistent hashing with virtual nodes (`consistent.ts`); producer–consumer with counting semaphores (`semaphore.ts`).
+  - **Signals and control:** Fourier series of square, triangle and sawtooth waves with Parseval and Gibbs (`fourier.ts`).
+  - **Thermodynamics and fluids:** the Brayton cycle with component efficiencies (`brayton.ts`).
+- **Checks inside the tests:** A* matches breadth-first distances on 60 random grids and its f never falls; alpha-beta matches plain minimax on random trees; segment-tree queries match a direct scan for every range; Thévenin matches nodal analysis of the full circuit; logistic regression's loss never rises at a small rate and its gradient is near zero after training; semaphore runs keep empty + full = size; Fourier partial sums approach the wave and the square-wave overshoot stays near 9%.
+- **Consistent hashing:** plain FNV-1a placed similar names (A#0, A#1…) close together, so one server held 17 of 20 keys. The ring hash now runs FNV-1a through the MurmurHash3 finaliser; the spread test checks no server is empty or holds most keys.
+- **Limits stated on each page:** a 360-position teaching ring, one-feature logistic regression without regularisation, four-way grid moves only, a fixed Thévenin circuit shape, ideal-gas Brayton without regeneration, and whole-operation semaphore steps.
+
+## ADR-184 · Light header panels in light mode and easier-to-read code (2026-12-11)
+- **Context:** the owner said the dark navy header panels looked out of place in light mode, and that code in the Code mentor was hard to read.
+- **Decision:**
+  - **Header panels:** `useHeroSkin()` in `PageHero.tsx` gives a light teal-to-lavender wash with navy text in light mode; dark mode keeps the navy panel. Home, Study, Planner, Profile and the sign-in card use it.
+  - **Code colours:** brighter colours, each at least 7:1 contrast on the code background.
+  - **Android code editor:** a rich-text text box laid lines out wrongly on Android (blank space, merged lines). The editor is now a plain text box whose own text matches the background, with the coloured code drawn on top of it and ignoring touches, so the cursor and selection still come from the real text box.
+
 ## ADR-183 · Real blur behind the tab dock on phones (2026-12-11)
 - **Context:** in 0.2.10 phones could not blur, so the dock was solid there. The owner approved adding the blur component.
 - **Decision:**
