@@ -263,6 +263,11 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-10 (night, last) — "colour code like editors; smooth animations and glass, not boxy"**
+- Added: code is coloured like a code editor (keywords, function names, types, strings, numbers, comments) as you type in the Code mentor, and in code shown in answers and notes. Works for Python, C, C++, Java, JavaScript, TypeScript, SQL and more.
+- Changed: a frosted-glass look (cards, sheets and a floating tab dock), rounder corners everywhere, an iOS-style screen slide, springy tab switching and sheets that glide up.
+- Released: Android 0.2.10.
+
 **2026-12-10 (late night, later) — "make the rest of the app look premium too"**
 - Changed: every screen has soft brand glows at the top, rounder cards with depth, pill-shaped buttons (the main one with a teal gradient), teal focus rings on text boxes, section marks, glowing empty states and sliding switches.
 - Added: navy header panels with live numbers on Study (subjects, notes, cards due), Planner (due today, overdue, cards due) and Profile (gradient-ringed initial, level and XP).
