@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { TutorMode } from '@learnivo/shared';
-import { Badge, Button, Card, Chip, EmptyState, IconButton, Row, Segmented, Stack, T } from '@/components/ui/core';
+import { Ambient, Badge, Button, Card, Chip, EmptyState, IconButton, Row, Segmented, Stack, T } from '@/components/ui/core';
 import { KeyboardAvoider } from '@/components/ui/keyboard';
 import { GradientFill } from '@/components/ui/Gradient';
 import { FadeIn } from '@/components/ui/motion';
@@ -26,7 +26,7 @@ import { relativeTime } from '@/utils/format';
 const CHAT_MODES: TutorMode[] = ['quick', 'deep', 'exam', 'coding', 'viva', 'feynman', 'revision'];
 
 export default function Tutor() {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const { width } = useWindowDimensions();
   const wide = width >= 1100;
   const params = useLocalSearchParams<{ q?: string; c?: string; doc?: string; mode?: string }>();
@@ -164,6 +164,7 @@ export default function Tutor() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']}>
+      <Ambient dark={scheme === 'dark'} />
       <View style={{ flex: 1, flexDirection: 'row' }}>
         {wide ? (
           <ScrollView style={[styles.histPanel, { borderRightColor: c.border }]} contentContainerStyle={{ padding: space.md }}>

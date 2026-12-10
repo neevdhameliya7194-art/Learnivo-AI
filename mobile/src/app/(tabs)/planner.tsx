@@ -6,6 +6,7 @@ import { addDaysToKey, planToday, repeatLabel, tasksToIcs } from '@learnivo/shar
 import { Badge, Button, Card, EmptyState, Row, Screen, SectionHeader, Stack, T, SrOnly } from '@/components/ui/core';
 import { toast, xpToast } from '@/components/ui/feedback';
 import { QuickAddTask } from '@/components/QuickAddTask';
+import { HeroStat, PageHero } from '@/components/ui/PageHero';
 import { useCollection } from '@/hooks/useCollection';
 import { useToday } from '@/hooks/useToday';
 import { dueCardsOn, setTaskDone } from '@/services/learning';
@@ -45,7 +46,14 @@ export default function Planner() {
   };
 
   return (
-    <Screen title="Planner" subtitle={`Daily budget ${minutesLabel(dailyMinutes)} · change in Profile`} right={<Button title="Task" icon={Plus} size="sm" onPress={() => router.push('/task')} testID="add-task" />}>
+    <Screen>
+      <PageHero eyebrow="Your week" title="Planner" subtitle={`Daily budget ${minutesLabel(dailyMinutes)} · change in Profile`} icon={CalendarCheck} right={<Button title="Task" icon={Plus} size="sm" onPress={() => router.push('/task')} testID="add-task" />}>
+        <Row gap={space.sm}>
+          <HeroStat value={tasks.filter((t) => !t.done && t.due === today).length} label="due today" />
+          <HeroStat value={tasks.filter((t) => !t.done && !!t.due && t.due < today).length} label="overdue" />
+          <HeroStat value={due} label="cards due" />
+        </Row>
+      </PageHero>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
         {week.map((d) => {
           const sel = d === selected;

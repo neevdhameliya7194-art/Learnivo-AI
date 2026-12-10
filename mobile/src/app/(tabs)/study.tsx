@@ -6,6 +6,7 @@ import { computeMastery, isDueOn, notePreview } from '@learnivo/shared';
 import { OriginBadge } from '@/components/OriginBadge';
 import { Badge, Button, Card, Chip, EmptyState, IconButton, Input, ProgressBar, Row, Screen, Stack, T } from '@/components/ui/core';
 import { confirm, toast } from '@/components/ui/feedback';
+import { HeroStat, PageHero } from '@/components/ui/PageHero';
 import { Sheet } from '@/components/ui/Sheet';
 import { byUpdatedDesc, useCollection } from '@/hooks/useCollection';
 import { useAuth } from '@/services/auth';
@@ -60,6 +61,7 @@ export default function Study() {
     }
     return m;
   }, [cards]);
+  const totalDue = useMemo(() => [...deckStats.values()].reduce((n, s) => n + s.due, 0), [deckStats]);
 
   const addSubject = () => {
     const name = (newSubject ?? '').trim();
@@ -73,15 +75,22 @@ export default function Study() {
   };
 
   return (
-    <Screen title="Study" subtitle="Your library — works offline">
-      <Row style={[{ borderRadius: radius.md, padding: space.md, backgroundColor: c.card, borderWidth: 1, borderColor: c.border }]}>
-        <CloudOff size={16} color={c.textMuted} />
-        <T variant="small" tone="muted" style={{ flex: 1 }}>
-          {session
-            ? `Saved on this device and synced${lastSyncAt ? ` · last sync ${relativeTime(lastSyncAt)}` : ''}${outboxCount ? ` · ${outboxCount} change${outboxCount === 1 ? '' : 's'} waiting` : ''}`
-            : 'Saved on this device and available offline. Sign in to sync across devices.'}
-        </T>
-      </Row>
+    <Screen>
+      <PageHero eyebrow="Your library" title="Study" subtitle="Everything you save works offline" icon={BookMarked}>
+        <Row gap={space.sm}>
+          <HeroStat value={subjects.length} label={subjects.length === 1 ? 'subject' : 'subjects'} />
+          <HeroStat value={notes.length} label={notes.length === 1 ? 'note' : 'notes'} />
+          <HeroStat value={totalDue} label="cards due" />
+        </Row>
+        <Row style={styles.syncLine}>
+          <CloudOff size={16} color="#A5B4C8" />
+          <T variant="small" tone="muted" style={{ flex: 1 }}>
+            {session
+              ? `Saved on this device and synced${lastSyncAt ? ` · last sync ${relativeTime(lastSyncAt)}` : ''}${outboxCount ? ` · ${outboxCount} change${outboxCount === 1 ? '' : 's'} waiting` : ''}`
+              : 'Saved on this device and available offline. Sign in to sync across devices.'}
+          </T>
+        </Row>
+      </PageHero>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, borderWidth: 1, borderColor: c.border, borderRadius: radius.md, paddingHorizontal: space.md, backgroundColor: c.bgElevated }}>
         <Search size={18} color={c.textFaint} />
@@ -294,3 +303,7 @@ export default function Study() {
 function plural(n: number, one: string, many = `${one}s`): string {
   return `${n} ${n === 1 ? one : many}`;
 }
+
+const styles = StyleSheet.create({
+  syncLine: { padding: space.sm, paddingHorizontal: space.md, borderRadius: radius.md, backgroundColor: 'rgba(255,255,255,0.05)' },
+});
