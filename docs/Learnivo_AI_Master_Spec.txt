@@ -263,6 +263,13 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-10 (evening) — "login experience is not good"**
+- Fixed: Google sign-in on Android returns straight to the app (0.2.5 left it on the website).
+- Added: email sign-in, confirmation and password-reset links open the Android app directly (verified App Links); on a computer they open the website.
+- Changed: email sign-in is one step: type your email, get a 6-digit code, type it in the app (new students get an account automatically; password sign-in still available).
+- Changed: work on the device joins your account automatically when you sign in; "Ask before adding this device's work" in Account & sync brings the question back.
+- Released: Android 0.2.6.
+
 **2026-12-10 (afternoon) — "do the security checks"**
 - Security review: no student can read another's data. Fixed quota refunds, a daily PDF cap, email-link handling (finishes on the website; asks before switching accounts), account-bound local data, tutor links only pre-fill, safe link warnings, and faster Markdown on huge notes.
 - Database: per-student 30 MB cloud cap, XP checks that can't be bypassed, anonymous reports for group owners (owners can't close reports about themselves or delete a group with an open report), reported posts kept.

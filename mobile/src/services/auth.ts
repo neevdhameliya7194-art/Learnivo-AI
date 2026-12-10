@@ -57,6 +57,25 @@ export async function signInWithEmail(email: string, password: string): Promise<
   if (error) throw new Error(error.message);
 }
 
+/** Length of the code in sign-in emails (supabase/config.jsonc auth.email.otp_length). */
+export const EMAIL_CODE_LENGTH = 6;
+
+/**
+ * One step for new and returning students: email a sign-in code (the email also has a button that
+ * signs in). New addresses get a free account automatically; there is no separate sign-up.
+ */
+export async function sendEmailCode(email: string): Promise<void> {
+  const sb = requireClient();
+  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: redirectUrl() } });
+  if (error) throw new Error(/rate|seconds|too many/i.test(error.message) ? 'Please wait a minute before asking for another code.' : error.message);
+}
+
+export async function verifyEmailCode(email: string, code: string): Promise<void> {
+  const sb = requireClient();
+  const { error } = await sb.auth.verifyOtp({ email, token: code, type: 'email' });
+  if (error) throw new Error(/expired|invalid|not found/i.test(error.message) ? 'That code is wrong or has expired. Use the code from the newest email, or send a new one.' : error.message);
+}
+
 export async function sendPasswordReset(email: string): Promise<void> {
   const sb = requireClient();
   const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: redirectUrl() });
@@ -95,8 +114,9 @@ export async function updatePassword(password: string): Promise<void> {
 /**
  * Where email links (confirm, reset password) land. Always the https website, never the
  * learnivo:// app link: any app on a phone can claim a custom scheme and catch the link
- * (security review 2026-12-10). On the website it is the site itself; in the app the student
- * finishes in the browser and then signs in in the app.
+ * (security review 2026-12-10). On Android the website's /auth/callback is a verified App Link
+ * (app.json intentFilters + public/.well-known/assetlinks.json), so the link opens the app
+ * itself; on a computer it opens the website.
  */
 function redirectUrl(): string {
   if (Platform.OS === 'web') return Linking.createURL('auth/callback');
@@ -109,7 +129,10 @@ function redirectUrl(): string {
  */
 export async function signInWithGoogle(): Promise<boolean> {
   const sb = requireClient();
-  const redirectTo = redirectUrl();
+  // Google returns to the app's own address. That is safe here: the code is useless without the
+  // PKCE verifier that only this app holds. (An https address would leave the student on the
+  // website inside the sign-in browser.)
+  const redirectTo = Platform.OS === 'web' ? redirectUrl() : Linking.createURL('auth/callback');
   if (Platform.OS === 'web') {
     const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
     if (error) throw new Error(error.message);

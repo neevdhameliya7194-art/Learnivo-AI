@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.learnivo.ai",
+      "sha256_cert_fingerprints": ["3D:59:F6:9B:95:AB:3C:A3:69:F8:A1:CC:39:61:59:64:34:21:5C:05:1E:78:51:2F:85:B9:25:86:AD:08:67:36"]
+    }
+  }
+]

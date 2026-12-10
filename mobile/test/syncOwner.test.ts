@@ -20,8 +20,17 @@ describe('which account owns this device’s data', () => {
     expect(useSyncGate.getState().gate.kind).toBe('ok');
   });
 
-  it('asks before uploading unsynced local work to a new account', async () => {
+  it('adds unsynced local work to the first account automatically', async () => {
     await getState().resetAll();
+    getState().create('notes', { title: 'Mine', body: 'x', origin: 'manual' });
+    expect(await ownerAllowsSync('user-b', 'bob@example.test')).toBe(true);
+    expect(await storage.getMeta('syncOwner')).toBe('user-b');
+    expect(useSyncGate.getState().gate.kind).toBe('ok');
+  });
+
+  it('asks first when the student chose to be asked', async () => {
+    await getState().resetAll();
+    getState().setSettings({ askBeforeAddingDeviceWork: true });
     getState().create('notes', { title: 'Mine', body: 'x', origin: 'manual' });
     expect(await ownerAllowsSync('user-b', 'bob@example.test')).toBe(false);
     expect(useSyncGate.getState().gate).toMatchObject({ kind: 'confirm_upload', items: 1, email: 'bo•••@example.test' });
@@ -39,6 +48,14 @@ describe('which account owns this device’s data', () => {
     expect(await ownerAllowsSync('user-b', 'bob@example.test')).toBe(false);
     expect(useSyncGate.getState().gate.kind).toBe('other_account');
     expect(await ownerAllowsSync('user-a', 'asha@example.test')).toBe(true);
+    expect(useSyncGate.getState().gate.kind).toBe('ok');
+  });
+
+  it('signing out with data removed lets the next account start without a prompt', async () => {
+    await storage.setMeta('syncOwner', 'user-a');
+    await getState().resetAll();
+    resetSyncState();
+    expect(await ownerAllowsSync('user-b', 'bob@example.test')).toBe(true);
     expect(useSyncGate.getState().gate.kind).toBe('ok');
   });
 

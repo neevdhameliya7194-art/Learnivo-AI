@@ -1665,6 +1665,27 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - Emulator `LearnivoTest`: `adb install -r` over 0.2.4 **Success**, `versionName=0.2.5`. The app opens to Home with existing data (10 cards due) and no crash entries.
 - GitHub Release **v0.2.5** with asset `Learnivo-AI.apk`. The README links to `releases/latest`.
 
+## 3df. Sign-in inside the app, release 0.2.6 (2026-12-10, evening)
+
+- `/.well-known/assetlinks.json` is served on both website addresses as `200 application/json`. Google's Digital Asset Links API lists `com.learnivo.ai` with fingerprint `3D:59:…:67:36`, the same as `apksigner` reports for the release APK.
+- On the emulator, after installing 0.2.6, `pm get-app-links com.learnivo.ai` showed `learnivo-ai.pages.dev: verified`.
+- **Email link test:**
+  - A sign-in link in the exact format of Learnivo's emails was made for a throwaway `@example.test` account. No email was sent: `admin/generate_link` gave `token_hash`.
+  - It was opened as a tapped link (`am start -a VIEW -c BROWSABLE`). It opened **`com.learnivo.ai/.MainActivity`**, not Chrome. The app signed in and showed the "Add this device's work to your account?" prompt.
+  - "Not my account: sign out" returned to the sign-in screen. The test account was deleted; no crash entries.
+- Supabase allows `learnivo://auth/callback`: a generated link with that return address is redirected to it (303).
+- "Continue with Google" opens Google's sign-in in the in-app browser. On the emulator it stopped at Chrome's own first-run screen, which needs Chrome's terms accepted, so a full Google sign-in on a phone is **not yet verified**. It uses the same return address as 0.2.4 and earlier.
+- **One-step email sign-in, live** (throwaway account, no email sent, deleted afterwards): the generated code has 6 digits. A wrong code gives 403. The right code gives 200 with a session for the same new user. The same code again gives 403.
+- `supabase config push` changed only `otp_length` 8→6 and the confirmation and magic-link templates; a second run reported everything up to date.
+- Browser test `tests/e2e/signin.spec.ts` (Supabase calls intercepted), passed with no accessibility findings:
+  - no "Create account" tab and no password field by default;
+  - the email is sent once;
+  - a wrong code shows "That code is wrong or has expired";
+  - the right code signs in, with no "add this device's work?" sheet;
+  - the new setting is shown.
+- `syncOwner.test.ts` 7/7: work is added automatically, the ask setting brings the prompt back, and sign-out with data removed resets the owner.
+- `npm run check`: 1198 / 111 / 229. Account, onboarding and accessibility browser tests: 5/5.
+
 ## 4. Security checks
 
 | Check | Result |

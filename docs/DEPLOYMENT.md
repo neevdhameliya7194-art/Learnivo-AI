@@ -184,6 +184,8 @@ What the script does, and why:
 
 **Signing (since 2026-12-09, ADR-146).** APKs are signed with Learnivo's private release key in `C:\Users\Neev\dev\learnivo-signing\`. It holds `learnivo-release.jks` and `keystore.properties` (with the password), and it is outside the project, OneDrive and Git. **Back this folder up** (for example to a USB stick or a password manager), because without it no future version can install over the app. Without the folder the script falls back to the debug key, for testing only. An APK signed with the old debug key must be uninstalled once before the first release-key APK installs. A Play Store upload would still need the AAB from Option A's `production` profile.
 
+**Email links open the app (since 2026-12-10, ADR-178).** `mobile/public/.well-known/assetlinks.json` holds the SHA-256 of the release signing certificate (check it with `apksigner verify --print-certs build/learnivo-ai-<ver>.apk`). If the key ever changes, update that file and redeploy the website first. Check on a phone or emulator with `adb shell pm get-app-links com.learnivo.ai` (should say `verified`).
+
 ### Publishing an update that installed apps pick up (free)
 
 ```powershell

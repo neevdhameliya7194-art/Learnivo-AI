@@ -508,6 +508,8 @@ export interface Settings {
   aiDisclosureSeen: boolean;
   guestId: string;
   lastSyncAt: string | null;
+  /** Ask before this device's offline work is added to an account at sign-in (default off: it is added automatically). */
+  askBeforeAddingDeviceWork?: boolean;
   /** The running focus timer, kept here so it survives a reload. */
   focus?: FocusTimer | null;
   /** How the grades screen turns a CGPA into a percentage (universities differ). */
