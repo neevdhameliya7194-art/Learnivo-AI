@@ -11,13 +11,18 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6)
 ![Expo](https://img.shields.io/badge/Expo-React%20Native-0B1325)
 
-[**Open the web app**](https://learnivo-ai.pages.dev) · [Feature status](docs/FEATURE_MATRIX.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md)
+[**Open the website**](https://learnivo-ai.pages.dev) · [**Download for Android**](https://github.com/neevdhameliya7194-art/Learnivo-AI/releases/latest) · [Feature status](docs/FEATURE_MATRIX.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md)
 
 </div>
 
 ---
 
 Learnivo is a free study companion for engineering and IT students, built India-first in English. One codebase runs on Android, iPhone and the web. It works through one learning loop: **Learn → Understand → Practise → Revise → Master**. It's free for students: no ads, no paid tiers, no trackers.
+
+## Get the app
+
+- **Android:** download `Learnivo-AI.apk` from the [latest release](https://github.com/neevdhameliya7194-art/Learnivo-AI/releases/latest) and open it on your phone. (You may need to allow installs from your browser.) After that, the app tells you when a new version is out and updates itself.
+- **Web, iPhone and iPad:** open [learnivo-ai.pages.dev](https://learnivo-ai.pages.dev). On a phone, use **Add to Home Screen** to install it like an app. It works offline too.
 
 ## Features
 

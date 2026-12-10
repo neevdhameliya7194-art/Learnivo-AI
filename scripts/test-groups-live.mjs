@@ -103,15 +103,27 @@ try {
   check('B reports an item', r.status === 201, String(r.status));
   r = await rest(C.token, 'group_reports', { method: 'POST', body: JSON.stringify({ group_id: g.id, item_id: itemA.id, reason: 'outsider report' }) });
   check('C (outsider) cannot report into the group', r.status === 403 || r.status === 401, String(r.status));
-  check('the owner sees the report', (await rows(A.token, `group_reports?group_id=eq.${g.id}`)).length === 1);
+  const ownerView = await j(await rpc(A.token, 'owner_group_reports', { p_group: g.id }));
+  check('the owner sees the report, but not who filed it', Array.isArray(ownerView) && ownerView.length === 1 && ownerView[0].reason === 'Wrong answers in Q3' && !('reporter_id' in ownerView[0]) && ownerView[0].about_me === true);
+  check('the owner cannot read report rows directly', (await rows(A.token, `group_reports?group_id=eq.${g.id}`)).length === 0);
   check('the reporter sees their own report; outsiders see nothing', (await rows(B.token, 'group_reports')).length === 1 && (await rows(C.token, 'group_reports')).length === 0);
   r = await rpc(B.token, 'resolve_group_report', { p_report: rep.id });
   check('a member cannot resolve reports', !r.ok, String(r.status));
   r = await rpc(A.token, 'resolve_group_report', { p_report: rep.id });
-  check('the owner resolves it', r.ok && (await rows(A.token, `group_reports?id=eq.${rep.id}`))[0]?.status === 'resolved', String(r.status));
+  check('the owner cannot close a report about their own item', !r.ok && JSON.stringify(await j(r)).includes('cannot_resolve_own_report'), String(r.status));
+  r = await rest(A.token, `study_groups?id=eq.${g.id}`, { method: 'DELETE' });
+  check('the owner cannot delete the group while a report is open', (await j(r)).length === 0);
+  r = await rest(A.token, 'group_reports', { method: 'POST', body: JSON.stringify({ group_id: g.id, item_id: itemB.id, reason: 'Missing the fourth condition' }) });
+  const repB = (await j(r))[0];
+  r = await rpc(A.token, 'resolve_group_report', { p_report: repB?.id });
+  check("the owner closes a report about a member's item", r.ok && (await rows(A.token, `group_reports?id=eq.${repB?.id}`))[0]?.status === 'resolved', String(r.status));
   r = await rest(A.token, `group_items?id=eq.${itemA.id}`, { method: 'DELETE' });
-  const keptReport = (await rows(A.token, `group_reports?id=eq.${rep.id}`))[0];
+  const keptReport = (await rows(B.token, `group_reports?id=eq.${rep.id}`))[0];
   check('removing a reported item keeps the report as a record', (await j(r)).length === 1 && keptReport?.item_id === null && keptReport?.reason === 'Wrong answers in Q3');
+
+  // Moderators close reports about the owner (the service key stands in for a moderator here).
+  r = await fetch(`${URL_}/rest/v1/group_reports?id=eq.${rep.id}`, { method: 'PATCH', headers: { ...admin, Prefer: 'return=representation' }, body: JSON.stringify({ status: 'resolved', resolved_by: 'moderator', resolved_at: new Date().toISOString() }) });
+  check('a moderator closes the report about the owner', r.ok && (await j(r)).length === 1, String(r.status));
 
   // Moderation
   r = await rest(A.token, `group_items?id=eq.${itemB.id}`, { method: 'DELETE' });

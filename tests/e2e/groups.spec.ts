@@ -120,7 +120,17 @@ test.describe('study groups between two students', () => {
     await a.emulateMedia({ colorScheme: 'dark' });
     await audit(a, '/groups/[id] (owner, report to review)', 'dark', findings);
     await a.emulateMedia({ colorScheme: 'light' });
-    await a.getByTestId('group-resolve').click();
+    // The report is about A's own item: A can't close it; Learnivo's moderators do (the service key stands in here).
+    await expect(a.getByTestId('group-report')).toContainText('Learnivo’s moderators will review it');
+    await expect(a.getByTestId('group-resolve')).toHaveCount(0);
+    const gid = new URL(a.url()).pathname.split('/').pop();
+    const closed = await fetch(`${URL_}/rest/v1/group_reports?group_id=eq.${gid}&status=eq.open`, {
+      method: 'PATCH',
+      headers: { ...admin(), Prefer: 'return=representation' },
+      body: JSON.stringify({ status: 'resolved', resolved_by: 'moderator', resolved_at: new Date().toISOString() }),
+    });
+    expect(((await closed.json()) as unknown[]).length).toBe(1);
+    await a.reload();
     await expect(a.getByTestId('group-report')).toHaveCount(0);
     a.on('dialog', (d) => void d.accept());
     await a.getByTestId('group-remove-member').click();
