@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ArrowRight, Check, Code2, GraduationCap, Lightbulb, Plus, Rocket, Target } from 'lucide-react-native';
+import { ArrowRight, Check, Code2, GraduationCap, Lightbulb, Plus, Rocket } from 'lucide-react-native';
 import { useState } from 'react';
 import { Platform, View } from 'react-native';
 import { Logo, LogoMark } from '@/components/Logo';
@@ -13,7 +13,6 @@ import { getState, useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space, SUBJECT_COLORS } from '@/theme/tokens';
 import type { Profile } from '@/types/models';
-import { minutesLabel } from '@/utils/format';
 
 const CORE_SUBJECTS = ['Data Structures & Algorithms', 'Operating Systems', 'DBMS', 'Computer Networks', 'OOP', 'Python', 'Java', 'C / C++', 'JavaScript', 'Software Engineering', 'Discrete Maths', 'Calculus', 'Linear Algebra', 'Probability & Statistics', 'AI / ML', 'Digital Logic', 'Microprocessors', 'Web Development', 'Cloud Computing', 'Git'];
 const BRANCHES = ['Computer Science', 'Information Technology', 'Electronics & Communication', 'Electrical', 'Mechanical', 'Civil', 'Other'];
@@ -235,20 +234,6 @@ export default function Onboarding() {
               { value: 'detailed', label: 'Detailed' },
             ]}
           />
-          <T variant="smallStrong">Daily study time</T>
-          <Row wrap>
-            {[20, 30, 45, 60, 90, 120, 180].map((m) => (
-              <Chip key={m} label={minutesLabel(m)} selected={p.dailyMinutes === m} onPress={() => set({ dailyMinutes: m })} />
-            ))}
-          </Row>
-          <Card>
-            <Row>
-              <Target size={18} color={c.accent} />
-              <T variant="small" tone="muted" style={{ flex: 1 }}>
-                Your planner fits tasks and reviews into this budget. Change it anytime in Profile.
-              </T>
-            </Row>
-          </Card>
           <NavButtons onBack={back} onNext={finish} nextLabel="Start learning" testID="finish-onboarding" />
         </Stack>
       )}

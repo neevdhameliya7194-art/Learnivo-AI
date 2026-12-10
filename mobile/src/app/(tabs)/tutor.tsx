@@ -1,11 +1,14 @@
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Copy, FileText, Flag, History, Layers, MessageSquarePlus, NotebookPen, RotateCcw, Send, Square, Trash2, X } from 'lucide-react-native';
+import { ArrowUpRight, Copy, FileText, Flag, History, Layers, MessageCircle, MessageSquarePlus, NotebookPen, RotateCcw, Send, Sparkles, Square, Trash2, X } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { TutorMode } from '@learnivo/shared';
 import { Badge, Button, Card, Chip, EmptyState, IconButton, Row, Segmented, Stack, T } from '@/components/ui/core';
+import { KeyboardAvoider } from '@/components/ui/keyboard';
+import { GradientFill } from '@/components/ui/Gradient';
+import { FadeIn } from '@/components/ui/motion';
 import { confirm, toast } from '@/components/ui/feedback';
 import { Markdown } from '@/components/ui/Markdown';
 import { Sheet } from '@/components/ui/Sheet';
@@ -167,7 +170,7 @@ export default function Tutor() {
             {history}
           </ScrollView>
         ) : null}
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <KeyboardAvoider>
           <View style={[styles.top, { borderBottomColor: c.border }]}>
             <View style={styles.inner}>
               <Row style={{ justifyContent: 'space-between' }}>
@@ -256,7 +259,7 @@ export default function Tutor() {
               AI can make mistakes — verify important facts. Code is untested unless you run it.
             </T>
           </View>
-        </KeyboardAvoidingView>
+        </KeyboardAvoider>
       </View>
 
       <Sheet visible={showHistory} title="Conversations" onClose={() => setShowHistory(false)}>
@@ -294,13 +297,27 @@ function Starter({ mode, docTitle, onPick }: { mode: TutorMode; docTitle?: strin
         : ['Explain paging vs segmentation with an example', 'Difference between TCP and UDP for exams', 'What is Big-O of quicksort and why?'];
   return (
     <Stack gap={space.md} style={{ paddingVertical: space.xl }}>
+      <FadeIn offset={12}>
+        <View style={styles.starterIcon}>
+          <GradientFill colors={['#0B1325', '#0C3B44']} glows={[{ color: '#25E8C0', x: '100%', y: '0%', r: '90%', opacity: 0.45 }]} />
+          <View>
+            <Sparkles size={26} color="#25E8C0" />
+          </View>
+        </View>
+      </FadeIn>
       <T variant="h2">{docTitle ? `Ask about “${docTitle}”` : mode === 'guided' ? 'Let’s solve it together' : 'What are we learning today?'}</T>
       <T tone="muted">{docTitle ? 'Answers use only this document and cite page numbers. If it isn’t in the document, I’ll say so.' : MODE_INFO[mode].hint + '.'}</T>
       <Stack gap={space.sm}>
-        {suggestions.map((s) => (
-          <Pressable key={s} accessibilityRole="button" onPress={() => onPick(s)} style={({ pressed }) => [styles.suggestion, { borderColor: c.border, backgroundColor: pressed ? c.cardAlt : c.card }]}>
-            <T variant="small">{s}</T>
-          </Pressable>
+        {suggestions.map((s, i) => (
+          <FadeIn key={s} delay={60 + i * 50}>
+            <Pressable accessibilityRole="button" onPress={() => onPick(s)} style={({ pressed }) => [styles.suggestion, { borderColor: c.border, backgroundColor: pressed ? c.cardAlt : c.card }, pressed && { transform: [{ scale: 0.98 }] }]}>
+              <MessageCircle size={16} color={c.accent} />
+              <T variant="small" style={{ flex: 1 }}>
+                {s}
+              </T>
+              <ArrowUpRight size={16} color={c.textFaint} />
+            </Pressable>
+          </FadeIn>
         ))}
       </Stack>
     </Stack>
@@ -380,7 +397,8 @@ const styles = StyleSheet.create({
   top: { paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.md, borderBottomWidth: StyleSheet.hairlineWidth, gap: space.sm },
   histPanel: { width: 280, flexGrow: 0, borderRightWidth: StyleSheet.hairlineWidth },
   histItem: { padding: space.md, borderRadius: radius.md, gap: 2, minHeight: 48 },
-  suggestion: { borderWidth: 1, borderRadius: radius.md, padding: space.md, minHeight: 48, justifyContent: 'center' },
+  starterIcon: { width: 56, height: 56, borderRadius: 18, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: '#0B1325' },
+  suggestion: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderWidth: 1, borderRadius: radius.md, padding: space.md, minHeight: 48, justifyContent: 'center' },
   user: { alignSelf: 'flex-end', maxWidth: '88%', padding: space.md, borderRadius: radius.lg, borderBottomRightRadius: 4, borderWidth: 1 },
   assistant: { alignSelf: 'stretch', padding: space.lg, borderRadius: radius.lg, borderTopLeftRadius: 4, borderWidth: 1, gap: space.sm },
   composerWrap: { paddingHorizontal: space.md, paddingTop: space.sm, paddingBottom: space.sm, borderTopWidth: StyleSheet.hairlineWidth },

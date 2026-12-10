@@ -1,10 +1,9 @@
 import { router } from 'expo-router';
 import { ChevronLeft, type LucideIcon } from 'lucide-react-native';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Animated,
-  KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
@@ -20,11 +19,13 @@ import {
   type TextProps,
   type TextStyle,
   type ViewStyle,
+  type ScrollViewInstance,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/ThemeProvider';
 import { MAX_CONTENT_WIDTH, MIN_TOUCH, radius, space, type, type TypeVariant } from '@/theme/tokens';
 import { EASE_OUT, FadeIn, haptic, usePressScale, usePulse } from './motion';
+import { KeyboardAvoider, revealFocusedInput } from './keyboard';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -70,6 +71,8 @@ export function Screen({
   footer?: ReactNode;
 }) {
   const { c } = useTheme();
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const scrollY = useRef(0);
   const header =
     title || back ? (
       <View style={styles.header}>
@@ -100,25 +103,34 @@ export function Screen({
   const shown = <FadeIn offset={8}>{inner}</FadeIn>;
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'left', 'right']}>
-      {scroll ? (
-        // Apps draw edge-to-edge on Android 15+, so the system no longer shrinks the window for the
-        // keyboard: pad the screen ourselves so a focused text box is never hidden behind it.
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'web' ? undefined : 'padding'}>
-          <ScrollView contentContainerStyle={{ paddingBottom: 120 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
+      {/* Apps draw edge-to-edge on Android 15+, so the system no longer shrinks the window for the
+          keyboard: the avoider pads exactly what the keyboard covers, footer bars included, and the
+          focused text box is scrolled into view. */}
+      <KeyboardAvoider onAvoid={scroll ? (kb) => revealFocusedInput(scrollRef, scrollY.current, kb) : undefined}>
+        {scroll ? (
+          <ScrollView
+            ref={scrollRef}
+            contentContainerStyle={{ paddingBottom: 120 }}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            scrollEventThrottle={32}
+            onScroll={(e) => {
+              scrollY.current = e.nativeEvent.contentOffset.y;
+            }}>
             {shown}
           </ScrollView>
-        </KeyboardAvoidingView>
-      ) : (
-        <FadeIn offset={8} style={{ flex: 1 }}>
-          {inner}
-        </FadeIn>
-      )}
-      {/* Bottom bars stay above the phone's gesture bar / home indicator. */}
-      {footer ? (
-        <SafeAreaView edges={['bottom']} style={{ backgroundColor: c.bgElevated }}>
-          {footer}
-        </SafeAreaView>
-      ) : null}
+        ) : (
+          <FadeIn offset={8} style={{ flex: 1 }}>
+            {inner}
+          </FadeIn>
+        )}
+        {/* Bottom bars stay above the phone's gesture bar / home indicator. */}
+        {footer ? (
+          <SafeAreaView edges={['bottom']} style={{ backgroundColor: c.bgElevated }}>
+            {footer}
+          </SafeAreaView>
+        ) : null}
+      </KeyboardAvoider>
     </SafeAreaView>
   );
 }

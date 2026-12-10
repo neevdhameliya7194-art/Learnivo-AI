@@ -19,15 +19,19 @@ import {
   ShieldAlert,
   Sparkles,
   Target,
-  TrendingUp,
+  Trophy,
+  ChevronRight,
+  type LucideIcon,
   UserCheck,
 } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Animated, Pressable, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
-import { Aurora, usePressScale } from '@/components/ui/motion';
+import { FadeIn, usePressScale, usePulse } from '@/components/ui/motion';
+import { GradientFill } from '@/components/ui/Gradient';
+import { IconBubble } from '@/components/ui/IconBubble';
 import { addDaysToKey, attendanceStatus, computeAllMastery, describeNext, levelProgress, nextClass, recommendNext, SLOT_KIND_LABEL, totalXp } from '@learnivo/shared';
 import { LogoMark } from '@/components/Logo';
-import { Badge, Card, EmptyState, IconButton, ProgressBar, Row, Screen, SectionHeader, Stack, T, SrOnly } from '@/components/ui/core';
+import { Badge, Card, EmptyState, ProgressBar, Row, Screen, SectionHeader, Stack, T, SrOnly } from '@/components/ui/core';
 import { AI_STATUS_LABEL, AI_STATUS_SHORT, useAiStatus } from '@/hooks/useAiStatus';
 import { useClock } from '@/hooks/useClock';
 import { byUpdatedDesc, useCollection } from '@/hooks/useCollection';
@@ -128,112 +132,108 @@ export default function Home() {
 
   return (
     <Screen>
-      <Aurora />
-      <Row style={{ justifyContent: 'space-between', paddingTop: space.lg }}>
-        <Row gap={space.md} style={{ flex: 1 }}>
-          {width < 900 ? <LogoMark size={34} /> : null}
-          <View style={{ flex: 1 }}>
-            <T variant="small" tone="muted">
-              {new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}
+      {/* Hero: greeting, AI status and the universal ask field on the brand gradient. */}
+      <FadeIn offset={12} style={{ paddingTop: space.lg }}>
+        <View style={styles.hero}>
+          <GradientFill colors={['#0B1325', '#10263F', '#0C3B44']} glows={[{ color: '#25E8C0', x: '100%', y: '0%', r: '70%', opacity: 0.32 }, { color: '#818CF8', x: '0%', y: '100%', r: '60%', opacity: 0.22 }]} />
+          <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+            <Row gap={space.md} style={{ flex: 1 }}>
+              {width < 900 ? <LogoMark size={34} /> : null}
+              <View style={{ flex: 1 }}>
+                <T variant="small" style={{ color: HERO.muted }}>
+                  {new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}
+                </T>
+                <T variant="h1" accessibilityRole="header" numberOfLines={2} style={{ color: HERO.text }}>
+                  {greeting()}
+                  {name ? `, ${name}` : ''}
+                </T>
+              </View>
+            </Row>
+            <Pressable accessibilityRole="button" accessibilityLabel="Search everything" onPress={() => router.push('/search')} testID="home-search" style={({ pressed }) => [styles.heroIcon, pressed && { backgroundColor: 'rgba(255,255,255,0.16)' }]}>
+              <Search size={20} color={HERO.text} />
+            </Pressable>
+          </Row>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityHint={status === 'sign_in' ? 'Opens account to sign in' : 'Opens AI details'}
+            onPress={() => router.push(status === 'sign_in' ? '/account' : '/privacy')}
+            style={styles.statusPill}>
+            <PulseDot color={status === 'online' ? '#25E8C0' : status === 'checking' ? HERO.muted : '#FBBF24'} />
+            <T variant="caption" style={{ color: HERO.text }}>
+              {status === 'online' ? 'AI tutor online' : status === 'checking' ? 'Checking AI…' : status === 'sign_in' ? 'Sign in to use AI · offline tools work now' : `${AI_STATUS_SHORT[status]} · offline tools work now`}
             </T>
-            <T variant="h1" accessibilityRole="header" numberOfLines={2}>
-              {greeting()}
-              {name ? `, ${name}` : ''}
-            </T>
-          </View>
-        </Row>
-        <IconButton icon={Search} label="Search everything" onPress={() => router.push('/search')} testID="home-search" />
-        <Pressable accessibilityRole="button" accessibilityLabel={`${status === 'checking' ? 'Checking AI' : AI_STATUS_SHORT[status]}: ${AI_STATUS_LABEL[status]}. ${status === 'sign_in' ? 'Open account to sign in' : 'Open AI details'}`} onPress={() => router.push(status === 'sign_in' ? '/account' : '/privacy')} style={{ minHeight: 44, minWidth: 44, justifyContent: 'center' }}>
-          <Badge label={AI_STATUS_SHORT[status]} tone={status === 'online' ? 'accent' : 'muted'} />
-        </Pressable>
-      </Row>
-
-      {/* Universal ask field */}
-      <View style={[styles.ask, { backgroundColor: c.card, borderColor: c.accent, shadowColor: c.accent }]}>
-        <Sparkles size={20} color={c.accent} />
-        <TextInput
-          value={q}
-          onChangeText={setQ}
-          onSubmitEditing={ask}
-          returnKeyType="send"
-          placeholder="Ask anything — e.g. Explain paging with an example"
-          placeholderTextColor={c.textFaint}
-          accessibilityLabel="Ask the AI tutor"
-          style={[type.body, { flex: 1, color: c.text, minHeight: 48 }]}
-          testID="home-ask"
-        />
-        <Animated.View style={{ transform: [{ scale: sendPress.scale }] }}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Send question" onPress={ask} onPressIn={sendPress.pressIn} onPressOut={sendPress.pressOut} style={[styles.send, { backgroundColor: c.accent }]}>
-            <Send size={18} color={c.accentText} />
           </Pressable>
-        </Animated.View>
-      </View>
-      {status !== 'online' && status !== 'checking' ? (
-        <T variant="small" tone="faint">
-          {AI_STATUS_LABEL[status]} — questions are answered by searching your own notes and documents until AI is available.
-        </T>
-      ) : null}
+          <View style={styles.ask}>
+            <Sparkles size={20} color="#25E8C0" />
+            <TextInput
+              value={q}
+              onChangeText={setQ}
+              onSubmitEditing={ask}
+              returnKeyType="send"
+              placeholder="Ask anything, e.g. explain paging"
+              placeholderTextColor={HERO.muted}
+              accessibilityLabel="Ask the AI tutor"
+              style={[type.body, { flex: 1, color: HERO.text, minHeight: 48 }]}
+              testID="home-ask"
+            />
+            <Animated.View style={{ transform: [{ scale: sendPress.scale }] }}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Send question" onPress={ask} onPressIn={sendPress.pressIn} onPressOut={sendPress.pressOut} style={styles.send}>
+                <Send size={18} color="#0B1325" />
+              </Pressable>
+            </Animated.View>
+          </View>
+        </View>
+      </FadeIn>
 
       <UpdateBanner />
 
+      {/* At a glance: streak, level and due cards. */}
+      <FadeIn delay={60} style={styles.stats}>
+        <StatTile icon={Flame} tint="#FB923C" value={String(derived.streak.current)} label={derived.streak.current === 1 ? 'day streak' : 'day streak'} hint={derived.streak.activeToday ? 'Done today' : 'Study today'} onPress={() => router.push('/progress')} a11y="Opens progress" />
+        <StatTile icon={Trophy} tint={c.secondary} value={`Lv ${lvl.level}`} label={lvl.title} progress={lvl.fraction} hint={`${lvl.current}/${lvl.needed} XP`} onPress={() => router.push('/progress')} a11y="Opens progress" />
+        <StatTile icon={Layers} tint={c.accent} value={String(derived.due)} label={derived.due === 1 ? 'card due' : 'cards due'} hint={derived.due ? 'Review now' : 'All caught up'} onPress={() => router.push('/review')} a11y="Opens flashcard review" testID="due-card" />
+      </FadeIn>
+
       {classNext ? (
-        <Card onPress={() => router.push('/timetable')} label={`${classNext.ongoing ? 'Class going on' : 'Next class'}: ${classNext.slot.subject}, ${describeNext(classNext, clock.day)}. Open the timetable`} testID="home-next-class">
-          <Row>
-            <CalendarClock size={20} color={c.accent} />
-            <View style={{ flex: 1 }}>
-              <T variant="caption" tone="muted">
-                {classNext.ongoing ? 'Class going on' : 'Next class'}
-              </T>
-              <T variant="h3" numberOfLines={1} testID="home-next-class-subject">
-                {classNext.slot.subject}
-              </T>
-              <T variant="small" tone="muted" testID="home-next-class-when">
-                {describeNext(classNext, clock.day)}
-                {classNext.slot.room ? ` · ${classNext.slot.room}` : ''} · {SLOT_KIND_LABEL[classNext.slot.kind]}
-              </T>
-            </View>
-          </Row>
-        </Card>
+        <FadeIn delay={100}>
+          <Card onPress={() => router.push('/timetable')} label={`${classNext.ongoing ? 'Class going on' : 'Next class'}: ${classNext.slot.subject}, ${describeNext(classNext, clock.day)}. Open the timetable`} testID="home-next-class">
+            <Row>
+              <IconBubble icon={CalendarClock} tint={c.accent} />
+              <View style={{ flex: 1 }}>
+                <T variant="caption" tone="muted">
+                  {classNext.ongoing ? 'Class going on' : 'Next class'}
+                </T>
+                <T variant="h3" numberOfLines={1} testID="home-next-class-subject">
+                  {classNext.slot.subject}
+                </T>
+                <T variant="small" tone="muted" testID="home-next-class-when">
+                  {describeNext(classNext, clock.day)}
+                  {classNext.slot.room ? ` · ${classNext.slot.room}` : ''} · {SLOT_KIND_LABEL[classNext.slot.kind]}
+                </T>
+              </View>
+            </Row>
+          </Card>
+        </FadeIn>
       ) : null}
 
-      <View style={[styles.grid, twoCol && { flexDirection: 'row' }]}>
-        {/* Streak & XP */}
-        <Card style={cell} onPress={() => router.push('/progress')} label="Open progress">
-          <Row style={{ justifyContent: 'space-between' }}>
-            <Row>
-              <Flame size={22} color={derived.streak.current ? '#FB923C' : c.textFaint} />
-              <T variant="h2">{derived.streak.current}</T>
-              <T variant="small" tone="muted">
-                day streak{derived.streak.activeToday ? '' : ' · study today to extend'}
-              </T>
-            </Row>
-            <TrendingUp size={18} color={c.textFaint} />
-          </Row>
-          <Row style={{ justifyContent: 'space-between', marginTop: space.xs }}>
-            <T variant="smallStrong">
-              Level {lvl.level} · {lvl.title}
-            </T>
-            <T variant="small" tone="muted">
-              {lvl.current}/{lvl.needed} XP
-            </T>
-          </Row>
-          <ProgressBar value={lvl.fraction} label="Progress to next level" />
-          <T variant="caption" tone="faint">
-            Rest days are forgiven — one per week never breaks your streak.
-          </T>
-        </Card>
-
+      <FadeIn delay={120} style={[styles.grid, twoCol && { flexDirection: 'row' }]}>
         {/* Daily mission */}
         <Card style={cell}>
           <Row style={{ justifyContent: 'space-between' }}>
             <Row>
-              <Target size={20} color={c.secondary} />
-              <T variant="h3">Daily mission</T>
+              <IconBubble icon={Target} tint={c.secondary} />
+              <View>
+                <T variant="h3">Daily mission</T>
+                <T variant="caption" tone="muted">
+                  {missionsDone === derived.missions.length ? 'Complete · +50 XP earned' : 'Finish all three for +50 XP'}
+                </T>
+              </View>
             </Row>
-            <Badge label={missionsDone === derived.missions.length ? 'Complete · +50 XP' : `${missionsDone}/${derived.missions.length}`} tone={missionsDone === derived.missions.length ? 'accent' : 'secondary'} />
+            <Badge label={`${missionsDone}/${derived.missions.length}`} tone={missionsDone === derived.missions.length ? 'accent' : 'secondary'} />
           </Row>
+          <ProgressBar value={derived.missions.length ? missionsDone / derived.missions.length : 0} label="Daily mission progress" height={6} />
           {derived.missions.map((m) => (
-            <Pressable key={m.id} accessibilityRole="button" onPress={() => router.push(m.route as never)} style={styles.mission}>
+            <Pressable key={m.id} accessibilityRole="button" onPress={() => router.push(m.route as never)} style={({ pressed }) => [styles.mission, { borderColor: c.border }, pressed && { backgroundColor: c.cardAlt }]}>
               <View style={[styles.check, { borderColor: m.done ? c.accent : c.border, backgroundColor: m.done ? c.accent : 'transparent' }]}>{m.done ? <Check size={14} color={c.accentText} /> : null}</View>
               <T variant="small" tone={m.done ? 'faint' : 'default'} style={[{ flex: 1 }, m.done && { textDecorationLine: 'line-through' }]}>
                 {m.title}
@@ -243,37 +243,26 @@ export default function Home() {
                   {m.progress}/{m.target}
                 </T>
               ) : null}
-              {m.done ? <SrOnly>, done</SrOnly> : null}
+              {m.done ? <SrOnly>, done</SrOnly> : <ChevronRight size={16} color={c.textFaint} />}
             </Pressable>
           ))}
         </Card>
-      </View>
 
-      <View style={[styles.grid, twoCol && { flexDirection: 'row' }]}>
-        <Card style={cell} onPress={() => router.push('/review')} label="Review due flashcards" testID="due-card">
-          <Row>
-            <Layers size={20} color={c.accent} />
-            <T variant="h3" style={{ flex: 1 }}>
-              Due reviews
-            </T>
-            <ArrowUpRight size={18} color={c.textFaint} />
-          </Row>
-          <T variant="hero">{derived.due}</T>
-          <T variant="small" tone="muted">
-            {derived.due ? 'cards ready for spaced repetition' : 'All caught up — nice work.'}
-          </T>
-        </Card>
         <Card style={cell}>
-          <Row>
-            <CalendarClock size={20} color={c.warning} />
-            <T variant="h3" style={{ flex: 1 }}>
-              Upcoming deadlines
-            </T>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <Row>
+              <IconBubble icon={CalendarClock} tint={c.warning} />
+              <T variant="h3">Upcoming deadlines</T>
+            </Row>
+            <Pressable accessibilityRole="button" accessibilityLabel="Open planner" onPress={() => router.push('/planner')} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginVertical: -8, marginRight: -10 }}>
+              <ArrowUpRight size={18} color={c.textFaint} />
+            </Pressable>
           </Row>
           {upcoming.length ? (
             upcoming.map((t) => (
-              <Pressable key={t.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/task', params: { id: t.id } })} style={{ minHeight: 44, justifyContent: 'center' }}>
+              <Pressable key={t.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/task', params: { id: t.id } })} style={({ pressed }) => [{ minHeight: 44, justifyContent: 'center', borderRadius: radius.md, paddingHorizontal: space.xs }, pressed && { backgroundColor: c.cardAlt }]}>
                 <Row style={{ justifyContent: 'space-between' }}>
+                  <View style={[styles.dueDot, { backgroundColor: t.due! < today ? c.danger : t.due === today ? c.warning : c.accent }]} />
                   <T variant="small" numberOfLines={1} style={{ flex: 1 }}>
                     {t.title}
                   </T>
@@ -285,11 +274,11 @@ export default function Home() {
             ))
           ) : (
             <T variant="small" tone="muted">
-              Nothing due this week.
+              Nothing due this week. Add a task from the Planner.
             </T>
           )}
         </Card>
-      </View>
+      </FadeIn>
 
       {waiting ? (
         <Card onPress={() => router.push('/moderation')} label={`Moderator: ${waiting}. Open the moderator console`} testID="home-moderation">
@@ -386,21 +375,21 @@ export default function Home() {
       <SectionHeader title="Quick tools" action="All tools" onAction={() => router.push('/tools')} />
       <View style={styles.tools}>
         {[
-          { label: 'Import PDF / notes', icon: FileUp, go: () => router.push('/import') },
-          { label: 'Create study pack', icon: Sparkles, go: () => router.push('/create') },
-          { label: 'Exam Rescue', icon: LifeBuoy, go: () => router.push('/exam') },
-          { label: 'Code mentor', icon: Code2, go: () => router.push('/code') },
-          { label: 'Focus timer', icon: Hourglass, go: () => router.push('/focus') },
-          { label: 'All tools', icon: LayoutGrid, go: () => router.push('/tools') },
-        ].map((t) => (
-          <Pressable key={t.label} accessibilityRole="button" accessibilityLabel={t.label} onPress={t.go} style={({ pressed }) => [styles.tool, { backgroundColor: c.card, borderColor: c.border }, pressed && { backgroundColor: c.cardAlt }]}>
-            <View style={[styles.toolIcon, { backgroundColor: c.accentSoft }]}>
-              <t.icon size={20} color={c.accent} />
-            </View>
+          { label: 'Import PDF / notes', icon: FileUp, tint: c.accent, go: () => router.push('/import') },
+          { label: 'Create study pack', icon: Sparkles, tint: c.secondary, go: () => router.push('/create') },
+          { label: 'Exam Rescue', icon: LifeBuoy, tint: c.danger, go: () => router.push('/exam') },
+          { label: 'Code mentor', icon: Code2, tint: '#0EA5E9', go: () => router.push('/code') },
+          { label: 'Focus timer', icon: Hourglass, tint: c.warning, go: () => router.push('/focus') },
+          { label: 'All tools', icon: LayoutGrid, tint: c.textMuted, go: () => router.push('/tools') },
+        ].map((t, i) => (
+          <FadeIn key={t.label} delay={40 * i} style={styles.toolCell}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t.label} onPress={t.go} style={({ pressed }) => [styles.tool, { backgroundColor: c.card, borderColor: c.border }, pressed && { backgroundColor: c.cardAlt, transform: [{ scale: 0.97 }] }]}>
+            <IconBubble icon={t.icon} tint={t.tint} size={44} />
             <T variant="smallStrong" style={{ textAlign: 'center' }}>
               {t.label}
             </T>
           </Pressable>
+          </FadeIn>
         ))}
       </View>
 
@@ -412,13 +401,50 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
-  // A soft glow in the accent colour (iOS and web shadows; Android uses elevation, which is grey, so it is left flat there).
-  ask: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderWidth: 1.5, borderRadius: radius.xl, paddingLeft: space.lg, paddingRight: 6, paddingVertical: 4, shadowOpacity: 0.22, shadowRadius: 18, shadowOffset: { width: 0, height: 6 } },
-  send: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  hero: { borderRadius: radius.xl, padding: space.lg, gap: space.md, overflow: 'hidden', backgroundColor: '#0B1325' },
+  heroIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.08)' },
+  statusPill: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 12, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
+  ask: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderWidth: 1, borderColor: 'rgba(37,232,192,0.55)', backgroundColor: 'rgba(255,255,255,0.07)', borderRadius: radius.xl, paddingLeft: space.lg, paddingRight: 6, paddingVertical: 4 },
+  send: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#25E8C0' },
+  stats: { flexDirection: 'row', gap: space.sm },
+  dueDot: { width: 8, height: 8, borderRadius: 4 },
   grid: { gap: space.md },
-  mission: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 44 },
+  statTile: { flex: 1, borderWidth: 1, borderRadius: radius.lg, padding: space.md, gap: 4, minHeight: 132 },
+  mission: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48, borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: space.xs },
   check: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   tools: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  tool: { flexGrow: 1, flexBasis: 140, minHeight: 96, borderWidth: 1, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', gap: space.sm, padding: space.md },
+  toolCell: { flexGrow: 1, flexBasis: 140 },
+  tool: { flexGrow: 1, minHeight: 104, borderWidth: 1, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', gap: space.sm, padding: space.md },
   toolIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
 });
+
+/** Colours on the always-dark hero card (contrast checked against #0B1325–#0C3B44). */
+const HERO = { text: '#F1F5F9', muted: '#A5B4C8' };
+
+function StatTile({ icon, tint, value, label, hint, progress, onPress, a11y, testID }: { icon: LucideIcon; tint: string; value: string; label: string; hint: string; progress?: number; onPress: () => void; a11y: string; testID?: string }) {
+  const { c } = useTheme();
+  const press = usePressScale(0.95);
+  return (
+    <Animated.View style={{ flex: 1, transform: [{ scale: press.scale }] }}>
+      <Pressable accessibilityRole="button" accessibilityHint={a11y} onPress={onPress} onPressIn={press.pressIn} onPressOut={press.pressOut} testID={testID} style={[styles.statTile, { backgroundColor: c.card, borderColor: c.border }]}>
+        <IconBubble icon={icon} tint={tint} size={32} />
+        <T variant="h2" numberOfLines={1} adjustsFontSizeToFit>
+          {value}
+        </T>
+        <T variant="caption" tone="muted" numberOfLines={1}>
+          {label}
+        </T>
+        {progress !== undefined ? <ProgressBar value={progress} label="Progress to next level" height={4} /> : null}
+        <T variant="caption" tone="faint" numberOfLines={1}>
+          {hint}
+        </T>
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+/** A small status light that breathes gently (still with reduced motion). */
+function PulseDot({ color }: { color: string }) {
+  const pulse = usePulse();
+  return <Animated.View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color, opacity: pulse }} />;
+}

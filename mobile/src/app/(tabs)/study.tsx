@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { BookMarked, CloudOff, FileQuestion, FileText, FolderPlus, GitFork, Layers, ListChecks, NotebookPen, Plus, Search, Sparkles, Timer, Trash2 } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
-import { ScrollView, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { computeMastery, isDueOn, notePreview } from '@learnivo/shared';
 import { OriginBadge } from '@/components/OriginBadge';
 import { Badge, Button, Card, Chip, EmptyState, IconButton, Input, ProgressBar, Row, Screen, Stack, T } from '@/components/ui/core';
@@ -133,7 +133,12 @@ export default function Study() {
                   />
                 }>
                 <Row>
-                  <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: s.color }} />
+                  <View style={{ width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+                    <View style={[StyleSheet.absoluteFill, { backgroundColor: s.color, opacity: 0.18 }]} />
+                    <T variant="bodyStrong" style={{ color: s.color }}>
+                      {s.name.trim().charAt(0).toUpperCase()}
+                    </T>
+                  </View>
                   <T variant="h3" style={{ flex: 1 }}>
                     {s.name}
                   </T>
@@ -151,7 +156,7 @@ export default function Study() {
                   </>
                 ) : (
                   <T variant="caption" tone="faint">
-                    Mastery: not enough evidence yet ({agg.attempts} attempts) — take a quiz to measure
+                    Not measured yet · take a quiz
                   </T>
                 )}
               </Card>

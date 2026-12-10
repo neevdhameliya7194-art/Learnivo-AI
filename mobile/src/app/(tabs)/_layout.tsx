@@ -6,7 +6,8 @@ import { Animated, Pressable, StyleSheet, View, useWindowDimensions, type Pressa
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Logo } from '@/components/Logo';
 import { T } from '@/components/ui/core';
-import { NATIVE_DRIVER } from '@/components/ui/motion';
+import { useKeyboard } from '@/components/ui/keyboard';
+import { haptic, NATIVE_DRIVER } from '@/components/ui/motion';
 import { useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, SIDEBAR_BREAKPOINT, space } from '@/theme/tokens';
@@ -25,6 +26,9 @@ export default function TabsLayout() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const wide = width >= SIDEBAR_BREAKPOINT;
+  // The bottom bar steps aside while typing so the keyboard never covers the text box (it stays
+  // mounted: the tab routes are declared by its triggers).
+  const typing = useKeyboard() !== null;
 
   if (!onboarded) return <Redirect href="/onboarding" />;
 
@@ -35,7 +39,7 @@ export default function TabsLayout() {
       accessibilityRole="tablist"
       aria-label="Main sections"
       // Styles go on TabList itself: its defaults (row layout) come first and ours override them.
-      style={wide ? styles.sideTabs : [styles.bottomBar, { backgroundColor: c.tabBar, borderTopColor: c.border, paddingBottom: Math.max(insets.bottom, 6) }]}>
+      style={wide ? styles.sideTabs : [styles.bottomBar, { backgroundColor: c.tabBar, borderTopColor: c.border, paddingBottom: Math.max(insets.bottom, 6) }, typing && { display: 'none' }]}>
       {TABS.map((t) => (
         <TabTrigger key={t.name} name={t.name} href={t.href} asChild>
           <TabButton icon={t.icon} label={t.label} wide={wide} />
@@ -84,6 +88,9 @@ function TabButton({ icon: Icon, label, wide, isFocused, ...props }: TabTriggerS
   return (
     <Pressable
       {...(props as PressableProps)}
+      onPressIn={() => {
+        if (!isFocused) haptic('light');
+      }}
       accessibilityRole="tab"
       accessibilityLabel={label}
       accessibilityState={{ selected: !!isFocused }}

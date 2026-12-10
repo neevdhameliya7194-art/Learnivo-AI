@@ -21,7 +21,8 @@ function walk(dir) {
 
 const files = walk(dist)
   .map((f) => '/' + relative(dist, f).split('\\').join('/'))
-  .filter((p) => !SKIP.has(p.slice(1)))
+  // Files for other systems (Android's App Links check) are not part of the app: never cache them.
+  .filter((p) => !SKIP.has(p.slice(1)) && !p.startsWith('/.well-known/'))
   .sort();
 
 const hash = createHash('sha256');
