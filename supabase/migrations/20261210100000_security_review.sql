@@ -173,12 +173,19 @@ end;
 $$;
 
 -- An owner can't delete a frozen group, or one with open reports.
+-- Owners can't read report rows any more, so the check runs as a trusted function (a plain
+-- subquery in the policy would always see no reports). It only answers for the group's owner.
+create or replace function public.group_has_open_reports(gid uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select public.is_group_owner(gid)
+    and exists (select 1 from public.group_reports r where r.group_id = gid and r.status = 'open');
+$$;
+revoke all on function public.group_has_open_reports(uuid) from public, anon;
+grant execute on function public.group_has_open_reports(uuid) to authenticated;
+
 drop policy if exists "groups: owner deletes" on public.study_groups;
 create policy "groups: owner deletes" on public.study_groups for delete to authenticated
-  using (
-    owner_id = auth.uid() and suspended_at is null
-    and not exists (select 1 from public.group_reports r where r.group_id = study_groups.id and r.status = 'open')
-  );
+  using (owner_id = auth.uid() and suspended_at is null and not public.group_has_open_reports(id));
 
 -- Old posts make room for new ones, but never posts under an open report.
 create or replace function public.group_posts_guard() returns trigger

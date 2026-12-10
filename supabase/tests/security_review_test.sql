@@ -2,7 +2,7 @@
 -- throwaway database by the "Database rules" GitHub job, never against the live project.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(10);
+select plan(11);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-0000000000c1', 'owner@example.test'),
@@ -50,6 +50,14 @@ select throws_ok(
 delete from public.study_groups where id = '00000000-0000-4000-8000-0000000000d1';
 reset role;
 select is((select count(*)::int from public.study_groups where id = '00000000-0000-4000-8000-0000000000d1'), 1, 'a group with an open report cannot be deleted by its owner');
+
+-- A group without open reports can still be deleted by its owner.
+insert into public.study_groups (id, name, owner_id, invite_code) values ('00000000-0000-4000-8000-0000000000d2', 'Spare group', '00000000-0000-4000-8000-0000000000c1', 'BCDEFGHJ');
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000000c1","role":"authenticated"}';
+delete from public.study_groups where id = '00000000-0000-4000-8000-0000000000d2';
+reset role;
+select is((select count(*)::int from public.study_groups where id = '00000000-0000-4000-8000-0000000000d2'), 0, 'a group without open reports can be deleted by its owner');
 
 select * from finish();
 rollback;
