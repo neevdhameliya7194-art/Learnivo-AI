@@ -1,7 +1,8 @@
 import { Redirect, router, usePathname } from 'expo-router';
 import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'expo-router/ui';
 import { BookOpen, CalendarCheck, Home, LayoutGrid, MessageSquareText, UserRound, type LucideIcon } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { BlurTargetView, BlurView } from 'expo-blur';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, View, useWindowDimensions, type PressableProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Logo } from '@/components/Logo';
@@ -24,9 +25,12 @@ const TABS: { name: string; href: '/' | '/tutor' | '/study' | '/planner' | '/pro
 export default function TabsLayout() {
   const onboarded = useDb((s) => s.profile.onboarded);
   const { width } = useWindowDimensions();
-  const { c, reducedMotion } = useTheme();
+  const { c, scheme, reducedMotion } = useTheme();
   const insets = useSafeAreaInsets();
   const wide = width >= SIDEBAR_BREAKPOINT;
+  const web = Platform.OS === 'web';
+  // On phones the dock blurs the screen behind it (Android needs to know which view to blur).
+  const blurTarget = useRef<ComponentRef<typeof View>>(null);
   // Switching tabs: the new screen settles in with a quick fade and a small rise.
   const path = usePathname();
   const [enter] = useState(() => new Animated.Value(1));
@@ -50,9 +54,10 @@ export default function TabsLayout() {
       accessibilityRole="tablist"
       aria-label="Main sections"
       // Styles go on TabList itself: its defaults (row layout) come first and ours override them.
-      // On phones the tabs float in a dock above the content: frosted glass on the web (it can
-      // blur); solid on phones, where see-through without blur would let text show through.
-      style={wide ? styles.sideTabs : [styles.dock, { backgroundColor: Platform.OS === 'web' ? c.glass : c.bgElevated, borderColor: c.glassBorder, bottom: dockBottom(insets.bottom) }, Platform.OS === 'web' && (GLASS_BLUR as object), typing && { display: 'none' }]}>
+      // The tabs float in a frosted-glass dock above the content: the web blurs with CSS; phones
+      // draw a native blur layer of the same shape just underneath (below). The tab list must stay
+      // a direct child of <Tabs>, which only finds its tabs there.
+      style={wide ? styles.sideTabs : [styles.dock, { backgroundColor: web ? c.glass : 'transparent', borderColor: c.glassBorder, bottom: dockBottom(insets.bottom) }, web ? (GLASS_BLUR as object) : { boxShadow: 'none' }, typing && { display: 'none' }]}>
       {TABS.map((t) => (
         <TabTrigger key={t.name} name={t.name} href={t.href} asChild>
           <TabButton icon={t.icon} label={t.label} wide={wide} />
@@ -78,9 +83,28 @@ export default function TabsLayout() {
         </View>
       ) : null}
       <Animated.View style={{ flex: 1, opacity: enter.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }), transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }}>
-        <TabSlot style={{ flex: 1 }} />
+        <BlurTargetView ref={blurTarget} style={{ flex: 1 }}>
+          <TabSlot style={{ flex: 1 }} />
+        </BlurTargetView>
       </Animated.View>
-      {wide ? null : tabs}
+      {wide || web ? null : (
+        <View pointerEvents="none" style={[styles.dock, { borderColor: 'transparent', bottom: dockBottom(insets.bottom), overflow: 'hidden' }, typing && { display: 'none' }]}>
+          {/* Real blur of the screen behind (Android 12+ and iPhone); older Android shows the tint only. */}
+          <BlurView blurTarget={blurTarget} blurMethod="dimezisBlurViewSdk31Plus" intensity={70} tint={scheme === 'dark' ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: scheme === 'dark' ? 'rgba(15,26,48,0.62)' : 'rgba(255,255,255,0.66)' }]} />
+        </View>
+      )}
+      {wide ? (
+        // <Tabs> only registers tabs from a tab list that is its direct child; the sidebar's list sits
+        // inside the sidebar, so this hidden list declares the five routes for it.
+        <TabList style={{ display: 'none' }}>
+          {TABS.map((t) => (
+            <TabTrigger key={t.name} name={t.name} href={t.href} />
+          ))}
+        </TabList>
+      ) : (
+        tabs
+      )}
     </Tabs>
   );
 }
