@@ -1688,6 +1688,22 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3dl. Light header panels, easier-to-read code, 12 new labs; releases 0.2.12 and 0.2.13 (2026-12-11, overnight)
+- **Light header panels and code colours (ADR-184), commit aa594b0:**
+  - Website screenshots in light and dark mode: light mode shows a light teal wash with navy text; dark mode is unchanged.
+  - Android test build on the LearnivoTest emulator: the Home panel is light in light mode; typing Python in the Code mentor keeps lines in the right place with the brighter colours and the cursor aligned. No crash.
+  - Full browser suite on this code: **197 passed, 1 skipped** (25.2 min).
+- **12 new labs (ADR-185):**
+  - Shared unit tests: **1,261 passed** (was 1,211), including random-input checks against brute force (A* against breadth-first search, alpha-beta against minimax, segment tree against a scan, Thévenin against nodal analysis, semaphore invariants).
+  - One bug found by the tests before release: the consistent-hashing ring put one server in charge of 17 of 20 keys; fixed by mixing the hash (ADR-185).
+  - `npm run check`: first run failed on the bundle import-map test (two exports written as `export { a as b }` were not recognised); rewritten as `export const`. Re-run passed: shared 1,261, backend 111 + 4 skipped, app 232, 1 old lint warning.
+  - Full browser suite with the labs: **208 passed, 1 failed, 1 skipped** (25.2 min). The failure was the practice test still expecting 105 practice topics (now 117); fixed, and the practice test plus the 12 new lab tests then passed (15 of 15). The whole suite was not rerun after that one-line fix.
+  - Lab counts in 66 older browser tests were updated (109 → 121 labs, per-subject counts, and two searches, "gradient" and "overshoot", that now also match the new Logistic regression and Fourier labs), checked by a script against the app's own search rules.
+- **Android 0.2.12 (versionCode 14):** live download size and SHA-256 match the build; app-version.json shows 0.2.12; installed over 0.2.11 on the emulator with no crash. Screenshots of the semaphore, segment tree, A*, consistent hashing, Fourier, alpha-beta, logical clocks and Bloom filter labs looked right except two drawing details.
+- **Android 0.2.13 (versionCode 15):** fixes those details (the segment tree's "split" nodes had grey text on solid indigo; the removed server on the hashing ring was grey while its legend was orange) and "a 8-move path" wording. The 3 affected lab tests passed; live download and checksum match; installed over 0.2.12 with no crash; the segment tree is readable.
+- **GitHub Releases v0.2.12 and v0.2.13** each carry `Learnivo-AI.apk` (same file as the website download).
+- **Not checked:** a real phone, iPhone, and the 12 labs in dark mode on Android (dark mode was checked on the website by the accessibility audits in each lab's browser test).
+
 ## 3dk. Blur behind the tab dock on phones; sidebar tab fix; release 0.2.11 (2026-12-11)
 - **Change (ADR-183):**
   - expo-blur 58.0.6 (installed with `npx expo install`, owner-approved) blurs the screen behind the floating dock on phones.
