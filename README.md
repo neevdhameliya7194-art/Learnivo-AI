@@ -1,18 +1,56 @@
+<div align="center">
+
+<img src="mobile/assets/images/icon.png" alt="Learnivo AI logo" width="96" height="96" />
+
 # Learnivo AI
 
-**Learn Beyond Limits.** A free learning companion for engineering and IT students. It runs on Android, iPhone and the web from one codebase.
+**Learn Beyond Limits.** A free AI learning app for engineering and IT students.
 
-It includes an AI tutor (chat and guided hints), chat with your own PDFs with page citations, and notes, quizzes and flashcards from one upload. Flashcards use spaced repetition. There is also a planner with Exam Rescue, a code mentor, Knowledge DNA progress, XP and flexible streaks, and an opt-in "Learnivo Brain" memory.
+[![Checks](https://github.com/neevdhameliya7194-art/Learnivo-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/neevdhameliya7194-art/Learnivo-AI/actions/workflows/ci.yml)
+![Platforms](https://img.shields.io/badge/platforms-Android%20%7C%20iOS%20%7C%20Web-25E8C0)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6)
+![Expo](https://img.shields.io/badge/Expo-React%20Native-0B1325)
 
-> **No keys needed to try it.** Without AI keys the app runs in *offline mode*. Your library, flashcards, quizzes, planner and progress all work. The tutor answers from your own notes and documents, and study packs are built by simple on-device rules. Everything made that way is clearly labelled **"Not AI"**.
+[**Open the web app**](https://learnivo-ai.pages.dev) · [Feature status](docs/FEATURE_MATRIX.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md)
+
+</div>
 
 ---
 
-## Quick start (Windows, PowerShell)
+Learnivo is a free study companion for engineering and IT students, built India-first in English. One codebase runs on Android, iPhone and the web. It works through one learning loop: **Learn → Understand → Practise → Revise → Master**. It's free for students: no ads, no paid tiers, no trackers.
 
-You need **Node.js LTS** (v20 or newer) and **Git**. Full beginner steps are in [docs/SETUP.md](docs/SETUP.md).
+## Features
 
-Open PowerShell in this folder, then:
+| | |
+|---|---|
+| **AI tutor** | Chat, plus a guided mode that gives one hint at a time. Exam, Viva, Feynman and Revision modes. Code and math render properly. You can stop and retry, and history is kept. |
+| **Chat with your PDFs** | Import a textbook chapter and ask questions. Answers cite the real page, and say when the document doesn't cover it. |
+| **One upload, complete learning** | Turn one chapter into notes, a quiz, flashcards and a formula sheet. |
+| **Flashcards** | Spaced repetition with Again / Hard / Good / Easy ratings, review forecasts and offline review. |
+| **Planner & Exam Rescue** | Tasks, reminders, calendar export, and a realistic revision plan for your exam date. It flags a plan that can't fit instead of over-promising. |
+| **Code mentor** | Explains and debugs code, with complexity analysis and graduated hints. Untested code is labelled as untested. |
+| **Knowledge DNA** | Mastery per topic, based on evidence. "Not enough data" is shown separately from low mastery. |
+| **Study groups** | Private, invite-only groups with shared notes and quizzes, plus reporting, blocking and moderation. |
+| **Offline first** | Notes, cards, quizzes and tasks work without internet and sync later. |
+
+Every module and its real status (live-tested, locally tested, planned) is listed in [docs/FEATURE_MATRIX.md](docs/FEATURE_MATRIX.md).
+
+> **No keys needed to try it.** Without AI keys the app runs in *offline mode*: the library, flashcards, quizzes, planner and progress all work. The tutor answers from your own notes and documents. Anything not made by AI is labelled **"Not AI"**.
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| App (Android, iOS, Web/PWA) | Expo, React Native, Expo Router, strict TypeScript, Zustand |
+| API | Cloudflare Workers + Hono, Zod validation |
+| Data & auth | Supabase (PostgreSQL with row-level security, Auth) |
+| AI | Groq and OpenRouter free models through one router, with daily fair-use caps and no paid fallback |
+| Shared logic | `packages/shared`: spaced repetition, mastery, XP, planner, retrieval, schemas |
+| Testing | Vitest, Jest, Playwright, pgTAP, Maestro |
+
+## Quick start
+
+You need **Node.js 20+** and **Git**. Beginner-friendly steps are in [docs/SETUP.md](docs/SETUP.md).
 
 ```powershell
 npm run setup
@@ -22,22 +60,15 @@ npm run setup
 npm run dev
 ```
 
-`npm run dev` starts two things:
-
 | What | Address |
 |---|---|
-| Learnivo API (local) | http://localhost:8787 |
 | Learnivo web app | http://localhost:8081 |
+| Learnivo API (local) | http://localhost:8787 |
 
-Open http://localhost:8081 in your browser. During onboarding, tap **"Continue without account"**. You can tick **"Include sample CSE material"** to get labelled demo content.
+Open the web app, then choose **Continue without account**. You can tick **Include sample CSE material** to get labelled demo content.
 
-**On your phone:** install **Expo Go** from the Play Store or App Store, then run:
+**On your phone:** install **Expo Go**, run `npm run start`, and scan the QR code. The phone must be on the same Wi-Fi as the computer.
 
-```powershell
-npm run start
-```
-
-Scan the QR code. Your phone must be on the same Wi-Fi as the laptop.
 
 ## Everyday commands
 
@@ -62,44 +93,53 @@ Scan the QR code. Your phone must be on the same Wi-Fi as the laptop.
 | `npm run test:modes -- <API url>` | Live check that the Exam, Viva, Feynman and Revision tutor modes behave as told (4 free AI requests) |
 | `npm run test:embed`, `test:openrouter` | Live checks of search by meaning and of the OpenRouter free models (a few free requests each) |
 
+
 ## Turning on real AI (optional, free)
 
-1. Get a free key. **Groq** is recommended first: https://console.groq.com/keys
-2. Open `backend/.dev.vars` in VS Code. `npm run setup` already created it.
-3. Paste the key after `GROQ_API_KEY=` and save. **Never paste keys into chat, screenshots or Git.**
-4. Restart `npm run dev`. The Home screen badge changes to **AI online**.
+1. Get a free key. **Groq** is the recommended first one: https://console.groq.com/keys
+2. Open `backend/.dev.vars` (`npm run setup` created it) and paste the key after `GROQ_API_KEY=`.
+3. Restart `npm run dev`. The Home screen badge changes to **AI online**.
 
-OpenRouter (free models only) and Google Gemini are optional extras. Read the notes in `backend/.dev.vars` first. Gemini's free tier needs a terms decision: see [docs/PRIVACY.md](docs/PRIVACY.md).
+**Never paste keys into chat, screenshots or Git.** OpenRouter (free models only) is optional. Read [docs/PRIVACY.md](docs/PRIVACY.md) before enabling any provider.
 
 ## Project layout
 
 ```
 mobile/            Expo app (Android, iOS, Web). Screens live in mobile/src/app
 backend/           Cloudflare Worker API (Hono): AI routing, quotas, PDF text extraction
-packages/shared/   Learning logic shared by app and API (spaced repetition, mastery, XP, planner, retrieval, schemas)
-supabase/          Database migration, row-level security, RLS tests
-scripts/           Cross-platform helper scripts (setup, dev, web preview)
-docs/              Build state, decisions, setup, deployment, privacy, test report, feature matrix
+packages/shared/   Learning logic shared by app and API
+supabase/          Database migrations, row-level security and pgTAP tests
+scripts/           Cross-platform helper scripts (setup, dev, release, deploy)
+tests/e2e/         Playwright browser tests
+docs/              Build state, decisions, setup, deployment, privacy, test report
 ```
 
 ## Documentation
 
-- [docs/BUILD_STATE.md](docs/BUILD_STATE.md): where the build is, what's next, known issues
-- [docs/FEATURE_MATRIX.md](docs/FEATURE_MATRIX.md): every module and its real status
-- [docs/SETUP.md](docs/SETUP.md): beginner setup, phone testing, troubleshooting
-- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): putting it online (needs your approval; may involve accounts)
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): diagram, API and data model
-- [docs/DECISIONS.md](docs/DECISIONS.md): why things are built the way they are
-- [docs/PRIVACY.md](docs/PRIVACY.md): privacy notes, plus terms and privacy policy drafts
-- [docs/TEST_REPORT.md](docs/TEST_REPORT.md): what was tested and how
-- [docs/MODERATION.md](docs/MODERATION.md): rules for study groups and how reports are handled
-- [.maestro/README.md](.maestro/README.md): optional tests that drive the installed phone app
+| Document | What's in it |
+|---|---|
+| [SETUP](docs/SETUP.md) | Beginner setup, phone testing, troubleshooting |
+| [ARCHITECTURE](docs/ARCHITECTURE.md) | Diagram, API and data model |
+| [FEATURE_MATRIX](docs/FEATURE_MATRIX.md) | Every module and its real status |
+| [DEPLOYMENT](docs/DEPLOYMENT.md) | Website, API, database and Android releases |
+| [DECISIONS](docs/DECISIONS.md) | Architecture decision records |
+| [PRIVACY](docs/PRIVACY.md) | What data goes where; terms and privacy policy drafts |
+| [TEST_REPORT](docs/TEST_REPORT.md) | What was tested, how, and the results |
+| [MODERATION](docs/MODERATION.md) | Study-group rules and how reports are handled |
+| [BUILD_STATE](docs/BUILD_STATE.md) | Current progress, next steps, known issues |
 
-Every push to GitHub is checked automatically (types, lint, unit tests, website build and a short browser test) by `.github/workflows/ci.yml`. It uses GitHub's free allowance and never publishes anything.
+## Quality and security
+
+- **Automatic checks:** every push runs type checks, lint, about 1,500 unit tests, a website build and browser tests on GitHub Actions.
+- **Database rules:** every table uses row-level security, tested with pgTAP. Secrets stay in server-side secrets, never in the app.
+- **Security reviews:** they are recorded in [docs/TEST_REPORT.md](docs/TEST_REPORT.md). Found a vulnerability? Please report it privately, as described in [SECURITY.md](SECURITY.md).
 
 ## Honest limits
 
-- Free AI quotas are shared and limited. Learnivo enforces daily fair-use caps and never switches to a paid service.
+- Free AI quotas are shared and limited. Learnivo enforces daily fair-use caps and never switches to a paid service. **Unlimited use is not promised.**
 - AI can be wrong. Answers show which service produced them, and code from the mentor is marked **untested**.
-- The Android APK is built and tested on an emulator; a real phone, iOS builds and app-store releases are not done yet. See the Feature Matrix.
-- Code checks in DSA practice run JavaScript only, on your own device. Search by meaning is English only and needs to be switched on per document.
+- The Android app is released through the website and tested on an emulator. iOS store builds and app-store listings are not done yet.
+
+## Contributing
+
+Issues and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first.

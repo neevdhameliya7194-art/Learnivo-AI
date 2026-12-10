@@ -1,0 +1,35 @@
+name: Bug report
+description: Something in Learnivo doesn't work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for reporting! For security problems, use private reporting instead (see SECURITY.md). Please don't include personal data, passwords or keys."
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where did it happen?
+      options: [Android app, Website (desktop), Website (phone), iPhone (Expo Go), Other]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Profile → About in the app, e.g. 0.2.5
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open Study\n2. Tap ...\n3. See ..."
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or other details
