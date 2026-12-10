@@ -1685,6 +1685,8 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
   - the new setting is shown.
 - `syncOwner.test.ts` 7/7: work is added automatically, the ask setting brings the prompt back, and sign-out with data removed resets the owner.
 - `npm run check`: 1198 / 111 / 229. Account, onboarding and accessibility browser tests: 5/5.
+- **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
+- **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
 ## 4. Security checks
 
