@@ -263,6 +263,11 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-11 — "Yes, add blur"**
+- Added: on phones, the floating tab dock now blurs what scrolls behind it, like frosted glass (Android 12+ and iPhone; older Android shows a tint).
+- Fixed: on a desktop-width website, clicking the sidebar tabs did not switch pages.
+- Released: Android 0.2.11.
+
 **2026-12-10 (night, last) — "colour code like editors; smooth animations and glass, not boxy"**
 - Added: code is coloured like a code editor (keywords, function names, types, strings, numbers, comments) as you type in the Code mentor, and in code shown in answers and notes. Works for Python, C, C++, Java, JavaScript, TypeScript, SQL and more.
 - Changed: a frosted-glass look (cards, sheets and a floating tab dock), rounder corners everywhere, an iOS-style screen slide, springy tab switching and sheets that glide up.
