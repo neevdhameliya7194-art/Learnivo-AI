@@ -47,9 +47,9 @@ select ok(not (public.owner_group_reports('00000000-0000-4000-8000-0000000000d1'
 select throws_ok(
   $$ select public.resolve_group_report((public.owner_group_reports('00000000-0000-4000-8000-0000000000d1') -> 0 ->> 'id')::uuid) $$,
   'P0001', 'cannot_resolve_own_report', 'the owner cannot close a report about themselves');
-select is(
-  (with del as (delete from public.study_groups where id = '00000000-0000-4000-8000-0000000000d1' returning 1) select count(*)::int from del),
-  0, 'a group with an open report cannot be deleted by its owner');
+delete from public.study_groups where id = '00000000-0000-4000-8000-0000000000d1';
+reset role;
+select is((select count(*)::int from public.study_groups where id = '00000000-0000-4000-8000-0000000000d1'), 1, 'a group with an open report cannot be deleted by its owner');
 
 select * from finish();
 rollback;
