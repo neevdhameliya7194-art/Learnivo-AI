@@ -128,7 +128,7 @@ try {
   r = await rpc(M.token, 'admin_remove_content', { p_report: rep.id, p_reason: 'x' });
   check('an action without a real reason is refused', !r.ok, String(r.status));
   r = await rpc(M.token, 'admin_remove_content', { p_report: rep.id, p_reason: 'automated test: removing reported message' });
-  const after = (await rows(A.token, `group_reports?id=eq.${rep.id}`))[0];
+  const after = (await rows(B.token, `group_reports?id=eq.${rep.id}`))[0];
   check('the moderator removes the reported message (with its reply) and the report closes', r.ok && (await rows(A.token, `group_posts?id=in.(${p1.id},${reply.id})`)).length === 0 && after?.status === 'resolved' && after?.resolved_by === 'moderator' && after?.excerpt.startsWith('Which normal form'), String(r.status));
 
   r = await rpc(M.token, 'admin_suspend_user', { p_user: M.id, p_days: 7, p_reason: 'testing self-suspension' });
