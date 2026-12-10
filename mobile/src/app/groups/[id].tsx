@@ -157,13 +157,15 @@ export default function GroupScreen() {
                   ) : null}
                   <T variant="small">Reason: {r.reason}</T>
                   <T variant="caption" tone="faint">
-                    Reported by {nameOf(r.reporter_id)} · {relativeTime(r.created_at)}
+                    {r.about_me ? 'About your post or item. Learnivo’s moderators will review it.' : 'Reported by a member'} · {relativeTime(r.created_at)}
                   </T>
+                  {r.about_me ? null : (
                   <Row gap={space.sm} wrap style={{ marginTop: space.xs }}>
                     {post ? <Button title="Remove message" icon={Trash2} size="sm" variant="danger" onPress={() => void attempt(async () => (await removePost(post.id), await resolveReport(r.id)), 'Message removed')} testID="group-report-remove-post" /> : null}
                     {item ? <Button title="Remove item" icon={Trash2} size="sm" variant="danger" onPress={() => void attempt(async () => (await removeItem(item.id), await resolveReport(r.id)), 'Item removed')} /> : null}
                     <Button title="Mark as handled" size="sm" variant="secondary" onPress={() => void attempt(() => resolveReport(r.id), 'Report closed')} testID="group-resolve" />
                   </Row>
+                  )}
                 </Card>
               );
             })}

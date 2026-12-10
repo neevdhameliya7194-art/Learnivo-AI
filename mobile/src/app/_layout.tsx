@@ -19,6 +19,7 @@ import { initAuth, useAuth } from '@/services/auth';
 import { startMeasure } from '@/services/measure';
 import { setupPwa } from '@/services/pwa';
 import { startAutoSync, syncNow } from '@/services/sync';
+import { SyncGatePrompt } from '@/components/SyncGatePrompt';
 import { flushNow, useDb } from '@/stores/db';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 import { palettes } from '@/theme/tokens';
@@ -134,6 +135,7 @@ function Shell() {
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: reducedMotion ? 'none' : 'slide_from_right', animationDuration: 280, fullScreenGestureEnabled: true }} />
       <ToastHost />
+      <SyncGatePrompt />
     </View>
   );
 }

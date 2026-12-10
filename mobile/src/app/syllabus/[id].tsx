@@ -11,6 +11,7 @@ import { useRecord } from '@/hooks/useCollection';
 import { addTopic, addUnit, removeSyllabus, removeTopic, removeUnit, renameSyllabus, renameTopic, renameUnit, setTopicStatus, setUnitStatus } from '@/services/syllabus';
 import { getState } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
+import { trustTutorQuestion } from '@/services/tutorAsk';
 import { MIN_TOUCH, space } from '@/theme/tokens';
 
 const STATUS_ICON: Record<TopicStatus, LucideIcon> = { todo: Circle, learning: CircleDot, done: CheckCircle2 };
@@ -35,7 +36,7 @@ function TopicRow({ syllabusId, syllabusTitle, unitTitle, topic }: { syllabusId:
   const Icon = STATUS_ICON[topic.status];
   const color = topic.status === 'done' ? c.accent : topic.status === 'learning' ? c.warning : c.textMuted;
   const ask = () =>
-    router.push({ pathname: '/tutor', params: { q: `Teach me "${topic.name}" (${unitTitle}, ${syllabusTitle}). Start with the idea in simple words, then one worked example, then one question to check I understood.` } });
+    router.push({ pathname: '/tutor', params: { q: trustTutorQuestion(`Teach me "${topic.name}" (${unitTitle}, ${syllabusTitle}). Start with the idea in simple words, then one worked example, then one question to check I understood.`) } });
   return (
     <View testID="syllabus-topic" style={{ borderTopWidth: 1, borderTopColor: c.border }}>
       <Row gap={space.xs} style={{ alignItems: 'center' }}>
@@ -347,7 +348,7 @@ export default function SyllabusDetail() {
                     icon={MessageSquare}
                     label={`Ask the tutor about ${n.topic.name}`}
                     tone="accent"
-                    onPress={() => router.push({ pathname: '/tutor', params: { q: `Teach me "${n.topic.name}" (${n.unit}, ${rec.title}). Start with the idea in simple words, then one worked example, then one question to check I understood.` } })}
+                    onPress={() => router.push({ pathname: '/tutor', params: { q: trustTutorQuestion(`Teach me "${n.topic.name}" (${n.unit}, ${rec.title}). Start with the idea in simple words, then one worked example, then one question to check I understood.`) } })}
                     testID="syllabus-upnext-tutor"
                   />
                 </Row>

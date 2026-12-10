@@ -483,6 +483,17 @@ describe('PDF extraction', () => {
     expect(res.status).toBe(422);
   });
 
+  it('limits how many PDFs one student can have read per day (security review 2026-12-10)', async () => {
+    const guest = '0b0b0b0b-1111-4222-8333-444455556666';
+    const e = env({ DAILY_PDF_LIMIT: '2' });
+    const send = () => app.request('/api/documents/extract', { method: 'POST', headers: { 'Content-Type': 'application/pdf', 'X-Guest-Id': guest }, body: 'hello world' }, e);
+    expect((await send()).status).toBe(422);
+    expect((await send()).status).toBe(422);
+    const third = await send();
+    expect(third.status).toBe(429);
+    expect(((await third.json()) as { error: { code: string } }).error.code).toBe('pdf_limit');
+  });
+
   it('rejects non-PDF content types', async () => {
     const res = await app.request('/api/documents/extract', { method: 'POST', headers: { 'Content-Type': 'image/png', 'X-Guest-Id': GUEST }, body: 'x' }, env());
     expect(res.status).toBe(415);

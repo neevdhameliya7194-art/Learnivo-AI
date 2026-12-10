@@ -18,6 +18,69 @@ import { storage } from '@/storage/backend';
 import { adoptUsedDemoSubjects } from '@/data/adopt';
 import { invalidateIndex } from './documents';
 import { resetMeaning } from './meaning';
+import { create } from 'zustand';
+
+/**
+ * Whose study data this device holds (security review 2026-12-10). Without this, opening a
+ * sign-in link someone else sent, or signing in to a second account without clearing the
+ * device, would upload this device's notes, chats and documents into that other account.
+ */
+const OWNER_KEY = 'syncOwner';
+export type SyncGate =
+  | { kind: 'ok' }
+  /** Signed in, and this device has unsynced work that belongs to no account yet. */
+  | { kind: 'confirm_upload'; items: number; email: string }
+  /** This device holds another account's data. */
+  | { kind: 'other_account'; email: string };
+export const useSyncGate = create<{ gate: SyncGate }>(() => ({ gate: { kind: 'ok' } }));
+
+export function maskEmail(email: string | undefined): string {
+  if (!email) return 'this account';
+  const [name, domain] = email.split('@');
+  return `${(name ?? '').slice(0, 2)}•••@${domain ?? ''}`;
+}
+
+/** True when this device's data may sync with the signed-in account; otherwise sets the gate. */
+export async function ownerAllowsSync(userId: string, email: string | undefined): Promise<boolean> {
+  const owner = await storage.getMeta(OWNER_KEY);
+  if (owner === userId) {
+    useSyncGate.setState({ gate: { kind: 'ok' } });
+    return true;
+  }
+  if (!owner) {
+    // Already synced before this check existed, or nothing local to upload: this account owns it.
+    const syncedBefore = !!(await storage.getMeta('syncCursor'));
+    const items = getState().outbox.length;
+    if (syncedBefore || items === 0) {
+      await storage.setMeta(OWNER_KEY, userId);
+      useSyncGate.setState({ gate: { kind: 'ok' } });
+      return true;
+    }
+    useSyncGate.setState({ gate: { kind: 'confirm_upload', items, email: maskEmail(email) } });
+    return false;
+  }
+  useSyncGate.setState({ gate: { kind: 'other_account', email: maskEmail(email) } });
+  return false;
+}
+
+/** The student agreed: this device's data belongs to the signed-in account. */
+export async function adoptDeviceData(): Promise<void> {
+  const session = useAuth.getState().session;
+  if (!session) return;
+  await storage.setMeta(OWNER_KEY, session.user.id);
+  useSyncGate.setState({ gate: { kind: 'ok' } });
+  await syncNow();
+}
+
+/** Clears another account's data from this device, then syncs the signed-in account. */
+export async function clearDeviceForAccount(): Promise<void> {
+  const session = useAuth.getState().session;
+  await getState().resetAll();
+  resetSyncState();
+  if (session) await storage.setMeta(OWNER_KEY, session.user.id);
+  useSyncGate.setState({ gate: { kind: 'ok' } });
+  await syncNow();
+}
 
 /** Collections whose deleted rows keep no content in the cloud (private document text). */
 const CONTENT_FREE_TOMBSTONES = new Set(['documents', 'chunks']);
@@ -59,7 +122,7 @@ export class SupabaseRemote implements SyncRemote {
     const normal = rows.filter((r) => r.collection !== 'xp');
     if (normal.length) {
       const { error } = await sb.from('sync_records').upsert(normal.map((r) => ({ ...r, user_id: this.userId })), { onConflict: 'user_id,collection,id' });
-      if (error) throw new Error(error.message);
+      if (error) throw new Error(/sync_storage_full/.test(error.message) ? 'Your cloud storage is full (30 MB). Delete old chats, documents or notes to keep syncing; everything stays on this device.' : error.message);
     }
     for (const r of rows.filter((x) => x.collection === 'xp')) {
       // Same id already uploaded (e.g. a retried push) → no-op. A different id with the
@@ -116,7 +179,10 @@ export function syncNow(remote?: SyncRemote): Promise<SyncReport> {
   const session = useAuth.getState().session;
   const r = remote ?? (session ? new SupabaseRemote(session.user.id) : null);
   if (!r) return Promise.resolve({ pulled: 0, pushed: 0, conflicts: 0, duplicates: 0, failed: 0 });
-  running = runSync(r).finally(() => {
+  const allowed = remote || !session ? Promise.resolve(true) : ownerAllowsSync(session.user.id, session.user.email);
+  running = allowed
+    .then((ok) => (ok ? runSync(r) : { pulled: 0, pushed: 0, conflicts: 0, duplicates: 0, failed: 0 }))
+    .finally(() => {
     running = null;
   });
   return running;

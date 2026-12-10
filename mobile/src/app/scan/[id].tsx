@@ -11,6 +11,7 @@ import { markDoubtWrong, photoFor, rememberPhoto, saveDoubtAsNote, solveDoubt, t
 import { subjectName } from '@/services/learning';
 import { getState } from '@/stores/db';
 import { space } from '@/theme/tokens';
+import { trustTutorQuestion } from '@/services/tutorAsk';
 import { relativeTime } from '@/utils/format';
 
 const CONFIDENCE = { high: { label: 'AI is fairly sure', tone: 'accent' }, medium: { label: 'AI is somewhat sure', tone: 'secondary' }, low: { label: 'AI is unsure: check carefully', tone: 'warning' } } as const;
@@ -147,7 +148,7 @@ export default function DoubtScreen() {
             title="Ask the tutor about this"
             icon={MessageCircle}
             variant="secondary"
-            onPress={() => router.push({ pathname: '/tutor', params: { q: tutorPrompt(d), ...(d.mode === 'hint' ? { mode: 'guided' } : {}) } })}
+            onPress={() => router.push({ pathname: '/tutor', params: { q: trustTutorQuestion(tutorPrompt(d)), ...(d.mode === 'hint' ? { mode: 'guided' } : {}) } })}
             testID="scan-tutor"
           />
         ) : null}

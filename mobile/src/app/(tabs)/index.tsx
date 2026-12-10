@@ -40,6 +40,7 @@ import { prereqLinks } from '@/services/prereqs';
 import { live, useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space, type } from '@/theme/tokens';
+import { trustTutorQuestion } from '@/services/tutorAsk';
 import { prettyTopic } from '@/utils/format';
 
 function greeting(): string {
@@ -118,7 +119,7 @@ export default function Home() {
     const text = q.trim();
     if (!text) return;
     setQ('');
-    router.push({ pathname: '/tutor', params: { q: text } });
+    router.push({ pathname: '/tutor', params: { q: trustTutorQuestion(text) } });
   };
   const missionsDone = derived.missions.filter((m) => m.done).length;
   const twoCol = width >= 720;

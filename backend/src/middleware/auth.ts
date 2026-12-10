@@ -37,8 +37,9 @@ export async function verifyToken(token: string, env: Env): Promise<string | nul
   const issuer = `${env.SUPABASE_URL}/auth/v1`;
   try {
     const { payload } = env.SUPABASE_JWT_SECRET
-      ? await jwtVerify(token, new TextEncoder().encode(env.SUPABASE_JWT_SECRET), { issuer, audience: 'authenticated' })
-      : await jwtVerify(token, jwksFor(env.SUPABASE_URL), { issuer, audience: 'authenticated' });
+      ? await jwtVerify(token, new TextEncoder().encode(env.SUPABASE_JWT_SECRET), { issuer, audience: 'authenticated', algorithms: ['HS256'] })
+      : // Only the algorithms Supabase signs with (security review 2026-12-10).
+        await jwtVerify(token, jwksFor(env.SUPABASE_URL), { issuer, audience: 'authenticated', algorithms: ['ES256', 'RS256'] });
     return typeof payload.sub === 'string' && UUID.test(payload.sub) ? payload.sub : null;
   } catch {
     return null;
