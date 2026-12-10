@@ -102,6 +102,7 @@
     - Release 0.2.2 (versionCode 4) published with the website; checksum verified; updated over 0.2.1 on the emulator.
     - Second batch (ADR-167 to ADR-173): typed answers, note checklists, move overdue to today, flashcards from mistakes, shortcuts list, practise hardest, pinned notes. A code review's three bugs fixed. Release 0.2.3 (versionCode 5) published and verified; TEST_REPORT §3dc.
     - Third batch (ADR-174 to ADR-176): note links, calendar (.ics) export, deck search. Release 0.2.4 (versionCode 6) published and verified; TEST_REPORT §3dd.
+    - **2026-12-10, owner request:** GitHub repo made **public**. Before that, the whole history was rewritten so commits use the GitHub noreply address, and a personal email was removed from DEPLOYMENT.md (backup of the old history: C:\Users\Neev\dev\learnivo-history-backup-2026-12-10.bundle). No keys or secrets were ever committed (scanned).
     - **To publish a new Android version:** `npm run release:android -- --notes "a|b"`, commit `mobile/app.json`, then `npm run deploy:web`.
 
 ## Known defects / limitations
