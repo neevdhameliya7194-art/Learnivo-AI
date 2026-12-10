@@ -1658,6 +1658,13 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - The .ics file is checked by unit tests and by reading the downloaded file in the browser test. It has **not** been imported into a real calendar app; no iCalendar validator is installed, and installing one needs the owner's permission.
 - Published 0.2.4 (versionCode 6): the live APK returned 200, 25,553,551 bytes, and its SHA-256 (`dff0249b…5ff3d`) matches `app-version.json`. On the emulator, `adb install -r` over 0.2.3 succeeded with the first-install time unchanged (2026-12-09 23:25:27), versionName 0.2.4. The app launched and kept running with no FATAL in the log.
 
+## 3de. Release 0.2.5 and the GitHub Release (2026-12-10, afternoon)
+
+- Android **0.2.5 (versionCode 7)**: 25,565,467 bytes, sha256 `889dd15f…539ce5`. Downloaded from https://learnivo-ai.pages.dev/download/learnivo-ai-0.2.5.apk: **200**, same size and checksum. `app-version.json` lists 0.2.5.
+- Website headers now include `microphone=(self)`.
+- Emulator `LearnivoTest`: `adb install -r` over 0.2.4 **Success**, `versionName=0.2.5`. The app opens to Home with existing data (10 cards due) and no crash entries.
+- GitHub Release **v0.2.5** with asset `Learnivo-AI.apk`. The README links to `releases/latest`.
+
 ## 4. Security checks
 
 | Check | Result |
@@ -1666,6 +1673,82 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 | `.gitignore` covers `.env`, `.dev.vars`, keystores, native build folders and `.claude/settings.local.json` | Yes |
 | `npm audit --omit=dev` | 20 moderate, 0 high/critical. All in `glob`/`minimatch`, used by Expo's CLI/build tooling, not by app runtime code. `npm audit fix --force` would downgrade Expo, so it was not applied. Recheck on the next Expo update |
 | RLS pgTAP tests (`supabase/tests/rls_test.sql`) | **14/14 passed** in GitHub Actions (`Database rules`, throwaway database with every migration, 2026-12-09, §3ct). The same rules are also checked live by the `test:*` scripts |
+
+## 4a. Full security review (2026-12-10)
+
+The owner asked for a full security check before wider use. Method:
+- three independent reviewers, covering the API, the database rules, and the app and website;
+- live attack probes against the published API, website and database;
+- a dependency audit, and secret scans of the live website and the APK.
+
+Decisions: ADR-177.
+
+**Live probes before the fixes:**
+
+| Probe | Result |
+|---|---|
+| API without a login, with a guest header, `alg=none`, forged HS256/ES256 tokens, garbage tokens | All **401** |
+| CORS from other sites, lookalike domains and `null` origin | Refused (no CORS header) |
+| Anonymous key: read all 22 tables | `[]` or 401 for every table |
+| Admin and quota functions with the anonymous key | 401 / not granted |
+| Website headers | Strict CSP, `X-Frame-Options: DENY`, HSTS, `nosniff` |
+| Secret scan of the live website bundle and the 0.2.4 APK | No keys found. One hit was a supabase-js identifier, another a library author's email inside a package file |
+| `npm audit --omit=dev` | 24 moderate, 0 high/critical. All build tooling (`glob`/`minimatch`), plus `css-what` through react-native-svg's unused CSS parser |
+
+No finding let one student read or change another student's private data.
+
+**Exploitable findings, all fixed:**
+1. **API:**
+   - A cancelled AI request refunded the quota even after a provider had answered, so the daily limit could be bypassed.
+   - PDF reading on the server had no daily cap.
+2. **Database:**
+   - Renaming a synced record to `xp` skipped the XP checks.
+   - Uncapped cloud storage per student.
+   - Group owners could see reporters, close reports about themselves, and delete the group to erase them.
+   - Trimming old posts could erase reported ones.
+   - Deleting an account reset that day's AI allowance.
+3. **App:**
+   - Email links used the `learnivo://` scheme, which any app can claim.
+   - An email link opened while signed in silently switched accounts.
+   - Local data could upload into whichever account signed in next.
+   - A `?q=` link auto-sent a question to the tutor.
+   - A crafted note could freeze Markdown parsing.
+   - Disguised links opened without warning.
+   - Web voice input was blocked by our own Permissions-Policy.
+
+**Tests:**
+
+| Check | Result |
+|---|---|
+| `npm run check` | shared **1198**, backend **111** (+4 skipped), app **227**: all passed. New: `refund.test.ts` (3), PDF limit (1), `markdownSpeed.test.ts` (5), `syncOwner.test.ts` (5) |
+| pgTAP in GitHub Actions (`Database rules`) | **25/25 passed**: `rls_test.sql` 14 + new `security_review_test.sql` 11 |
+| Live database checks, throwaway `@example.test` accounts, all deleted | `test:groups` **48/48**, `test:moderation` **66/66** |
+| Browser suite (Playwright, 195 tests) | **192 passed**, 1 skipped, 2 failed (group flows). Both failures came from the tightened report rules: the owner's report about their own item no longer has a close button. The tests were updated and both then passed |
+
+**Bug found by the new test before going live:** the "no deleting a group with open reports" rule first used a plain subquery. Owners can no longer see report rows, so that subquery always found none. pgTAP test 10 caught it. The check now runs in a trusted function (`group_has_open_reports`), and test 11 confirms that a group without reports can still be deleted.
+
+**Deployed:**
+- the migration `20261210100000_security_review.sql` (dry run first);
+- the API (version `c46b662b`).
+
+After deploying:
+- health check 200;
+- `alg=none` token 401;
+- no login 401;
+- other sites get no CORS header.
+
+The website and Android 0.2.5 deploy: see §3de.
+
+**Still open (owner actions or later work):**
+- **Owner actions:**
+  - signup captcha (Supabase + free Cloudflare Turnstile);
+  - a Cloudflare rate-limit rule on the API;
+  - confirm no billing is enabled on the Groq/Google projects;
+  - (done) the Supabase redirect allowlist was checked with a generated link and a throwaway account: `https://learnivo-ai.pages.dev/auth/callback` is allowed, while `https://evil.example/...` falls back to the site address.
+- **Later work:**
+  - re-authentication before account deletion;
+  - a signed update manifest;
+  - `search_path=''` on older functions.
 
 ## 5. Not yet verified (honest gaps)
 

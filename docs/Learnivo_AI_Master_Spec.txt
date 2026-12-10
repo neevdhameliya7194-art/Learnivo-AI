@@ -263,6 +263,11 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-10 (afternoon) — "do the security checks"**
+- Security review: no student can read another's data. Fixed quota refunds, a daily PDF cap, email-link handling (finishes on the website; asks before switching accounts), account-bound local data, tutor links only pre-fill, safe link warnings, and faster Markdown on huge notes.
+- Database: per-student 30 MB cloud cap, XP checks that can't be bypassed, anonymous reports for group owners (owners can't close reports about themselves or delete a group with an open report), reported posts kept.
+- Released: Android 0.2.5; website and API updated. The APK is also on GitHub Releases. The repo is public.
+
 **2026-12-10 (overnight) — "continue building new features"**
 - Added: Search everything — one search across notes, flashcards, quizzes, document pages, tutor chats and tasks, with highlighted snippets; Ctrl+K or "/" on the website. Offline, on the device.
 - Added: fill-in-the-blank flashcards made from a note's own sentences (bold terms first). Offline, not AI.
