@@ -23,7 +23,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/ThemeProvider';
-import { MAX_CONTENT_WIDTH, MIN_TOUCH, radius, space, type, type TypeVariant } from '@/theme/tokens';
+import { GLASS_BLUR, MAX_CONTENT_WIDTH, MIN_TOUCH, radius, space, type, type TypeVariant } from '@/theme/tokens';
 import { EASE_OUT, FadeIn, haptic, NATIVE_DRIVER, usePressScale, usePulse } from './motion';
 import { KeyboardAvoider, revealFocusedInput } from './keyboard';
 import { GradientFill, SoftGlow } from './Gradient';
@@ -117,7 +117,7 @@ export function Screen({
         {scroll ? (
           <ScrollView
             ref={scrollRef}
-            contentContainerStyle={{ paddingBottom: 120 }}
+            contentContainerStyle={{ paddingBottom: 140 }}
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="on-drag"
             scrollEventThrottle={32}
@@ -153,7 +153,8 @@ export function Card({ children, onPress, style, accent, label, testID, action, 
   const [hovered, setHovered] = useState(false);
   const [pressed, setPressed] = useState(false);
   const a11y = checked === undefined ? ({ accessibilityRole: 'button' } as const) : ({ accessibilityRole: 'checkbox', accessibilityState: { checked }, 'aria-checked': checked } as const);
-  const base = [styles.card, { backgroundColor: c.card, borderColor: accent ? c.accent : c.border }, scheme === 'light' ? styles.cardLift : !accent && styles.cardRim, style];
+  // Cards are frosted glass: the screen's soft glows show through (blurred on the web).
+  const base = [styles.card, { backgroundColor: c.glass, borderColor: accent ? c.accent : c.glassBorder }, Platform.OS === 'web' && (GLASS_BLUR as object), scheme === 'light' ? styles.cardLift : !accent && styles.cardRim, style];
   if (!onPress)
     return (
       <View style={base} testID={testID}>
@@ -581,7 +582,7 @@ const styles = StyleSheet.create({
   button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, overflow: 'hidden' },
   buttonInner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, flexShrink: 1 },
   backWell: { borderRadius: radius.pill, borderWidth: 1 },
-  cardLift: { boxShadow: '0 6px 20px rgba(11,19,37,0.07)' },
+  cardLift: { boxShadow: '0 8px 28px rgba(11,19,37,0.07), 0 1px 2px rgba(11,19,37,0.04)' },
   cardRim: { borderTopColor: 'rgba(255,255,255,0.10)' },
   sectionMark: { width: 4, height: 18, borderRadius: 2, overflow: 'hidden' },
   emptyArt: { width: 60, height: 60, marginBottom: space.xs },

@@ -1,16 +1,17 @@
-import { Redirect, router } from 'expo-router';
+import { Redirect, router, usePathname } from 'expo-router';
 import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'expo-router/ui';
 import { BookOpen, CalendarCheck, Home, LayoutGrid, MessageSquareText, UserRound, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { Animated, Pressable, StyleSheet, View, useWindowDimensions, type PressableProps } from 'react-native';
+import { Animated, Platform, Pressable, StyleSheet, View, useWindowDimensions, type PressableProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Logo } from '@/components/Logo';
 import { T } from '@/components/ui/core';
 import { useKeyboard } from '@/components/ui/keyboard';
 import { haptic, NATIVE_DRIVER } from '@/components/ui/motion';
+import { DOCK_HEIGHT, dockBottom } from '@/hooks/useDockSpace';
 import { useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius, SIDEBAR_BREAKPOINT, space } from '@/theme/tokens';
+import { GLASS_BLUR, radius, SIDEBAR_BREAKPOINT, space } from '@/theme/tokens';
 
 const TABS: { name: string; href: '/' | '/tutor' | '/study' | '/planner' | '/profile'; label: string; icon: LucideIcon }[] = [
   { name: 'index', href: '/', label: 'Home', icon: Home },
@@ -23,9 +24,19 @@ const TABS: { name: string; href: '/' | '/tutor' | '/study' | '/planner' | '/pro
 export default function TabsLayout() {
   const onboarded = useDb((s) => s.profile.onboarded);
   const { width } = useWindowDimensions();
-  const { c } = useTheme();
+  const { c, reducedMotion } = useTheme();
   const insets = useSafeAreaInsets();
   const wide = width >= SIDEBAR_BREAKPOINT;
+  // Switching tabs: the new screen settles in with a quick fade and a small rise.
+  const path = usePathname();
+  const [enter] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    if (reducedMotion) return;
+    enter.setValue(0);
+    const a = Animated.spring(enter, { toValue: 1, useNativeDriver: NATIVE_DRIVER, damping: 24, stiffness: 260, mass: 0.8 });
+    a.start();
+    return () => a.stop();
+  }, [path, reducedMotion, enter]);
   // The bottom bar steps aside while typing so the keyboard never covers the text box (it stays
   // mounted: the tab routes are declared by its triggers).
   const typing = useKeyboard() !== null;
@@ -39,7 +50,9 @@ export default function TabsLayout() {
       accessibilityRole="tablist"
       aria-label="Main sections"
       // Styles go on TabList itself: its defaults (row layout) come first and ours override them.
-      style={wide ? styles.sideTabs : [styles.bottomBar, { backgroundColor: c.tabBar, borderTopColor: c.border, paddingBottom: Math.max(insets.bottom, 6) }, typing && { display: 'none' }]}>
+      // On phones the tabs float in a dock above the content: frosted glass on the web (it can
+      // blur); solid on phones, where see-through without blur would let text show through.
+      style={wide ? styles.sideTabs : [styles.dock, { backgroundColor: Platform.OS === 'web' ? c.glass : c.bgElevated, borderColor: c.glassBorder, bottom: dockBottom(insets.bottom) }, Platform.OS === 'web' && (GLASS_BLUR as object), typing && { display: 'none' }]}>
       {TABS.map((t) => (
         <TabTrigger key={t.name} name={t.name} href={t.href} asChild>
           <TabButton icon={t.icon} label={t.label} wide={wide} />
@@ -64,7 +77,9 @@ export default function TabsLayout() {
           </Pressable>
         </View>
       ) : null}
-      <TabSlot style={{ flex: 1 }} />
+      <Animated.View style={{ flex: 1, opacity: enter.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }), transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }}>
+        <TabSlot style={{ flex: 1 }} />
+      </Animated.View>
       {wide ? null : tabs}
     </Tabs>
   );
@@ -72,7 +87,7 @@ export default function TabsLayout() {
 
 function TabButton({ icon: Icon, label, wide, isFocused, ...props }: TabTriggerSlotProps & { icon: LucideIcon; label: string; wide: boolean }) {
   const { c, reducedMotion } = useTheme();
-  const color = isFocused ? c.accent : c.textFaint;
+  const color = isFocused ? c.accent : c.textMuted;
   // The highlight behind the active icon grows into place; the icon gives a small lift.
   const [on] = useState(() => new Animated.Value(isFocused ? 1 : 0));
   useEffect(() => {
@@ -115,7 +130,7 @@ function TabButton({ icon: Icon, label, wide, isFocused, ...props }: TabTriggerS
 }
 
 const styles = StyleSheet.create({
-  bottomBar: { flexDirection: 'row', justifyContent: 'space-around', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 6 },
+  dock: { position: 'absolute', left: 12, right: 12, height: DOCK_HEIGHT, flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', borderRadius: 32, borderWidth: 1, paddingHorizontal: 4, boxShadow: '0 10px 30px rgba(11,19,37,0.22)' },
   tabItem: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 56 },
   iconPill: { paddingHorizontal: 16, paddingVertical: 4, borderRadius: radius.pill },
   sidebar: { flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'stretch', width: 248, borderRightWidth: StyleSheet.hairlineWidth, paddingHorizontal: space.md, gap: 4 },

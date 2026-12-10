@@ -133,7 +133,7 @@ function Shell() {
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: reducedMotion ? 'none' : 'slide_from_right', animationDuration: 280, fullScreenGestureEnabled: true }} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: reducedMotion ? 'none' : 'ios_from_right', animationDuration: 320, fullScreenGestureEnabled: true }} />
       <ToastHost />
       <SyncGatePrompt />
     </View>

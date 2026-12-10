@@ -1,9 +1,9 @@
 import { Code2, NotebookPen, Square } from 'lucide-react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
-import { TextInput } from 'react-native';
 import { LIMITS } from '@learnivo/shared';
 import { Badge, Button, Card, Chip, Input, Row, Screen, Segmented, Stack, T } from '@/components/ui/core';
+import { CodeEditor } from '@/components/ui/Code';
 import { toast } from '@/components/ui/feedback';
 import { Markdown } from '@/components/ui/Markdown';
 import { AI_STATUS_LABEL, useAiStatus } from '@/hooks/useAiStatus';
@@ -11,7 +11,6 @@ import { ApiError, streamPost } from '@/services/api';
 import { awardXp, logSession } from '@/services/learning';
 import { getState } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
-import { fonts, radius, space } from '@/theme/tokens';
 import { uuid } from '@/utils/ids';
 
 type Action = 'explain' | 'debug' | 'complexity' | 'tests' | 'hint';
@@ -86,19 +85,15 @@ export default function CodeMentor() {
           ))}
         </Row>
         <T variant="smallStrong">Code</T>
-        <TextInput
+        <CodeEditor
           testID="code-input"
           accessibilityLabel="Code"
           value={code}
           onChangeText={setCode}
-          multiline
-          autoCapitalize="none"
-          autoCorrect={false}
-          spellCheck={false}
+          lang={lang}
           placeholder={'def binary_search(a, x):\n    ...'}
           placeholderTextColor={c.textFaint}
           maxLength={LIMITS.codeChars}
-          style={{ fontFamily: fonts.mono, fontSize: 13, lineHeight: 19, color: c.text, backgroundColor: c.codeBg, borderColor: c.border, borderWidth: 1, borderRadius: radius.md, padding: space.md, minHeight: 200, textAlignVertical: 'top' }}
         />
         <T variant="caption" tone="faint">
           {code.length}/{LIMITS.codeChars} characters. Don’t paste passwords, API keys or private data.

@@ -12,6 +12,7 @@ import { createContext, memo, useContext, useMemo, useState, type ReactNode } fr
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View, type TextStyle } from 'react-native';
 import { deceptiveLinkHost, inlineToPlain, isTallMath, latexToSpeech, latexToText, parseMarkdown, parseMath, type Block, type Inline } from '@learnivo/shared';
 import { confirm } from './feedback';
+import { CodeSpans } from './Code';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius, space, type } from '@/theme/tokens';
 import { T } from './core';
@@ -324,7 +325,7 @@ function CodeBlock({ lang, code }: { lang: string; code: string }) {
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator>
         <Text selectable style={{ fontFamily: fonts.mono, fontSize: 13, lineHeight: 20, color: '#E2E8F0' }}>
-          {code}
+          <CodeSpans code={code} lang={lang} />
         </Text>
       </ScrollView>
     </View>
