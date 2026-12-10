@@ -128,6 +128,25 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
 - **Update 2026-12-09:** the list grew from 47 to 87 orderings (more DSA, OOP, OS, DBMS, networks, maths, circuits and ML) with more short forms (BFS, DFS, CNN, ER diagrams, TCP/IP, Big O, Thevenin, hash tables). Still original, still loop-free (tested), still only between the student's own topics in one subject.
+## ADR-178 · Sign-in finishes inside the Android app (2026-12-10)
+- **Context:** 0.2.5 (ADR-177) moved every sign-in return address to the https website. For email links that was the safe choice. But Google sign-in used the same address, so the in-app sign-in browser ended on the website and the app was never signed in. The owner reported "the login experience is not good… the direct website link in app".
+- **Decision:**
+  - Google sign-in on Android and iOS returns to `learnivo://auth/callback` again. This is safe because the PKCE code is useless without the verifier that only the app holds.
+  - Email links (confirm, reset password, sign-in) keep the https address `https://learnivo-ai.pages.dev/auth/callback`, which is now a verified Android App Link:
+    - `app.json` sets an intent filter with `autoVerify` for that path;
+    - the website serves `/.well-known/assetlinks.json` with the release signing certificate's SHA-256.
+  - The link then opens the app itself, and only the app signed with Learnivo's key can claim it. On a computer it opens the website as before.
+- **One-step email sign-in (owner: "it asks first sign up for new users and then again sign in"):**
+  - "Continue with email" sends a 6-digit code (`signInWithOtp`, `shouldCreateUser: true`). Typing it in the app signs in (`verifyOtp`, type `email`). New addresses get an account in the same step. The email's button still works.
+  - Password sign-in stays as a secondary option for existing password accounts. The separate "Create account" form is gone.
+  - Email templates `magic_link` and `confirmation` show `{{ .Token }}`; `otp_length` went from 8 to 6 (pushed with the owner's OK, 2026-12-10). Wrong or used codes are refused (403), and Supabase rate-limits sends and checks.
+- **Device work at sign-in (owner: "remove that sync page… make it default and the person can change it later"):**
+  - Unsynced work on a device that belongs to no account now joins the account that signs in, automatically.
+  - Account & sync has "Ask before adding this device's work" (default off) for students who want the old prompt.
+  - The prompt remains only when a *different* account signs in on a device that still holds someone else's data. That protects the other person.
+  - Signing out with "Remove my data" now also clears the device's owner, so the next account isn't asked.
+- **Consequence:** if the signing key ever changes, `mobile/public/.well-known/assetlinks.json` must change with it, or email links open in the browser again. On iPhone, email links still open the website: Universal Links need a paid Apple membership.
+
 ## ADR-177 · Security review fixes (2026-12-10)
 - **Context:** the owner asked for security checks before wider use. Three independent reviews (API, database rules, app and website) plus live probes (TEST_REPORT §4a). None found a way to read or change another student's private data.
 - **Decision:** fixed every exploitable finding.

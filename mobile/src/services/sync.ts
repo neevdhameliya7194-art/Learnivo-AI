@@ -49,9 +49,11 @@ export async function ownerAllowsSync(userId: string, email: string | undefined)
   }
   if (!owner) {
     // Already synced before this check existed, or nothing local to upload: this account owns it.
+    // The work on this device belongs to no account yet: it joins the account that signs in, unless
+    // the student chose (Account & sync) to be asked first.
     const syncedBefore = !!(await storage.getMeta('syncCursor'));
     const items = getState().outbox.length;
-    if (syncedBefore || items === 0) {
+    if (syncedBefore || items === 0 || !getState().settings.askBeforeAddingDeviceWork) {
       await storage.setMeta(OWNER_KEY, userId);
       useSyncGate.setState({ gate: { kind: 'ok' } });
       return true;
@@ -162,6 +164,8 @@ export function resetSyncState() {
   baseVersions = {};
   void storage.setMeta(BASE_KEY, '{}');
   void storage.setMeta('syncCursor', '');
+  // The device's data is gone with it, so the next account to sign in starts fresh (no prompt).
+  void storage.setMeta(OWNER_KEY, '');
 }
 
 export interface SyncReport {

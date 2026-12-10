@@ -2,7 +2,7 @@
   "expo": {
     "name": "Learnivo AI",
     "slug": "learnivo-ai",
-    "version": "0.2.5",
+    "version": "0.2.6",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "learnivo",
@@ -18,7 +18,7 @@
     },
     "android": {
       "package": "com.learnivo.ai",
-      "versionCode": 7,
+      "versionCode": 8,
       "adaptiveIcon": {
         "backgroundColor": "#0B1325",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -33,6 +33,23 @@
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.READ_CONTACTS"
+      ],
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "learnivo-ai.pages.dev",
+              "pathPrefix": "/auth/callback"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
       ]
     },
     "web": {
