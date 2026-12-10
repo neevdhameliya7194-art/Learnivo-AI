@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { TutorMode } from '@learnivo/shared';
 import { Ambient, Badge, Button, Card, Chip, EmptyState, IconButton, Row, Segmented, Stack, T } from '@/components/ui/core';
 import { KeyboardAvoider } from '@/components/ui/keyboard';
+import { useDockSpace } from '@/hooks/useDockSpace';
 import { GradientFill } from '@/components/ui/Gradient';
 import { FadeIn } from '@/components/ui/motion';
 import { confirm, toast } from '@/components/ui/feedback';
@@ -27,6 +28,7 @@ const CHAT_MODES: TutorMode[] = ['quick', 'deep', 'exam', 'coding', 'viva', 'fey
 
 export default function Tutor() {
   const { c, scheme } = useTheme();
+  const dockSpace = useDockSpace();
   const { width } = useWindowDimensions();
   const wide = width >= 1100;
   const params = useLocalSearchParams<{ q?: string; c?: string; doc?: string; mode?: string }>();
@@ -226,7 +228,7 @@ export default function Tutor() {
             </View>
           </ScrollView>
 
-          <View style={[styles.composerWrap, { borderTopColor: c.border, backgroundColor: c.bg }]}>
+          <View style={[styles.composerWrap, { borderTopColor: c.border, backgroundColor: c.bg, paddingBottom: space.sm + dockSpace }]}>
             <View style={[styles.inner, styles.composer, { backgroundColor: c.card, borderColor: c.border }]}>
               <TextInput
                 value={text}

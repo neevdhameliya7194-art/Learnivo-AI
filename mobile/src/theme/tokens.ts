@@ -30,6 +30,8 @@ export interface Palette {
   overlay: string;
   codeBg: string;
   tabBar: string;
+  glass: string; // see-through surfaces (dock, cards): blurred on the web, translucent on phones
+  glassBorder: string;
 }
 
 export const palettes: Record<SchemeName, Palette> = {
@@ -56,6 +58,8 @@ export const palettes: Record<SchemeName, Palette> = {
     overlay: 'rgba(3, 8, 20, 0.6)',
     codeBg: '#0A1120',
     tabBar: '#0F1A30',
+    glass: 'rgba(17,29,52,0.86)',
+    glassBorder: 'rgba(255,255,255,0.10)',
   },
   light: {
     bg: '#F6F8FC',
@@ -80,11 +84,17 @@ export const palettes: Record<SchemeName, Palette> = {
     overlay: 'rgba(11, 19, 37, 0.4)',
     codeBg: '#0B1325',
     tabBar: '#FFFFFF',
+    glass: 'rgba(255,255,255,0.9)',
+    glassBorder: 'rgba(15,23,42,0.07)',
   },
 };
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
-export const radius = { sm: 8, md: 12, lg: 16, xl: 22, pill: 999 } as const;
+// Generous, soft corners everywhere (no boxy edges).
+export const radius = { sm: 10, md: 14, lg: 20, xl: 26, pill: 999 } as const;
+
+/** Web-only frosted glass (phones get the translucent colour without blur). */
+export const GLASS_BLUR = { backdropFilter: 'blur(22px) saturate(160%)', WebkitBackdropFilter: 'blur(22px) saturate(160%)' } as const;
 export const MIN_TOUCH = 48;
 export const MAX_CONTENT_WIDTH = 920;
 export const SIDEBAR_BREAKPOINT = 900;

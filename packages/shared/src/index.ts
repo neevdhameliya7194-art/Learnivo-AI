@@ -146,3 +146,4 @@ export * from './quickAdd';
 export * from './countdown';
 export * from './typedAnswer';
 export * from './ics';
+export * from './syntax';
