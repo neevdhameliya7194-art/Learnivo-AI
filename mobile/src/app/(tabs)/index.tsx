@@ -28,6 +28,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Animated, Pressable, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 import { FadeIn, usePressScale, usePulse } from '@/components/ui/motion';
 import { GradientFill } from '@/components/ui/Gradient';
+import { useHeroSkin } from '@/components/ui/PageHero';
 import { IconBubble } from '@/components/ui/IconBubble';
 import { addDaysToKey, attendanceStatus, computeAllMastery, describeNext, levelProgress, nextClass, recommendNext, SLOT_KIND_LABEL, totalXp } from '@learnivo/shared';
 import { LogoMark } from '@/components/Logo';
@@ -56,6 +57,7 @@ function greeting(): string {
 }
 
 export default function Home() {
+  const HERO = useHeroSkin();
   const { c } = useTheme();
   // Only moderators ever get a value here; for students the question is asked once and then dropped.
   const userId = useAuth((x) => x.session?.user.id);
@@ -134,8 +136,8 @@ export default function Home() {
     <Screen>
       {/* Hero: greeting, AI status and the universal ask field on the brand gradient. */}
       <FadeIn offset={12} style={{ paddingTop: space.lg }}>
-        <View style={styles.hero}>
-          <GradientFill colors={['#0B1325', '#10263F', '#0C3B44']} glows={[{ color: '#25E8C0', x: '100%', y: '0%', r: '70%', opacity: 0.32 }, { color: '#818CF8', x: '0%', y: '100%', r: '60%', opacity: 0.22 }]} />
+        <View style={[styles.hero, { backgroundColor: HERO.base, borderWidth: 1, borderColor: HERO.border }]}>
+          <GradientFill colors={[...HERO.colors]} glows={HERO.glows} />
           <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <Row gap={space.md} style={{ flex: 1 }}>
               {width < 900 ? <LogoMark size={34} /> : null}
@@ -149,7 +151,7 @@ export default function Home() {
                 </T>
               </View>
             </Row>
-            <Pressable accessibilityRole="button" accessibilityLabel="Search everything" onPress={() => router.push('/search')} testID="home-search" style={({ pressed }) => [styles.heroIcon, pressed && { backgroundColor: 'rgba(255,255,255,0.16)' }]}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Search everything" onPress={() => router.push('/search')} testID="home-search" style={({ pressed }) => [styles.heroIcon, { backgroundColor: HERO.glass, borderColor: HERO.glassBorder }, pressed && { backgroundColor: HERO.glassPressed }]}>
               <Search size={20} color={HERO.text} />
             </Pressable>
           </Row>
@@ -157,14 +159,14 @@ export default function Home() {
             accessibilityRole="button"
             accessibilityHint={status === 'sign_in' ? 'Opens account to sign in' : 'Opens AI details'}
             onPress={() => router.push(status === 'sign_in' ? '/account' : '/privacy')}
-            style={styles.statusPill}>
-            <PulseDot color={status === 'online' ? '#25E8C0' : status === 'checking' ? HERO.muted : '#FBBF24'} />
+            style={[styles.statusPill, { backgroundColor: HERO.glass, borderColor: HERO.glassBorder }]}>
+            <PulseDot color={status === 'online' ? HERO.accent : status === 'checking' ? HERO.muted : HERO.dark ? '#FBBF24' : '#B45309'} />
             <T variant="caption" style={{ color: HERO.text }}>
               {status === 'online' ? 'AI tutor online' : status === 'checking' ? 'Checking AI…' : status === 'sign_in' ? 'Sign in to use AI · offline tools work now' : `${AI_STATUS_SHORT[status]} · offline tools work now`}
             </T>
           </Pressable>
-          <View style={styles.ask}>
-            <Sparkles size={20} color="#25E8C0" />
+          <View style={[styles.ask, { backgroundColor: HERO.dark ? HERO.glass : '#FFFFFF', borderColor: HERO.dark ? 'rgba(37,232,192,0.55)' : 'rgba(7,111,99,0.35)' }]}>
+            <Sparkles size={20} color={HERO.accent} />
             <TextInput
               value={q}
               onChangeText={setQ}
@@ -177,8 +179,8 @@ export default function Home() {
               testID="home-ask"
             />
             <Animated.View style={{ transform: [{ scale: sendPress.scale }] }}>
-              <Pressable accessibilityRole="button" accessibilityLabel="Send question" onPress={ask} onPressIn={sendPress.pressIn} onPressOut={sendPress.pressOut} style={styles.send}>
-                <Send size={18} color="#0B1325" />
+              <Pressable accessibilityRole="button" accessibilityLabel="Send question" onPress={ask} onPressIn={sendPress.pressIn} onPressOut={sendPress.pressOut} style={[styles.send, { backgroundColor: HERO.accentFill }]}>
+                <Send size={18} color={HERO.onAccent} />
               </Pressable>
             </Animated.View>
           </View>
@@ -402,10 +404,10 @@ export default function Home() {
 
 const styles = StyleSheet.create({
   hero: { borderRadius: radius.xl, padding: space.lg, gap: space.md, overflow: 'hidden', backgroundColor: '#0B1325' },
-  heroIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.08)' },
-  statusPill: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 12, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
-  ask: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderWidth: 1, borderColor: 'rgba(37,232,192,0.55)', backgroundColor: 'rgba(255,255,255,0.07)', borderRadius: radius.xl, paddingLeft: space.lg, paddingRight: 6, paddingVertical: 4 },
-  send: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#25E8C0' },
+  heroIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
+  statusPill: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1 },
+  ask: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderWidth: 1, borderRadius: radius.xl, paddingLeft: space.lg, paddingRight: 6, paddingVertical: 4 },
+  send: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   stats: { flexDirection: 'row', gap: space.sm },
   dueDot: { width: 8, height: 8, borderRadius: 4 },
   grid: { gap: space.md },
@@ -418,8 +420,6 @@ const styles = StyleSheet.create({
   toolIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
 });
 
-/** Colours on the always-dark hero card (contrast checked against #0B1325–#0C3B44). */
-const HERO = { text: '#F1F5F9', muted: '#A5B4C8' };
 
 function StatTile({ icon, tint, value, label, hint, progress, onPress, a11y, testID }: { icon: LucideIcon; tint: string; value: string; label: string; hint: string; progress?: number; onPress: () => void; a11y: string; testID?: string }) {
   const { c } = useTheme();

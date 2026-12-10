@@ -6,20 +6,20 @@ import { fonts, radius, space } from '@/theme/tokens';
 
 /**
  * Editor-style colours for code. Code always sits on the dark code background (both themes), and
- * every colour keeps at least 4.5:1 contrast on it.
+ * every colour keeps at least 7:1 contrast on it, so each kind stands apart clearly.
  */
 export const SYNTAX_COLORS: Record<SyntaxKind, string> = {
-  plain: '#E2E8F0',
-  keyword: '#C4A7FF', // lavender: def, if, return, class
-  function: '#FFD479', // gold: function names and calls
-  type: '#5EEAD4', // teal: int, String, class names
-  string: '#A5E99B', // green
-  number: '#FFA98F', // coral
-  constant: '#FFA98F', // true, null, MAX_SIZE
-  comment: '#8796AD', // muted slate, italic
-  meta: '#F7A1C4', // pink: #include, @Override
-  operator: '#9FB4CF',
-  punctuation: '#9FB4CF',
+  plain: '#F1F5F9', // near-white: names and everything else
+  keyword: '#D2A8FF', // violet: def, if, return, class
+  function: '#FFD866', // gold: function names and calls
+  type: '#4FE3C1', // teal: int, String, class names
+  string: '#B4F28C', // lime green
+  number: '#FF9E7A', // coral
+  constant: '#FF9E7A', // true, null, MAX_SIZE
+  comment: '#A3B1C6', // soft slate, italic
+  meta: '#FF8FC8', // pink: #include, @Override
+  operator: '#7FD7FF', // sky blue: = + == ->
+  punctuation: '#C3CEDD', // brackets and commas
 };
 
 /** Coloured code spans, to put inside a <Text>. */
@@ -40,8 +40,10 @@ const CODE_TEXT: TextStyle = { fontFamily: fonts.mono, fontSize: 13, lineHeight:
 
 /**
  * A code box that colours code as you type, like a code editor.
- * - Phones: the text box holds coloured spans itself (React Native's rich text input), so the
- *   cursor, selection and keyboard behave exactly as in a plain text box.
+ * - Phones: the real text box draws its text in the background colour, and the coloured copy is
+ *   drawn exactly on top (it ignores touches), so the cursor, selection and keyboard are the text
+ *   box's own. (Colouring inside the text box itself, React Native's rich text input, sometimes
+ *   laid lines out wrongly on Android while typing.)
  * - Web: a browser text area cannot hold colours, so it sits on top with see-through text and the
  *   coloured copy is drawn exactly underneath in the same font and spacing. That copy also sets
  *   the height, so the box grows with the code instead of scrolling.
@@ -80,11 +82,12 @@ export function CodeEditor({ value, onChangeText, lang, style, ...rest }: Omit<T
           <TextInput {...common} value={value} style={[CODE_TEXT, styles.layer, styles.over, { color: value ? 'transparent' : c.text }, { caretColor: c.accent, outlineStyle: 'none', resize: 'none', overflow: 'hidden' } as object]} />
         </>
       ) : (
-        <TextInput {...common} style={[CODE_TEXT, styles.layer, { color: SYNTAX_COLORS.plain }]}>
-          <Text>
+        <>
+          <TextInput {...common} value={value} textBreakStrategy="simple" style={[CODE_TEXT, styles.layer, { color: value ? c.codeBg : SYNTAX_COLORS.plain }]} />
+          <Text pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" textBreakStrategy="simple" style={[CODE_TEXT, styles.layer, styles.over]}>
             <CodeSpans code={value} lang={lang} />
           </Text>
-        </TextInput>
+        </>
       )}
     </View>
   );

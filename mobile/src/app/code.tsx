@@ -92,7 +92,7 @@ export default function CodeMentor() {
           onChangeText={setCode}
           lang={lang}
           placeholder={'def binary_search(a, x):\n    ...'}
-          placeholderTextColor={c.textFaint}
+          placeholderTextColor="#94A3B8"
           maxLength={LIMITS.codeChars}
         />
         <T variant="caption" tone="faint">
