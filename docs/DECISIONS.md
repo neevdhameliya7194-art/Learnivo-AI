@@ -128,6 +128,17 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
 - **Update 2026-12-09:** the list grew from 47 to 87 orderings (more DSA, OOP, OS, DBMS, networks, maths, circuits and ML) with more short forms (BFS, DFS, CNN, ER diagrams, TCP/IP, Big O, Thevenin, hash tables). Still original, still loop-free (tested), still only between the student's own topics in one subject.
+## ADR-183 · Real blur behind the tab dock on phones (2026-12-11)
+- **Context:** in 0.2.10 phones could not blur, so the dock was solid there. The owner approved adding the blur component.
+- **Decision:**
+  - **Component:** `expo-blur` 58.0.6, the official Expo module (MIT licence, version matched to the app's Expo SDK).
+  - **Android:** the tab screens sit inside a `BlurTargetView`, and a `BlurView` (`dimezisBlurViewSdk31Plus`, intensity 70) under the dock blurs them, with a light or dark tint on top. On Android 11 and older the module draws the tint only, which avoids that method's slowness on old phones.
+  - **iPhone:** uses the system blur.
+  - **Web:** keeps the CSS `backdrop-filter` from ADR-182.
+- **Structure:** the blur layer is a separate, untouchable view drawn just under the tab list, and the tab list stays a direct child of `<Tabs>`. expo-router only registers tabs from a tab list that is a direct child: the first attempt wrapped the list in the blur view, and on Android no tab showed as selected and tapping did nothing.
+- **Fix found while testing:** for the same reason, on wide screens (the website on a desktop, or tablets) the sidebar's tab list was not registered, so clicking the sidebar tabs did not switch pages. This was in the released 0.2.10 as well. A hidden tab list that is a direct child of `<Tabs>` now registers the five routes. The new `tests/e2e/tab-navigation.spec.ts` checks the sidebar at desktop width and the dock at phone width.
+- **Not used:** blur on every card. Each live blur costs GPU time on Android, so only the dock (always on screen) is blurred; cards stay translucent.
+
 ## ADR-182 · Code colouring, glass surfaces and smoother motion (2026-12-10)
 - **Context:** the owner asked for code to be coloured "like the code editors do", and for animations that feel "buttery smooth" with "glass effects", less boxy (they cited ColorOS 17 as the feel they like; nothing is copied from it).
 - **Code colouring:**

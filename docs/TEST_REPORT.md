@@ -1688,6 +1688,23 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3dk. Blur behind the tab dock on phones; sidebar tab fix; release 0.2.11 (2026-12-11)
+- **Change (ADR-183):**
+  - expo-blur 58.0.6 (installed with `npx expo install`, owner-approved) blurs the screen behind the floating dock on phones.
+  - On wide screens, a hidden tab list registers the routes for the sidebar.
+- **Android emulator (LearnivoTest, API 36):**
+  - **First attempt:** the tab list was wrapped in the blur view. The content behind the dock was frosted, but no tab showed as selected and tapping Study stayed on Home: expo-router only registers a tab list that is a direct child of `<Tabs>`.
+  - **After the fix:** the blur layer sits under the tab list. Tapping Study selects it (uiautomator: Study selected=true), and the content behind the dock is frosted in light and dark mode.
+  - **Live 0.2.11:** installed over the test build (versionName 0.2.11). Tapping Profile opens Profile (selected=true). No FATAL EXCEPTION.
+- **Website, wide screens:**
+  - At 1280 px, clicking the sidebar's Study tab left the page on `/`. The same failure was reproduced with the released 0.2.10 layout, so it was not new.
+  - Fixed. The new `tests/e2e/tab-navigation.spec.ts` (sidebar at 1280 px, dock at 390 px) passes.
+- **Checks:** `npm run check` passed (shared 1211, backend 111 + 4 skipped, app 232; the 1 lint warning is old). Full browser suite: 197 passed, 1 skipped, 0 failed.
+- **Release:** Android 0.2.11, versionCode 13, 25,660,120 bytes, SHA-256 `c73fbb952a32d52ab49114d219d6660dac80b0d4597e456286f361081d57ef2a`.
+  - The first `deploy:web` failed: Cloudflare returned 500 while refreshing wrangler's sign-in. The refresh then succeeded and the retry published.
+  - The website's app-version.json shows 0.2.11. The live download and GitHub Release v0.2.11 (Latest) match this checksum.
+- **Not verified:** a real phone; iPhone; Android 11 or older (should show the tint without blur).
+
 ## 3dj. Code colouring, glass and smoother motion, release 0.2.10 (2026-12-11)
 - **Change (ADR-182):**
   - Code is coloured like an editor: the shared tokenizer (`syntax.ts`), the Code mentor editor, and code blocks in answers and notes.
