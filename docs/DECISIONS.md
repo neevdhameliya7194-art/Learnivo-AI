@@ -128,6 +128,26 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
 - **Update 2026-12-09:** the list grew from 47 to 87 orderings (more DSA, OOP, OS, DBMS, networks, maths, circuits and ML) with more short forms (BFS, DFS, CNN, ER diagrams, TCP/IP, Big O, Thevenin, hash tables). Still original, still loop-free (tested), still only between the student's own topics in one subject.
+## ADR-181 · A premium look across the whole app (2026-12-10)
+- **Context:** after the new setup screens, the owner asked for "the rest of the app" to look premium too. The app has about 45 screens, so most of the change goes into the shared building blocks in `mobile/src/components/ui/core.tsx`, where every screen picks it up.
+- **Decision (shared blocks):**
+  - Every `Screen` now has two soft brand glows at the top (teal and indigo; weaker in light mode) unless a screen draws its own background (`Ambient`).
+  - The Back button sits in a round outlined well.
+  - Cards have rounder corners. Light mode adds a soft shadow and dark mode a faint top highlight.
+  - Buttons are pill-shaped. The primary button has a two-tone teal fill (`accentGradient` token) and a soft teal shadow. Its text keeps AA contrast at both ends of the gradient (dark: navy on #25E8C0 → #38D3E8; light: white on #076F63 → #0A6E86).
+  - Text boxes show a teal focus ring.
+  - Section titles get a small teal-to-indigo bar.
+  - Empty states show their icon in a glowing tile.
+  - Segmented switches are pill-shaped, with a selection pill that slides between options (springs; jumps instantly with Reduce motion).
+- **Decision (screens):**
+  - **`PageHero` (new):** the midnight-navy header panel from Home, always dark and rendered in `DarkScope`, with glass number tiles (`HeroStat`).
+  - **Study:** shows subjects, notes and cards due, plus the offline/sync line.
+  - **Planner:** shows due today, overdue and cards due, plus the Task button.
+  - **Profile:** shows the name, details, Edit, a gradient-ringed initial and the level/XP bar.
+  - **AI Tutor:** gets the same top glow.
+  - **Flashcard review:** each side turns in with a 3D flip (spring on `rotateY`; none with Reduce motion), with a soft indigo glow on the question side and teal on the answer side. Rating buttons are rounder.
+- **Kept:** the colours, fonts, layout and every label and test ID. Headings keep their text, so screen-reader names and tests are unchanged.
+
 ## ADR-180 · A premium first-run experience (2026-12-10)
 - **Context:** the owner found the first-run setup after sign-in "very plain, simple and boring" and asked for something that makes a new student "shocked and amazed… both in functionality and look".
 - **Decision:** `mobile/src/app/onboarding.tsx` was rebuilt.

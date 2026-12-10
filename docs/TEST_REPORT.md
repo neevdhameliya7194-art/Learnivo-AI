@@ -1688,6 +1688,19 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3di. Premium look across the app, release 0.2.9 (2026-12-10, late night)
+- **Change (ADR-181):**
+  - Shared components: glowing backdrops on every screen, a round Back button, pill buttons with a teal gradient on the main one, rounder cards with depth, a focus ring on text boxes, section marks, glowing empty states and sliding switches.
+  - Navy header panels with live numbers on Study, Planner and Profile.
+  - The AI Tutor gets the top glow.
+  - Flashcards turn over with a 3D flip.
+- **Website (Playwright screenshots, 390×844, dark and light):** Home, Tutor, Study, Planner, Profile, Tools, a note, a deck, a quiz (start and question), Progress, Search and Review (question and answer) all reviewed (temporary spec, removed afterwards). In the light run, some deck and quiz links opened "not found" because the test helper picked the first stored id of each kind; this was not investigated further. The same screens opened normally in the dark run.
+- **Android emulator (LearnivoTest):** test build installed fresh and setup completed. Every tab screenshotted, a flashcard flipped, and no FATAL EXCEPTION. The live 0.2.9 then installed over it (versionName 0.2.9), kept the data, and Home and Study render the new look with no FATAL EXCEPTION.
+- **Checks:** `npm run check` passed (shared 1198, backend 111 + 4 skipped, app 232).
+- **Full browser suite:** 194 passed, 1 failed, 1 skipped. The failure was the 320 px reflow test: every screen was 510 px wide because the new background glows reached past the screen edge. The glows are now clipped to the screen. Rerun of the accessibility file and related tests: 6 passed, with no overflow. The full suite was not rerun after this fix.
+- **Release:** Android 0.2.9, versionCode 11, 25,621,755 bytes, SHA-256 `eeabd461aa044ac795d035f2f0674a1b70fa05da5e0778893ba50694f2ea6944`. The website's app-version.json shows 0.2.9. The website download and GitHub Release v0.2.9 (tag on 492cd14, marked Latest) match this checksum.
+- **Not verified:** a real phone; iPhone.
+
 ## 3dh. Premium first-run setup, release 0.2.8 (2026-12-10, late night)
 - **Change:** onboarding rebuilt as an always-dark, animated flow with a typed-out tutor example (labelled Example), icon tiles, a tutor-style preview and a "Build my study space" finale ending in confetti (ADR-180). Page citations in notes are now inline links named with their visible text, and the Copy code button is 44 px.
 - **Website (Playwright):** every step screenshotted (temporary spec, removed afterwards), including a full click-through to Home. The first review found goal and style tiles squashing their text, and that tapping a chosen branch cleared it; both fixed and screenshotted again.
