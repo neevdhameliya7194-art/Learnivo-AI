@@ -4,12 +4,13 @@ import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 import { IconButton, Row, T } from './core';
+import { KeyboardAvoider } from './keyboard';
 
 export function Sheet({ visible, title, onClose, children }: { visible: boolean; title: string; onClose: () => void; children: ReactNode }) {
   const { c, reducedMotion } = useTheme();
   return (
     <Modal visible={visible} animationType={reducedMotion ? 'none' : 'slide'} transparent onRequestClose={onClose}>
-      <View style={[styles.backdrop, { backgroundColor: c.overlay }]}>
+      <KeyboardAvoider style={[styles.backdrop, { backgroundColor: c.overlay }]}>
         <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel="Close" />
         <View style={[styles.sheet, { backgroundColor: c.bgElevated, borderColor: c.border }]} accessibilityViewIsModal>
           <Row style={{ justifyContent: 'space-between' }}>
@@ -22,7 +23,7 @@ export function Sheet({ visible, title, onClose, children }: { visible: boolean;
             {children}
           </ScrollView>
         </View>
-      </View>
+      </KeyboardAvoider>
     </Modal>
   );
 }

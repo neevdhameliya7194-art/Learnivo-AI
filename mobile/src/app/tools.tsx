@@ -40,6 +40,7 @@ import {
 import { useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import { Badge, Card, Input, Row, Screen, SectionHeader, T } from '@/components/ui/core';
+import { IconBubble, tintFor } from '@/components/ui/IconBubble';
 import { groupsEnabled } from '@/services/config';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
@@ -126,7 +127,7 @@ export default function Tools() {
           <Card onPress={t.href ? () => router.push(t.href!) : undefined} label={t.href ? `Open ${t.name}` : `${t.name}, planned for ${t.release}`} // Planned tools keep full-contrast text (no fading); a dashed border and the badge mark them.
             style={[{ flex: 1 }, !t.href && { borderStyle: 'dashed' }]}>
             <Row style={{ alignItems: 'flex-start' }}>
-              <t.icon size={22} color={t.href ? c.accent : c.textFaint} />
+              <IconBubble icon={t.icon} tint={t.href ? tintFor(t.name, [c.accent, c.secondary, '#0EA5E9', c.warning, '#DB2777']) : c.textFaint} size={40} square />
               <View style={{ flex: 1 }}>
                 <Row style={{ justifyContent: 'space-between' }}>
                   <T variant="bodyStrong" style={{ flex: 1 }}>

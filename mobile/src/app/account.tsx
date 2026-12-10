@@ -1,9 +1,12 @@
 import { router } from 'expo-router';
-import { Apple, Cloud, CloudOff, KeyRound, LogIn, LogOut, Mail, RefreshCw } from 'lucide-react-native';
+import { Apple, CheckCircle2, Cloud, CloudOff, KeyRound, LogIn, LogOut, Mail, RefreshCw } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { Badge, Button, Card, Input, Row, Screen, SectionHeader, Stack, T, Toggle } from '@/components/ui/core';
 import { confirm, toast } from '@/components/ui/feedback';
+import { GradientFill } from '@/components/ui/Gradient';
+import { FadeIn } from '@/components/ui/motion';
+import { LogoMark } from '@/components/Logo';
 import { EMAIL_CODE_LENGTH, sendEmailCode, sendPasswordReset, signInWithApple, signInWithEmail, signInWithGoogle, signOut, useAuth, verifyEmailCode } from '@/services/auth';
 import { cloudConfigured } from '@/services/config';
 import { resetSyncState, syncNow } from '@/services/sync';
@@ -172,6 +175,25 @@ export default function Account() {
 
   return (
     <Screen title="Sign in" subtitle="Free, and optional: sync your study library across devices" back>
+      <FadeIn offset={12}>
+        <View style={{ borderRadius: 24, padding: 20, gap: 12, overflow: 'hidden', backgroundColor: '#0B1325' }}>
+          <GradientFill colors={['#0B1325', '#10263F', '#0C3B44']} glows={[{ color: '#25E8C0', x: '100%', y: '0%', r: '75%', opacity: 0.3 }]} />
+          <Row>
+            <LogoMark size={32} />
+            <T variant="h2" style={{ color: '#F1F5F9', flex: 1 }}>
+              One account, every device
+            </T>
+          </Row>
+          {['Your notes, cards and progress on phone and web', 'The AI tutor, free with fair daily limits', 'No password needed, and no payment details ever'].map((line) => (
+            <Row key={line} gap={10}>
+              <CheckCircle2 size={18} color="#25E8C0" />
+              <T variant="small" style={{ color: '#CBD5E1', flex: 1 }}>
+                {line}
+              </T>
+            </Row>
+          ))}
+        </View>
+      </FadeIn>
       <Stack>
         <Button title="Continue with Google" icon={LogIn} loading={busy === 'google'} disabled={!!busy} onPress={() => void wrap('google', signInWithGoogle)} testID="signin-google" />
         {Platform.OS === 'ios' ? <Button title="Continue with Apple" icon={Apple} variant="secondary" loading={busy === 'apple'} disabled={!!busy} onPress={() => void wrap('apple', signInWithApple)} /> : null}

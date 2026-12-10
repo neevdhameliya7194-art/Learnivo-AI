@@ -118,8 +118,6 @@ export default function Feedback() {
               ? 'Feedback is sent from an account so the team can reply to you here and so nobody can flood the inbox. Signing in is free.'
               : 'This copy of Learnivo runs without the online service, so there is nowhere to send a message. Everything else works as usual.'
           }
-          action={state === 'signed_out' ? 'Sign in' : undefined}
-          onAction={state === 'signed_out' ? () => router.push('/account') : undefined}
         />
         {state === 'signed_out' ? <Button title="Sign in" icon={LogIn} onPress={() => router.push('/account')} testID="feedback-sign-in" /> : null}
       </Screen>

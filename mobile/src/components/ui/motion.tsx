@@ -14,6 +14,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, Easing, Platform, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
+import { SoftGlow } from './Gradient';
 
 /** The native driver exists only on phones; on the web Animated runs on requestAnimationFrame. */
 export const NATIVE_DRIVER = Platform.OS !== 'web';
@@ -288,7 +289,7 @@ export function Aurora({ height = 260 }: { height?: number }) {
     loop.start();
     return () => loop.stop();
   }, [reducedMotion, t]);
-  const strength = scheme === 'dark' ? 0.16 : 0.1;
+  const strength = scheme === 'dark' ? 0.42 : 0.26;
   const blob = (color: string, size: number, x: [number, number], y: [number, number], left: number | `${number}%`) => (
     <Animated.View
       style={{
@@ -297,9 +298,6 @@ export function Aurora({ height = 260 }: { height?: number }) {
         left,
         width: size,
         height: size,
-        borderRadius: size / 2,
-        backgroundColor: color,
-        opacity: strength,
         transform: [
           { translateX: t.interpolate({ inputRange: [0, 1], outputRange: x }) },
           { translateY: t.interpolate({ inputRange: [0, 1], outputRange: y }) },
@@ -310,10 +308,10 @@ export function Aurora({ height = 260 }: { height?: number }) {
             }),
           },
         ],
-        // Soften the edge in browsers (phones draw a plain, faint circle).
-        ...(Platform.OS === 'web' ? ({ filter: 'blur(48px)' } as object) : null),
-      }}
-    />
+      }}>
+      {/* A radial fade, so the glow has no visible edge on any platform. */}
+      <SoftGlow color={color} size={size} opacity={strength} />
+    </Animated.View>
   );
   return (
     <View
@@ -330,8 +328,8 @@ export function Aurora({ height = 260 }: { height?: number }) {
         overflow: 'hidden',
       }}
     >
-      {blob(c.accent, 240, [-10, 30], [0, 18], '-8%')}
-      {blob(c.secondary, 200, [20, -20], [10, -6], '55%')}
+      {blob(c.accent, 380, [-10, 30], [0, 18], '-22%')}
+      {blob(c.secondary, 340, [20, -20], [10, -6], '45%')}
     </View>
   );
 }
