@@ -53,6 +53,7 @@ select is((select count(*)::int from public.study_groups where id = '00000000-00
 
 -- A group without open reports can still be deleted by its owner.
 insert into public.study_groups (id, name, owner_id, invite_code) values ('00000000-0000-4000-8000-0000000000d2', 'Spare group', '00000000-0000-4000-8000-0000000000c1', 'BCDEFGHJ');
+insert into public.group_members (group_id, user_id, display_name, role) values ('00000000-0000-4000-8000-0000000000d2', '00000000-0000-4000-8000-0000000000c1', 'Owner', 'owner');
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000000c1","role":"authenticated"}';
 delete from public.study_groups where id = '00000000-0000-4000-8000-0000000000d2';
