@@ -96,7 +96,7 @@ export default function AStarLab() {
             <T variant="small" testID="as-compare">
               {r.astar.cost === null
                 ? `Neither search finds a path. A* expanded ${r.astar.expanded.length} cells and uniform-cost search ${r.ucs.expanded.length} before running out of cells.`
-                : `Both find a ${r.astar.cost}-move path. A* expanded ${r.astar.expanded.length} cells; uniform-cost search expanded ${r.ucs.expanded.length}, because without h it spreads out evenly in every direction.`}
+                : `Both find a path of ${r.astar.cost} move${r.astar.cost === 1 ? '' : 's'}. A* expanded ${r.astar.expanded.length} cells; uniform-cost search expanded ${r.ucs.expanded.length}, because without h it spreads out evenly in every direction.`}
             </T>
             {r.astar.path.length ? (
               <T variant="small" tone="muted" testID="as-path">
