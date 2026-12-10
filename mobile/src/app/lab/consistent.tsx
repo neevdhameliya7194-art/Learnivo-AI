@@ -36,7 +36,7 @@ function Ring({ r, size, colours }: { r: ConsistentResult; size: number; colours
         const removed = p.server === gone;
         return (
           <G key={p.label}>
-            <Circle cx={o.x} cy={o.y} r={7} fill={removed ? c.card : colours[p.server]} stroke={removed ? c.textMuted : c.card} strokeWidth={2} strokeDasharray={removed ? '2 2' : undefined} />
+            <Circle cx={o.x} cy={o.y} r={7} fill={removed ? c.card : colours[p.server]} stroke={removed ? colours[p.server] : c.card} strokeWidth={2} strokeDasharray={removed ? '2 2' : undefined} />
             <SvgText x={t.x} y={t.y + 4} fontSize={10} fontWeight="700" textAnchor="middle" fill={c.text}>
               {p.server}
             </SvgText>

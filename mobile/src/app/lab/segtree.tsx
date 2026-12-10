@@ -110,7 +110,7 @@ export default function SegTreeLab() {
                   return (
                     <G key={nd.id}>
                       {nd.depth > 0 ? <Line x1={x + w / 2} y1={y} x2={x + w / 2} y2={y - 8} stroke={c.border} strokeWidth={1} /> : null}
-                      <Rect x={x} y={y} width={w} height={rowH - 14} rx={6} fill={colour(nd.id)} stroke={nd.id === visit.id ? c.text : c.border} strokeWidth={nd.id === visit.id ? 2 : 1} />
+                      <Rect x={x} y={y} width={w} height={rowH - 14} rx={6} fill={colour(nd.id)} fillOpacity={k === 'split' || k === 'skipped' ? 0.32 : 1} stroke={nd.id === visit.id ? c.text : c.border} strokeWidth={nd.id === visit.id ? 2 : 1} />
                       <SvgText x={x + w / 2} y={y + 14} fontSize={12} fontWeight="700" textAnchor="middle" fill={strong ? c.accentText : c.text}>
                         {String(nd.value)}
                       </SvgText>
