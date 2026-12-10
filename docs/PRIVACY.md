@@ -11,7 +11,7 @@
 | Assignment briefs, drafts and written answers | On the device; synced like notes when signed in | Sent to **one** AI provider only when the student taps "Make a plan", "Get feedback" or "Mark my answer" |
 | AI questions | — | Sent to **one** AI provider per request, together with recent chat, selected passages and memory entries (only if Memory is on) |
 | Account | Supabase Auth (email, or Google/Apple identity) | — |
-| Usage counters | Supabase (count per user per day) | Kept for quota only. `purge_old_ai_usage()` removes old rows |
+| Usage counters | Supabase (count per user per day) | Kept for quota only. `purge_old_ai_usage()` removes old rows. After an account is deleted, the last two days' counters (no content) stay until the daily purge, so deleting and re-using a still-valid session can't reset the daily limits (security review 2026-12-10) |
 | Logs | Cloudflare Worker logs | Metadata only: request ID, route, provider, latency, status. **Never** prompts, documents or tokens |
 | AI request outcomes (since 2026-12-09) | Supabase `ai_request_logs`, written only by the API | Route, provider, model, outcome, time taken and token counts. No question, answer, user or guest id. Kept 90 days (ADR-141) |
 | Syllabi and timetable (since 2026-12-09) | On the device; synced like notes when signed in | No. Never sent to AI unless the student taps a topic's "Ask the tutor" |
@@ -19,6 +19,10 @@
 | Usage numbers (since 2026-12-09) | Supabase `usage_days`, **only if the student switches on Privacy → Help improve Learnivo** (off by default) | Per day: number of activities, study minutes, kinds of activity, error-screen count, platform. No content or times of day. Switching off deletes all rows. The team sees totals only, and only when at least 5 students share (`docs/METRICS.md`) |
 
 **Study groups (switched on by the owner 2026-12-07):** a student who creates or joins a group chooses a display name that other members see; email addresses are never shown to members. What they share is a copy of a note, quiz or deck, readable by every member of that group until the author or owner removes it or the group is deleted. Reports (with the reason) are visible only to the group owner. Blocks are private. When the owner removes a member, the group keeps a record of that (the name they used and when) so they cannot rejoin until the owner allows it. Deleting the account deletes the student's groups, memberships, shared items, reports and blocks.
+
+**Which account the device's data belongs to (2026-12-10):** the app remembers which account its study data belongs to. If a different account signs in on the device, syncing pauses and the student chooses to sign out or clear the device. If a newly signed-in account would receive unsynced work that belongs to no account yet, the app asks first. Email sign-in links finish on the website, never through the app's own link scheme.
+
+**Group reports (2026-12-10):** group owners see what was reported and why, but not who reported it. Learnivo's moderators can still see the reporter. Owners can't close reports about their own posts, or delete a group while a report is open.
 
 **Not collected:** contacts, precise location, advertising IDs, analytics or tracking SDKs (the opt-in usage numbers above are stored in Learnivo's own database, not sent to an analytics company). There are no ads.
 

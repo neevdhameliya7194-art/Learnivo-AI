@@ -128,6 +128,40 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
 - **Update 2026-12-09:** the list grew from 47 to 87 orderings (more DSA, OOP, OS, DBMS, networks, maths, circuits and ML) with more short forms (BFS, DFS, CNN, ER diagrams, TCP/IP, Big O, Thevenin, hash tables). Still original, still loop-free (tested), still only between the student's own topics in one subject.
+## ADR-177 · Security review fixes (2026-12-10)
+- **Context:** the owner asked for security checks before wider use. Three independent reviews (API, database rules, app and website) plus live probes (TEST_REPORT §4a). None found a way to read or change another student's private data.
+- **Decision:** fixed every exploitable finding.
+  - AI quota is refunded only when no provider answered. A cancel after sending, or an answer that failed our checks, still counts.
+  - Server PDF reading is capped at 30 PDFs per student per day.
+  - Document text is always routed as private.
+  - JWT verification accepts only HS256 (legacy secret) or ES256/RS256 (JWKS).
+  - Email links finish on the https website: any phone app can claim `learnivo://`, and these links have no PKCE.
+  - An email link opened while signed in asks before switching accounts. Error text from the link is never shown.
+  - Local data is tied to one account (`syncOwner`). A different account pauses sync until the student chooses. A first upload of unsynced work asks first.
+  - `?q=` in a link only pre-fills the tutor. Only questions asked inside the app send automatically.
+  - Markdown looks at most 1,000 characters ahead: a crafted 60,000-character note took ~0.6 s per parse, now ~30 ms.
+  - Links whose text names a different site ask before opening.
+- **Database (additive migration `20261210100000_security_review.sql`, pgTAP `supabase/tests/security_review_test.sql`):**
+  - A sync record's key can't change (it bypassed the XP and document checks).
+  - `my_xp` totals come from the rules. XP inserts take a per-day lock.
+  - Each student gets 30 MB / 100,000 records of cloud data.
+  - An author can have at most 300 shared group items.
+  - Uploads to the unused `user-files` bucket are off.
+  - Group owners read reports without the reporter, through `owner_group_reports`. They can't close reports about themselves, or delete a group with open reports or a frozen group.
+  - Old posts under an open report are never trimmed.
+  - Account deletion keeps the last two days' usage counters.
+  - The website allows the microphone on its own pages: voice input was blocked by `microphone=()`.
+- **Not changed, documented:**
+  - Android `allowBackup` stays on. Since Android 12, `adb backup` excludes this app's data, and Google backup is the only way a local-only student keeps notes on a new phone.
+  - Owner actions remain (see BUILD_STATE "Blocked"):
+    - a per-account signup captcha (Supabase + free Turnstile);
+    - a Cloudflare rate-limit rule;
+    - re-authentication before account deletion.
+  - Lower risk, later:
+    - a signed update manifest;
+    - `search_path=''` on older functions;
+    - judge self-reporting.
+
 ## ADR-176 · Search within a deck
 - **Context:** imported decks can hold dozens of cards; finding one to edit meant scrolling.
 - **Decision:** decks with more than 10 cards show a search box. Every typed word must appear on the card's front or back (case-insensitive), the same rule as Search everything. It combines with the "keeps slipping" filter. A "No cards match" line shows when nothing does.
