@@ -205,8 +205,8 @@ function Inlines({ nodes, onCitePress, style }: { nodes: Inline[]; onCitePress?:
             return (
               <Text
                 key={i}
-                accessibilityRole={onCitePress ? 'button' : 'text'}
-                accessibilityLabel={`Source page ${n.page}`}
+                accessibilityRole={onCitePress ? 'link' : 'text'}
+                accessibilityLabel={`p.${n.page}, source page ${n.page}`}
                 onPress={onCitePress ? () => onCitePress(n.page) : undefined}
                 style={{ color: c.accent, fontFamily: fonts.bodySemi, fontSize: 12, backgroundColor: c.accentSoft }}>
                 {` p.${n.page} `}
@@ -317,7 +317,7 @@ function CodeBlock({ lang, code }: { lang: string; code: string }) {
             setCopied(true);
             setTimeout(() => setCopied(false), 1500);
           }}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 32 }}>
+          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 44, minWidth: 44, marginVertical: -6 }}>
           {copied ? <Check size={14} color="#25E8C0" /> : <Copy size={14} color="#94A3B8" />}
           <Text style={[type.caption, { color: copied ? '#25E8C0' : '#94A3B8' }]}>{copied ? 'Copied' : 'Copy'}</Text>
         </Pressable>
