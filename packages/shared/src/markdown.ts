@@ -40,6 +40,29 @@ export function sanitizeHref(href: string): string | null {
   return null;
 }
 
+/** The host a link opens, without "www.", or null for mailto: and invalid links. */
+export function linkHost(href: string): string | null {
+  const m = /^https?:\/\/(?:[^/?#@\s]*@)?([^/?#:@\s]+)/i.exec(href.trim()); // skips a user@ part, a trick used to disguise links
+  return m ? m[1]!.toLowerCase().replace(/^www\./, '') : null;
+}
+
+/**
+ * When a link's visible text names a website other than the one it opens, e.g.
+ * [learnivo-ai.pages.dev/login](https://evil.example), returns the real host so the app can
+ * ask before opening it (security review 2026-12-10). Otherwise null.
+ */
+export function deceptiveLinkHost(text: string, href: string): string | null {
+  const real = linkHost(href);
+  if (!real) return null;
+  const shown = text.toLowerCase().match(/(?:https?:\/\/)?((?:[a-z0-9-]+\.)+[a-z]{2,})(?=[/:?#\s]|$)/g);
+  if (!shown) return null;
+  for (const s of shown) {
+    const host = s.replace(/^https?:\/\//, '').replace(/^www\./, '');
+    if (host !== real && !real.endsWith(`.${host}`)) return real;
+  }
+  return null;
+}
+
 const CHECK_RE = /^\[([ xX])\]\s+/;
 
 /**
@@ -197,7 +220,10 @@ export function parseInline(src: string): Inline[] {
   let i = 0;
   while (i < src.length) {
     const ch = src[i]!;
-    const rest = src.slice(i);
+    // Look at most 1,000 characters ahead for a closing mark. Without a bound, a long line of
+    // unclosed `*`, `_` or `[` (e.g. a crafted note shared in a group) is scanned to its end from
+    // every position, which froze the screen for seconds (security review 2026-12-10).
+    const rest = src.slice(i, i + 1000);
     // LaTeX inline math \( ... \) (common in model output)
     if (ch === '\\' && src[i + 1] === '(') {
       const end = src.indexOf('\\)', i + 2);

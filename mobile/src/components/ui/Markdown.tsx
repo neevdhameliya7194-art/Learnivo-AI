@@ -10,7 +10,8 @@ import * as WebBrowser from 'expo-web-browser';
 import { Check, Copy } from 'lucide-react-native';
 import { createContext, memo, useContext, useMemo, useState, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View, type TextStyle } from 'react-native';
-import { isTallMath, latexToSpeech, latexToText, parseMarkdown, parseMath, type Block, type Inline } from '@learnivo/shared';
+import { deceptiveLinkHost, inlineToPlain, isTallMath, latexToSpeech, latexToText, parseMarkdown, parseMath, type Block, type Inline } from '@learnivo/shared';
+import { confirm } from './feedback';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius, space, type } from '@/theme/tokens';
 import { T } from './core';
@@ -155,6 +156,16 @@ function BlockView({ block, onCitePress, onToggleCheck }: { block: Block; onCite
   }
 }
 
+/**
+ * Opens a link from notes, AI answers or shared group content. If its text names a different
+ * website than the one it opens, ask first (security review 2026-12-10).
+ */
+async function openLink(text: string, href: string) {
+  const real = deceptiveLinkHost(text, href);
+  if (real && !(await confirm('Check this link', `The link text shows one website, but it opens ${real}. Only continue if you trust ${real}.`, `Open ${real}`))) return;
+  await WebBrowser.openBrowserAsync(href);
+}
+
 function Inlines({ nodes, onCitePress, style }: { nodes: Inline[]; onCitePress?: (page: number) => void; style?: TextStyle }) {
   const { c } = useTheme();
   const onWiki = useContext(WikiPress);
@@ -186,7 +197,7 @@ function Inlines({ nodes, onCitePress, style }: { nodes: Inline[]; onCitePress?:
             );
           case 'link':
             return (
-              <Text key={i} accessibilityRole="link" style={{ color: c.accent, textDecorationLine: 'underline' }} onPress={() => void WebBrowser.openBrowserAsync(n.href)}>
+              <Text key={i} accessibilityRole="link" style={{ color: c.accent, textDecorationLine: 'underline' }} onPress={() => void openLink(inlineToPlain(n.children), n.href)}>
                 <Inlines nodes={n.children} />
               </Text>
             );

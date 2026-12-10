@@ -63,7 +63,10 @@ export interface ReportRow {
   /** What was reported, recorded by the server when the report was sent. */
   excerpt?: string;
   reported_user?: string | null;
-  reporter_id: string;
+  /** Owners no longer see who reported (security review 2026-12-10); only the reporter's own rows carry it. */
+  reporter_id?: string;
+  /** The report is about the group owner's own post or item: only moderators can close it. */
+  about_me?: boolean;
   reason: string;
   status: 'open' | 'resolved';
   created_at: string;
@@ -85,6 +88,8 @@ const MESSAGES: Record<string, string> = {
   too_many_memberships: 'You are already in 20 groups. Leave one first.',
   group_items_full: 'This group has 200 shared items. Ask the owner to remove old ones.',
   not_owner: 'Only the group owner can do that.',
+  cannot_resolve_own_report: 'This report is about you, so Learnivo’s moderators will review it.',
+  group_items_author_limit: 'You have shared 300 items across your groups. Remove some old ones first.',
   removed_from_group: 'The owner removed you from this group. Ask them to allow you back.',
   not_signed_in: 'Sign in to use study groups.',
   account_suspended: 'Your account is suspended from study groups by Learnivo moderators. See Study groups for the reason.',
@@ -182,7 +187,7 @@ export async function loadGroup(id: string): Promise<GroupDetail | null> {
   if (!group || !me) return null;
   const owner = me.role === 'owner';
   const [reports, bans] = owner
-    ? await Promise.all([run(sb.from('group_reports').select('*').eq('group_id', id).order('created_at', { ascending: false })), run(sb.from('group_bans').select('*').eq('group_id', id).order('banned_at', { ascending: false }))])
+    ? await Promise.all([run(sb.rpc('owner_group_reports', { p_group: id })), run(sb.from('group_bans').select('*').eq('group_id', id).order('banned_at', { ascending: false }))])
     : [[], []];
   return { group, me, members: members as MemberRow[], items: items as ItemRow[], posts: posts as PostRow[], blocked: new Set((blocks as { blocked_id: string }[]).map((b) => b.blocked_id)), reports: reports as ReportRow[], bans: bans as BanRow[] };
 }
@@ -330,7 +335,7 @@ export async function removeMember(groupId: string, userId: string): Promise<voi
 export async function allowBack(groupId: string, userId: string): Promise<void> {
   const { sb } = client();
   const rows = await run(sb.from('group_bans').delete().eq('group_id', groupId).eq('user_id', userId).select('user_id'));
-  if (!(rows as unknown[]).length) throw new GroupError(MESSAGES.not_owner);
+  if (!(rows as unknown[]).length) throw new GroupError('Only the owner can delete a group, and not while a report is open or the group is frozen by moderators.');
 }
 
 export async function leaveGroup(groupId: string): Promise<void> {

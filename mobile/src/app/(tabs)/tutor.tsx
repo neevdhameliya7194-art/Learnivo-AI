@@ -13,6 +13,7 @@ import { ReadAloudButton, VoiceInputButton } from '@/components/VoiceInput';
 import { AI_STATUS_LABEL, useAiStatus } from '@/hooks/useAiStatus';
 import { byUpdatedDesc, useCollection, useRecord } from '@/hooks/useCollection';
 import { MODE_INFO, newConversation, retryMessage, saveAnswerAsNote, sendMessage, stopGeneration } from '@/services/tutor';
+import { takeTrustedQuestion } from '@/services/tutorAsk';
 import { getState } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
 import { MAX_CONTENT_WIDTH, radius, space, type } from '@/theme/tokens';
@@ -69,10 +70,16 @@ export default function Tutor() {
     const q = params.q?.trim();
     if (q && handledQ.current !== q) {
       handledQ.current = q;
+      router.setParams({ q: undefined });
+      // Only questions asked inside the app are sent at once; a question in a link from
+      // outside just fills the box, for the student to read and send (security review 2026-12-10).
+      if (!takeTrustedQuestion(q)) {
+        setText(q.slice(0, 8000));
+        return;
+      }
       const conv = newConversation(mode, params.doc ?? null);
       setConversationId(conv.id);
       void sendMessage(conv.id, q, mode);
-      router.setParams({ q: undefined });
     }
   }, [params.q]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {

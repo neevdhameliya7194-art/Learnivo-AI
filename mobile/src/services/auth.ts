@@ -7,6 +7,7 @@ import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 import { create } from 'zustand';
+import { SITE_URL } from './appUpdate';
 import { supabase } from './supabase';
 
 interface AuthState {
@@ -91,8 +92,15 @@ export async function updatePassword(password: string): Promise<void> {
   if (error) throw new Error(error.message);
 }
 
+/**
+ * Where email links (confirm, reset password) land. Always the https website, never the
+ * learnivo:// app link: any app on a phone can claim a custom scheme and catch the link
+ * (security review 2026-12-10). On the website it is the site itself; in the app the student
+ * finishes in the browser and then signs in in the app.
+ */
 function redirectUrl(): string {
-  return Linking.createURL('auth/callback');
+  if (Platform.OS === 'web') return Linking.createURL('auth/callback');
+  return `${SITE_URL}/auth/callback`;
 }
 
 /**

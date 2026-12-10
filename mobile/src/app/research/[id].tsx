@@ -4,7 +4,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { BookOpenCheck, Copy, ExternalLink, FileSearch, NotebookPen, Search, Sparkles, Square, SquareCheck, Trash2, Unlock } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { RESEARCH_LIMITS, type CitationStyle, type ResearchSource } from '@learnivo/shared';
+import { RESEARCH_LIMITS, sanitizeHref, type CitationStyle, type ResearchSource } from '@learnivo/shared';
 import { Badge, Button, Card, Chip, EmptyState, IconButton, Input, Row, Screen, SectionHeader, Segmented, Stack, T } from '@/components/ui/core';
 import { confirm, toast, xpToast } from '@/components/ui/feedback';
 import { useRecord } from '@/hooks/useCollection';
@@ -185,8 +185,8 @@ function SourceCard({ r, s }: { r: ResearchRec; s: ResearchSource }) {
         </T>
       )}
       <Row wrap gap={space.xs}>
-        {s.url ? <Button title="Open" icon={ExternalLink} size="sm" variant="secondary" onPress={() => void WebBrowser.openBrowserAsync(s.url!)} /> : null}
-        {s.openAccessUrl && s.openAccessUrl !== s.url ? <Button title="Free full text" icon={Unlock} size="sm" variant="secondary" onPress={() => void WebBrowser.openBrowserAsync(s.openAccessUrl!)} /> : null}
+        {s.url ? <Button title="Open" icon={ExternalLink} size="sm" variant="secondary" onPress={() => { const u = sanitizeHref(s.url!); if (u) void WebBrowser.openBrowserAsync(u); }} /> : null}
+        {s.openAccessUrl && s.openAccessUrl !== s.url ? <Button title="Free full text" icon={Unlock} size="sm" variant="secondary" onPress={() => { const u = sanitizeHref(s.openAccessUrl!); if (u) void WebBrowser.openBrowserAsync(u); }} /> : null}
         <Badge label={`From ${s.foundIn.join(' + ')}`} tone="muted" />
       </Row>
     </Card>

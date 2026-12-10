@@ -193,6 +193,18 @@ async function refund(c: Ctx, requestId: string) {
   }
 }
 
+/**
+ * Whether a failed request goes back to the student's allowance. Only failures the student
+ * could not cause are refunded: every provider was busy, down or unreachable. A cancel after
+ * the prompt was sent, or an answer that failed our checks, still used a provider, and refunding
+ * those would let anyone make unlimited provider calls on purpose (security review 2026-12-10).
+ */
+export function refundable(e: unknown, cancelled: boolean): boolean {
+  if (cancelled) return false;
+  if (e instanceof NoProviderError) return !e.attempts.some((a) => a.status === 200 || a.status === 422 || a.status === 499);
+  return true;
+}
+
 /** Keeps the outcome of an AI request (never its text or who asked), after the response has gone. */
 function record(c: Ctx, o: AiOutcome) {
   recordAiOutcome(c.env, o, (work) => c.executionCtx.waitUntil(work));
@@ -225,7 +237,7 @@ function sseStream(c: Ctx, requestId: string, candidates: Candidate[], messages:
     try {
       opened = await streamWithFallback(candidates, messages, { maxTokens, timeoutMs, signal: ctrl.signal });
     } catch (e) {
-      await refund(c, requestId);
+      if (refundable(e, ctrl.signal.aborted)) await refund(c, requestId);
       const busy = e instanceof NoProviderError && e.allRateLimited;
       if (e instanceof NoProviderError) logEvent({ level: 'warn', requestId, attempts: e.attempts });
       record(c, { requestId, route: c.req.path, status: failureStatus(e, ctrl.signal.aborted), latencyMs: Date.now() - started });
@@ -289,7 +301,8 @@ async function handleGenerate(c: Ctx, forcedKind?: 'notes' | 'quiz' | 'flashcard
     return apiError(c, 400, 'invalid_request', `Invalid request${first ? `: ${first.path.join('.')} ${first.message}` : ''}`);
   }
   const req = parsed.data;
-  const g = await gate(c, req.requestId, 'json', 'general', req.privateSource);
+  // Text from the student's own documents is private whatever the client says (security review 2026-12-10).
+  const g = await gate(c, req.requestId, 'json', 'general', req.privateSource || !!req.sourceText);
   if (!g.ok) return g.res;
   const schema = VALIDATORS[req.kind]!;
   const validate = (text: string) => schema.safeParse(extractJson(text)).success;
@@ -308,10 +321,10 @@ async function handleGenerate(c: Ctx, forcedKind?: 'notes' | 'quiz' | 'flashcard
     record(c, { requestId: req.requestId, route: `generate:${req.kind}`, provider: candidate.provider.id, model: candidate.model, status: 'ok', latencyMs: Date.now() - started, inputTokens: result.promptTokens, outputTokens: result.completionTokens });
     return c.json({ kind: req.kind, data, meta: { provider: candidate.provider.name, model: candidate.model, requestId: req.requestId, remainingToday: g.remaining } });
   } catch (e) {
-    await refund(c, req.requestId);
+    if (refundable(e, c.req.raw.signal.aborted)) await refund(c, req.requestId);
     record(c, { requestId: req.requestId, route: `generate:${req.kind}`, status: failureStatus(e, c.req.raw.signal.aborted), latencyMs: Date.now() - started });
     if (e instanceof NoProviderError && e.attempts.some((a) => a.status === 422)) {
-      return apiError(c, 502, 'invalid_ai_output', 'The AI returned content that failed our quality checks, so we discarded it. Please try again or rephrase.');
+      return apiError(c, 502, 'invalid_ai_output', 'The AI returned content that failed our quality checks, so we discarded it. This counted as one request. Please try again or rephrase.');
     }
     return providerFailure(c, e);
   }
@@ -352,10 +365,10 @@ async function structured<T>(c: Ctx, o: { requestId: string; route: string; sche
     record(c, { requestId: o.requestId, route: o.route, provider: candidate.provider.id, model: candidate.model, status: 'ok', latencyMs: Date.now() - started, inputTokens: result.promptTokens, outputTokens: result.completionTokens });
     return c.json({ data, meta: { provider: candidate.provider.name, model: candidate.model, requestId: o.requestId, remainingToday: g.remaining } });
   } catch (e) {
-    await refund(c, o.requestId);
+    if (refundable(e, c.req.raw.signal.aborted)) await refund(c, o.requestId);
     record(c, { requestId: o.requestId, route: o.route, status: failureStatus(e, c.req.raw.signal.aborted), latencyMs: Date.now() - started });
     if (e instanceof NoProviderError && e.attempts.some((a) => a.status === 422)) {
-      return apiError(c, 502, 'invalid_ai_output', 'The AI returned content that failed our quality checks, so we discarded it. Please try again.');
+      return apiError(c, 502, 'invalid_ai_output', 'The AI returned content that failed our quality checks, so we discarded it. This counted as one request. Please try again.');
     }
     return providerFailure(c, e);
   }
@@ -688,8 +701,9 @@ app.post(
     try {
       r = await transcribe(c.env, audio, format, { ...(language ? { language } : {}), signal: c.req.raw.signal, timeoutMs: purpose === 'voice' ? 30_000 : 150_000 });
     } catch (e) {
-      await quota.refund(user.key, requestId, day).catch(() => undefined);
       const status = e instanceof SttError ? e.status : 502;
+      // A cancel after upload still used the speech service (see refundable).
+      if (status !== 499) await quota.refund(user.key, requestId, day).catch(() => undefined);
       logEvent({ level: 'warn', requestId, route: 'transcribe', purpose, status, bytes: audio.length, format });
       if (status === 499) return apiError(c, 400, 'cancelled', 'Cancelled.');
       if (status === 429) return apiError(c, 429, 'providers_busy', 'The free speech-to-text service is busy. Please try again in a minute.', { retryAfterSeconds: 60 });
@@ -740,6 +754,12 @@ app.post(
   async (c) => {
     const type = c.req.header('Content-Type') ?? '';
     if (!type.startsWith('application/pdf')) return apiError(c, 415, 'unsupported_type', 'Only PDF files are supported here. For other formats, paste the text instead.');
+    // Reading a PDF is heavy work for the server: a daily allowance per student (security review 2026-12-10).
+    const user = c.get('user');
+    const q = await researchQuota(c.env).consume(`pdf:${user.key}`, crypto.randomUUID(), quotaDay(), intVar(c.env.DAILY_PDF_LIMIT, 30));
+    if (!q.allowed) {
+      return apiError(c, 429, 'pdf_limit', 'You’ve read today’s allowance of PDFs on the server. It resets at 05:30 IST. You can paste the text instead.', { retryAfterSeconds: Math.ceil((new Date(nextResetIso()).getTime() - Date.now()) / 1000) });
+    }
     const buf = new Uint8Array(await c.req.arrayBuffer());
     try {
       const result = await extractPdfPages(buf);
