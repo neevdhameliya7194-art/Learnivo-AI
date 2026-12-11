@@ -114,6 +114,7 @@ import { parseAmat, solveAmat } from './amat';
 import { parseMusa, solveMusa } from './musa';
 import { solveZtrans } from './ztrans';
 import { solveTaylor, TAYLOR_FUNCTIONS } from './taylor';
+import { BUCKLING_ENDS, solveBuckling } from './buckling';
 import { showLinRec, solveLinRec } from './linrec';
 import { showLU, solveLU } from './ludecomp';
 import { showPID, solvePID } from './pid';
@@ -127,7 +128,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -261,6 +262,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'musa', name: 'Software reliability growth', subject: 'Software Engineering', href: '/lab/musa', difficulty: 2 },
   { id: 'ztrans', name: 'Z-transform and impulse response', subject: 'Signals and Systems', href: '/lab/ztrans', difficulty: 2 },
   { id: 'taylor', name: 'Taylor polynomials', subject: 'Engineering Mathematics', href: '/lab/taylor', difficulty: 2 },
+  { id: 'buckling', name: 'Buckling of columns', subject: 'Mechanics of Solids', href: '/lab/buckling', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3752,6 +3754,35 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       hint: 'Pₙ(x) = f(a) + f′(a)(x − a) + f″(a)(x − a)²/2! + … + f⁽ⁿ⁾(a)(x − a)ⁿ/n!: the coefficient of (x − a)ᵏ is f⁽ᵏ⁾(a)/k!.',
       working: [`Pₙ(x) = ${out.polynomial}.`, ...out.terms.map((t) => `k = ${t.k}: f⁽ᵏ⁾(0) = ${Math.round(t.derivative * 10000) / 10000}, coefficient ${Math.round(t.coefficient * 10000) / 10000}, term ${Math.round(t.term * 1e6) / 1e6}.`), `Sum P(${x}) = ${Math.round(out.approx * 1e6) / 1e6}; the true value is ${Math.round(out.exact * 1e6) / 1e6}.`],
     };
+  },
+  buckling(r) {
+    for (;;) {
+      const end = pick(r, BUCKLING_ENDS);
+      const d = pick(r, [40, 50, 60, 80, 100] as const);
+      const length = pick(r, [1.5, 2, 2.5, 3, 4] as const);
+      const out = solveBuckling({ ends: end.id, section: 'solid', length, d1: d, d2: 0, modulus: 200, crushing: 320, rankine: 7500, safety: 3 });
+      if (!out.eulerValid) continue;
+      const ask = pick(r, ['euler', 'euler', 'slender', 'rankine'] as const);
+      const value = ask === 'euler' ? out.euler : ask === 'slender' ? out.slenderness : out.rankineLoad;
+      return {
+        prompt: [
+          `A solid round steel column, ${d} mm in diameter and ${length} m long, has ${end.name.toLowerCase()}. Take E = 200 GPa, σc = 320 MPa and the Rankine constant a = 1/7500.`,
+          ask === 'euler' ? "What is Euler's crippling load, in kN?" : ask === 'slender' ? 'What is its slenderness ratio Le/k?' : 'What is the Rankine crippling load, in kN?',
+        ],
+        ask: ask === 'euler' ? 'Euler load (kN)' : ask === 'slender' ? 'Slenderness ratio' : 'Rankine load (kN)',
+        kind: 'number',
+        value,
+        tolerance: Math.max(0.011, value * 0.006),
+        answer: String(Number(value.toPrecision(4))),
+        hint:
+          ask === 'euler'
+            ? `P = π²EI/Le² with I = πD⁴/64 and ${end.factorText}. Work in N and mm (E = 200,000 N/mm²), then divide by 1000.`
+            : ask === 'slender'
+              ? `For a solid round bar k = D/4. Effective length: ${end.factorText}.`
+              : `P = σc·A/(1 + a(Le/k)²) with A = πD²/4, k = D/4 and ${end.factorText}.`,
+        working: out.steps.slice(0, ask === 'rankine' ? 8 : ask === 'slender' ? 4 : 5),
+      };
+    }
   },
   conv(r) {
     const x = Array.from({ length: pick(r, [3, 4]) }, () => int(r, -2, 4));
