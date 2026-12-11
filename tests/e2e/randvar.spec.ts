@@ -19,7 +19,7 @@ test('random variable lab: PMF, fair die, negative values, mistakes and practice
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('pmf');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 139');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 140');
   await page.getByTestId('lab-random').click();
   await expect(page).toHaveURL(/\/lab\/randvar$/);
 
