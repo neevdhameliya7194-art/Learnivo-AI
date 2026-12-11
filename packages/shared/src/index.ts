@@ -170,3 +170,4 @@ export * from './venturi';
 export * from './belt';
 export * from './twopl';
 export * from './memchip';
+export * from './halstead';

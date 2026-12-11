@@ -19,7 +19,7 @@ test('chi-square lab: equal shares, a ratio, a rejection, a small-count warning,
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('goodness');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 132');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 133');
   await page.getByTestId('lab-chi-square').click();
   await expect(page).toHaveURL(/\/lab\/chisq$/);
 
