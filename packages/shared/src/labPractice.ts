@@ -103,6 +103,7 @@ import { solveVenturi, type MeterKind } from './venturi';
 import { solveBelt, type BeltKind } from './belt';
 import { solveTwoPl, TWOPL_NAMES, type TwoPlMode } from './twopl';
 import { parseTso, solveTso, type TsoMode } from './tso';
+import { solveJoint } from './joint';
 import { memChipHex, showWords, solveMemChip } from './memchip';
 import { solveHalstead } from './halstead';
 import { showRandVar, solveRandVar } from './randvar';
@@ -120,7 +121,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -247,6 +248,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'fin', name: 'Heat transfer from fins', subject: 'Thermodynamics', href: '/lab/fin', difficulty: 2 },
   { id: 'cla', name: 'Carry-lookahead adder', subject: 'Digital Logic', href: '/lab/cla', difficulty: 2 },
   { id: 'tso', name: 'Timestamp ordering', subject: 'Database Management Systems', href: '/lab/tso', difficulty: 2 },
+  { id: 'joint', name: 'Joint distributions', subject: 'Probability and Statistics', href: '/lab/joint', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3525,6 +3527,38 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(last.wts[x]),
       hint: 'W-TS(item) becomes TS(T) only when a write by T actually runs. Rejected, skipped and ignored writes change nothing.',
       working,
+    };
+  },
+  joint(r) {
+    const xs = [0, 1];
+    const ys = pick(r, [[0, 1], [0, 1, 2], [1, 2]] as const).slice();
+    const cells = xs.length * ys.length;
+    const tenths = Array.from({ length: cells }, () => 1);
+    for (let left = 10 - cells; left > 0; left--) tenths[int(r, 0, cells - 1)]! += 1;
+    const p = xs.map((_, i) => ys.map((_, j) => tenths[i * ys.length + j]! / 10));
+    const given = int(r, 0, 1);
+    const yk = int(r, 0, ys.length - 1);
+    const out = solveJoint({ xs, ys, p, given });
+    const what = pick(r, ['exy', 'cov', 'cond'] as const);
+    const raw = what === 'exy' ? out.exy : what === 'cov' ? out.cov : out.conditional![yk]!;
+    const value = Number(raw.toPrecision(4));
+    return {
+      prompt: [
+        'X and Y have this joint probability table (rows: X, columns: Y):',
+        ...xs.map((x, i) => `X = ${x}: ${ys.map((y, j) => `p(${x}, ${y}) = ${p[i]![j]}`).join(', ')}`),
+      ],
+      ask: what === 'exy' ? 'E[XY]' : what === 'cov' ? 'The covariance Cov(X, Y)' : `P(Y = ${ys[yk]} | X = ${xs[given]})`,
+      kind: 'number',
+      value,
+      tolerance: what === 'cond' ? 0.005 : 0.0005,
+      answer: String(value),
+      hint:
+        what === 'exy'
+          ? 'E[XY] = Σ x·y·p(x, y): only cells with x ≠ 0 and y ≠ 0 add anything.'
+          : what === 'cov'
+            ? 'Cov(X, Y) = E[XY] − E[X]·E[Y]; find E[X] and E[Y] from the row and column sums.'
+            : `Divide p(${xs[given]}, ${ys[yk]}) by the row sum p_X(${xs[given]}).`,
+      working: what === 'exy' ? [out.lines[4]!] : what === 'cov' ? [out.lines[1]!, out.lines[2]!, out.lines[3]!, out.lines[4]!, out.lines[5]!] : [out.lines[1]!, out.lines[9]!],
     };
   },
   conv(r) {
