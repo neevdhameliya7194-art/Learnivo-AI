@@ -1688,6 +1688,13 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3ei. Transformer efficiency and regulation lab (2026-12-11, evening, ADR-204)
+- `npx vitest run test/transformer.test.ts`: 4 passed (textbook transformer at half load, unity, leading and best-at-full-load cases, 300 random transformers against a brute-force search over the load, every error). The first run failed in the test itself (its brute-force search stopped at 4× full load, while some random transformers are best above that); the search range was widened, and no solver code changed.
+- `npm run check`: shared 1431, backend 114 (4 skipped), app 253 (`npx jest --ci` re-run to read the count: 253 passed), all passed (1 known lint warning). Practice now has 146 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/transformer.spec.ts tests/e2e/buckling.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts`: 8 passed (2.0 min), including light and dark audits with no findings and 5 practice questions marked correct. A screenshot of the chart was checked by eye.
+- Lab counts in the browser specs changed from 149 to 150; the search-rule script checked all 104 "Showing k of N" assertions (0 mismatches).
+- Committed locally only (`7791585`), not pushed or deployed.
+
 ## 3eh. Buckling of columns lab (2026-12-11, evening, ADR-204)
 - `npx vitest run test/buckling.test.ts`: 7 passed (textbook column, end-condition scaling, a short column, rectangle and hollow sections, buckled shapes, every error, 400 random columns including the 1/P = 1/Pcrush + 1/PEuler identity).
 - `npm run check`: shared 1427, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 145 topics.

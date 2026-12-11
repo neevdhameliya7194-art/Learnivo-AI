@@ -1,6 +1,6 @@
 # Build state
 
-**Last updated:** 2026-12-11 evening (**new visual lab: buckling of columns, Euler and Rankine** (ADR-204, TEST_REPORT §3eh), 149 labs; it, Taylor and Maclaurin series (ADR-203, §3eg), Musa reliability growth models and the z-transform lab (ADR-202, §3ee, §3ef), basic blocks and flow graphs and average memory access time (ADR-201, §3ec, §3ed) and the earlier labs from today are **committed locally and waiting for the owner's approval to go live** (not pushed or deployed).
+**Last updated:** 2026-12-11 evening (**new visual labs: buckling of columns and transformer efficiency and regulation** (ADR-204, TEST_REPORT §3eh, §3ei), 150 labs; they, Taylor and Maclaurin series (ADR-203, §3eg), Musa reliability growth models and the z-transform lab (ADR-202, §3ee, §3ef), basic blocks and flow graphs and average memory access time (ADR-201, §3ec, §3ed) and the earlier labs from today are **committed locally and waiting for the owner's approval to go live** (not pushed or deployed).
 
 **Current milestone:** MVP (M0–M6) implemented and locally tested. M3 live AI verified with Groq. M2: Supabase project `learnivo` (Mumbai, free plan) created 2026-12-06, schema applied, RLS/auth/deletion live-tested; in-app email sign-in and two-browser sync tested in the web app. M7 started: timed mock exams done and locally tested (2026-12-06); their database migration was applied to the live project with the owner's approval the same day.
 
