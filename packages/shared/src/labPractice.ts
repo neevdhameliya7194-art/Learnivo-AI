@@ -104,6 +104,7 @@ import { memChipHex, showWords, solveMemChip } from './memchip';
 import { solveHalstead } from './halstead';
 import { showRandVar, solveRandVar } from './randvar';
 import { parseTac, solveTac } from './tac';
+import { showLinRec, solveLinRec } from './linrec';
 import { nfaAccepts, parseRegex, solveRegex } from './regexlab';
 import { showEvm, solveEvm } from './evm';
 import { kruskal } from './mst';
@@ -114,7 +115,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -235,6 +236,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'halstead', name: 'Halstead metrics', subject: 'Software Engineering', href: '/lab/halstead', difficulty: 1 },
   { id: 'randvar', name: 'Discrete random variables', subject: 'Probability and Statistics', href: '/lab/randvar', difficulty: 1 },
   { id: 'tac', name: 'Three-address code', subject: 'Theory of Computation', href: '/lab/tac', difficulty: 2 },
+  { id: 'linrec', name: 'Homogeneous linear recurrences', subject: 'Discrete Mathematics', href: '/lab/linrec', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3290,6 +3292,30 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(value),
       hint: reuse ? 'Walk the tree bottom-up; if an identical subexpression was already computed, use its temporary instead of a new one.' : 'Each operator (including unary minus) makes one instruction and one temporary; the assignment adds a copy.',
       working: out.instrs.map((i) => i.text),
+    };
+  },
+  linrec(r) {
+    // Integer roots keep the working by hand short.
+    const r1 = pick(r, [-3, -2, -1, 1, 2, 3, 4] as const);
+    const r2 = pick(r, [-2, -1, 1, 2, 3] as const);
+    const c1 = r1 + r2;
+    const c2 = -r1 * r2;
+    const a0 = int(r, 0, 3);
+    const a1 = int(r, 1, 6);
+    const n = int(r, 4, 6);
+    const out = solveLinRec({ c1, c2, a0, a1, n });
+    const what = pick(r, ['term', 'root'] as const);
+    const value = what === 'term' ? out.terms[n]! : Math.max(...out.roots);
+    const fmt = (c: number) => (c < 0 ? `− ${-c}` : `+ ${c}`);
+    return {
+      prompt: [`aₙ = ${showLinRec(c1)}·aₙ₋₁ ${fmt(c2)}·aₙ₋₂ for n ≥ 2, with a0 = ${a0} and a1 = ${a1}.`],
+      ask: what === 'term' ? `a${n}` : out.roots.length === 1 ? 'The repeated root of the characteristic equation' : 'The larger root of the characteristic equation',
+      kind: 'number',
+      value,
+      tolerance: what === 'term' ? 0 : 0.001,
+      answer: String(value),
+      hint: what === 'term' ? 'Apply the recurrence term by term from a0 and a1, or use the closed form.' : 'Solve r² − c1·r − c2 = 0.',
+      working: what === 'term' ? [`Terms: ${out.terms.map(showLinRec).join(', ')}`, out.lines[out.lines.length - 2]!] : [out.lines[0]!, out.lines[1]!],
     };
   },
   conv(r) {
