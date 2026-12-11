@@ -79,6 +79,7 @@ import { gcdZg, solveZGroup, zgName } from './zgroup';
 import { parseOpcodes, solveOpcodes } from './opcodes';
 import { solveThin } from './thincyl';
 import { parseRecovery, solveRecovery } from './recovery';
+import { showUcp, solveUcp } from './ucp';
 import { IC_DRIVERS, IC_MODES, IC_NOMINAL, IC_RATINGS, solveICocomo, type IcRating } from './icocomo';
 import { solveFlexure } from './flexure';
 import { solveHx } from './hx';
@@ -139,7 +140,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -285,6 +286,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'icocomo', name: 'Intermediate COCOMO', subject: 'Software Engineering', href: '/lab/icocomo', difficulty: 2 },
   { id: 'thincyl', name: 'Thin cylinders', subject: 'Mechanics of Solids', href: '/lab/thincyl', difficulty: 2 },
   { id: 'recovery', name: 'Log-based recovery', subject: 'Database Management Systems', href: '/lab/recovery', difficulty: 2 },
+  { id: 'ucp', name: 'Use case points', subject: 'Software Engineering', href: '/lab/ucp', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -4119,6 +4121,31 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
         working: [out.answer, ...out.ops.map((o) => o.text)],
       };
     }
+  },
+  ucp(r) {
+    const actors: [number, number, number] = [int(r, 0, 3), int(r, 0, 3), int(r, 1, 4)];
+    const useCases = Array.from({ length: int(r, 4, 8) }, () => int(r, 1, 10));
+    // Random ratings; the question states the weighted sums TFactor and EFactor.
+    const tech = Array.from({ length: 13 }, () => int(r, 1, 5));
+    const env = Array.from({ length: 8 }, () => int(r, 0, 5));
+    const hours = pick(r, [20, 20, 28] as const);
+    const out = solveUcp({ actors, useCases, tech, env, hours });
+    const ask = pick(r, ['ucp', 'ucp', 'uucp', 'effort'] as const);
+    const value = ask === 'ucp' ? out.ucp : ask === 'uucp' ? out.uucp : out.effort;
+    return {
+      prompt: [
+        `A system has ${actors[0]} simple, ${actors[1]} average and ${actors[2]} complex actors, and ${useCases.length} use cases with ${useCases.join(', ')} transactions.`,
+        ask === 'uucp' ? 'What is the unadjusted use case points total UUCP?' : `The technical factors give TFactor = ${showUcp(out.tFactor)} and the environmental factors EFactor = ${showUcp(out.eFactor)}.${ask === 'effort' ? ` Take ${hours} person-hours per use case point.` : ''}`,
+        ...(ask === 'uucp' ? [] : [ask === 'ucp' ? 'How many use case points (UCP) is it?' : 'What is the effort in person-hours?']),
+      ],
+      ask: ask === 'ucp' ? 'Use case points' : ask === 'uucp' ? 'UUCP' : 'Effort (person-hours)',
+      kind: 'number',
+      value,
+      tolerance: ask === 'uucp' ? 0 : Math.max(0.05, value * 0.005),
+      answer: String(Number(value.toPrecision(ask === 'uucp' ? 6 : 4))),
+      hint: 'Actors weigh 1, 2, 3; use cases weigh 5 (up to 3 transactions), 10 (4 to 7) or 15 (8 or more). TCF = 0.6 + 0.01 × TFactor, ECF = 1.4 − 0.03 × EFactor, UCP = UUCP × TCF × ECF.',
+      working: out.steps.slice(0, ask === 'uucp' ? 3 : ask === 'ucp' ? 6 : 7),
+    };
   },
   conv(r) {
     const x = Array.from({ length: pick(r, [3, 4]) }, () => int(r, -2, 4));

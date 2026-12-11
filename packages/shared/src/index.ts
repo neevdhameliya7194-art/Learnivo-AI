@@ -199,3 +199,4 @@ export * from './opcodes';
 export * from './icocomo';
 export * from './thincyl';
 export * from './recovery';
+export * from './ucp';
