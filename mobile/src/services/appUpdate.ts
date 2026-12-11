@@ -34,7 +34,10 @@ export function installedVersion(): { version: string; versionCode: number } {
   return { version: Constants.expoConfig?.version ?? '0.0.0', versionCode: Constants.expoConfig?.android?.versionCode ?? 0 };
 }
 
-/** Accepts only a well-formed file whose download is an https file on Learnivo's own website. */
+/** Learnivo's own GitHub release files. The APK is published there because it outgrew the website's 25 MiB file limit. */
+export const GITHUB_RELEASES = 'https://github.com/neevdhameliya7194-art/Learnivo-AI/releases/download/';
+
+/** Accepts only a well-formed file whose download is an https APK on Learnivo's own website or its own GitHub releases. */
 export function parseRelease(raw: unknown, site: string = SITE_URL): ReleaseInfo | null {
   const a = (raw as { android?: Record<string, unknown> } | null)?.android;
   if (!a || typeof a !== 'object') return null;
@@ -52,7 +55,9 @@ export function parseRelease(raw: unknown, site: string = SITE_URL): ReleaseInfo
   // https only, except a site served from this computer (local testing).
   const local = home.hostname === 'localhost' || home.hostname === '127.0.0.1';
   const okProtocol = u.protocol === 'https:' || (local && u.protocol === 'http:' && home.protocol === 'http:');
-  if (!okProtocol || u.host !== home.host || !u.pathname.endsWith('.apk')) return null;
+  const onSite = okProtocol && u.host === home.host;
+  const onGitHub = u.protocol === 'https:' && u.href.startsWith(GITHUB_RELEASES) && !u.search && !u.hash;
+  if (!(onSite || onGitHub) || !u.pathname.endsWith('.apk')) return null;
   return {
     version,
     versionCode,

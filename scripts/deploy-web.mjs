@@ -81,13 +81,16 @@ writeFileSync(join(ROOT, 'mobile', 'dist', '_headers'), headers + '\n/app-versio
 const release = join(ROOT, 'build', 'release');
 if (existsSync(join(release, 'app-version.json'))) {
   const info = JSON.parse(readFileSync(join(release, 'app-version.json'), 'utf8')).android;
-  const apk = join(release, info.url.replace(/^\//, ''));
-  if (!existsSync(apk)) {
-    console.error(`✖ ${apk} is missing; run npm run release:android again.`);
-    process.exit(1);
+  // Since 0.2.14 the APK is a GitHub release file (over the 25 MiB limit here); older releases were copied in.
+  if (!/^https:\/\//.test(info.url)) {
+    const apk = join(release, info.url.replace(/^\//, ''));
+    if (!existsSync(apk)) {
+      console.error(`✖ ${apk} is missing; run npm run release:android again.`);
+      process.exit(1);
+    }
+    mkdirSync(join(ROOT, 'mobile', 'dist', 'download'), { recursive: true });
+    copyFileSync(apk, join(ROOT, 'mobile', 'dist', info.url.replace(/^\//, '')));
   }
-  mkdirSync(join(ROOT, 'mobile', 'dist', 'download'), { recursive: true });
-  copyFileSync(apk, join(ROOT, 'mobile', 'dist', info.url.replace(/^\//, '')));
   copyFileSync(join(release, 'app-version.json'), join(ROOT, 'mobile', 'dist', 'app-version.json'));
   console.log(`▶ Including Android ${info.version} (build ${info.versionCode}) for in-app updates`);
 }
