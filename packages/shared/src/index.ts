@@ -201,3 +201,4 @@ export * from './thincyl';
 export * from './recovery';
 export * from './ucp';
 export * from './aliasing';
+export * from './stardelta';
