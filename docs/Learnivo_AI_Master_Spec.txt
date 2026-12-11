@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-11 (night) — New visual labs: expanding opcodes and intermediate COCOMO**
+- New (committed locally, not yet live): a computer organisation lab that shares the codes of a fixed-length instruction between three-, two-, one- and zero-address instructions, and a software engineering lab for intermediate COCOMO with all 15 cost drivers. Both have practice questions. 158 labs in total; the full browser test suite passed.
+
 **2026-12-11 (night) — New visual labs: pushdown automata and groups modulo n**
 - New (committed locally, not yet live): an automata lab that runs a pushdown automaton on a string move by move, with the tape, the stack and non-deterministic machines such as even palindromes, and a discrete maths lab on the groups of integers modulo n with element orders, generators, cyclic subgroups, Lagrange's theorem and the Cayley table. Both have practice questions. 156 labs in total.
 
