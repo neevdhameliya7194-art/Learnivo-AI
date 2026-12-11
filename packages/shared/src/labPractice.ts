@@ -77,6 +77,7 @@ import { solveJoinCost } from './joincost';
 import { parsePda, runPda } from './pda';
 import { gcdZg, solveZGroup, zgName } from './zgroup';
 import { parseOpcodes, solveOpcodes } from './opcodes';
+import { IC_DRIVERS, IC_MODES, IC_NOMINAL, IC_RATINGS, solveICocomo, type IcRating } from './icocomo';
 import { solveFlexure } from './flexure';
 import { solveHx } from './hx';
 import { solveRel } from './reliability';
@@ -136,7 +137,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -279,6 +280,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'pda', name: 'Pushdown automata', subject: 'Theory of Computation', href: '/lab/pda', difficulty: 2 },
   { id: 'zgroup', name: 'Order of a group element', subject: 'Discrete Mathematics', href: '/lab/zgroup', difficulty: 2 },
   { id: 'opcodes', name: 'Expanding opcodes', subject: 'Computer Organisation', href: '/lab/opcodes', difficulty: 2 },
+  { id: 'icocomo', name: 'Intermediate COCOMO', subject: 'Software Engineering', href: '/lab/icocomo', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -4008,6 +4010,33 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(next.used),
       hint: `The ${three ? 'three' : 'two'}-address opcode has ${topBits} bits, so 2^${topBits} codes; each unused one can be extended by another ${a}-bit field into 2^${a} codes.`,
       working: out.lines.slice(1, 3),
+    };
+  },
+  icocomo(r) {
+    const mode = pick(r, IC_MODES);
+    const kloc = pick(r, [8, 12, 20, 32, 45, 60, 100] as const);
+    const ratings = { ...IC_NOMINAL };
+    const pool = [...IC_DRIVERS];
+    const drivers = [0, 1, 2].map(() => pool.splice(int(r, 0, pool.length - 1), 1)[0]!);
+    for (const d of drivers) {
+      const options = IC_RATINGS.filter((x, k) => d.m[k] !== null && x.id !== 'N');
+      ratings[d.id] = pick(r, options).id as IcRating;
+    }
+    const out = solveICocomo({ kloc, mode: mode.id, ratings });
+    const value = Number(out.effort.toPrecision(4));
+    return {
+      prompt: [
+        `A ${mode.name.toLowerCase()} project of ${kloc} KLOC is estimated with intermediate COCOMO (a = ${mode.a}, b = ${mode.b}).`,
+        `All cost drivers are nominal except: ${drivers.map((d) => `${d.name} (${d.id}) ${IC_RATINGS.find((x) => x.id === ratings[d.id])!.name.toLowerCase()}, multiplier ${d.m[IC_RATINGS.findIndex((x) => x.id === ratings[d.id])]}`).join('; ')}.`,
+        'What is the effort in person-months?',
+      ],
+      ask: 'Effort in person-months',
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.05, value * 0.005),
+      answer: String(value),
+      hint: 'Nominal effort a·KLOC^b, then multiply by the EAF, the product of the cost-driver multipliers.',
+      working: out.lines.slice(0, 3),
     };
   },
   conv(r) {
