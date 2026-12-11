@@ -115,6 +115,7 @@ import { parseMusa, solveMusa } from './musa';
 import { solveZtrans } from './ztrans';
 import { solveTaylor, TAYLOR_FUNCTIONS } from './taylor';
 import { BUCKLING_ENDS, solveBuckling } from './buckling';
+import { solveAircomp } from './aircomp';
 import { solveTransformer } from './transformer';
 import { showLinRec, solveLinRec } from './linrec';
 import { showLU, solveLU } from './ludecomp';
@@ -129,7 +130,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -265,6 +266,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'taylor', name: 'Taylor polynomials', subject: 'Engineering Mathematics', href: '/lab/taylor', difficulty: 2 },
   { id: 'buckling', name: 'Buckling of columns', subject: 'Mechanics of Solids', href: '/lab/buckling', difficulty: 2 },
   { id: 'transformer', name: 'Transformer efficiency', subject: 'Basic Electrical Engineering', href: '/lab/transformer', difficulty: 2 },
+  { id: 'aircomp', name: 'Reciprocating air compressor', subject: 'Thermodynamics', href: '/lab/aircomp', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3807,6 +3809,37 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(Number(value.toFixed(2))),
       hint: ask === 'eff' ? 'η = xS cos φ/(xS cos φ + Pi + x²Pcu), with x the fraction of full load and everything in watts.' : 'Efficiency is greatest when the copper loss x²Pcu equals the iron loss Pi, so x = √(Pi/Pcu).',
       working: ask === 'eff' ? out.steps.slice(0, 3) : out.steps.slice(3, 4),
+    };
+  },
+  aircomp(r) {
+    const p1 = 100;
+    const stages = pick(r, [1, 2, 2, 3] as const);
+    const stageRatio = pick(r, [2, 3, 4] as const);
+    const p2 = p1 * Math.pow(stageRatio, stages);
+    const t1 = pick(r, [17, 20, 27, 30] as const);
+    const n = pick(r, [1.2, 1.25, 1.3, 1.35] as const);
+    const v = pick(r, [1, 2, 4, 5] as const);
+    const out = solveAircomp({ p1, p2, t1, n, v, stages, clearance: 0 });
+    const asks: readonly ('power' | 'temp' | 'pmid')[] = stages > 1 ? ['power', 'temp', 'pmid'] : ['power', 'temp'];
+    const ask = pick(r, asks);
+    const raw = ask === 'power' ? out.power : ask === 'temp' ? out.t2K - 273.15 : out.pressures[1]!;
+    const value = Number(raw.toPrecision(4));
+    return {
+      prompt: [
+        `A ${stages === 1 ? 'single-stage' : `${stages}-stage`} reciprocating compressor draws in ${v} m³/min of air at ${p1} kPa and ${t1} °C and delivers it at ${p2} kPa. Compression follows pV^${n} = constant${stages > 1 ? ', with perfect intercooling and the least total work' : ''}.`,
+      ],
+      ask: ask === 'power' ? 'Power needed in kW' : ask === 'temp' ? `Delivery temperature${stages > 1 ? ' of each stage' : ''} in °C` : 'The first intermediate pressure in kPa',
+      kind: 'number',
+      value,
+      tolerance: ask === 'temp' ? 0.15 : Math.max(0.005, Math.abs(value) * 0.003),
+      answer: String(value),
+      hint:
+        ask === 'power'
+          ? `W = N·n/(n − 1)·p1V·[(p2/p1)^((n − 1)/(N·n)) − 1] in kJ/min with N = ${stages}; divide by 60 for kW.`
+          : ask === 'temp'
+            ? 'T2 = T1 × (stage pressure ratio)^((n − 1)/n), in kelvin; then subtract 273.15.'
+            : 'Least work needs equal stage ratios: each stage compresses by (p2/p1)^(1/N).',
+      working: ask === 'power' ? [out.lines[0]!, out.lines[3]!] : ask === 'temp' ? [out.lines[0]!, out.lines[4]!] : out.lines.slice(0, 2),
     };
   },
   conv(r) {
