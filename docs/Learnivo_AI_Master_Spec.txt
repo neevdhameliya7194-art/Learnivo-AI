@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-11 (night) — New visual lab: flip-flop conversion**
+- New (committed locally, not yet live): a digital logic lab that builds an SR, JK, D or T flip-flop from another kind, with the conversion table, a K-map for each input, the logic circuit and a row-by-row check that it works, plus practice questions. 152 labs in total.
+
 **2026-12-11 (night) — New visual lab: reciprocating air compressor**
 - New (committed locally, not yet live): a thermodynamics lab for a one- to four-stage air compressor with perfect intercooling: stage pressures, work and power, delivery temperature, isothermal and volumetric efficiency, intercooler heat and the saving over one stage, with a p–V diagram, plus practice questions. 151 labs in total.
 
