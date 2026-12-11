@@ -9,7 +9,7 @@ import { useCollection } from '@/hooks/useCollection';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 
-/** Free resources library (ADR-193): hand-checked free courses and textbooks, linked, never copied. */
+/** Free resources library (ADR-196): hand-checked free courses and textbooks, linked, never copied. */
 export default function ResourcesScreen() {
   const { c } = useTheme();
   const params = useLocalSearchParams<{ area?: string }>();

@@ -45,7 +45,7 @@ function Step({ n, icon: Icon, title, body, children, testID }: { n: number; ico
   );
 }
 
-/** Study path (ADR-193): read → see → practise → remember → measure, for one study area. */
+/** Study path (ADR-196): read → see → practise → remember → measure, for one study area. */
 export default function StudyPathScreen() {
   const { c } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();

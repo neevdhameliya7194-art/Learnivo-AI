@@ -92,7 +92,7 @@ const REASONS: Reason[] = [
   },
 ];
 
-/** "Why Learnivo, not just a chatbot" (ADR-193). */
+/** "Why Learnivo, not just a chatbot" (ADR-196). */
 export default function WhyScreen() {
   const { c } = useTheme();
   return (
