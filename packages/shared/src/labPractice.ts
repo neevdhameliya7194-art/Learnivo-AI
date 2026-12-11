@@ -105,6 +105,7 @@ import { solveHalstead } from './halstead';
 import { showRandVar, solveRandVar } from './randvar';
 import { parseTac, solveTac } from './tac';
 import { showLinRec, solveLinRec } from './linrec';
+import { showLU, solveLU } from './ludecomp';
 import { nfaAccepts, parseRegex, solveRegex } from './regexlab';
 import { showEvm, solveEvm } from './evm';
 import { kruskal } from './mst';
@@ -115,7 +116,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -237,6 +238,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'randvar', name: 'Discrete random variables', subject: 'Probability and Statistics', href: '/lab/randvar', difficulty: 1 },
   { id: 'tac', name: 'Three-address code', subject: 'Theory of Computation', href: '/lab/tac', difficulty: 2 },
   { id: 'linrec', name: 'Homogeneous linear recurrences', subject: 'Discrete Mathematics', href: '/lab/linrec', difficulty: 2 },
+  { id: 'lu', name: 'LU decomposition', subject: 'Linear Algebra', href: '/lab/lu', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3316,6 +3318,53 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(value),
       hint: what === 'term' ? 'Apply the recurrence term by term from a0 and a1, or use the closed form.' : 'Solve r² − c1·r − c2 = 0.',
       working: what === 'term' ? [`Terms: ${out.terms.map(showLinRec).join(', ')}`, out.lines[out.lines.length - 2]!] : [out.lines[0]!, out.lines[1]!],
+    };
+  },
+  lu(r) {
+    // Build A from whole-number L and U so the working stays in small numbers.
+    const n = pick(r, [2, 3, 3] as const);
+    const L = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (__, j) => (i === j ? 1 : j < i ? int(r, -3, 3) : 0)));
+    const U = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (__, j) => (i === j ? pick(r, [-3, -2, -1, 1, 2, 3, 4] as const) : j > i ? int(r, -3, 4) : 0)));
+    const a = L.map((row, i) => U.map((_, j) => row.reduce((acc, v, k) => acc + v * U[k]![j]!, 0)));
+    const x = Array.from({ length: n }, () => int(r, -3, 3));
+    const b = a.map((row) => row.reduce((acc, v, j) => acc + v * x[j]!, 0));
+    const out = solveLU({ a, b, method: 'doolittle' });
+    const what = pick(r, ['l', 'u', 'det', 'x'] as const);
+    const sub = ['₁', '₂', '₃'];
+    let ask: string;
+    let value: number;
+    let working: string[];
+    if (what === 'l') {
+      const i = int(r, 1, n - 1);
+      const j = int(r, 0, i - 1);
+      ask = `l${sub[i]}${sub[j]} of Doolittle's L`;
+      value = out.L[i]![j]!;
+      working = [out.steps.find((s) => s.which === 'L' && s.i === i && s.j === j)!.text];
+    } else if (what === 'u') {
+      const i = int(r, 1, n - 1);
+      const j = int(r, i, n - 1);
+      ask = `u${sub[i]}${sub[j]} of Doolittle's U`;
+      value = out.U[i]![j]!;
+      working = [out.steps.find((s) => s.which === 'U' && s.i === i && s.j === j)!.text];
+    } else if (what === 'det') {
+      ask = 'det A';
+      value = out.det;
+      working = [out.lines[2]!];
+    } else {
+      const k = int(r, 0, n - 1);
+      ask = `x${sub[k]}`;
+      value = x[k]!;
+      working = [out.lines[3]!, out.lines[4]!];
+    }
+    return {
+      prompt: [`A = [${a.map((row) => row.map(showLU).join(' ')).join('; ')}]${what === 'x' ? ` and b = (${b.map(showLU).join(', ')})` : ''}.`, `Factorise A = LU by Doolittle's method (1s on L's diagonal, no row swaps)${what === 'x' ? ', then solve Ax = b' : ''}.`],
+      ask,
+      kind: 'number',
+      value,
+      tolerance: 0.001,
+      answer: String(value),
+      hint: what === 'det' ? 'det A is the product of U\'s diagonal, because L\'s diagonal is all 1s.' : what === 'x' ? 'Solve Ly = b from the top, then Ux = y from the bottom.' : 'Row k of U first (aₖⱼ minus the known products), then column k of L (the same, divided by uₖₖ).',
+      working,
     };
   },
   conv(r) {
