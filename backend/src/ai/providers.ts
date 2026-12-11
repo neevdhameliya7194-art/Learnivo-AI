@@ -31,6 +31,8 @@ export interface ProviderConfig {
   models: Record<ModelTier, string>;
   /** Model that accepts images, if this provider has an approved one. */
   visionModel?: string;
+  /** Extra models that read whole documents, tried after the tier models (only for longContext requests). */
+  longModels?: string[];
   policy: ProviderPolicy;
   extraHeaders?: Record<string, string>;
 }
@@ -129,6 +131,9 @@ export function loadProviders(env: Env): ProviderConfig[] {
         ? "Set GEMINI_TERMS_ACK=true after reviewing the free-tier terms (18+ only, content may be used by Google)."
         : undefined,
     models: parseModelOverrides(env.GEMINI_MODELS, DEFAULT_MODELS.gemini),
+    // All read about a million tokens. Probed 2026-12-11: each answered at some point while others returned
+    // "high demand" (503), so a whole document gets several chances before the light model.
+    longModels: ["gemini-3-flash-preview", "gemini-3.6-flash"],
     policy: {
       mayTrainOnData: true,
       privateDocsAllowed: false,
@@ -193,12 +198,12 @@ export function eligibleCandidates(
     .filter((p) => p.id !== "gemini" || opts.allowGemini === true)
     .filter((p) => !opts.privateSource || p.policy.privateDocsAllowed || p.id === "gemini")
     .filter((p) => !opts.longContext || p.id === "gemini")
-    .flatMap((p) =>
-      [...new Set(order.map((t) => p.models[t]))].map((model) => ({
-        provider: p,
-        model,
-      })),
-    )
+    .flatMap((p) => {
+      const tiers = order.map((t) => p.models[t]);
+      // Whole documents: the preferred model, then the other long-context models, then the rest (the light model last).
+      const models = opts.longContext ? [tiers[0]!, ...(p.longModels ?? []), ...tiers.slice(1)] : tiers;
+      return [...new Set(models)].map((model) => ({ provider: p, model }));
+    })
     .filter(
       (c) => c.provider.id !== "openrouter" || isFreeOpenRouterModel(c.model),
     );

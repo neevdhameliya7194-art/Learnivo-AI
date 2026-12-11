@@ -88,6 +88,7 @@ describe('health and configuration', () => {
     expect(ids({ task: 'json', privateSource: true, allowGemini: true })).toEqual(['groq', 'gemini']);
     expect(ids({ task: 'json', privateSource: true, allowGemini: true, longContext: true })).toEqual(['gemini']);
     expect(ids({ task: 'json', privateSource: true, longContext: true })).toEqual([]);
+    expect(eligibleCandidates(providers, { task: 'json', mode: 'deep', privateSource: true, allowGemini: true, longContext: true }).map((c) => c.model)).toEqual(['gemini-3.5-flash', 'gemini-3-flash-preview', 'gemini-3.6-flash', 'gemini-3.5-flash-lite']);
     expect(ids({ task: 'chat' })).toEqual(['groq', 'openrouter']);
     expect(ids({ task: 'chat', allowGemini: true })).toEqual(['groq', 'openrouter', 'gemini']);
   });
