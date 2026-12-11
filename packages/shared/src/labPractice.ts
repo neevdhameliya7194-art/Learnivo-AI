@@ -82,6 +82,7 @@ import { parseRecovery, solveRecovery } from './recovery';
 import { showUcp, solveUcp } from './ucp';
 import { solveAlias } from './aliasing';
 import { solveStarDelta } from './stardelta';
+import { solveRipple } from './ripple';
 import { IC_DRIVERS, IC_MODES, IC_NOMINAL, IC_RATINGS, solveICocomo, type IcRating } from './icocomo';
 import { solveFlexure } from './flexure';
 import { solveHx } from './hx';
@@ -142,7 +143,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -291,6 +292,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'ucp', name: 'Use case points', subject: 'Software Engineering', href: '/lab/ucp', difficulty: 2 },
   { id: 'aliasing', name: 'Sampling and aliasing', subject: 'Signals and Systems', href: '/lab/aliasing', difficulty: 1 },
   { id: 'stardelta', name: 'Star–delta transformation', subject: 'Basic Electrical Engineering', href: '/lab/stardelta', difficulty: 2 },
+  { id: 'ripple', name: 'Ripple counters', subject: 'Digital Electronics', href: '/lab/ripple', difficulty: 1 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -4218,6 +4220,27 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(Number(value.toPrecision(4))),
       hint: 'If R1·R4 = R2·R3 the bridge is balanced and R5 can be removed. Otherwise turn the delta R1, R5, R2 into a star and combine in series and parallel.',
       working: out.steps,
+    };
+  },
+  ripple(r) {
+    const N = pick(r, [5, 6, 10, 12, 16, 20, 24, 32, 50, 60, 100] as const);
+    const tpd = pick(r, [5, 8, 10, 12, 20, 25] as const);
+    const clock = pick(r, [60, 100, 120, 200, 240, 480, 1000] as const);
+    const out = solveRipple({ modulus: N, clock, tpd });
+    const ask = pick(r, ['ff', 'fmax', 'fmax', 'msb'] as const);
+    const value = ask === 'ff' ? out.flipflops : ask === 'fmax' ? out.fmaxMHz : out.msbFreq;
+    return {
+      prompt: [
+        `A mod-${N} ripple (asynchronous) up counter is built from flip-flops with a propagation delay of ${tpd} ns and driven by a ${clock} kHz clock.`,
+        ask === 'ff' ? 'How many flip-flops does it need?' : ask === 'fmax' ? 'What is the largest clock frequency it can use, in MHz?' : 'What is the frequency at the output of the last flip-flop, in kHz?',
+      ],
+      ask: ask === 'ff' ? 'Flip-flops' : ask === 'fmax' ? 'fmax (MHz)' : 'Output frequency (kHz)',
+      kind: 'number',
+      value,
+      tolerance: ask === 'ff' ? 0 : Math.max(0.011, value * 0.003),
+      answer: String(Number(value.toPrecision(4))),
+      hint: ask === 'ff' ? 'The smallest n with 2ⁿ ≥ N.' : ask === 'fmax' ? 'Worst case the change ripples through all n flip-flops: fmax = 1/(n·tpd).' : 'A mod-N counter divides the clock by N.',
+      working: out.steps.filter((_, i) => i === 0 || (ask === 'fmax' && (i === 2 || i === 3)) || (ask === 'msb' && i === 4)),
     };
   },
   conv(r) {
