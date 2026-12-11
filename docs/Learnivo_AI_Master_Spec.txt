@@ -264,7 +264,7 @@ Still blocked or limited, and why:
 ### 14.2 Change log
 
 **2026-12-11 (late morning) — lab building continues**
-- Added: Halstead metrics lab, random variables (PMF, mean and variance) lab and three-address code lab (135 in total): software science measures from operator and operand counts; expected value, variance and range probabilities of a discrete random variable; intermediate code as quadruples and triples with optional reuse of common subexpressions. All three have practice questions. Committed locally; not yet on the website.
+- Added: Halstead metrics lab, random variables (PMF, mean and variance) lab, three-address code lab and homogeneous linear recurrences lab (136 in total): software science measures from operator and operand counts; expected value, variance and range probabilities of a discrete random variable; intermediate code as quadruples and triples with optional reuse of common subexpressions; closed forms of second-order recurrences from the characteristic equation. All four have practice questions. Committed locally; not yet on the website.
 
 **2026-12-11 (morning) — lab building continues**
 - Added: two-phase locking lab and RAM chips and decoders lab (132 in total): basic, strict and rigorous 2PL step by step with the lock table, wait-for graph and deadlocks; building a memory from RAM chips with the bank decoder and address map. Both have practice questions. Committed locally; not yet on the website.
