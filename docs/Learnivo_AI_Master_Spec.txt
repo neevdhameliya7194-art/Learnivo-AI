@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-11 (evening) — New visual lab: buckling of columns**
+- New (committed locally, not yet live): a mechanics lab that finds Euler's crippling load for pinned, fixed and free ends, the slenderness ratio and the limit below which Euler does not apply, and the Rankine–Gordon and safe loads of a solid, hollow or rectangular column, with the buckled shape and a stress against slenderness chart, plus practice questions. 149 labs in total.
+
 **2026-12-11 (evening) — New visual lab: Taylor and Maclaurin series**
 - New (committed locally, not yet live): a maths lab that approximates eˣ, sin x, cos x, ln(1 + x) or 1/(1 − x) by a polynomial about any point, with every derivative and term, the error against the true value, the Lagrange remainder bound, the radius of convergence and a plot of both curves, plus practice questions. 148 labs in total.
 
