@@ -194,3 +194,4 @@ export * from './ffconv';
 export * from './ttest';
 export * from './joincost';
 export * from './pda';
+export * from './zgroup';
