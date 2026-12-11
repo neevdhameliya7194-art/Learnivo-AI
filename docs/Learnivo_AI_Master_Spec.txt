@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-11 (evening) — New visual lab: z-transform poles, zeros and impulse response**
+- New (committed locally, not yet live): a signals and control lab that takes H(z) in powers of z⁻¹ and shows its poles and zeros on the z-plane, whether the causal system is stable, the difference equation, the impulse response and the DC gain, plus practice questions. 147 labs in total.
+
 **2026-12-11 (evening) — New visual lab: Musa reliability growth models**
 - New (committed locally, not yet live): a software engineering lab for how failure intensity falls during testing in Musa's basic and logarithmic Poisson models: the present intensity, the extra failures and CPU hours to reach a target, and expected failures over execution time, with a plotted curve and practice questions. 146 labs in total.
 

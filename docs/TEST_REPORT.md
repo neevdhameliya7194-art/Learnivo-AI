@@ -1688,6 +1688,13 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3ef. Z-transform lab (2026-12-11, evening, ADR-202)
+- `npx vitest run test/ztrans.test.ts`: 5 passed (textbook system against partial fractions, complex, repeated, unstable and z = 1 poles, FIR filters, 200 random two-pole systems, every error).
+- `npm run check`: shared 1413, backend 114 (4 skipped), app 253, all passed (1 known lint warning). The first run had one app (Jest) failure that did not repeat: `npx jest --ci` and a second full `npm run check` both passed 253/253, and no app code changed in this lab. Practice now has 143 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/ztrans.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/signals.spec.ts tests/e2e/musa.spec.ts`: 10 passed (2.0 min), including light and dark audits with no findings and 5 practice questions marked correct.
+- Lab counts in the browser specs changed from 146 to 147; the search-rule script found one subject-filter count to fix (`signals.spec.ts`, Signals and control 8 → 9) and then checked all 101 "Showing k of N" assertions (0 mismatches).
+- Committed locally only (`8ac8cc4`), not pushed or deployed.
+
 ## 3ee. Musa reliability growth lab (2026-12-11, evening, ADR-202)
 - `npx vitest run test/musa.test.ts`: 5 passed (textbook basic and logarithmic values, 300 random programs against the time curves and a numerical slope, a met target and time zero, every error).
 - `npm run check`: shared 1408, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 142 topics.
