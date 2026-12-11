@@ -196,3 +196,4 @@ export * from './joincost';
 export * from './pda';
 export * from './zgroup';
 export * from './opcodes';
+export * from './icocomo';
