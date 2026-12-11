@@ -263,6 +263,11 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-11 (afternoon) — Android 0.2.14: updates inside the app**
+- Added: tapping Update now downloads the new version inside the app with a progress bar and a Cancel button, checks it matches the published file, then opens Android's install screen. One tap on Install finishes it (Android doesn't allow apps outside the Play Store to install themselves silently). The first time, Android asks once to allow installs from Learnivo.
+- Changed: the Android download is now published on GitHub Releases because it outgrew the website's 25 MB file limit. Phones on 0.2.13 or older update by hand once.
+- Released: Android 0.2.14 with the 18 new visual labs.
+
 **2026-12-11 (afternoon) — free resources and study paths**
 - Added: a Free resources library (79 hand-checked free courses and textbooks from NPTEL, MIT OpenCourseWare, OpenStax and open textbook authors, in 16 subjects). Learnivo links to them and copies nothing; each shows its licence. Students can open one or add it to their planner.
 - Added: a study path for each subject: read or watch, see it in the labs, practise, remember with flashcards, check progress, with mastery measured from the student's own answers.
