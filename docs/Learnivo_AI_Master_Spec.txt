@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-11 (night) — New visual labs: Student's t-test and join algorithm cost**
+- New (committed locally, not yet live): a statistics lab for one-sample, two-sample (pooled or Welch) and paired t-tests with the t curve, p-value and confidence interval, and a DBMS lab that counts the disk block transfers of nested-loop, block nested-loop, indexed, sort-merge and hash joins. Both have practice questions. 154 labs in total.
+
 **2026-12-11 (night) — New visual lab: flip-flop conversion**
 - New (committed locally, not yet live): a digital logic lab that builds an SR, JK, D or T flip-flop from another kind, with the conversion table, a K-map for each input, the logic circuit and a row-by-row check that it works, plus practice questions. 152 labs in total.
 
