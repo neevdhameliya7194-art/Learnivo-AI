@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-11 (evening) — New visual lab: Taylor and Maclaurin series**
+- New (committed locally, not yet live): a maths lab that approximates eˣ, sin x, cos x, ln(1 + x) or 1/(1 − x) by a polynomial about any point, with every derivative and term, the error against the true value, the Lagrange remainder bound, the radius of convergence and a plot of both curves, plus practice questions. 148 labs in total.
+
 **2026-12-11 (evening) — New visual lab: z-transform poles, zeros and impulse response**
 - New (committed locally, not yet live): a signals and control lab that takes H(z) in powers of z⁻¹ and shows its poles and zeros on the z-plane, whether the causal system is stable, the difference equation, the impulse response and the DC gain, plus practice questions. 147 labs in total.
 
