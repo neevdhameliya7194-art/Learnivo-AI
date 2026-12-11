@@ -19,7 +19,7 @@ test('Timestamp ordering lab: rollbacks, Thomas write rule, chosen order, mistak
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('thomas');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 143');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 144');
   await page.getByTestId('lab-timestamp').click();
   await expect(page).toHaveURL(/\/lab\/tso$/);
 

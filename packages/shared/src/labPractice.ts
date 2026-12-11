@@ -109,6 +109,7 @@ import { memChipHex, showWords, solveMemChip } from './memchip';
 import { solveHalstead } from './halstead';
 import { showRandVar, solveRandVar } from './randvar';
 import { parseTac, solveTac } from './tac';
+import { parseBasicBlocks, solveBasicBlocks } from './bblocks';
 import { showLinRec, solveLinRec } from './linrec';
 import { showLU, solveLU } from './ludecomp';
 import { showPID, solvePID } from './pid';
@@ -122,7 +123,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -251,6 +252,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'tso', name: 'Timestamp ordering', subject: 'Database Management Systems', href: '/lab/tso', difficulty: 2 },
   { id: 'joint', name: 'Joint distributions', subject: 'Probability and Statistics', href: '/lab/joint', difficulty: 2 },
   { id: 'poset', name: 'Posets and Hasse diagrams', subject: 'Discrete Mathematics', href: '/lab/poset', difficulty: 2 },
+  { id: 'bblocks', name: 'Basic blocks and flow graphs', subject: 'Theory of Computation', href: '/lab/bblocks', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3596,6 +3598,36 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
               ? 'In Dn the greatest lower bound of two divisors is their gcd.'
               : 'Climb from 1 to n multiplying by one prime at a time: the chain has one element per step plus 1.',
       working: what === 'edges' ? [out.lines[1]!] : what === 'join' ? [out.lines[4]!] : what === 'meet' ? [out.lines[5]!] : [out.lines[3]!],
+    };
+  },
+  bblocks(r) {
+    const n = int(r, 6, 10);
+    const lines = Array.from({ length: n }, (_, i) => {
+      const x = r();
+      const tg = int(r, 1, n);
+      const v = pick(r, ['i', 'j', 'k', 's'] as const);
+      if (i === n - 1) return x < 0.5 ? `return ${v}` : `${v} = ${v} + ${int(r, 1, 4)}`;
+      return x < 0.15 ? `goto ${tg}` : x < 0.4 ? `if ${v} < ${int(r, 2, 9)} goto ${tg}` : `${v} = ${pick(r, ['i', 'j', 'k', 's'] as const)} ${pick(r, ['+', '-', '*'] as const)} ${int(r, 1, 9)}`;
+    });
+    const out = solveBasicBlocks(parseBasicBlocks(lines.join('\n')).values!);
+    const between = out.edges.filter((e) => e.to >= 0).length;
+    const what = pick(r, ['blocks', 'blocks', 'edges'] as const);
+    const value = what === 'blocks' ? out.blocks.length : between;
+    return {
+      prompt: ['Three-address code, lines numbered from 1:', ...lines.map((l, i) => `${i + 1}) ${l}`)],
+      ask: what === 'blocks' ? 'How many basic blocks are there?' : 'How many edges join one block to another in the flow graph (count a block jumping to itself; do not count ENTRY or EXIT)?',
+      kind: 'number',
+      value,
+      tolerance: 0,
+      answer: String(value),
+      hint:
+        what === 'blocks'
+          ? 'Leaders are line 1, every jump target and every line just after a jump or return; each leader starts one block.'
+          : 'From each block: a goto gives one edge, a conditional jump gives its target plus the next block, and any other last line falls through to the next block.',
+      working: [
+        `Leaders: ${out.leaders.map((l) => `${l.line} (${l.reason})`).join('; ')}.`,
+        ...out.blocks.map((b) => `${b.name}: ${b.first === b.last ? `line ${b.first}` : `lines ${b.first}–${b.last}`} → ${b.succ.map((s) => (s < 0 ? 'EXIT' : out.blocks[s]!.name)).join(', ')}`),
+      ],
     };
   },
   conv(r) {

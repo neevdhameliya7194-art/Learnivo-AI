@@ -19,7 +19,7 @@ test('Bloom filter lab: bits, definite misses, false positives, mistakes and pra
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('bloom');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 143');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 144');
   await page.getByTestId('lab-bloom').click();
   await expect(page).toHaveURL(/\/lab\/bloom$/);
 
