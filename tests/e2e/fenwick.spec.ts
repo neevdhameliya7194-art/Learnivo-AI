@@ -18,7 +18,7 @@ test('Fenwick tree lab: the tree, prefix and range sums, updates, mistakes and p
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('fenwick');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 131');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 132');
   await page.getByTestId('lab-fenwick').click();
   await expect(page).toHaveURL(/\/lab\/fenwick$/);
 

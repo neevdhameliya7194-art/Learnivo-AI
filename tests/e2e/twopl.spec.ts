@@ -19,7 +19,7 @@ test('Two-phase locking lab: waits, early release, deadlock, mistakes and practi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('2pl');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 131');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 132');
   await page.getByTestId('lab-two-phase').click();
   await expect(page).toHaveURL(/\/lab\/twopl$/);
 

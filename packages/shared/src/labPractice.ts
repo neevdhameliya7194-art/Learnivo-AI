@@ -100,6 +100,7 @@ import { SHIFT_NAMES, solveShift, type ShiftKind } from './shiftreg';
 import { solveVenturi, type MeterKind } from './venturi';
 import { solveBelt, type BeltKind } from './belt';
 import { solveTwoPl, TWOPL_NAMES, type TwoPlMode } from './twopl';
+import { memChipHex, showWords, solveMemChip } from './memchip';
 import { nfaAccepts, parseRegex, solveRegex } from './regexlab';
 import { showEvm, solveEvm } from './evm';
 import { kruskal } from './mst';
@@ -110,7 +111,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -227,6 +228,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'venturi', name: 'Venturi and orifice meters', subject: 'Fluid Mechanics', href: '/lab/venturi', difficulty: 2 },
   { id: 'belt', name: 'Belt drives', subject: 'Engineering Mechanics', href: '/lab/belt', difficulty: 2 },
   { id: 'twopl', name: 'Two-phase locking', subject: 'Database Management Systems', href: '/lab/twopl', difficulty: 2 },
+  { id: 'memchip', name: 'Memory chips and decoders', subject: 'Computer Organisation', href: '/lab/memchip', difficulty: 1 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3180,6 +3182,39 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(out.waits),
       hint: 'A read waits only for an X lock held by another transaction; a write waits for any lock another transaction holds on that item.',
       working: out.events.map((e) => `${e.n}. ${e.text}`),
+    };
+  },
+  memchip(r) {
+    const chipWords = 2 ** pick(r, [10, 11, 12, 13, 14] as const);
+    const chipBits = pick(r, [4, 8] as const);
+    const words = chipWords * 2 ** int(r, 1, 4);
+    const bits = chipBits * pick(r, [1, 2, 4] as const);
+    const out = solveMemChip({ words, bits, chipWords, chipBits });
+    const what = pick(r, ['chips', 'lines', 'decoder', 'bank'] as const);
+    const addr = int(r, 0, words - 1);
+    const base = [`A ${showWords(words)} × ${bits} word-addressable memory is built from ${showWords(chipWords)} × ${chipBits} chips.`];
+    if (what === 'bank') {
+      return {
+        prompt: [...base, `Banks are numbered from 0, bank 0 holding the lowest addresses.`],
+        ask: `Which bank holds address ${memChipHex(addr, out)} (hexadecimal)? Give the bank number in decimal`,
+        kind: 'number',
+        value: Math.floor(addr / chipWords),
+        tolerance: 0,
+        answer: String(Math.floor(addr / chipWords)),
+        hint: `Each bank holds ${showWords(chipWords)} words, so the bank is the address ÷ ${chipWords}, rounded down (the top ${out.decoderIn} address bits).`,
+        working: [out.lines[3]!, `Bank ${Math.floor(addr / chipWords)} holds ${memChipHex(Math.floor(addr / chipWords) * chipWords, out)} to ${memChipHex(Math.floor(addr / chipWords) * chipWords + chipWords - 1, out)}`],
+      };
+    }
+    const value = what === 'chips' ? out.chips : what === 'lines' ? out.addrLines : out.decoderIn;
+    return {
+      prompt: base,
+      ask: what === 'chips' ? 'How many chips are needed?' : what === 'lines' ? 'How many address lines does the memory need?' : 'How many inputs does the bank-select decoder have?',
+      kind: 'number',
+      value,
+      tolerance: 0,
+      answer: String(value),
+      hint: what === 'chips' ? 'Chips = (memory words ÷ chip words) × (memory bits ÷ chip bits).' : what === 'lines' ? 'Address lines = log₂ of the number of words (1K = 2¹⁰).' : 'Decoder inputs = memory address lines − chip address lines.',
+      working: what === 'chips' ? [out.lines[0]!] : what === 'lines' ? [out.lines[2]!] : [out.lines[2]!, out.lines[3]!],
     };
   },
   conv(r) {
