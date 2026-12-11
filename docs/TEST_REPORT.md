@@ -1688,6 +1688,21 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3er. Intermediate COCOMO lab, and the full browser suite (2026-12-11, night, ADR-207)
+- `npx vitest run test/icocomo.test.ts`: 6 passed. One expected value written by estimate was wrong (67.8); recomputed by hand as 44.38 × 1.523 = 67.59, matching the solver, and the test was corrected.
+- `npm run check`: shared 1489, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 154 topics.
+- `npx playwright test tests/e2e/icocomo.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/swmetrics.spec.ts tests/e2e/fpoints.spec.ts`: first run 1 failed. The search word "adjustment" also matched function points (fixed to "cost drivers"), and the practice questions differed between Node and the browser because of a random-comparator shuffle (fixed in the builder). After the fixes and a new web export, `icocomo.spec.ts` passed.
+- Lab counts changed from 157 to 158; the search-rule script found three real changes (Software engineering now 10 labs, "cocomo" now matches 2) in `swmetrics.spec.ts` and `fpoints.spec.ts`, fixed; 112 assertions, 0 mismatches after.
+- **Full browser suite** `npx playwright test`: 250 passed, 1 skipped, 0 failed (33.2 min).
+- Committed locally only (`120b19a`), not pushed or deployed.
+
+## 3eq. Expanding opcodes lab (2026-12-11, night, ADR-207)
+- `npx vitest run test/opcodes.test.ts`: 6 passed.
+- `npm run check`: shared 1483, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 153 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/opcodes.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/coa.spec.ts`: 9 passed (1.1 min), including light and dark audits with no findings and 5 practice questions marked correct.
+- Lab counts changed from 156 to 157; the search-rule script found the Computer organisation filter in `coa.spec.ts` now shows 9 (fixed; 110 assertions, 0 mismatches after).
+- Committed locally only (`032b50e`), not pushed or deployed.
+
 ## 3ep. Groups modulo n lab (2026-12-11, night, ADR-207)
 - `npx vitest run test/zgroup.test.ts`: 6 passed (Z₁₂, Z₇*, Z₈*, Z₁₅*, number-theory checks for every n from 2 to 60, every error).
 - `npm run check`: shared 1477, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 152 topics.
