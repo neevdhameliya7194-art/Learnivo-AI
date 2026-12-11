@@ -89,7 +89,7 @@ export default function MemChipLab() {
   const rows = r.banksList.slice(0, 64);
 
   return (
-    <Screen title="Memory chips and decoders" subtitle="Build a memory from smaller chips: how many chips, address and data lines, the bank decoder and the address range of every bank." back>
+    <Screen title="RAM chips and decoders" subtitle="Build a memory from smaller chips: how many chips, address and data lines, the bank decoder and the address range of every bank." back>
       <Stack gap={space.md}>
         <Card>
           <Stack gap={space.sm}>

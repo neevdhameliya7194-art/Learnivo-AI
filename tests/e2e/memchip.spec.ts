@@ -20,7 +20,7 @@ test('Memory chip lab: chips, decoder, address map, mistakes and practice', asyn
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('decoder');
   await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 132');
-  await page.getByTestId('lab-memory').click();
+  await page.getByTestId('lab-ram').click();
   await expect(page).toHaveURL(/\/lab\/memchip$/);
 
   await expect(page.getByTestId('mc-answer')).toHaveText('32 chips (16 × 2), 14 address lines with a 4-to-16 decoder, 16 data lines.');
