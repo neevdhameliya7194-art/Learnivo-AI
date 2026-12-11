@@ -77,6 +77,7 @@ import { solveJoinCost } from './joincost';
 import { parsePda, runPda } from './pda';
 import { gcdZg, solveZGroup, zgName } from './zgroup';
 import { parseOpcodes, solveOpcodes } from './opcodes';
+import { solveThin } from './thincyl';
 import { IC_DRIVERS, IC_MODES, IC_NOMINAL, IC_RATINGS, solveICocomo, type IcRating } from './icocomo';
 import { solveFlexure } from './flexure';
 import { solveHx } from './hx';
@@ -137,7 +138,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -281,6 +282,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'zgroup', name: 'Order of a group element', subject: 'Discrete Mathematics', href: '/lab/zgroup', difficulty: 2 },
   { id: 'opcodes', name: 'Expanding opcodes', subject: 'Computer Organisation', href: '/lab/opcodes', difficulty: 2 },
   { id: 'icocomo', name: 'Intermediate COCOMO', subject: 'Software Engineering', href: '/lab/icocomo', difficulty: 2 },
+  { id: 'thincyl', name: 'Thin cylinders', subject: 'Mechanics of Solids', href: '/lab/thincyl', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -4037,6 +4039,43 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(value),
       hint: 'Nominal effort a·KLOC^b, then multiply by the EAF, the product of the cost-driver multipliers.',
       working: out.lines.slice(0, 3),
+    };
+  },
+  thincyl(r) {
+    const p = pick(r, [0.8, 1, 1.2, 1.5, 2, 2.5, 3] as const);
+    const d = pick(r, [500, 600, 800, 1000, 1200, 1500] as const);
+    const t = pick(r, [6, 8, 10, 12, 15] as const);
+    const length = pick(r, [2, 3, 4, 5] as const);
+    const out = solveThin({ shape: 'cylinder', pressure: p, diameter: d, thickness: t, length, modulus: 200, poisson: 0.3, allowable: 120, etaL: 1, etaC: 1 });
+    const ask = pick(r, ['hoop', 'long', 'dd', 'treq'] as const);
+    const value = ask === 'hoop' ? out.hoop : ask === 'long' ? out.longitudinal : ask === 'dd' ? out.dDiameter : out.tRequired;
+    return {
+      prompt: [
+        ask === 'treq'
+          ? `A seamless thin cylindrical shell of internal diameter ${d} mm must hold an internal pressure of ${p} MPa.`
+          : `A seamless thin steel cylinder, ${d} mm internal diameter, ${t} mm thick and ${length} m long, holds an internal pressure of ${p} MPa. Take E = 200 GPa and Poisson's ratio 0.3.`,
+        ask === 'hoop'
+          ? 'What is the hoop (circumferential) stress, in MPa?'
+          : ask === 'long'
+            ? 'What is the longitudinal stress, in MPa?'
+            : ask === 'dd'
+              ? 'By how much does the diameter increase, in mm?'
+              : 'What is the least wall thickness, in mm, if the stress must not exceed 120 MPa?',
+      ],
+      ask: ask === 'hoop' ? 'Hoop stress (MPa)' : ask === 'long' ? 'Longitudinal stress (MPa)' : ask === 'dd' ? 'Increase in diameter (mm)' : 'Thickness (mm)',
+      kind: 'number',
+      value,
+      tolerance: Math.max(ask === 'dd' ? 0.0011 : 0.011, value * 0.005),
+      answer: String(Number(value.toPrecision(4))),
+      hint:
+        ask === 'hoop'
+          ? 'σh = pd/(2t).'
+          : ask === 'long'
+            ? 'σl = pd/(4t): half the hoop stress.'
+            : ask === 'dd'
+              ? 'εh = (σh − νσl)/E with σh = pd/2t and σl = pd/4t, then δd = εh·d. Work in N and mm (E = 200,000 N/mm²).'
+              : 'The hoop stress is the larger one, so t = pd/(2σ).',
+      working: ask === 'treq' ? [out.steps[5]!] : ask === 'dd' ? [out.steps[1]!, out.steps[2]!, out.steps[3]!, out.steps[7]!] : [out.steps[ask === 'hoop' ? 1 : 2]!],
     };
   },
   conv(r) {

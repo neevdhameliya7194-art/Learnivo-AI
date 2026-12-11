@@ -197,3 +197,4 @@ export * from './pda';
 export * from './zgroup';
 export * from './opcodes';
 export * from './icocomo';
+export * from './thincyl';
