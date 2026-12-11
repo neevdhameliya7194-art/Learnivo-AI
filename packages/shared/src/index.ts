@@ -168,3 +168,4 @@ export * from './bode';
 export * from './shiftreg';
 export * from './venturi';
 export * from './belt';
+export * from './twopl';
