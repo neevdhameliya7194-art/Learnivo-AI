@@ -1688,6 +1688,13 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3ea. Joint distributions lab (2026-12-11, evening, ADR-200)
+- `npx vitest run test/joint.test.ts`: 7 passed (textbook table, an independent table, zero covariance without independence, positive correlation with a conditional mean, constant variable and zero row, 100 random tables against a brute-force sum, every error).
+- `npm run check`: shared 1387, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 138 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/joint.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/randvar.spec.ts tests/e2e/markov.spec.ts`: 9 passed (1.2 min), including light and dark audits with no findings and 5 practice questions marked correct.
+- Lab counts in 93 browser specs changed from 141 to 142; a script applying the app's search rule and subject filters checked every "Showing k of N" assertion (0 mismatches).
+- Committed locally only (`a8e6da9`), not pushed or deployed.
+
 ## 3dz. Timestamp ordering lab (2026-12-11, evening, ADR-199)
 - Finished an interrupted run's lab (the lock was over 2 hours old). `npx vitest run test/tso.test.ts`: 6 passed (textbook schedules, 600 random schedules against a brute-force conflict-order check, every error).
 - `npm run check`: shared 1380, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 137 topics.

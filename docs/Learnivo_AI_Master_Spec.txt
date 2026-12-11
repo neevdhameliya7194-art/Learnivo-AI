@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-11 (evening) — New visual lab: joint distributions**
+- New (committed locally, not yet live): a probability lab for two discrete random variables from one table: marginals, covariance, correlation, a cell-by-cell independence check and conditional distributions, with practice questions. 142 labs in total.
+
 **2026-12-11 (evening) — New visual lab: timestamp ordering**
 - New (committed locally, not yet live): a DBMS lab that runs a schedule under basic timestamp ordering or the Thomas write rule, step by step, with read and write timestamps and practice questions. 141 labs in total.
 
