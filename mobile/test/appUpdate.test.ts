@@ -34,6 +34,20 @@ describe('parseRelease', () => {
     }
   });
 
+  it("accepts Learnivo's own GitHub release files, and no other GitHub address", () => {
+    const gh = 'https://github.com/neevdhameliya7194-art/Learnivo-AI/releases/download/v0.2.14/Learnivo-AI.apk';
+    expect(parseRelease({ android: { ...good.android, url: gh } }, SITE)?.url).toBe(gh);
+    for (const url of [
+      'https://github.com/someone-else/Learnivo-AI/releases/download/v1/Learnivo-AI.apk',
+      'https://github.com/neevdhameliya7194-art/Learnivo-AI/raw/master/x.apk',
+      'http://github.com/neevdhameliya7194-art/Learnivo-AI/releases/download/v1/Learnivo-AI.apk',
+      'https://github.com/neevdhameliya7194-art/Learnivo-AI/releases/download/v1/notes.txt',
+      'https://github.com.evil.example/neevdhameliya7194-art/Learnivo-AI/releases/download/v1/x.apk',
+    ]) {
+      expect(parseRelease({ android: { ...good.android, url } }, SITE)).toBeNull();
+    }
+  });
+
   it('allows plain http only for a site on this computer', () => {
     expect(parseRelease({ android: { ...good.android, url: '/download/x.apk' } }, 'http://localhost:8090')?.url).toBe('http://localhost:8090/download/x.apk');
     expect(parseRelease({ android: { ...good.android, url: 'http://evil.example/x.apk' } }, 'http://localhost:8090')).toBeNull();
