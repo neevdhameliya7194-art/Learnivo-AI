@@ -81,6 +81,7 @@ import { solveThin } from './thincyl';
 import { parseRecovery, solveRecovery } from './recovery';
 import { showUcp, solveUcp } from './ucp';
 import { solveAlias } from './aliasing';
+import { solveStarDelta } from './stardelta';
 import { IC_DRIVERS, IC_MODES, IC_NOMINAL, IC_RATINGS, solveICocomo, type IcRating } from './icocomo';
 import { solveFlexure } from './flexure';
 import { solveHx } from './hx';
@@ -141,7 +142,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -289,6 +290,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'recovery', name: 'Log-based recovery', subject: 'Database Management Systems', href: '/lab/recovery', difficulty: 2 },
   { id: 'ucp', name: 'Use case points', subject: 'Software Engineering', href: '/lab/ucp', difficulty: 2 },
   { id: 'aliasing', name: 'Sampling and aliasing', subject: 'Signals and Systems', href: '/lab/aliasing', difficulty: 1 },
+  { id: 'stardelta', name: 'Star–delta transformation', subject: 'Basic Electrical Engineering', href: '/lab/stardelta', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -4180,6 +4182,42 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(value),
       hint: 'Subtract the nearest whole multiple of fs and take the size: fa = |f − k·fs|.',
       working: out.steps.slice(0, 2),
+    };
+  },
+  stardelta(r) {
+    const ask = pick(r, ['star', 'delta', 'bridge', 'bridge'] as const);
+    if (ask !== 'bridge') {
+      const v = [int(r, 1, 12) * 5, int(r, 1, 12) * 5, int(r, 1, 12) * 5];
+      const out = solveStarDelta({ mode: ask === 'star' ? 'd2y' : 'y2d', r: v, volts: 0 });
+      const which = int(r, 0, 2);
+      const names = ask === 'star' ? ['Ra', 'Rb', 'Rc'] : ['Rab', 'Rbc', 'Rca'];
+      const value = out.out[which]!;
+      return {
+        prompt: [
+          ask === 'star' ? `A delta has Rab = ${v[0]} Ω, Rbc = ${v[1]} Ω and Rca = ${v[2]} Ω.` : `A star has arms Ra = ${v[0]} Ω, Rb = ${v[1]} Ω and Rc = ${v[2]} Ω.`,
+          `What is ${names[which]} of the equivalent ${ask === 'star' ? 'star' : 'delta'}, in ohms?`,
+        ],
+        ask: `${names[which]} (Ω)`,
+        kind: 'number',
+        value,
+        tolerance: Math.max(0.011, value * 0.003),
+        answer: String(Number(value.toPrecision(4))),
+        hint: ask === 'star' ? 'Star arm = product of the two delta sides meeting at that terminal ÷ the sum of all three.' : 'Delta side = (RaRb + RbRc + RcRa) ÷ the star arm opposite that side.',
+        working: out.steps,
+      };
+    }
+    const rs = Array.from({ length: 5 }, () => int(r, 1, 10) * 2);
+    const out = solveStarDelta({ mode: 'bridge', r: rs, volts: 0 });
+    const value = out.bridge!.req;
+    return {
+      prompt: [`A bridge has R1 = ${rs[0]} Ω (A–C), R2 = ${rs[1]} Ω (A–D), R3 = ${rs[2]} Ω (C–B), R4 = ${rs[3]} Ω (D–B) and R5 = ${rs[4]} Ω across C–D.`, 'What is the resistance between A and B, in ohms?'],
+      ask: 'R_AB (Ω)',
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.011, value * 0.003),
+      answer: String(Number(value.toPrecision(4))),
+      hint: 'If R1·R4 = R2·R3 the bridge is balanced and R5 can be removed. Otherwise turn the delta R1, R5, R2 into a star and combine in series and parallel.',
+      working: out.steps,
     };
   },
   conv(r) {
