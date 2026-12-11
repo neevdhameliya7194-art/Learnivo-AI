@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-11 (evening) — New visual lab: average memory access time**
+- New (committed locally, not yet live): a computer organisation lab for the average access time of one to four cache levels and main memory, searched one after another or all at once, with where each access is served, plus practice questions. 145 labs in total.
+
 **2026-12-11 (evening) — New visual lab: basic blocks and flow graphs**
 - New (committed locally, not yet live): a compiler design lab that finds the leaders in three-address code, splits it into basic blocks, draws the flow graph and finds loops from dominators and back edges, plus practice questions. 144 labs in total.
 
