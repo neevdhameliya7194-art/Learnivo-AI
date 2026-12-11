@@ -1,15 +1,15 @@
 {
   "android": {
-    "version": "0.2.14",
-    "versionCode": 16,
-    "url": "https://github.com/neevdhameliya7194-art/Learnivo-AI/releases/download/v0.2.14/Learnivo-AI.apk",
-    "sizeBytes": 26278512,
-    "sha256": "f42b5a4198bf6f25f48448cf4918160b1d4b3dbb56bc65f14e06688538dea013",
+    "version": "0.2.15",
+    "versionCode": 17,
+    "url": "https://github.com/neevdhameliya7194-art/Learnivo-AI/releases/download/v0.2.15/Learnivo-AI.apk",
+    "sizeBytes": 26536788,
+    "sha256": "84ea613cca647f3cb48248864cb52047cf48be0b39338d8a35e173e338abefc1",
     "notes": [
-      "Updates now download inside the app, with a progress bar",
-      "Android's install screen opens straight from the app: one tap to install",
-      "18 new visual labs, including PID control, LU decomposition, Bode plots and gear trains"
+      "Smoother animations: the tab highlight glides the moment you touch a tab, numbers count up, quizzes react to your answer",
+      "Progress bars and task ticks animate more smoothly",
+      "9 new visual labs, including Taylor series, z-transform, carry-lookahead adder and Hasse diagrams"
     ],
-    "publishedAt": "2026-12-11T09:09:04.183Z"
+    "publishedAt": "2026-12-11T14:26:24.040Z"
   }
 }
