@@ -1688,6 +1688,20 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3et. Log-based recovery lab (2026-12-11, night, ADR-208)
+- `npx vitest run test/recovery.test.ts`: 6 passed. The random check (300 strict logs × 2 modes against "committed writes only") failed first on seed 5: a transaction rolled back before the checkpoint restored the old value of its last write rather than its first. Fixed in the solver; then 6 passed.
+- `npm run check`: first run failed typecheck (`RecoveryResult` already exported by the transaction schedules lab); renamed to `LogRecoveryResult`. Then shared 1502, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 156 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/recovery.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts`: 7 passed (56 s), light and dark audits with no findings, 5 practice questions marked correct.
+- Lab counts changed from 159 to 160; the search-rule script reports 0 mismatches.
+- Committed locally only (`c0ecda7`), not pushed or deployed.
+
+## 3es. Thin cylinders lab (2026-12-11, night, ADR-208)
+- `npx vitest run test/thincyl.test.ts`: 7 passed.
+- `npm run check`: shared 1496, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 155 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/thincyl.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts`: 7 passed (52.5 s), light and dark audits with no findings, 5 practice questions marked correct.
+- Lab counts changed from 158 to 159; a new search-rule script (lower-cased title + description + tags must contain every search word, with any subject filter clicked earlier) checked every "Showing k of N" assertion: 0 mismatches.
+- Committed locally only (`9f7512b`), not pushed or deployed.
+
 ## 3er. Intermediate COCOMO lab, and the full browser suite (2026-12-11, night, ADR-207)
 - `npx vitest run test/icocomo.test.ts`: 6 passed. One expected value written by estimate was wrong (67.8); recomputed by hand as 44.38 × 1.523 = 67.59, matching the solver, and the test was corrected.
 - `npm run check`: shared 1489, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 154 topics.
