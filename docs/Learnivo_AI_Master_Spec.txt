@@ -263,6 +263,10 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-11 (evening) — Android 0.2.15: smoother animations**
+- Changed: the tab bar has one highlight that glides to the tab you touch, starting the moment your finger lands; numbers on Home count up; Study, Planner and Profile build up section by section; a wrong quiz answer shakes, a right one pops; ticking a task springs; loading placeholders shimmer; progress bars slide smoothly. All of it turns off with Reduce motion.
+- Released: Android 0.2.15 with 9 new visual labs.
+
 **2026-12-11 (evening) — New visual lab: transformer efficiency and regulation**
 - New (committed locally, not yet live): a circuits lab that finds a transformer's efficiency at any load and power factor from its iron and copper losses, the load where efficiency is greatest, and the voltage regulation, with curves of efficiency and losses against load, plus practice questions. 150 labs in total.
 
