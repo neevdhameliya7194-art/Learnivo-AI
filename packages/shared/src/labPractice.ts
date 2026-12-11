@@ -73,6 +73,7 @@ import { showRect, solveRectifier } from './rectifier';
 import { checksumHex, solveChecksum } from './checksum';
 import { showZ, solveZ } from './ztest';
 import { parseT, showT, solveT } from './ttest';
+import { solveJoinCost } from './joincost';
 import { solveFlexure } from './flexure';
 import { solveHx } from './hx';
 import { solveRel } from './reliability';
@@ -132,7 +133,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -271,6 +272,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'aircomp', name: 'Reciprocating air compressor', subject: 'Thermodynamics', href: '/lab/aircomp', difficulty: 2 },
   { id: 'ffconv', name: 'Flip-flop conversion', subject: 'Digital Electronics', href: '/lab/ffconv', difficulty: 2 },
   { id: 'ttest', name: "Student's t-test", subject: 'Probability and Statistics', href: '/lab/ttest', difficulty: 2 },
+  { id: 'joincost', name: 'Join algorithm cost', subject: 'Database Management Systems', href: '/lab/joincost', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3910,6 +3912,37 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
             ? 'Pool the variances: s_p² = ((n₁ − 1)s₁² + (n₂ − 1)s₂²)/(n₁ + n₂ − 2); then t = (x̄₁ − x̄₂) ÷ (s_p·√(1/n₁ + 1/n₂)).'
             : 'Work with the differences d = after − before: t = d̄ ÷ (s_d/√n), with s_d using divisor n − 1.',
       working: pick2(['data', 'pool', 'se', 't']),
+    };
+  },
+  joincost(r) {
+    const br = pick(r, [40, 100, 200, 500, 1000] as const);
+    const bs = pick(r, [80, 400, 600, 1200] as const);
+    const nr = br * pick(r, [10, 20, 50] as const);
+    const ns = bs * pick(r, [10, 25] as const);
+    const m = pick(r, [3, 12, 22, 52] as const);
+    const h = int(r, 2, 4);
+    const id = pick(r, ['bnlj', 'inlj', 'hj', 'nlj'] as const);
+    const out = solveJoinCost({ nr, br, ns, bs, m, h });
+    const row = out.rows.find((x) => x.id === id)!;
+    return {
+      prompt: [
+        `Relation r has ${nr.toLocaleString('en-US')} tuples in ${br} blocks and relation s has ${ns.toLocaleString('en-US')} tuples in ${bs} blocks. There are M = ${m} memory buffer blocks${id === 'inlj' ? `, and s has a B+-tree index of height ${h} on the join attribute (each tuple of r matches one tuple of s)` : ''}.`,
+        `With r as the outer relation${id === 'hj' ? ' (probe) and s as the build relation' : ''}, how many block transfers does the ${row.name.toLowerCase()} of r and s need${id === 'nlj' ? ' in the worst case' : ''}?`,
+      ],
+      ask: 'Block transfers',
+      kind: 'number',
+      value: row.cost,
+      tolerance: 0.5,
+      answer: String(row.cost),
+      hint:
+        id === 'nlj'
+          ? 'Worst case: for every tuple of r the whole of s is read: n_r × b_s + b_r.'
+          : id === 'bnlj'
+            ? 'Read r in chunks of M − 2 blocks and scan s once per chunk: ⌈b_r/(M − 2)⌉ × b_s + b_r (or b_r + b_s if one relation fits in memory).'
+            : id === 'inlj'
+              ? 'Read r once; each tuple of r costs one index lookup of h levels plus one block for the record: b_r + n_r × (h + 1).'
+              : 'If ⌈b_s/M⌉ partitions fit in M − 1 buffers, partitioning reads and writes both relations and the build/probe reads them again: 3(b_r + b_s).',
+      working: [out.lines[0]!, `${row.name}: ${row.formula} = ${row.cost.toLocaleString('en-US')} block transfers.`],
     };
   },
   conv(r) {
