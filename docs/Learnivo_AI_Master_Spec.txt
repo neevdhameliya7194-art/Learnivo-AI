@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-11 (afternoon) — lab building continues**
+- Added: fins lab (139 in total): heat flow, fin efficiency, effectiveness and the temperature along a pin or plate fin with an insulated, convective or corrected-length tip, or an infinitely long fin. It has practice questions. Committed locally; not yet on the website.
+
 **2026-12-11 (midday) — lab building continues**
 - Added: LU decomposition lab and PID controller lab (138 in total): factorising a matrix as A = LU by Doolittle or Crout entry by entry, with the determinant and forward and back substitution; tuning Kp, Ki and Kd on a second-order plant with the step response, overshoot, settling time, steady-state error and Routh stability. Both have practice questions. Committed locally; not yet on the website.
 

@@ -1688,6 +1688,14 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3du. One more lab: fins (2026-12-11, afternoon, ADR-194)
+- **Unit tests:** fin 6 passed (120 random fins against a finite-difference solution). Whole shared suite **1,369 passed** (with practice).
+- **`npm run check`:** another session was again building other features in the same folder (open resources, a study path, a long reader), and its unfinished `openResources.test.ts` failed typecheck; that work is not part of this run and was not touched or committed. The rest ran separately: typecheck clean everywhere else (the committed `index.ts` does not export the unfinished module), lint (1 old warning; the new page also linted clean on its own), tests shared 1,369, backend 114 + 4 skipped, app 248 (40 suites).
+- **`npm run export:web`:** passed (twice, after a layout fix to the input rows).
+- **Browser tests:** fin + practice + lab + fluid + thermo: **9 passed**; fin again after the layout fix: **1 passed** (plus screenshot runs at phone width, dark and light). Light and dark accessibility audits passed.
+- **Lab counts:** older browser tests updated 138 → 139, the Thermodynamics and fluids filter 7 → 8 in fluid.spec.ts and thermo.spec.ts, practice topics 134 → 135; the search-rule script found 0 mismatches and no duplicate card IDs. The rest of the browser suite was not rerun.
+- **Not checked:** Android and iPhone; not yet on the website (committed locally, waiting for approval).
+
 ## 3dt. Two more labs: LU decomposition and PID controller (2026-12-11, midday, ADR-193)
 - **Unit tests:** ludecomp 6 passed (300 random matrices); pid 7 passed (120 random loops). Whole shared suite **1,363 passed** (with practice).
 - **`npm run check`:** after the LU lab, typecheck, lint (1 old warning) and tests passed (shared 1,350, backend 111 + 4 skipped, app 240). After the PID lab, another session was building other features in the same folder (a "why" page, open resources, a study path), and its unfinished `openResources.test.ts` failed typecheck; that file is not part of this run and was not touched or committed. The rest ran separately: typecheck clean everywhere else, lint (1 old warning), tests shared 1,363, backend 111 + 4 skipped, app 39 suites.
