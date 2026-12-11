@@ -19,7 +19,7 @@ test('RC and RL transient lab: charging, discharging, inductors, mistakes and pr
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('time constant');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 137');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 138');
   await page.getByTestId('lab-rc').click();
   await expect(page).toHaveURL(/\/lab\/transient$/);
 

@@ -106,6 +106,7 @@ import { showRandVar, solveRandVar } from './randvar';
 import { parseTac, solveTac } from './tac';
 import { showLinRec, solveLinRec } from './linrec';
 import { showLU, solveLU } from './ludecomp';
+import { showPID, solvePID } from './pid';
 import { nfaAccepts, parseRegex, solveRegex } from './regexlab';
 import { showEvm, solveEvm } from './evm';
 import { kruskal } from './mst';
@@ -116,7 +117,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -239,6 +240,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'tac', name: 'Three-address code', subject: 'Theory of Computation', href: '/lab/tac', difficulty: 2 },
   { id: 'linrec', name: 'Homogeneous linear recurrences', subject: 'Discrete Mathematics', href: '/lab/linrec', difficulty: 2 },
   { id: 'lu', name: 'LU decomposition', subject: 'Linear Algebra', href: '/lab/lu', difficulty: 2 },
+  { id: 'pid', name: 'PID controller', subject: 'Control Systems', href: '/lab/pid', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3365,6 +3367,46 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(value),
       hint: what === 'det' ? 'det A is the product of U\'s diagonal, because L\'s diagonal is all 1s.' : what === 'x' ? 'Solve Ly = b from the top, then Ux = y from the bottom.' : 'Row k of U first (aₖⱼ minus the known products), then column k of L (the same, divided by uₖₖ).',
       working,
+    };
+  },
+  pid(r) {
+    const K = int(r, 1, 4);
+    const tau1 = pick(r, [0.5, 1, 2] as const);
+    const tau2 = pick(r, [0.2, 0.5, 1] as const);
+    const kp = int(r, 1, 10);
+    const kd = pick(r, [0, 0, 0.5, 1] as const);
+    const what = pick(r, ['ss', 'zeta', 'os', 'kimax'] as const);
+    const plant = `G(s) = ${K} / ((${tau1}s + 1)(${tau2}s + 1)) in a unity-feedback loop`;
+    if (what === 'kimax') {
+      const a2 = tau1 * tau2;
+      const a1 = tau1 + tau2 + K * kd;
+      const a0 = 1 + K * kp;
+      const value = (a1 * a0) / (a2 * K);
+      return {
+        prompt: [`${plant}, with a PID controller Kp = ${kp}, Kd = ${kd} (derivative on the measurement).`, 'The characteristic equation is τ1τ2·s³ + (τ1 + τ2 + K·Kd)s² + (1 + K·Kp)s + K·Ki = 0.'],
+        ask: 'The largest Ki for which the loop is stable',
+        kind: 'number',
+        value,
+        tolerance: Math.max(0.01, value * 0.005),
+        answer: showPID(value),
+        hint: 'Routh for a cubic a3s³ + a2s² + a1s + a0: stable when every coefficient is positive and a2·a1 > a3·a0.',
+        working: [`a3 = ${showPID(a2)}, a2 = ${showPID(a1)}, a1 = ${showPID(a0)}, a0 = ${K}·Ki`, `${showPID(a1)} × ${showPID(a0)} > ${showPID(a2)} × ${K}·Ki, so Ki < ${showPID(value)}`],
+      };
+    }
+    const out = solvePID({ K, tau1, tau2, kp, ki: 0, kd, tEnd: 20 });
+    const z = out.zeta!;
+    const os = z < 1 ? 100 * Math.exp((-z * Math.PI) / Math.sqrt(1 - z * z)) : 0;
+    const ask = what === 'ss' ? 'The steady-state error for a unit step' : what === 'zeta' || z >= 1 ? 'The closed-loop damping ratio ζ' : 'The percentage overshoot of the step response';
+    const value = what === 'ss' ? out.ssError : what === 'zeta' || z >= 1 ? z : os;
+    return {
+      prompt: [`${plant}, with proportional${kd ? ' and derivative' : ''} control: Kp = ${kp}${kd ? `, Kd = ${kd} (derivative on the measurement)` : ''}, Ki = 0.`],
+      ask,
+      kind: 'number',
+      value,
+      tolerance: what === 'os' && z < 1 ? 0.2 : 0.002,
+      answer: showPID(value),
+      hint: what === 'ss' ? 'Without integral action the output settles at K·Kp/(1 + K·Kp).' : 'Write the closed-loop characteristic equation τ1τ2·s² + (τ1 + τ2 + K·Kd)s + (1 + K·Kp) = 0 and compare it with s² + 2ζωn·s + ωn².',
+      working: [out.lines[0]!, out.lines[1]!, ...(what === 'ss' ? [out.lines[2]!] : z < 1 && what === 'os' ? [out.lines[out.lines.length - 1]!] : [])],
     };
   },
   conv(r) {
