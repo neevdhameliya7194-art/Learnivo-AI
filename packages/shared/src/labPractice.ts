@@ -115,6 +115,7 @@ import { parseMusa, solveMusa } from './musa';
 import { solveZtrans } from './ztrans';
 import { solveTaylor, TAYLOR_FUNCTIONS } from './taylor';
 import { BUCKLING_ENDS, solveBuckling } from './buckling';
+import { solveTransformer } from './transformer';
 import { showLinRec, solveLinRec } from './linrec';
 import { showLU, solveLU } from './ludecomp';
 import { showPID, solvePID } from './pid';
@@ -128,7 +129,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -263,6 +264,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'ztrans', name: 'Z-transform and impulse response', subject: 'Signals and Systems', href: '/lab/ztrans', difficulty: 2 },
   { id: 'taylor', name: 'Taylor polynomials', subject: 'Engineering Mathematics', href: '/lab/taylor', difficulty: 2 },
   { id: 'buckling', name: 'Buckling of columns', subject: 'Mechanics of Solids', href: '/lab/buckling', difficulty: 2 },
+  { id: 'transformer', name: 'Transformer efficiency', subject: 'Basic Electrical Engineering', href: '/lab/transformer', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3783,6 +3785,29 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
         working: out.steps.slice(0, ask === 'rankine' ? 8 : ask === 'slender' ? 4 : 5),
       };
     }
+  },
+  transformer(r) {
+    const rating = pick(r, [10, 25, 50, 100, 200] as const);
+    const iron = Math.round(rating * pick(r, [8, 10, 12, 15] as const));
+    const copper = Math.round(rating * pick(r, [12, 16, 20, 25] as const));
+    const load = pick(r, [25, 50, 75, 100] as const);
+    const pf = pick(r, [0.8, 0.9, 1] as const);
+    const out = solveTransformer({ rating, iron, copper, load, pf, kind: pf === 1 ? 'unity' : 'lagging', reactance: 4 });
+    const ask = pick(r, ['eff', 'eff', 'xmax'] as const);
+    const value = ask === 'eff' ? out.efficiency : out.xMax * 100;
+    return {
+      prompt: [
+        `A ${rating} kVA single-phase transformer has an iron loss of ${iron} W and a full-load copper loss of ${copper} W.`,
+        ask === 'eff' ? `Find its efficiency at ${load}% of full load and a power factor of ${pf === 1 ? '1 (unity)' : `${pf} lagging`}, in %.` : 'At what percentage of full load is its efficiency greatest?',
+      ],
+      ask: ask === 'eff' ? 'Efficiency (%)' : 'Load for maximum efficiency (% of full load)',
+      kind: 'number',
+      value,
+      tolerance: 0.011,
+      answer: String(Number(value.toFixed(2))),
+      hint: ask === 'eff' ? 'η = xS cos φ/(xS cos φ + Pi + x²Pcu), with x the fraction of full load and everything in watts.' : 'Efficiency is greatest when the copper loss x²Pcu equals the iron loss Pi, so x = √(Pi/Pcu).',
+      working: ask === 'eff' ? out.steps.slice(0, 3) : out.steps.slice(3, 4),
+    };
   },
   conv(r) {
     const x = Array.from({ length: pick(r, [3, 4]) }, () => int(r, -2, 4));

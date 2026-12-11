@@ -19,7 +19,7 @@ test('poset lab: Hasse diagram of D30, a poset that is not a lattice, mistakes a
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('hasse');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 149');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 150');
   await page.getByTestId('lab-posets').click();
   await expect(page).toHaveURL(/\/lab\/poset$/);
 
