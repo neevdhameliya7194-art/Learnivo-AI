@@ -439,14 +439,16 @@ export function ProgressBar({ value, color, height = 8, label }: { value: number
   const { c } = useTheme();
   const pct = Math.max(0, Math.min(1, value));
   const { reducedMotion } = useTheme();
+  // The fill is a full-width bar slid in from the left (a transform, so phones animate it on the
+  // native thread and the rounded end keeps its shape).
+  const [track, setTrack] = useState(0);
   const [w] = useState(() => new Animated.Value(reducedMotion ? pct : 0));
   useEffect(() => {
     if (reducedMotion) {
       w.setValue(pct);
       return;
     }
-    // Width cannot use the native driver; it is one small bar, so the JS driver is fine.
-    const a = Animated.timing(w, { toValue: pct, duration: 520, easing: EASE_OUT, useNativeDriver: false });
+    const a = Animated.timing(w, { toValue: pct, duration: 620, easing: EASE_OUT, useNativeDriver: NATIVE_DRIVER });
     a.start();
     return () => a.stop();
   }, [pct, reducedMotion, w]);
@@ -455,8 +457,11 @@ export function ProgressBar({ value, color, height = 8, label }: { value: number
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(pct * 100) }}
+      onLayout={(e) => setTrack(e.nativeEvent.layout.width)}
       style={{ height, borderRadius: height, backgroundColor: c.cardAlt, overflow: 'hidden' }}>
-      <Animated.View style={{ width: w.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }), height, borderRadius: height, backgroundColor: color ?? c.accent }} />
+      {track > 0 ? (
+        <Animated.View style={{ width: track, height, borderRadius: height, backgroundColor: color ?? c.accent, transform: [{ translateX: w.interpolate({ inputRange: [0, 1], outputRange: [-track, 0] }) }] }} />
+      ) : null}
     </View>
   );
 }

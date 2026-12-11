@@ -18,6 +18,10 @@ import { SoftGlow } from './Gradient';
 
 /** The native driver exists only on phones; on the web Animated runs on requestAnimationFrame. */
 export const NATIVE_DRIVER = Platform.OS !== 'web';
+/** The website (some motion there runs as CSS, which the browser keeps smooth while the app is busy). */
+export const WEB = Platform.OS === 'web';
+/** The same ease-out as EASE_OUT, for CSS. */
+export const CSS_EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
 /** Ease-out (fast start, gentle landing). */
 export const EASE_OUT = Easing.bezier(0.22, 1, 0.36, 1);
 

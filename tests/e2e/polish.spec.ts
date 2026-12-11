@@ -59,8 +59,16 @@ test.describe('with motion allowed', () => {
     // One highlight glides from Home to Planner and settles centred under it.
     const glide = page.getByTestId('tab-glide');
     const start = (await glide.boundingBox())!.x;
-    await page.getByRole('tab', { name: 'Planner' }).click();
     const target = (await page.getByRole('tab', { name: 'Planner' }).boundingBox())!;
+    // It starts on touch-down, before the finger lifts and the new screen is drawn (a browser-run
+    // transition on the website, so drawing the screen can't pause it).
+    expect(await glide.evaluate((el) => getComputedStyle(el).transitionProperty)).toContain('transform');
+    await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2);
+    await page.mouse.down();
+    await expect.poll(async () => (await glide.boundingBox())!.x - start).toBeGreaterThan(150);
+    expect(new URL(page.url()).pathname).toBe('/');
+    await page.mouse.up();
+    await expect(page).toHaveURL(/\/planner$/);
     await expect.poll(async () => (await glide.boundingBox())!.x - start).toBeGreaterThan(150);
     await expect
       .poll(async () => {

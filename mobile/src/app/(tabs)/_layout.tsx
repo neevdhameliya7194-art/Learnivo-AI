@@ -3,12 +3,12 @@ import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'ex
 import { BookOpen, CalendarCheck, Home, LayoutGrid, MessageSquareText, UserRound, type LucideIcon } from 'lucide-react-native';
 import { BlurTargetView, BlurView } from 'expo-blur';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Animated, Platform, Pressable, StyleSheet, View, useWindowDimensions, type PressableProps } from 'react-native';
+import { Animated, Platform, Pressable, StyleSheet, View, useWindowDimensions, type PressableProps, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Logo } from '@/components/Logo';
 import { T } from '@/components/ui/core';
 import { useKeyboard } from '@/components/ui/keyboard';
-import { EASE_OUT, haptic, NATIVE_DRIVER } from '@/components/ui/motion';
+import { CSS_EASE_OUT, EASE_OUT, haptic, NATIVE_DRIVER, WEB } from '@/components/ui/motion';
 import { DOCK_HEIGHT, dockBottom } from '@/hooks/useDockSpace';
 import { useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -41,26 +41,9 @@ export default function TabsLayout() {
     a.start();
     return () => a.stop();
   }, [path, reducedMotion, enter]);
-  // One highlight glides between the dock's tabs (it stretches a little as it travels, then settles).
+  // One highlight glides between the dock's tabs (see DockGlide).
   const active = Math.max(0, TABS.findIndex((t) => (t.href === '/' ? path === '/' : path.startsWith(t.href))));
   const [dockWidth, setDockWidth] = useState(0);
-  const [glide] = useState(() => new Animated.Value(active));
-  const [stretch] = useState(() => new Animated.Value(1));
-  useEffect(() => {
-    if (reducedMotion) {
-      glide.setValue(active);
-      return;
-    }
-    const a = Animated.parallel([
-      Animated.spring(glide, { toValue: active, useNativeDriver: NATIVE_DRIVER, damping: 19, stiffness: 230, mass: 0.9 }),
-      Animated.sequence([
-        Animated.timing(stretch, { toValue: 1.22, duration: 110, easing: EASE_OUT, useNativeDriver: NATIVE_DRIVER }),
-        Animated.spring(stretch, { toValue: 1, useNativeDriver: NATIVE_DRIVER, damping: 14, stiffness: 220 }),
-      ]),
-    ]);
-    a.start();
-    return () => a.stop();
-  }, [active, reducedMotion, glide, stretch]);
   const slot = dockWidth > 0 ? (dockWidth - 8) / TABS.length : 0;
   // The bottom bar steps aside while typing so the keyboard never covers the text box (it stays
   // mounted: the tab routes are declared by its triggers).
@@ -82,19 +65,11 @@ export default function TabsLayout() {
       style={wide ? styles.sideTabs : [styles.dock, { backgroundColor: web ? c.glass : 'transparent', borderColor: c.glassBorder, bottom: dockBottom(insets.bottom) }, web ? (GLASS_BLUR as object) : { boxShadow: 'none' }, typing && { display: 'none' }]}>
       {!wide && slot > 0 ? (
         // Not a tab trigger, so <Tabs> ignores it; it sits under the buttons.
-        <Animated.View
-          pointerEvents="none"
-          testID="tab-glide"
-          style={[
-            styles.glide,
-            { width: slot - 8, backgroundColor: c.accentSoft, borderColor: c.accent + '33' },
-            { transform: [{ translateX: glide.interpolate({ inputRange: [0, TABS.length - 1], outputRange: [0, (TABS.length - 1) * slot] }) }, { scaleX: stretch }] },
-          ]}
-        />
+        <DockGlide active={active} slot={slot} />
       ) : null}
-      {TABS.map((t) => (
+      {TABS.map((t, i) => (
         <TabTrigger key={t.name} name={t.name} href={t.href} asChild>
-          <TabButton icon={t.icon} label={t.label} wide={wide} />
+          <TabButton icon={t.icon} label={t.label} wide={wide} index={i} />
         </TabTrigger>
       ))}
     </TabList>
@@ -143,7 +118,73 @@ export default function TabsLayout() {
   );
 }
 
-function TabButton({ icon: Icon, label, wide, isFocused, ...props }: TabTriggerSlotProps & { icon: LucideIcon; label: string; wide: boolean }) {
+/**
+ * The dock's highlight. It starts moving the moment a finger touches a tab, before the new screen is
+ * drawn, so drawing never delays it: on phones it runs on the native animation thread, on the website
+ * as a CSS transition run by the browser. Only this small component re-renders on a touch.
+ */
+const pressListeners = new Set<(p: { to: number; from: number } | null) => void>();
+let pressReset: ReturnType<typeof setTimeout> | null = null;
+/** The tab open now (kept by DockGlide), so a touch knows where it started. */
+let openTab = 0;
+function announcePress(p: { to: number; from: number } | null) {
+  if (pressReset) clearTimeout(pressReset);
+  pressReset = null;
+  pressListeners.forEach((l) => l(p));
+}
+
+function DockGlide({ active, slot }: { active: number; slot: number }) {
+  const { c, reducedMotion } = useTheme();
+  const [pressed, setPressed] = useState<{ to: number; from: number } | null>(null);
+  useEffect(() => {
+    pressListeners.add(setPressed);
+    return () => {
+      pressListeners.delete(setPressed);
+    };
+  }, []);
+  useEffect(() => {
+    openTab = active;
+  }, [active]);
+  // A touch counts only while the tab it started from is still the open one.
+  const target = pressed && pressed.from === active ? pressed.to : active;
+  const [glide] = useState(() => new Animated.Value(target));
+  const [stretch] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    if (WEB) return;
+    if (reducedMotion) {
+      glide.setValue(target);
+      return;
+    }
+    const a = Animated.parallel([
+      Animated.spring(glide, { toValue: target, useNativeDriver: NATIVE_DRIVER, damping: 20, stiffness: 240, mass: 0.9 }),
+      Animated.sequence([
+        Animated.timing(stretch, { toValue: 1.2, duration: 110, easing: EASE_OUT, useNativeDriver: NATIVE_DRIVER }),
+        Animated.spring(stretch, { toValue: 1, useNativeDriver: NATIVE_DRIVER, damping: 14, stiffness: 220 }),
+      ]),
+    ]);
+    a.start();
+    return () => a.stop();
+  }, [target, reducedMotion, glide, stretch]);
+  const box = [styles.glide, { width: slot - 8, backgroundColor: c.accentSoft, borderColor: c.accent + '33' }];
+  if (WEB) {
+    const move = { transform: [{ translateX: target * slot }], transitionProperty: 'transform', transitionDuration: reducedMotion ? '0ms' : '420ms', transitionTimingFunction: 'cubic-bezier(0.3, 1.25, 0.5, 1)' } as unknown as ViewStyle;
+    return (
+      <View pointerEvents="none" testID="tab-glide" style={[styles.glideTrack, { width: slot - 8 }, move]}>
+        {/* Re-keyed on each move, so the stretch plays again. */}
+        <View key={target} style={[...box, { left: 0, top: 0, bottom: 0 }, reducedMotion ? null : ({ animationName: 'lv-stretch', animationDuration: '420ms', animationTimingFunction: CSS_EASE_OUT } as unknown as ViewStyle)]} />
+      </View>
+    );
+  }
+  return (
+    <Animated.View
+      pointerEvents="none"
+      testID="tab-glide"
+      style={[...box, { transform: [{ translateX: glide.interpolate({ inputRange: [0, TABS.length - 1], outputRange: [0, (TABS.length - 1) * slot] }) }, { scaleX: stretch }] }]}
+    />
+  );
+}
+
+function TabButton({ icon: Icon, label, wide, isFocused, index, ...props }: TabTriggerSlotProps & { icon: LucideIcon; label: string; wide: boolean; index: number }) {
   const { c, reducedMotion } = useTheme();
   const color = isFocused ? c.accent : c.textMuted;
   // The highlight behind the active icon grows into place; the icon gives a small lift.
@@ -162,7 +203,14 @@ function TabButton({ icon: Icon, label, wide, isFocused, ...props }: TabTriggerS
     <Pressable
       {...(props as PressableProps)}
       onPressIn={() => {
-        if (!isFocused) haptic('light');
+        if (isFocused) return;
+        haptic('light');
+        announcePress({ to: index, from: openTab });
+      }}
+      onPressOut={() => {
+        // A press that slid away without opening the tab: the highlight returns shortly.
+        if (pressReset) clearTimeout(pressReset);
+        pressReset = setTimeout(() => announcePress(null), 300);
       }}
       accessibilityRole="tab"
       accessibilityLabel={label}
@@ -185,6 +233,7 @@ const styles = StyleSheet.create({
   dock: { position: 'absolute', left: 12, right: 12, height: DOCK_HEIGHT, flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', borderRadius: 32, borderWidth: 1, paddingHorizontal: 4, boxShadow: '0 10px 30px rgba(11,19,37,0.22)' },
   tabItem: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 56 },
   glide: { position: 'absolute', left: 8, top: 6, bottom: 6, borderRadius: 26, borderWidth: 1 },
+  glideTrack: { position: 'absolute', left: 8, top: 6, bottom: 6 },
   iconPill: { paddingHorizontal: 16, paddingVertical: 4, borderRadius: radius.pill },
   sidebar: { flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'stretch', width: 248, borderRightWidth: StyleSheet.hairlineWidth, paddingHorizontal: space.md, gap: 4 },
   sideTabs: { flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'stretch', gap: 4 },
