@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-11 (evening) — New visual lab: transformer efficiency and regulation**
+- New (committed locally, not yet live): a circuits lab that finds a transformer's efficiency at any load and power factor from its iron and copper losses, the load where efficiency is greatest, and the voltage regulation, with curves of efficiency and losses against load, plus practice questions. 150 labs in total.
+
 **2026-12-11 (evening) — New visual lab: buckling of columns**
 - New (committed locally, not yet live): a mechanics lab that finds Euler's crippling load for pinned, fixed and free ends, the slenderness ratio and the limit below which Euler does not apply, and the Rankine–Gordon and safe loads of a solid, hollow or rectangular column, with the buckled shape and a stress against slenderness chart, plus practice questions. 149 labs in total.
 
