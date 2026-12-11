@@ -18,7 +18,7 @@ test('k-means lab: textbook example, 1-D, metric, tie, mistakes and practice', a
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('k-means');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 129');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 130');
   await page.getByTestId('lab-k-means').click();
   await expect(page).toHaveURL(/\/lab\/kmeans$/);
 

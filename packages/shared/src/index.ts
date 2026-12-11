@@ -167,3 +167,4 @@ export * from './gears';
 export * from './bode';
 export * from './shiftreg';
 export * from './venturi';
+export * from './belt';
