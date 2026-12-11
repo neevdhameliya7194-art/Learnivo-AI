@@ -76,6 +76,7 @@ import { parseT, showT, solveT } from './ttest';
 import { solveJoinCost } from './joincost';
 import { parsePda, runPda } from './pda';
 import { gcdZg, solveZGroup, zgName } from './zgroup';
+import { parseOpcodes, solveOpcodes } from './opcodes';
 import { solveFlexure } from './flexure';
 import { solveHx } from './hx';
 import { solveRel } from './reliability';
@@ -135,7 +136,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -277,6 +278,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'joincost', name: 'Join algorithm cost', subject: 'Database Management Systems', href: '/lab/joincost', difficulty: 2 },
   { id: 'pda', name: 'Pushdown automata', subject: 'Theory of Computation', href: '/lab/pda', difficulty: 2 },
   { id: 'zgroup', name: 'Order of a group element', subject: 'Discrete Mathematics', href: '/lab/zgroup', difficulty: 2 },
+  { id: 'opcodes', name: 'Expanding opcodes', subject: 'Computer Organisation', href: '/lab/opcodes', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3986,6 +3988,26 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(order),
       hint: op === 'add' ? `The order is the smallest k with k·${a} ≡ 0 (mod ${n}); it equals ${n}/gcd(${a}, ${n}).` : `Multiply by ${a} again and again mod ${n} until you reach 1; count the steps. The answer divides φ(${n}) = ${out.size}.`,
       working: [out.lines[4]!],
+    };
+  },
+  opcodes(r) {
+    const a = pick(r, [4, 5, 6, 8] as const);
+    const w = pick(r, [2 * a + 3, 2 * a + 4, 3 * a + 2] as const);
+    const three = w > 3 * a;
+    const topBits = three ? w - 3 * a : w - 2 * a;
+    const nTop = int(r, 1, 2 ** topBits - 1);
+    const counts = three ? [String(nTop), '', '', ''] : ['0', String(nTop), '', ''];
+    const out = solveOpcodes(parseOpcodes(String(w), String(a), counts).values!);
+    const next = out.levels[1]!;
+    return {
+      prompt: [`A processor has ${w}-bit instructions and ${a}-bit address fields, and uses expanding opcodes. There are ${nTop} ${three ? 'three' : 'two'}-address instructions.`, `What is the largest number of ${three ? 'two' : 'one'}-address instructions it can also have?`],
+      ask: `Most ${three ? 'two' : 'one'}-address instructions`,
+      kind: 'number',
+      value: Number(next.used),
+      tolerance: 0,
+      answer: String(next.used),
+      hint: `The ${three ? 'three' : 'two'}-address opcode has ${topBits} bits, so 2^${topBits} codes; each unused one can be extended by another ${a}-bit field into 2^${a} codes.`,
+      working: out.lines.slice(1, 3),
     };
   },
   conv(r) {
