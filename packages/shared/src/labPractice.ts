@@ -78,6 +78,7 @@ import { parsePda, runPda } from './pda';
 import { gcdZg, solveZGroup, zgName } from './zgroup';
 import { parseOpcodes, solveOpcodes } from './opcodes';
 import { solveThin } from './thincyl';
+import { parseRecovery, solveRecovery } from './recovery';
 import { IC_DRIVERS, IC_MODES, IC_NOMINAL, IC_RATINGS, solveICocomo, type IcRating } from './icocomo';
 import { solveFlexure } from './flexure';
 import { solveHx } from './hx';
@@ -138,7 +139,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -283,6 +284,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'opcodes', name: 'Expanding opcodes', subject: 'Computer Organisation', href: '/lab/opcodes', difficulty: 2 },
   { id: 'icocomo', name: 'Intermediate COCOMO', subject: 'Software Engineering', href: '/lab/icocomo', difficulty: 2 },
   { id: 'thincyl', name: 'Thin cylinders', subject: 'Mechanics of Solids', href: '/lab/thincyl', difficulty: 2 },
+  { id: 'recovery', name: 'Log-based recovery', subject: 'Database Management Systems', href: '/lab/recovery', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -4077,6 +4079,46 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
               : 'The hoop stress is the larger one, so t = pd/(2σ).',
       working: ask === 'treq' ? [out.steps[5]!] : ask === 'dd' ? [out.steps[1]!, out.steps[2]!, out.steps[3]!, out.steps[7]!] : [out.steps[ask === 'hoop' ? 1 : 2]!],
     };
+  },
+  recovery(r) {
+    for (;;) {
+      // A strict log: T1 commits before the checkpoint, T2 is running at it, T3 and T4 start after.
+      const v = { A: int(r, 10, 99) * 10, B: int(r, 10, 99) * 10, C: int(r, 10, 99) * 10, D: int(r, 10, 99) * 10 };
+      const w = (tx: string, item: keyof typeof v) => {
+        const old = v[item];
+        v[item] = old + pick(r, [-50, -30, -20, 20, 40, 50, 100]);
+        return `${tx} ${item} ${old} ${v[item]}`;
+      };
+      const lines = ['T1 start', w('T1', 'A'), 'T2 start', w('T2', 'B'), 'T1 commit', 'checkpoint T2', w('T2', 'C'), 'T3 start', w('T3', 'A')];
+      const t2 = pick(r, ['commit', 'none'] as const);
+      const t3 = pick(r, ['commit', 'none'] as const);
+      if (t2 === 'commit') lines.push('T2 commit');
+      lines.push('T4 start', w('T4', 'D'));
+      if (t3 === 'commit') lines.push('T3 commit');
+      if (r() < 0.5) lines.push('T4 commit');
+      const mode = pick(r, ['immediate', 'immediate', 'deferred'] as const);
+      const out = solveRecovery(parseRecovery(mode, lines.join('\n')).values!);
+      const ask = pick(r, ['A', 'B', 'C', 'D', 'count'] as const);
+      if (ask === 'count' && mode === 'deferred') continue;
+      const value = ask === 'count' ? out.undo.length : out.finals.find((f) => f.item === ask)!.value;
+      return {
+        prompt: [
+          `The system crashes just after the last record of this log (${mode === 'immediate' ? 'immediate' : 'deferred'} database modification; records are <T, item, old, new>):`,
+          lines.map((l) => l.replace(/^(T\d) (\w) (-?\d+) (-?\d+)$/, '<$1, $2, $3, $4>').replace(/^(T\d) (start|commit)$/, '<$1 $2>').replace(/^checkpoint (.*)$/, '<checkpoint {$1}>')).join('  '),
+          ask === 'count' ? 'How many transactions must be undone?' : `What is the value of ${ask} after recovery?`,
+        ],
+        ask: ask === 'count' ? 'Transactions undone' : `Value of ${ask}`,
+        kind: 'number',
+        value,
+        tolerance: 0,
+        answer: String(value),
+        hint:
+          mode === 'immediate'
+            ? 'Committed after the checkpoint: redo. No commit: undo (restore the old value), going backwards from the crash. Finished before the checkpoint: nothing to do.'
+            : 'Deferred update: only committed transactions ever wrote to the database, so redo them and ignore the rest.',
+        working: [out.answer, ...out.ops.map((o) => o.text)],
+      };
+    }
   },
   conv(r) {
     const x = Array.from({ length: pick(r, [3, 4]) }, () => int(r, -2, 4));
