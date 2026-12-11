@@ -165,3 +165,4 @@ export * from './seqdet';
 export * from './addrmode';
 export * from './gears';
 export * from './bode';
+export * from './shiftreg';

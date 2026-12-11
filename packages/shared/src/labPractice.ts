@@ -96,6 +96,7 @@ import { solveSeqDet } from './seqdet';
 import { solveAddrMode, type AddrModeId } from './addrmode';
 import { solveGears } from './gears';
 import { bodeAsymDb, bodePhase, showBode } from './bode';
+import { SHIFT_NAMES, solveShift, type ShiftKind } from './shiftreg';
 import { nfaAccepts, parseRegex, solveRegex } from './regexlab';
 import { showEvm, solveEvm } from './evm';
 import { kruskal } from './mst';
@@ -106,7 +107,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -219,6 +220,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'addrmode', name: 'Addressing modes', subject: 'Computer Organisation', href: '/lab/addrmode', difficulty: 1 },
   { id: 'gears', name: 'Gear train speeds', subject: 'Engineering Mechanics', href: '/lab/gears', difficulty: 1 },
   { id: 'bode', name: 'Bode plot asymptotes and phase', subject: 'Control Systems', href: '/lab/bode', difficulty: 2 },
+  { id: 'shiftreg', name: 'Shift-register counters', subject: 'Digital Electronics', href: '/lab/shiftreg', difficulty: 1 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3063,6 +3065,39 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(value),
       hint: askPhase ? 'Phase = −90° per pole at the origin + tan⁻¹(ω/z) for each zero − tan⁻¹(ω/p) for each pole.' : 'Start at 20 log K − 20n log ω, then for every corner below ω add 20 log(ω/z) for a zero or subtract 20 log(ω/p) for a pole.',
       working: [`20 log K = ${showBode(20 * Math.log10(k))} dB`, askPhase ? `Phase at ${w} rad/s = ${showBode(bodePhase(g, w))}°` : `Asymptote at ${w} rad/s = ${showBode(bodeAsymDb(g, w))} dB`],
+    };
+  },
+  shiftreg(r) {
+    const kind = pick<ShiftKind>(r, ['ring', 'johnson', 'lfsr', 'lfsr']);
+    const n = int(r, 3, 5);
+    const tapSets: Record<number, number[][]> = { 3: [[2, 3], [1, 3]], 4: [[3, 4], [1, 4], [2, 4]], 5: [[3, 5], [2, 5], [1, 2, 3, 5]] };
+    const taps = kind === 'lfsr' ? pick(r, tapSets[n]!) : [];
+    let seed = kind === 'johnson' ? '0'.repeat(n) : kind === 'ring' ? `1${'0'.repeat(n - 1)}` : Array.from({ length: n }, () => pick(r, ['0', '1'] as const)).join('');
+    if (/^0+$/.test(seed)) seed = `${'0'.repeat(n - 1)}1`;
+    const out = solveShift({ kind, seed, taps });
+    const askState = pick(r, [true, false] as const);
+    const k = int(r, 2, Math.min(out.rows.length - 1, 6));
+    const feedback = kind === 'ring' ? `Q1 ← Q${n}` : kind === 'johnson' ? `Q1 ← NOT Q${n}` : `Q1 ← ${taps.map((t) => `Q${t}`).join(' ⊕ ')}`;
+    const base = [`A ${n}-bit ${SHIFT_NAMES[kind].replace('LFSR', 'linear-feedback shift register')} shifts right on every clock (Qi ← Q(i−1)) with ${feedback}.`, `It starts at Q1…Q${n} = ${seed}.`];
+    if (askState && out.rows.length > 2) {
+      return {
+        prompt: base,
+        ask: `State Q1…Q${n} after ${k} clocks, as ${n} bits`,
+        kind: 'text',
+        answer: out.rows[k]!.state,
+        hint: 'Shift every bit one place right and put the feedback bit into Q1; repeat once per clock.',
+        working: out.rows.slice(0, k + 1).map((x) => `Clock ${x.clock}: ${x.state}`),
+      };
+    }
+    return {
+      prompt: base,
+      ask: 'How many clocks until the starting state comes back (the period)?',
+      kind: 'number',
+      value: out.period,
+      tolerance: 0,
+      answer: String(out.period),
+      hint: kind === 'ring' ? 'A single 1 goes round n flip-flops.' : kind === 'johnson' ? 'A Johnson counter fills with 1s, then with 0s: 2n states.' : 'Step the register until the seed repeats; a maximal-length LFSR has 2^n − 1 states.',
+      working: [out.lines.find((l) => l.startsWith('The seed'))!],
     };
   },
   conv(r) {
