@@ -75,6 +75,7 @@ import { showZ, solveZ } from './ztest';
 import { parseT, showT, solveT } from './ttest';
 import { solveJoinCost } from './joincost';
 import { parsePda, runPda } from './pda';
+import { gcdZg, solveZGroup, zgName } from './zgroup';
 import { solveFlexure } from './flexure';
 import { solveHx } from './hx';
 import { solveRel } from './reliability';
@@ -134,7 +135,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -275,6 +276,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'ttest', name: "Student's t-test", subject: 'Probability and Statistics', href: '/lab/ttest', difficulty: 2 },
   { id: 'joincost', name: 'Join algorithm cost', subject: 'Database Management Systems', href: '/lab/joincost', difficulty: 2 },
   { id: 'pda', name: 'Pushdown automata', subject: 'Theory of Computation', href: '/lab/pda', difficulty: 2 },
+  { id: 'zgroup', name: 'Order of a group element', subject: 'Discrete Mathematics', href: '/lab/zgroup', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3966,6 +3968,24 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: at.stack,
       hint: 'Each move pops the top symbol and pushes the string on the right, its first character becoming the new top. Follow the moves one input symbol at a time.',
       working: out.path.slice(0, out.path.indexOf(at) + 1).map((st) => `${st.rule ? `${st.rule}: ` : 'Start: '}state ${st.state}, unread ${st.rest}, stack ${st.stack}`),
+    };
+  },
+  zgroup(r) {
+    const op = pick(r, ['add', 'mul'] as const);
+    const n = op === 'add' ? pick(r, [12, 15, 18, 20, 24, 30] as const) : pick(r, [7, 9, 10, 11, 13, 14, 15, 16, 17, 21] as const);
+    const choices = Array.from({ length: n - 1 }, (_, i) => i + 1).filter((x) => op === 'add' || gcdZg(x, n) === 1);
+    const a = pick(r, choices);
+    const out = solveZGroup({ n, op, a });
+    const order = out.powers.length;
+    return {
+      prompt: [`In the group ${zgName(n, op)} (the integers mod ${n}${op === 'mul' ? ` coprime to ${n}, under multiplication` : ', under addition'}), what is the order of the element ${a}?`],
+      ask: `Order of ${a}`,
+      kind: 'number',
+      value: order,
+      tolerance: 0,
+      answer: String(order),
+      hint: op === 'add' ? `The order is the smallest k with k·${a} ≡ 0 (mod ${n}); it equals ${n}/gcd(${a}, ${n}).` : `Multiply by ${a} again and again mod ${n} until you reach 1; count the steps. The answer divides φ(${n}) = ${out.size}.`,
+      working: [out.lines[4]!],
     };
   },
   conv(r) {
