@@ -85,7 +85,11 @@ describe('health and configuration', () => {
     const providers = loadProviders(env({ GROQ_API_KEY: 'g', OPENROUTER_API_KEY: 'o', GEMINI_API_KEY: 'm', GEMINI_TERMS_ACK: 'true' }));
     const ids = (opts: Parameters<typeof eligibleCandidates>[1]) => [...new Set(eligibleCandidates(providers, opts).map((c) => c.provider.id))];
     expect(ids({ task: 'chat', privateSource: true })).toEqual(['groq']);
-    expect(ids({ task: 'chat' })).toEqual(['groq', 'openrouter', 'gemini']);
+    expect(ids({ task: 'json', privateSource: true, allowGemini: true })).toEqual(['groq', 'gemini']);
+    expect(ids({ task: 'json', privateSource: true, allowGemini: true, longContext: true })).toEqual(['gemini']);
+    expect(ids({ task: 'json', privateSource: true, longContext: true })).toEqual([]);
+    expect(ids({ task: 'chat' })).toEqual(['groq', 'openrouter']);
+    expect(ids({ task: 'chat', allowGemini: true })).toEqual(['groq', 'openrouter', 'gemini']);
   });
 
   it('lists the preferred model first, then the same provider’s other models as backups', () => {
@@ -329,6 +333,43 @@ describe('structured generation', () => {
     const res = await post('/api/ai/generate', { requestId: rid(), kind: 'quiz', topic: 'Deadlocks' }, env({ GROQ_API_KEY: 'g' }));
     expect(res.status).toBe(502);
     expect(((await res.json()) as { error: { code: string } }).error.code).toBe('invalid_ai_output');
+  });
+
+  it('sends a long document only to Gemini, and only when the student allowed it', async () => {
+    const e = env({ GROQ_API_KEY: 'g', OPENROUTER_API_KEY: 'o', GEMINI_API_KEY: 'm', GEMINI_TERMS_ACK: 'true' });
+    const long = '[p.1]\n' + 'Paging divides memory into frames. '.repeat(1200); // ~42k characters
+    const refused = await post('/api/ai/generate', { requestId: rid(), kind: 'notes', topic: 'Paging', sourceText: long }, e);
+    expect(refused.status).toBe(413);
+    expect(((await refused.json()) as { error: { code: string } }).error.code).toBe('source_too_long');
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    const notes = { title: 'Paging', summary: 'Paging splits memory into frames (p. 1).', keyConcepts: [{ term: 'Frame', explanation: 'A fixed-size block of memory (p. 1).' }] };
+    fetchMock.mockResolvedValueOnce(completion(JSON.stringify(notes)));
+    const ok = await post('/api/ai/generate', { requestId: rid(), kind: 'notes', topic: 'Paging', sourceText: long, allowGemini: true }, e);
+    expect(ok.status).toBe(200);
+    expect(String(fetchMock.mock.calls[0]![0])).toContain('generativelanguage.googleapis.com');
+    const sent = JSON.parse(String((fetchMock.mock.calls[0]![1] as RequestInit).body)) as { max_tokens?: number; max_completion_tokens?: number; messages: { content: string }[] };
+    expect(sent.messages[1]!.content).toContain('cover ALL of it');
+    expect(sent.messages[1]!.content).toContain('(p. 12)');
+  });
+
+  it('with consent, uses Groq first and Gemini only as the backup for normal-length sources', async () => {
+    const e = env({ GROQ_API_KEY: 'g', OPENROUTER_API_KEY: 'o', GEMINI_API_KEY: 'm', GEMINI_TERMS_ACK: 'true' });
+    // Both Groq models are rate-limited, then Gemini answers.
+    fetchMock.mockResolvedValueOnce(json({ error: { message: 'rate limited' } }, 429)).mockResolvedValueOnce(json({ error: { message: 'rate limited' } }, 429)).mockResolvedValueOnce(completion(JSON.stringify(quiz)));
+    const res = await post('/api/ai/generate', { requestId: rid(), kind: 'quiz', topic: 'Deadlocks', sourceText: 'Deadlock needs four conditions.', allowGemini: true }, e);
+    expect(res.status).toBe(200);
+    const hosts = fetchMock.mock.calls.map((c) => new URL(String(c[0])).host);
+    expect(hosts[0]).toBe('api.groq.com');
+    expect(hosts.at(-1)).toBe('generativelanguage.googleapis.com');
+    expect(hosts).not.toContain('openrouter.ai');
+  });
+
+  it('without consent, never sends private text to Gemini', async () => {
+    const e = env({ GEMINI_API_KEY: 'm', GEMINI_TERMS_ACK: 'true' });
+    const res = await post('/api/ai/generate', { requestId: rid(), kind: 'quiz', topic: 'Deadlocks', sourceText: 'Deadlock needs four conditions.' }, e);
+    expect(res.status).toBe(503);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('tries the next provider when the first returns invalid JSON', async () => {

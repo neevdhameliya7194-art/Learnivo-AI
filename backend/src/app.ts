@@ -161,12 +161,15 @@ async function parseBody<T>(c: Ctx, schema: ZodType<T>): Promise<{ ok: true; dat
 }
 
 /** Shared gate: pick candidates and reserve quota. */
-async function gate(c: Ctx, requestId: string, task: TaskKind, mode: string | undefined, privateSource: boolean | undefined): Promise<{ ok: true; candidates: Candidate[]; remaining: number } | { ok: false; res: Response }> {
+async function gate(c: Ctx, requestId: string, task: TaskKind, mode: string | undefined, privateSource: boolean | undefined, extra: { allowGemini?: boolean; longContext?: boolean } = {}): Promise<{ ok: true; candidates: Candidate[]; remaining: number } | { ok: false; res: Response }> {
   const providers = loadProviders(c.env);
   if (!providers.some((p) => p.enabled)) {
     return { ok: false, res: apiError(c, 503, 'ai_not_configured', 'AI is not configured on this server yet. Offline tools still work.') };
   }
-  const candidates = eligibleCandidates(providers, { task, mode, privateSource });
+  const candidates = eligibleCandidates(providers, { task, mode, privateSource, ...extra });
+  if (!candidates.length && extra.longContext) {
+    return { ok: false, res: apiError(c, 503, 'no_long_reader', 'The long-document reader (Google Gemini) isn’t available right now. Pick fewer pages (up to about 8) and try again.') };
+  }
   if (!candidates.length) {
     return {
       ok: false,
@@ -302,16 +305,21 @@ async function handleGenerate(c: Ctx, forcedKind?: 'notes' | 'quiz' | 'flashcard
   }
   const req = parsed.data;
   // Text from the student's own documents is private whatever the client says (security review 2026-12-10).
-  const g = await gate(c, req.requestId, 'json', 'general', req.privateSource || !!req.sourceText);
+  // Long sources (whole documents) go only to Gemini, and only when the student allowed it.
+  const long = (req.sourceText?.length ?? 0) > LIMITS.sourceTextChars;
+  if (long && !req.allowGemini) {
+    return apiError(c, 413, 'source_too_long', `That's more than ${LIMITS.sourceTextChars.toLocaleString('en-IN')} characters. Turn on the long-document reader in Privacy, or pick fewer pages.`);
+  }
+  const g = await gate(c, req.requestId, 'json', 'general', req.privateSource || !!req.sourceText, { allowGemini: req.allowGemini, longContext: long });
   if (!g.ok) return g.res;
   const schema = VALIDATORS[req.kind]!;
   const validate = (text: string) => schema.safeParse(extractJson(text)).success;
   const started = Date.now();
   try {
     const { result, candidate, attempts } = await completeWithFallback(g.candidates, buildGenerateMessages(req), {
-      maxTokens: 3000,
+      maxTokens: long ? 12_000 : 3000,
       json: true,
-      timeoutMs: intVar(c.env.PROVIDER_TIMEOUT_MS, 30_000) + 15_000,
+      timeoutMs: intVar(c.env.PROVIDER_TIMEOUT_MS, 30_000) + (long ? 90_000 : 15_000),
       signal: c.req.raw.signal,
       validate,
       temperature: 0.3,
@@ -330,10 +338,12 @@ async function handleGenerate(c: Ctx, forcedKind?: 'notes' | 'quiz' | 'flashcard
   }
 }
 
-app.post('/api/ai/generate', requireAuth, jsonLimit, (c) => handleGenerate(c));
+// Big enough for a whole document (LIMITS.longSourceChars, up to 3 bytes per character in UTF-8).
+const generateLimit = bodyLimit({ maxSize: LIMITS.longSourceChars * 3 + 16 * 1024, onError: (c) => apiError(c, 413, 'payload_too_large', 'That document is too large to send at once. Pick fewer pages.') });
+app.post('/api/ai/generate', requireAuth, generateLimit, (c) => handleGenerate(c));
 // Spec aliases: /api/ai/notes, /quiz, /flashcards, /mindmap
 for (const kind of ['notes', 'quiz', 'flashcards', 'mindmap'] as const) {
-  app.post(`/api/ai/${kind}`, requireAuth, jsonLimit, (c) => handleGenerate(c, kind));
+  app.post(`/api/ai/${kind}`, requireAuth, generateLimit, (c) => handleGenerate(c, kind));
 }
 
 /**

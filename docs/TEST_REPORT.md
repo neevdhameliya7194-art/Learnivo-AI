@@ -1688,6 +1688,16 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3dv. Whole-document notes and flashcards with the opt-in Gemini reader (2026-12-11, afternoon, ADR-195)
+- **Unit tests:** shared 1369 passed; server 114 passed (new: a long source is refused without consent and never reaches a provider; with consent it goes only to Gemini, with the coverage and page-citation instructions; short sources try Groq first and fall back to Gemini; Gemini is never a candidate without consent); app 248 passed (new `longReader.test.ts`: off by default, page coverage of a 100-page document at both limits, chosen pages only, pasted text longer than the limit). Typecheck and lint clean. The shared typecheck reported two errors in `openResources.test.ts`, which belongs to the separate Free resources work in progress, not this change.
+- **Browser (isolated web build, `longReader.spec.ts`):** 1 passed. 33,000 characters of pasted text show "Only the first 24,000 of …" and the offer card; the accessibility audit found nothing; dismissing the consent dialog keeps it off; accepting turns it on, the warning goes away, and Privacy shows it on and can turn it off.
+- **Live AI (local API with the owner's keys, guest mode, 2026-12-11):** a 38-page, 83,454-character document built from the app's own worked examples (26 chapters, Algorithms to Thermodynamics).
+  - Without consent: 413 `source_too_long`, nothing sent.
+  - Notes: Google Gemini `gemini-3.5-flash`, 63 s, 33 key concepts, 9 formulas, 10 examples; 22 of 26 chapters mentioned; 51 page citations up to p. 37 (the last chapter).
+  - Flashcards (30 asked): Gemini, 40 s, 30 cards citing 30 different pages up to p. 36. A composite-wall heat-flow card was checked by hand: 162.5 W is correct.
+  - Short private text with consent: answered by Groq in 2 s (Gemini not needed).
+- **Not tested:** the live server (not deployed yet), a real phone, and Gemini's free-tier rate limits under several students at once.
+
 ## 3du. One more lab: fins (2026-12-11, afternoon, ADR-194)
 - **Unit tests:** fin 6 passed (120 random fins against a finite-difference solution). Whole shared suite **1,369 passed** (with practice).
 - **`npm run check`:** another session was again building other features in the same folder (open resources, a study path, a long reader), and its unfinished `openResources.test.ts` failed typecheck; that work is not part of this run and was not touched or committed. The rest ran separately: typecheck clean everywhere else (the committed `index.ts` does not export the unfinished module), lint (1 old warning; the new page also linted clean on its own), tests shared 1,369, backend 114 + 4 skipped, app 248 (40 suites).

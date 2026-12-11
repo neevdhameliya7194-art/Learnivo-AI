@@ -263,6 +263,10 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-11 (afternoon) — whole documents for notes and flashcards**
+- Added: an opt-in "long-document reader". With the student's consent (18+), Google Gemini's free tier reads a whole PDF or long pasted text (up to 300,000 characters) to make notes, quizzes, flashcards and mind maps; up to 40 cards or 25 questions at once; page citations like "(p. 12)".
+- Changed: the Create screen now says exactly which pages one request reads, instead of silently using only the first 8–10 pages. Gemini is never used for students who have not switched it on.
+
 **2026-12-11 (afternoon) — lab building continues**
 - Added: fins lab (139 in total): heat flow, fin efficiency, effectiveness and the temperature along a pin or plate fin with an insulated, convective or corrected-length tip, or an infinitely long fin. It has practice questions. Committed locally; not yet on the website.
 

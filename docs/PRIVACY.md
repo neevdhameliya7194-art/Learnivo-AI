@@ -49,7 +49,7 @@
 | Groq | First choice | No retention of inference data by default; may keep up to 30 days for reliability/abuse | Yes |
 | OpenRouter (`:free` models only) | If Groq is unavailable | Free models are run by third parties that may log or train on prompts | **Never** |
 | Cloudflare Workers AI (`bge-small-en-v1.5`, embeddings only; checked 2026-12-09) | Only for search by meaning, when the student switches it on for a document | Cloudflare states it does not train on customer content and keeps inputs and outputs only as long as needed to answer. It writes no text, only numbers | Yes, with the student's per-document choice |
-| Google Gemini (free tier) | Only if the owner sets `GEMINI_TERMS_ACK=true` | Google may use free-tier content to improve products, and humans may review it. The free API is for users 18+ | **Never** |
+| Google Gemini (free tier) | Only for a student who turns on "Read whole documents with Google Gemini" in Privacy (off by default; confirms 18+), and only if the owner sets `GEMINI_TERMS_ACK=true` | Google may use free-tier content to improve products, and humans may review it. The free API is for users 18+ | **Only with that student's opt-in** (ADR-195): their long documents and pasted text, and as the backup when Groq is busy |
 
 **Image doubt scanner:** the camera is used only when the student taps "Take a photo" (permission asked then; no microphone). The photo is shrunk on the device (which also drops location data), sent once over HTTPS to the Learnivo API and forwarded only to Groq, the provider approved for private material (no retention by default; up to 30 days of abuse/reliability logs). Learnivo does not store or log the photo; only the question text the AI read and its answer are saved (and synced when signed in). The last three photos stay in app memory so a hint can become a full solution, and are dropped on sign-out or when the app closes. Students are told to crop out names and roll numbers.
 
@@ -76,6 +76,8 @@ The app's Privacy screen lists the configured providers with these notes, fetche
 **Status 2026-12-08:** OpenRouter is enabled on the live API as the fallback after Groq. A Gemini key is uploaded but Gemini is off.
 
 **Audience: 18 and over (owner decision, 2026-12-09).** Learnivo is for students aged 18 and over. Onboarding says so, and continuing confirms it. This is a stated rule, not age verification. If Learnivo is ever opened to under-18 students, India's DPDP Act needs verifiable parental consent and forbids behavioural monitoring of children; that would need new work and professional advice first (ADR-145).
+
+**Update 2026-12-11 (ADR-195):** the owner allowed Gemini for long documents. It is used only for students who opt in on the Privacy screen; nobody else's requests can reach it.
 
 **Gemini (2026-12-09): stays off, by Claude Code's choice as delegated by the owner.** Groq and OpenRouter already back each other up. Gemini's free tier may use inputs to improve Google's products, with human review, and it is unavailable to apps serving the EEA, Switzerland or the UK without paying. `GEMINI_TERMS_ACK` stays unset.
 

@@ -161,18 +161,48 @@ export function searchDocument(documentId: string, query: string, k = 5): Search
   return search(documentIndex(documentId), query, k);
 }
 
-/** Text of selected pages (or the whole document), capped for AI requests. */
-export function documentText(documentId: string, pages?: number[], maxChars: number = LIMITS.sourceTextChars): string {
-  const chunks = documentChunks(documentId).filter((c) => !pages?.length || pages.includes(c.page));
+export interface DocumentSpan {
+  text: string;
+  /** First and last page actually included (0 when nothing fits). */
+  fromPage: number;
+  toPage: number;
+  /** Pages asked for (selected pages, or the whole document). */
+  pagesWanted: number;
+  pagesUsed: number;
+  /** True when the limit cut off some of the pages asked for. */
+  truncated: boolean;
+  /** Characters in everything asked for. */
+  totalChars: number;
+}
+
+/** Text of selected pages (or the whole document) up to maxChars, with [p.N] markers and what was left out. */
+export function documentSpan(documentId: string, pages?: number[], maxChars: number = LIMITS.sourceTextChars, chunksData = getState().data.chunks): DocumentSpan {
+  const chunks = documentChunks(documentId, chunksData).filter((c) => !pages?.length || pages.includes(c.page));
   let out = '';
   let lastPage = -1;
+  let fromPage = 0;
+  let truncated = false;
+  const used = new Set<number>();
+  const wanted = new Set(chunks.map((c) => c.page));
+  let totalChars = 0;
+  for (const c of chunks) totalChars += c.text.length;
   for (const c of chunks) {
     const piece = (c.page !== lastPage ? `\n[p.${c.page}]\n` : '\n') + c.text;
-    if (out.length + piece.length > maxChars) break;
+    if (out.length + piece.length > maxChars) {
+      truncated = true;
+      break;
+    }
     out += piece;
+    if (!fromPage) fromPage = c.page;
     lastPage = c.page;
+    used.add(c.page);
   }
-  return out.trim();
+  return { text: out.trim(), fromPage, toPage: Math.max(0, lastPage), pagesWanted: wanted.size, pagesUsed: used.size, truncated, totalChars };
+}
+
+/** Text of selected pages (or the whole document), capped for AI requests. */
+export function documentText(documentId: string, pages?: number[], maxChars: number = LIMITS.sourceTextChars): string {
+  return documentSpan(documentId, pages, maxChars).text;
 }
 
 export function deleteDocument(documentId: string) {

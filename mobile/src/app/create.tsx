@@ -7,6 +7,9 @@ import { toast } from '@/components/ui/feedback';
 import { useCollection, useRecord } from '@/hooks/useCollection';
 import { AI_STATUS_LABEL, useAiStatus } from '@/hooks/useAiStatus';
 import { generateArtifacts, type ArtifactKind, type ArtifactResult } from '@/services/generate';
+import { documentSpan } from '@/services/documents';
+import { coverageText, enableLongReader, sourceLimit } from '@/services/longReader';
+import { useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 import { parsePageRange } from '@/utils/pages';
@@ -47,6 +50,13 @@ export default function CreateScreen() {
   const ctrl = useRef<AbortController | null>(null);
 
   const doc = documents.find((d) => d.id === docId) ?? null;
+  const readerOn = useDb((st) => st.settings.geminiForDocs === true);
+  const chunks = useDb((st) => st.data.chunks);
+  const limit = sourceLimit(readerOn);
+  // What one request will read, so nothing is cut off silently.
+  const span = source === 'document' && doc ? documentSpan(doc.id, pages.trim() ? parsePageRange(pages, doc.pageCount) : undefined, limit, chunks) : null;
+  const textTooLong = source === 'text' && text.trim().length > limit;
+  const cutOff = !!span?.truncated || textTooLong;
   const toggle = (k: ArtifactKind) => setKinds((ks) => (ks.includes(k) ? ks.filter((x) => x !== k) : [...ks, k]));
 
   const run = async () => {
@@ -128,8 +138,15 @@ export default function CreateScreen() {
                 ))}
               </Row>
               {doc ? <Input label={`Pages (optional, 1–${doc.pageCount})`} value={pages} onChangeText={setPages} placeholder="e.g. 3-7, 10 — leave empty for the whole document" /> : null}
+              {span ? (
+                <T variant="small" tone={span.truncated ? 'warning' : 'muted'} testID="create-coverage">
+                  {coverageText(span)}
+                </T>
+              ) : null}
               <T variant="caption" tone="faint">
-                Document content is only sent to AI services that don’t train on it by policy (see Privacy). If none is available, offline extraction is used.
+                {readerOn
+                  ? 'Long documents are read by Google Gemini (you turned this on in Privacy); shorter ones go to AI services that don’t train on them.'
+                  : 'Document content is only sent to AI services that don’t train on it by policy (see Privacy). If none is available, offline extraction is used.'}
               </T>
             </>
           ) : (
@@ -137,6 +154,22 @@ export default function CreateScreen() {
           )
         ) : null}
         {source === 'text' ? <Input label="Source text" value={text} onChangeText={setText} multiline style={{ minHeight: 160 }} placeholder="Paste lecture notes or a textbook section" /> : null}
+        {textTooLong ? (
+          <T variant="small" tone="warning" testID="create-coverage">
+            {`Only the first ${limit.toLocaleString('en-IN')} of ${text.trim().length.toLocaleString('en-IN')} characters fit in one request.`}
+          </T>
+        ) : null}
+        {cutOff && !readerOn ? (
+          <Card testID="long-reader-offer">
+            <Stack gap={space.xs}>
+              <T variant="bodyStrong">Read all of it?</T>
+              <T variant="small" tone="muted">
+                Google Gemini can read the whole thing in one go, for free. It stays off until you allow it, because Google may use what you send.
+              </T>
+              <Button title="Read the whole document" icon={BookOpen} size="sm" variant="secondary" onPress={() => void enableLongReader()} testID="long-reader-enable" />
+            </Stack>
+          </Card>
+        ) : null}
       </Stack>
 
       <Stack gap={space.sm}>
@@ -165,7 +198,7 @@ export default function CreateScreen() {
           <>
             <T variant="smallStrong">Number of questions / cards</T>
             <Row wrap>
-              {[5, 8, 12, 20].map((n) => (
+              {(readerOn ? [5, 8, 12, 20, 30, 40] : [5, 8, 12, 20]).map((n) => (
                 <Chip key={n} label={String(n)} selected={count === n} onPress={() => setCount(n)} />
               ))}
             </Row>

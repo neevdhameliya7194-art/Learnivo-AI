@@ -14,6 +14,8 @@ export const LIMITS = {
   memoryItems: 10,
   memoryChars: 300,
   sourceTextChars: 24_000,
+  /** Whole documents, only for a student who allowed Google Gemini to read them (long-document reader). ~75k tokens. */
+  longSourceChars: 300_000,
   codeChars: 12_000,
   pdfBytes: 10 * 1024 * 1024,
 } as const;
@@ -52,10 +54,13 @@ export const GenerateRequestSchema = z.object({
   requestId: z.string().min(8).max(64),
   kind: z.enum(['notes', 'quiz', 'flashcards', 'mindmap']),
   topic: z.string().min(2).max(200),
-  sourceText: z.string().max(LIMITS.sourceTextChars).optional(),
-  count: z.number().int().min(3).max(20).optional(),
+  /** Over LIMITS.sourceTextChars needs allowGemini (the only free provider that can read that much at once). */
+  sourceText: z.string().max(LIMITS.longSourceChars).optional(),
+  count: z.number().int().min(3).max(40).optional(),
   difficulty: z.enum(['easy', 'medium', 'hard']).optional(),
   privateSource: z.boolean().optional(),
+  /** The student allowed Google Gemini (free tier; Google may use the content) to read their material. Default off. */
+  allowGemini: z.boolean().optional(),
 });
 export type GenerateRequest = z.infer<typeof GenerateRequestSchema>;
 
@@ -142,11 +147,11 @@ export type AiFlashcards = z.infer<typeof AiFlashcardsSchema>;
 
 export const AiNotesSchema = z.object({
   title: z.string().min(2).max(200),
-  summary: z.string().min(10).max(3000),
-  keyConcepts: z.array(z.object({ term: z.string().min(1).max(120), explanation: z.string().min(3).max(800) })).max(20),
-  formulas: z.array(z.object({ name: z.string().max(120), expression: z.string().min(1).max(300), meaning: z.string().max(600) })).max(15).default([]),
-  examples: z.array(z.string().min(3).max(1200)).max(8).default([]),
-  commonMistakes: z.array(z.string().min(3).max(400)).max(8).default([]),
+  summary: z.string().min(10).max(6000),
+  keyConcepts: z.array(z.object({ term: z.string().min(1).max(120), explanation: z.string().min(3).max(800) })).max(40),
+  formulas: z.array(z.object({ name: z.string().max(120), expression: z.string().min(1).max(300), meaning: z.string().max(600) })).max(30).default([]),
+  examples: z.array(z.string().min(3).max(1200)).max(12).default([]),
+  commonMistakes: z.array(z.string().min(3).max(400)).max(12).default([]),
 });
 export type AiNotes = z.infer<typeof AiNotesSchema>;
 
