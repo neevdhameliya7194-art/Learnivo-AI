@@ -263,6 +263,12 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-11 (afternoon) — free resources and study paths**
+- Added: a Free resources library (79 hand-checked free courses and textbooks from NPTEL, MIT OpenCourseWare, OpenStax and open textbook authors, in 16 subjects). Learnivo links to them and copies nothing; each shows its licence. Students can open one or add it to their planner.
+- Added: a study path for each subject: read or watch, see it in the labs, practise, remember with flashcards, check progress, with mastery measured from the student's own answers.
+- Added: a "Why Learnivo?" page explaining what the app does that a chatbot doesn't, with a link to each feature.
+- Declined: copying material from Scribd or similar sites (copyrighted uploads; their terms forbid scraping).
+
 **2026-12-11 (afternoon) — whole documents for notes and flashcards**
 - Added: an opt-in "long-document reader". With the student's consent (18+), Google Gemini's free tier reads a whole PDF or long pasted text (up to 300,000 characters) to make notes, quizzes, flashcards and mind maps; up to 40 cards or 25 questions at once; page citations like "(p. 12)".
 - Changed: the Create screen now says exactly which pages one request reads, instead of silently using only the first 8–10 pages. Gemini is never used for students who have not switched it on.
