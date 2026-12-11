@@ -48,6 +48,66 @@ test.describe('with motion allowed', () => {
     expect(findings).toEqual([]);
   });
 
+  test('the tab highlight glides, numbers count up, a wrong answer shakes and a ticked task springs before moving to Done', async ({ page }) => {
+    await onboard(page);
+    await waitForSample(page);
+    await page.goto('/');
+    // Counted-up numbers land on their real values.
+    // (The sample deck has cards due, so the count ends above zero.)
+    await expect(page.getByTestId('due-card')).toContainText(/^[1-9]\d*\s*cards? due/);
+
+    // One highlight glides from Home to Planner and settles centred under it.
+    const glide = page.getByTestId('tab-glide');
+    const start = (await glide.boundingBox())!.x;
+    await page.getByRole('tab', { name: 'Planner' }).click();
+    const target = (await page.getByRole('tab', { name: 'Planner' }).boundingBox())!;
+    await expect.poll(async () => (await glide.boundingBox())!.x - start).toBeGreaterThan(150);
+    await expect
+      .poll(async () => {
+        const b = (await glide.boundingBox())!;
+        return Math.abs(b.x + b.width / 2 - (target.x + target.width / 2));
+      })
+      .toBeLessThan(3);
+
+    // Ticking a task: the box fills and springs, then the task moves to Done.
+    const box = page.locator('[role="checkbox"][aria-checked="false"]').first();
+    const label = (await box.getAttribute('aria-label'))!;
+    const peak = await box.evaluate(async (el) => {
+      const inner = el.firstElementChild as HTMLElement;
+      (el as HTMLElement).click();
+      let max = 1;
+      for (let i = 0; i < 12; i++) {
+        await new Promise((r) => setTimeout(r, 25));
+        const m = /scale\(([\d.]+)\)/.exec(inner.style.transform);
+        if (m) max = Math.max(max, Number(m[1]));
+      }
+      return max;
+    });
+    expect(peak).toBeGreaterThan(1.1);
+    await expect(page.getByRole('checkbox', { name: label.replace(/ done$/, ' not done') })).toBeVisible();
+
+    // A wrong answer shakes the options sideways; the explanation still appears.
+    const { quizzes } = await sampleIds(page);
+    await page.goto(`/quiz/${quizzes}`);
+    await page.getByTestId('start-quiz').click();
+    await page.getByTestId('option-0').click();
+    const sway = await page.evaluate(async () => {
+      const opt = document.querySelector('[data-testid="option-0"]') as HTMLElement;
+      (document.querySelector('[data-testid="check-answer"]') as HTMLElement).click();
+      let max = 0;
+      for (let i = 0; i < 14; i++) {
+        await new Promise((r) => setTimeout(r, 20));
+        for (let el: HTMLElement | null = opt; el; el = el.parentElement) {
+          const m = /translateX\((-?[\d.]+)px\)/.exec(el.style.transform);
+          if (m) max = Math.max(max, Math.abs(Number(m[1])));
+        }
+      }
+      return max;
+    });
+    expect(sway).toBeGreaterThan(2);
+    await expect(page.getByText('Not quite')).toBeVisible();
+  });
+
   test('Profile → Reduce motion turns the celebration and screen animations off', async ({ page }) => {
     await onboard(page);
     await waitForSample(page);

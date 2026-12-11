@@ -27,7 +27,7 @@ import {
 } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Animated, Pressable, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
-import { FadeIn, usePressScale, usePulse } from '@/components/ui/motion';
+import { CountUpText, FadeIn, usePressScale, usePulse } from '@/components/ui/motion';
 import { GradientFill } from '@/components/ui/Gradient';
 import { useHeroSkin } from '@/components/ui/PageHero';
 import { IconBubble } from '@/components/ui/IconBubble';
@@ -432,7 +432,7 @@ function StatTile({ icon, tint, value, label, hint, progress, onPress, a11y, tes
       <Pressable accessibilityRole="button" accessibilityHint={a11y} onPress={onPress} onPressIn={press.pressIn} onPressOut={press.pressOut} testID={testID} style={[styles.statTile, { backgroundColor: c.card, borderColor: c.border }]}>
         <IconBubble icon={icon} tint={tint} size={32} />
         <T variant="h2" numberOfLines={1} adjustsFontSizeToFit>
-          {value}
+          <CountUpText text={value} />
         </T>
         <T variant="caption" tone="muted" numberOfLines={1}>
           {label}

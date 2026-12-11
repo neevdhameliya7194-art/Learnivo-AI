@@ -8,9 +8,9 @@ import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-nat
  */
 type Glow = { color: string; x: `${number}%`; y: `${number}%`; r: `${number}%`; opacity?: number };
 
-export function GradientFill({ colors, glows = [], style, angle = 'diagonal' }: { colors: string[]; glows?: Glow[]; style?: StyleProp<ViewStyle>; angle?: 'diagonal' | 'vertical' }) {
+export function GradientFill({ colors, glows = [], style, angle = 'diagonal' }: { colors: string[]; glows?: Glow[]; style?: StyleProp<ViewStyle>; angle?: 'diagonal' | 'vertical' | 'horizontal' }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
-  const end = angle === 'vertical' ? { x2: '0', y2: '1' } : { x2: '1', y2: '1' };
+  const end = angle === 'vertical' ? { x2: '0', y2: '1' } : angle === 'horizontal' ? { x2: '1', y2: '0' } : { x2: '1', y2: '1' };
   return (
     <View pointerEvents="none" aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, style]}>
       <Svg width="100%" height="100%" preserveAspectRatio="none">

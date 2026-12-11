@@ -42,7 +42,10 @@ function run(cmd, args, cwd, extraEnv = {}) {
 }
 
 console.log(`▶ Building the website against ${api}`);
-run('npm', ['run', 'export:web', '--workspace', 'mobile'], ROOT, { EXPO_PUBLIC_API_URL: api });
+// --clear: always build from the current source. A reused build cache once produced a bundle with an
+// older list of practice topics than the source (2026-12-11), which tests caught before it went live.
+run('npx', ['expo', 'export', '--platform', 'web', '--clear'], join(ROOT, 'mobile'), { EXPO_PUBLIC_API_URL: api });
+run('node', [join(ROOT, 'scripts', 'build-sw.mjs')], ROOT);
 
 const connect = ["'self'", api];
 if (supabase) connect.push(supabase, supabase.replace(/^https:/, 'wss:'));

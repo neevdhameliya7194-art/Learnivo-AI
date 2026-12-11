@@ -17,6 +17,7 @@ import { getState, useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 import { minutesLabel } from '@/utils/format';
+import { Stagger } from '@/components/ui/motion';
 
 export default function Profile() {
   const { c } = useTheme();
@@ -33,6 +34,8 @@ export default function Profile() {
 
   return (
     <Screen>
+      {/* Sections build up one after another. */}
+      <Stagger>
       <PageHero eyebrow="Profile" title={profile.name || 'Student'} subtitle={[profile.branch, profile.year && `Year ${profile.year}`, profile.semester && `Sem ${profile.semester}`, profile.university].filter(Boolean).join(' · ') || 'Add your academic details'} right={<Button title="Edit" size="sm" variant="secondary" onPress={() => { setDraft(profile); setEditing(true); }} />}>
         <Row>
           {/* Initial in a teal-to-indigo ring. */}
@@ -194,6 +197,7 @@ export default function Profile() {
           }}
         />
       </Sheet>
+      </Stagger>
     </Screen>
   );
 }

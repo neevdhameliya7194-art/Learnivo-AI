@@ -1,12 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { BookX, Check, CheckCircle2, Flag, ListChecks, Play, RotateCcw, Trash2, X, XCircle } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { gainSentence, optionOrder, quizGains, type QuizScore } from '@learnivo/shared';
 import { Badge, Button, Card, EmptyState, ProgressBar, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
 import { confirm, xpToast } from '@/components/ui/feedback';
 import { Markdown } from '@/components/ui/Markdown';
-import { Celebrate, FadeIn } from '@/components/ui/motion';
+import { Celebrate, FadeIn, haptic, usePop, useShake } from '@/components/ui/motion';
 import { OriginBadge } from '@/components/OriginBadge';
 import { useCollection, useRecord } from '@/hooks/useCollection';
 import { completeQuiz } from '@/services/learning';
@@ -26,6 +26,9 @@ export default function QuizScreen() {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<(number | null)[]>([]);
   const [checked, setChecked] = useState(false);
+  // Checking an answer: a right one gives a small pop, a wrong one a quick shake (both still when motion is reduced).
+  const shaker = useShake();
+  const popper = usePop(1.03);
   const [result, setResult] = useState<{ score: QuizScore; xp: number; at: number } | null>(null);
   const started = useRef(0);
   // Retakes show the options in a new order (ADR-157); null keeps the written order.
@@ -237,7 +240,8 @@ export default function QuizScreen() {
         <Markdown source={q.prompt} />
         {q.difficulty ? <Badge label={q.difficulty} tone="muted" /> : null}
       </Card>
-      <Stack gap={space.sm}>
+      <Animated.View style={shaker.style}>
+        <Stack gap={space.sm}>
         {order.map((oi, pi) => {
           const opt = q.options[oi]!;
           const isChosen = chosen === oi;
@@ -266,19 +270,34 @@ export default function QuizScreen() {
             </Pressable>
           );
         })}
-      </Stack>
+        </Stack>
+      </Animated.View>
       {checked ? (
-        <Card style={{ borderColor: chosen === q.answerIndex ? c.success : c.danger }}>
-          <T variant="bodyStrong" tone={chosen === q.answerIndex ? 'success' : 'danger'}>
-            {chosen === q.answerIndex ? 'Correct' : chosen === null ? 'Skipped' : 'Not quite'}
-          </T>
-          {q.explanation ? <Markdown source={q.explanation} compact /> : null}
-        </Card>
+        <Animated.View style={popper.style}>
+          <FadeIn offset={6} duration={220}>
+            <Card style={{ borderColor: chosen === q.answerIndex ? c.success : c.danger }}>
+              <T variant="bodyStrong" tone={chosen === q.answerIndex ? 'success' : 'danger'}>
+                {chosen === q.answerIndex ? 'Correct' : chosen === null ? 'Skipped' : 'Not quite'}
+              </T>
+              {q.explanation ? <Markdown source={q.explanation} compact /> : null}
+            </Card>
+          </FadeIn>
+        </Animated.View>
       ) : null}
       <Row>
         {!checked ? (
           <>
-            <Button title="Check" icon={Check} onPress={() => setChecked(true)} disabled={chosen === null} style={{ flex: 1 }} testID="check-answer" />
+            <Button title="Check" icon={Check} onPress={() => {
+                setChecked(true);
+                if (chosen === q.answerIndex) {
+                  popper.pop();
+                  haptic('success');
+                } else {
+                  shaker.shake();
+                  haptic('warning');
+                }
+              }}
+              disabled={chosen === null} style={{ flex: 1 }} testID="check-answer" />
             <Button
               title="Skip"
               variant="ghost"
