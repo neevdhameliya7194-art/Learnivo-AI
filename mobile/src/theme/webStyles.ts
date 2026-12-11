@@ -9,6 +9,12 @@ import type { Palette, SchemeName } from './tokens';
  * Updated in place when the theme changes. The site's security policy already allows inline
  * styles (React Native for Web needs them).
  */
+/**
+ * The tab dock highlight's stretch on the website, run by the browser itself (compositor), so it keeps
+ * moving even while the app is busy drawing the new screen.
+ */
+const KEYFRAMES = '@keyframes lv-stretch { 0% { transform: scaleX(1); } 30% { transform: scaleX(1.2); } 65% { transform: scaleX(0.97); } 100% { transform: scaleX(1); } }';
+
 export function applyWebStyles(c: Palette, scheme: SchemeName, reducedMotion: boolean) {
   if (Platform.OS !== 'web' || typeof document === 'undefined') return;
   let el = document.getElementById('lv-global-style');
@@ -20,6 +26,7 @@ export function applyWebStyles(c: Palette, scheme: SchemeName, reducedMotion: bo
   const motion = reducedMotion
     ? `*, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }`
     : `html { scroll-behavior: smooth; }
+       ${KEYFRAMES}
        [role="button"], [role="tab"], [role="link"], [role="checkbox"], a, input, textarea {
          transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, opacity 160ms ease, box-shadow 160ms ease;
        }`;
