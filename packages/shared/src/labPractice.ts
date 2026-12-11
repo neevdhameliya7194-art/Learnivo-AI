@@ -101,6 +101,7 @@ import { solveVenturi, type MeterKind } from './venturi';
 import { solveBelt, type BeltKind } from './belt';
 import { solveTwoPl, TWOPL_NAMES, type TwoPlMode } from './twopl';
 import { memChipHex, showWords, solveMemChip } from './memchip';
+import { solveHalstead } from './halstead';
 import { nfaAccepts, parseRegex, solveRegex } from './regexlab';
 import { showEvm, solveEvm } from './evm';
 import { kruskal } from './mst';
@@ -111,7 +112,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -229,6 +230,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'belt', name: 'Belt drives', subject: 'Engineering Mechanics', href: '/lab/belt', difficulty: 2 },
   { id: 'twopl', name: 'Two-phase locking', subject: 'Database Management Systems', href: '/lab/twopl', difficulty: 2 },
   { id: 'memchip', name: 'Memory chips and decoders', subject: 'Computer Organisation', href: '/lab/memchip', difficulty: 1 },
+  { id: 'halstead', name: 'Halstead metrics', subject: 'Software Engineering', href: '/lab/halstead', difficulty: 1 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3215,6 +3217,27 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(value),
       hint: what === 'chips' ? 'Chips = (memory words ÷ chip words) × (memory bits ÷ chip bits).' : what === 'lines' ? 'Address lines = log₂ of the number of words (1K = 2¹⁰).' : 'Decoder inputs = memory address lines − chip address lines.',
       working: what === 'chips' ? [out.lines[0]!] : what === 'lines' ? [out.lines[2]!] : [out.lines[2]!, out.lines[3]!],
+    };
+  },
+  halstead(r) {
+    const n1 = int(r, 4, 20);
+    const n2 = int(r, 3, 30);
+    const bigN1 = n1 + int(r, 5, 80);
+    const bigN2 = n2 + int(r, 5, 80);
+    const out = solveHalstead({ n1, n2, bigN1, bigN2 });
+    const what = pick(r, ['volume', 'difficulty', 'effort', 'est'] as const);
+    const raw = what === 'volume' ? out.volume : what === 'difficulty' ? out.difficulty : what === 'effort' ? out.effort : out.estLength;
+    const value = Number(raw.toPrecision(4));
+    const line = (id: string) => out.lines.find((l) => l.id === id)!.text;
+    return {
+      prompt: [`A program has n1 = ${n1} distinct operators and n2 = ${n2} distinct operands.`, `Operators are used N1 = ${bigN1} times in all and operands N2 = ${bigN2} times.`],
+      ask: what === 'volume' ? 'Halstead volume V in bits' : what === 'difficulty' ? 'Difficulty D' : what === 'effort' ? 'Effort E = D × V' : 'Estimated length N̂',
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.01, Math.abs(value) * 0.005),
+      answer: String(value),
+      hint: what === 'volume' ? 'V = N log₂ n with N = N1 + N2 and n = n1 + n2.' : what === 'difficulty' ? 'D = (n1/2) × (N2/n2).' : what === 'effort' ? 'Find V = N log₂ n and D = (n1/2)(N2/n2), then multiply.' : 'N̂ = n1 log₂ n1 + n2 log₂ n2.',
+      working: what === 'volume' ? [line('vocab'), line('length'), line('volume')] : what === 'difficulty' ? [line('difficulty')] : what === 'effort' ? [line('vocab'), line('length'), line('volume'), line('difficulty'), line('effort')] : [line('est')],
     };
   },
   conv(r) {

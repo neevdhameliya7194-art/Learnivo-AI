@@ -140,6 +140,7 @@ const SIMS: { title: string; desc: string; icon: LucideIcon; href: Href; tags: s
   { title: 'Reliability and availability', desc: 'Availability from MTBF and MTTR, downtime in a year, failure rate, reliability over a mission time, and identical units in series or in parallel', icon: Gauge, href: '/lab/reliability', tags: 'Software engineering' },
   { title: 'Earned value analysis', desc: 'Planned value, earned value and actual cost give the schedule and cost variances, SPI, CPI and the forecast at completion', icon: Milestone, href: '/lab/evm', tags: 'Software engineering' },
   { title: 'Boundary value analysis', desc: 'Black-box test cases at the edges of each input range (min, min+1, nominal, max−1, max) in normal, robust and worst-case forms, with equivalence classes', icon: Target, href: '/lab/bva', tags: 'Software engineering' },
+  { title: 'Halstead metrics', desc: 'Software science from operator and operand counts: vocabulary, length and its estimate, volume, difficulty, effort, programming time and delivered bugs', icon: Gauge, href: '/lab/halstead', tags: 'Software engineering' },
 ];
 
 // Subjects in the order they first appear; simulations of one subject are shown together.
