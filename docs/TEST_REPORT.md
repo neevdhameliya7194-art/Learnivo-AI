@@ -1688,6 +1688,14 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3dt. Two more labs: LU decomposition and PID controller (2026-12-11, midday, ADR-193)
+- **Unit tests:** ludecomp 6 passed (300 random matrices); pid 7 passed (120 random loops). Whole shared suite **1,363 passed** (with practice).
+- **`npm run check`:** after the LU lab, typecheck, lint (1 old warning) and tests passed (shared 1,350, backend 111 + 4 skipped, app 240). After the PID lab, another session was building other features in the same folder (a "why" page, open resources, a study path), and its unfinished `openResources.test.ts` failed typecheck; that file is not part of this run and was not touched or committed. The rest ran separately: typecheck clean everywhere else, lint (1 old warning), tests shared 1,363, backend 111 + 4 skipped, app 39 suites.
+- **`npm run export:web`:** passed after each lab.
+- **Browser tests:** lu + practice + lab: **7 passed**; pid + secondorder + signals + practice + lab + lu: **11 passed**, and pid again after the plot fix: **1 passed** (plus screenshot runs at phone width, dark and light). Light and dark accessibility audits on both labs passed.
+- **Lab counts:** older browser tests updated 136 → 137 → 138, the "overshoot" search 2 → 3 in secondorder.spec.ts and the Signals and control filter 7 → 8 in signals.spec.ts, practice topics 132 → 134; the search-rule script found 0 mismatches and no duplicate card IDs. The rest of the browser suite was not rerun.
+- **Not checked:** Android and iPhone; not yet on the website (committed locally, waiting for approval).
+
 ## 3ds. Four more labs: Halstead metrics, random variables, three-address code and linear recurrences (2026-12-11, late morning, ADR-192)
 - **Unit tests:** halstead 5 passed; randvar 6 passed; tac 5 passed; linrec 6 passed. Whole shared suite **1,344 passed**.
 - **`npm run check`** after each lab: typecheck, lint (1 old warning) and tests passed (shared 1,327, 1,333, 1,338, then 1,344; backend 111 + 4 skipped; app 232, then 240 after unrelated app-update changes appeared in the working tree, which this run did not touch or commit).
