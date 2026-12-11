@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-11 (evening) — New visual lab: timestamp ordering**
+- New (committed locally, not yet live): a DBMS lab that runs a schedule under basic timestamp ordering or the Thomas write rule, step by step, with read and write timestamps and practice questions. 141 labs in total.
+
 **2026-12-11 (evening) — Long documents live; sharing fixes**
 - Live: whole-document notes, flashcards and quizzes through Google Gemini, for students who turn it on in Privacy (18+). Tested live on a 38-page document: answers cited pages from start to end.
 - Changed: long documents try three full Gemini models before giving up, because Google sometimes reports "high demand".
