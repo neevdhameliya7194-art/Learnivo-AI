@@ -97,6 +97,7 @@ import { solveAddrMode, type AddrModeId } from './addrmode';
 import { solveGears } from './gears';
 import { bodeAsymDb, bodePhase, showBode } from './bode';
 import { SHIFT_NAMES, solveShift, type ShiftKind } from './shiftreg';
+import { solveVenturi, type MeterKind } from './venturi';
 import { nfaAccepts, parseRegex, solveRegex } from './regexlab';
 import { showEvm, solveEvm } from './evm';
 import { kruskal } from './mst';
@@ -107,7 +108,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -221,6 +222,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'gears', name: 'Gear train speeds', subject: 'Engineering Mechanics', href: '/lab/gears', difficulty: 1 },
   { id: 'bode', name: 'Bode plot asymptotes and phase', subject: 'Control Systems', href: '/lab/bode', difficulty: 2 },
   { id: 'shiftreg', name: 'Shift-register counters', subject: 'Digital Electronics', href: '/lab/shiftreg', difficulty: 1 },
+  { id: 'venturi', name: 'Venturi and orifice meters', subject: 'Fluid Mechanics', href: '/lab/venturi', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3098,6 +3100,27 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(out.period),
       hint: kind === 'ring' ? 'A single 1 goes round n flip-flops.' : kind === 'johnson' ? 'A Johnson counter fills with 1s, then with 0s: 2n states.' : 'Step the register until the seed repeats; a maximal-length LFSR has 2^n − 1 states.',
       working: [out.lines.find((l) => l.startsWith('The seed'))!],
+    };
+  },
+  venturi(r) {
+    const kind = pick<MeterKind>(r, ['venturi', 'venturi', 'orifice']);
+    const d1 = pick(r, [100, 150, 200, 250, 300] as const);
+    const d2 = d1 * pick(r, [0.4, 0.5, 0.6] as const);
+    const cd = kind === 'venturi' ? pick(r, [0.96, 0.97, 0.98] as const) : pick(r, [0.6, 0.61, 0.62, 0.64] as const);
+    const x = pick(r, [10, 12, 15, 18, 20, 25, 30] as const);
+    const s = pick(r, [1, 1, 0.9, 0.85] as const);
+    const out = solveVenturi({ kind, d1, d2, cd, x, sm: 13.6, s });
+    const askHead = pick(r, [false, false, true] as const);
+    const value = Number((askHead ? out.h : out.q * 1000).toPrecision(4));
+    return {
+      prompt: [`A ${kind === 'venturi' ? 'venturi meter' : 'orifice meter'} of ${d1} mm × ${d2} mm (C_d = ${cd}) carries a liquid of specific gravity ${s}.`, `A mercury (S = 13.6) differential manometer reads ${x} cm. Take g = 9.81 m/s².`],
+      ask: askHead ? 'Pressure head difference h in metres of the flowing liquid' : 'Actual discharge in litres per second',
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.01, Math.abs(value) * 0.004),
+      answer: String(value),
+      hint: askHead ? 'h = x (S_m ÷ S − 1), with x in metres.' : 'h = x (S_m ÷ S − 1); Q = C_d a1 a2 √(2gh) ÷ √(a1² − a2²). Multiply m³/s by 1000 for L/s.',
+      working: askHead ? [out.lines[1]!] : [out.lines[0]!, out.lines[1]!, out.lines[3]!, out.lines[4]!],
     };
   },
   conv(r) {
