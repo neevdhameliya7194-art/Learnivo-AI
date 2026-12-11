@@ -116,6 +116,7 @@ import { solveZtrans } from './ztrans';
 import { solveTaylor, TAYLOR_FUNCTIONS } from './taylor';
 import { BUCKLING_ENDS, solveBuckling } from './buckling';
 import { solveAircomp } from './aircomp';
+import { FF_INPUTS, solveFfconv, type FfKind } from './ffconv';
 import { solveTransformer } from './transformer';
 import { showLinRec, solveLinRec } from './linrec';
 import { showLU, solveLU } from './ludecomp';
@@ -130,7 +131,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -267,6 +268,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'buckling', name: 'Buckling of columns', subject: 'Mechanics of Solids', href: '/lab/buckling', difficulty: 2 },
   { id: 'transformer', name: 'Transformer efficiency', subject: 'Basic Electrical Engineering', href: '/lab/transformer', difficulty: 2 },
   { id: 'aircomp', name: 'Reciprocating air compressor', subject: 'Thermodynamics', href: '/lab/aircomp', difficulty: 2 },
+  { id: 'ffconv', name: 'Flip-flop conversion', subject: 'Digital Electronics', href: '/lab/ffconv', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3840,6 +3842,25 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
             ? 'T2 = T1 × (stage pressure ratio)^((n − 1)/n), in kelvin; then subtract 273.15.'
             : 'Least work needs equal stage ratios: each stage compresses by (p2/p1)^(1/N).',
       working: ask === 'power' ? [out.lines[0]!, out.lines[3]!] : ask === 'temp' ? [out.lines[0]!, out.lines[4]!] : out.lines.slice(0, 2),
+    };
+  },
+  ffconv(r) {
+    const kinds: FfKind[] = ['SR', 'JK', 'D', 'T'];
+    const source = pick(r, kinds);
+    const target = pick(r, kinds.filter((k) => k !== source));
+    const out = solveFfconv({ source, target });
+    const rows = out.rows.filter((x) => x.next !== null);
+    const row = pick(r, rows);
+    const k = int(r, 0, FF_INPUTS[source].length - 1);
+    const name = FF_INPUTS[source][k]!;
+    const values = [...out.vars.slice(0, -1).map((v, i) => `${v} = ${row.inputs[i]}`), `Q = ${row.q}`].join(', ');
+    return {
+      prompt: [`You are building ${target === 'SR' ? 'an' : 'a'} ${target} flip-flop from ${source === 'SR' ? 'an' : 'a'} ${source} flip-flop. In the conversion table, take the row ${values}.`],
+      ask: `The ${source} input ${name} on this row (0, 1 or X)`,
+      kind: 'text',
+      answer: row.source[k]!,
+      hint: `First find the next state the ${target} flip-flop must give on this row, then read ${name} from the ${source} excitation table for Q = ${row.q} → Q+ = ${row.next}.`,
+      working: [`${target} characteristic table: with ${values} the next state is ${row.next}.`, `${source} excitation for ${row.q} → ${row.next}: ${FF_INPUTS[source].map((v, i) => `${v} = ${row.source[i]}`).join(', ')}.`, out.answer],
     };
   },
   conv(r) {

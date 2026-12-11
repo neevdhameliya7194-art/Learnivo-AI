@@ -190,3 +190,4 @@ export * from './taylor';
 export * from './buckling';
 export * from './transformer';
 export * from './aircomp';
+export * from './ffconv';
