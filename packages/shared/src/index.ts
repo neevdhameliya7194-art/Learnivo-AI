@@ -183,3 +183,4 @@ export * from './tso';
 export * from './joint';
 export * from './poset';
 export * from './bblocks';
+export * from './amat';
