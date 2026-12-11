@@ -74,6 +74,7 @@ import { checksumHex, solveChecksum } from './checksum';
 import { showZ, solveZ } from './ztest';
 import { parseT, showT, solveT } from './ttest';
 import { solveJoinCost } from './joincost';
+import { parsePda, runPda } from './pda';
 import { solveFlexure } from './flexure';
 import { solveHx } from './hx';
 import { solveRel } from './reliability';
@@ -133,7 +134,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -273,6 +274,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'ffconv', name: 'Flip-flop conversion', subject: 'Digital Electronics', href: '/lab/ffconv', difficulty: 2 },
   { id: 'ttest', name: "Student's t-test", subject: 'Probability and Statistics', href: '/lab/ttest', difficulty: 2 },
   { id: 'joincost', name: 'Join algorithm cost', subject: 'Database Management Systems', href: '/lab/joincost', difficulty: 2 },
+  { id: 'pda', name: 'Pushdown automata', subject: 'Theory of Computation', href: '/lab/pda', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3943,6 +3945,27 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
               ? 'Read r once; each tuple of r costs one index lookup of h levels plus one block for the record: b_r + n_r × (h + 1).'
               : 'If ⌈b_s/M⌉ partitions fit in M − 1 buffers, partitioning reads and writes both relations and the build/probe reads them again: 3(b_r + b_s).',
       working: [out.lines[0]!, `${row.name}: ${row.formula} = ${row.cost.toLocaleString('en-US')} block transfers.`],
+    };
+  },
+  pda(r) {
+    const machines = [
+      { lang: 'aⁿbⁿ (n ≥ 1)', rules: 'q0 a Z -> q0 AZ; q0 a A -> q0 AA; q0 b A -> q1 e; q1 b A -> q1 e; q1 e Z -> qf Z', mode: 'final' as const, make: (n: number) => 'a'.repeat(n) + 'b'.repeat(n) },
+      { lang: 'aⁿb²ⁿ (n ≥ 1)', rules: 'q0 a Z -> q0 AAZ; q0 a A -> q0 AAA; q0 b A -> q1 e; q1 b A -> q1 e; q1 e Z -> qf Z', mode: 'final' as const, make: (n: number) => 'a'.repeat(n) + 'b'.repeat(2 * n) },
+      { lang: 'balanced parentheses', rules: 'q ( Z -> q XZ; q ( X -> q XX; q ) X -> q e; q e Z -> q e', mode: 'empty' as const, make: (n: number) => pick(r, ['(())', '()()', '(()())', '((()))', '()(())', '(())()'].filter((w) => w.length >= 2 * Math.min(n, 2))) },
+    ];
+    const m = pick(r, machines);
+    const pda = parsePda(m.rules, 'Z', 'qf', m.mode).pda!;
+    const w = m.make(int(r, 2, 4));
+    const k = int(r, 1, w.length - 1);
+    const out = runPda(pda, w);
+    const at = out.path.find((st) => (st.rest === 'ε' ? 0 : st.rest.length) === w.length - k)!;
+    return {
+      prompt: [`This PDA for ${m.lang} starts in state ${pda.start} with Z on the stack and accepts by ${m.mode === 'final' ? 'final state qf' : 'empty stack'}:`, ...m.rules.split('; ').map((x) => x.replace(' e ', ' ε ').replace(/ e$/, ' ε')), `It reads "${w}". What is on the stack, top first, just after it reads the first ${k} symbol${k === 1 ? '' : 's'} ("${w.slice(0, k)}")?`],
+      ask: 'Stack contents, top first (ε if empty)',
+      kind: 'text',
+      answer: at.stack,
+      hint: 'Each move pops the top symbol and pushes the string on the right, its first character becoming the new top. Follow the moves one input symbol at a time.',
+      working: out.path.slice(0, out.path.indexOf(at) + 1).map((st) => `${st.rule ? `${st.rule}: ` : 'Start: '}state ${st.state}, unread ${st.rest}, stack ${st.stack}`),
     };
   },
   conv(r) {
