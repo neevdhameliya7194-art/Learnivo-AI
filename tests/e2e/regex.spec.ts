@@ -19,7 +19,7 @@ test('regular expression lab: the ε-NFA, test strings, shortest strings, mistak
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('thompson');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 128');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 129');
   await page.getByTestId('lab-regular').click();
   await expect(page).toHaveURL(/\/lab\/regex$/);
 
