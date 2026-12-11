@@ -91,6 +91,7 @@ import { sigmoid } from './logistic';
 import { solveSemaphore } from './semaphore';
 import { solveBrayton } from './brayton';
 import { solveFin, showFin } from './fin';
+import { solveCla } from './cla';
 import { solveBva, type BvaMode } from './bva';
 import { solveRefrig } from './refrig';
 import { solveSeqDet } from './seqdet';
@@ -118,7 +119,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -243,6 +244,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'lu', name: 'LU decomposition', subject: 'Linear Algebra', href: '/lab/lu', difficulty: 2 },
   { id: 'pid', name: 'PID controller', subject: 'Control Systems', href: '/lab/pid', difficulty: 2 },
   { id: 'fin', name: 'Heat transfer from fins', subject: 'Thermodynamics', href: '/lab/fin', difficulty: 2 },
+  { id: 'cla', name: 'Carry-lookahead adder', subject: 'Digital Logic', href: '/lab/cla', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3430,6 +3432,60 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: showFin(value),
       hint: askEta ? 'm = √(hP ÷ kAc) with P = πD and Ac = πD²/4; for an insulated tip η = tanh(mL) ÷ mL.' : 'm = √(hP ÷ kAc) with P = πD and Ac = πD²/4; q = √(hPkAc)·(Tb − T∞)·tanh(mL).',
       working: out.lines.slice(0, askEta ? 5 : 4),
+    };
+  },
+  cla(r) {
+    const kind = pick(r, ['carry', 'group', 'ripple', 'block'] as const);
+    if (kind === 'ripple' || kind === 'block') {
+      const n = pick(r, [8, 12, 16, 20, 24, 32] as const);
+      const blocks = n / 4;
+      const value = kind === 'ripple' ? 2 * n : 2 * blocks + 1;
+      return {
+        prompt: [
+          `An ${n}-bit adder is built ${kind === 'ripple' ? 'from full adders in a ripple-carry chain' : `from ${blocks} four-bit carry-lookahead blocks, with the carry rippling from block to block`}.`,
+          'Every AND, OR and XOR gate takes one gate delay Δ. A full adder makes its carry with a two-level AND–OR circuit; a lookahead block forms P and G in 1Δ and its carries in 2Δ more.',
+        ],
+        ask: 'Gate delays (Δ) until the final carry-out is ready',
+        kind: 'number',
+        value,
+        tolerance: 0,
+        answer: String(value),
+        hint: kind === 'ripple' ? 'Each full adder adds 2Δ to the carry, so Cn is ready after 2nΔ.' : 'The first block’s carry-out is ready at 3Δ (1Δ for P and G, 2Δ for the AND–OR); each later block adds 2Δ.',
+        working: kind === 'ripple' ? [`${n} stages × 2Δ = ${value}Δ.`] : [`First block: 3Δ. ${blocks - 1} more block${blocks === 2 ? '' : 's'} × 2Δ = ${2 * (blocks - 1)}Δ.`, `Carry-out after ${value}Δ.`],
+      };
+    }
+    const n = kind === 'group' ? 4 : 8;
+    let a = '';
+    let b = '';
+    for (let i = 0; i < n; i++) {
+      a += r() < 0.5 ? '0' : '1';
+      b += r() < 0.5 ? '0' : '1';
+    }
+    const out = solveCla({ a, b, cin: 0 });
+    if (kind === 'group') {
+      const g = out.groups[0]!;
+      return {
+        prompt: [`A 4-bit carry-lookahead block adds A = ${a} and B = ${b}.`, 'What is its group generate G* = G3 + P3·G2 + P3·P2·G1 + P3·P2·P1·G0 (0 or 1)?'],
+        ask: 'Group generate G*',
+        kind: 'number',
+        value: g.g,
+        tolerance: 0,
+        answer: String(g.g),
+        hint: 'Pi = Ai XOR Bi and Gi = Ai AND Bi, bit 0 on the right. G* is 1 when some bit generates a carry and every bit above it in the group propagates it.',
+        working: [`P3…P0 = ${out.bits.map((x) => x.p).reverse().join('')}, G3…G0 = ${out.bits.map((x) => x.g).reverse().join('')}.`, g.line],
+      };
+    }
+    const i = int(r, 2, 8);
+    const c = out.carries[i - 1]!;
+    return {
+      prompt: [`An 8-bit carry-lookahead adder adds A = ${a} and B = ${b} with carry-in C0 = 0.`, `What is the carry C${i}${i === 8 ? ' (the carry-out)' : ` into bit ${i}`} (0 or 1)? Bit 0 is on the right.`],
+      ask: `Carry C${i}`,
+      kind: 'number',
+      value: c.value,
+      tolerance: 0,
+      answer: String(c.value),
+      hint: `Pi = Ai XOR Bi and Gi = Ai AND Bi. C${i} is 1 when some bit below ${i} generates a carry and every bit between it and bit ${i} propagates it.`,
+      working: [`P7…P0 = ${out.bits.map((x) => x.p).reverse().join('')}, G7…G0 = ${out.bits.map((x) => x.g).reverse().join('')}.`, c.numbers, c.why],
     };
   },
   conv(r) {
