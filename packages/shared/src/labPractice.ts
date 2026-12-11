@@ -110,6 +110,7 @@ import { solveHalstead } from './halstead';
 import { showRandVar, solveRandVar } from './randvar';
 import { parseTac, solveTac } from './tac';
 import { parseBasicBlocks, solveBasicBlocks } from './bblocks';
+import { parseAmat, solveAmat } from './amat';
 import { showLinRec, solveLinRec } from './linrec';
 import { showLU, solveLU } from './ludecomp';
 import { showPID, solvePID } from './pid';
@@ -123,7 +124,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -253,6 +254,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'joint', name: 'Joint distributions', subject: 'Probability and Statistics', href: '/lab/joint', difficulty: 2 },
   { id: 'poset', name: 'Posets and Hasse diagrams', subject: 'Discrete Mathematics', href: '/lab/poset', difficulty: 2 },
   { id: 'bblocks', name: 'Basic blocks and flow graphs', subject: 'Theory of Computation', href: '/lab/bblocks', difficulty: 2 },
+  { id: 'amat', name: 'Memory hierarchy access time', subject: 'Computer Organisation', href: '/lab/amat', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3628,6 +3630,33 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
         `Leaders: ${out.leaders.map((l) => `${l.line} (${l.reason})`).join('; ')}.`,
         ...out.blocks.map((b) => `${b.name}: ${b.first === b.last ? `line ${b.first}` : `lines ${b.first}–${b.last}`} → ${b.succ.map((s) => (s < 0 ? 'EXIT' : out.blocks[s]!.name)).join(', ')}`),
       ],
+    };
+  },
+  amat(r) {
+    const two = pick(r, [false, true, true] as const);
+    const l1 = { time: pick(r, [1, 2, 5, 10] as const), hit: pick(r, [0.8, 0.85, 0.9, 0.95] as const) };
+    const l2 = { time: pick(r, [10, 15, 20, 25] as const), hit: pick(r, [0.5, 0.6, 0.7, 0.8, 0.9] as const) };
+    const memory = pick(r, [60, 80, 100, 120, 200] as const);
+    const mode = pick(r, ['hierarchical', 'simultaneous'] as const);
+    const levels = two ? [l1, l2] : [l1];
+    const out = solveAmat(parseAmat(levels.map((l) => `${l.time} ${l.hit}`).join(', '), String(memory), mode).values!);
+    return {
+      prompt: [
+        two
+          ? `A two-level cache: L1 takes ${l1.time} ns with hit ratio ${l1.hit}; L2 takes ${l2.time} ns with hit ratio ${l2.hit} (of the accesses that reach it). Main memory takes ${memory} ns.`
+          : `A cache takes ${l1.time} ns with hit ratio ${l1.hit}. Main memory takes ${memory} ns.`,
+        mode === 'hierarchical' ? 'Each level is searched only after a miss in the level above (hierarchical access).' : 'All levels are searched at the same time (simultaneous access).',
+      ],
+      ask: 'Average memory access time (ns)',
+      kind: 'number',
+      value: out.amat,
+      tolerance: 0.051,
+      answer: String(Math.round(out.amat * 100) / 100),
+      hint:
+        mode === 'hierarchical'
+          ? 'Every access pays L1; only misses go on and pay the next level: t1 + m1 × (t2 + m2 × Tm).'
+          : 'Weight each level’s own time by the fraction of all accesses it serves; a miss does not add the time of the levels above.',
+      working: [`${mode === 'hierarchical' ? 'Hierarchical' : 'Simultaneous'}: ${out.formula} = ${Math.round(out.amat * 10000) / 10000} ns.`],
     };
   },
   conv(r) {

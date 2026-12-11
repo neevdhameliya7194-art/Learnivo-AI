@@ -18,7 +18,7 @@ test('op-amp lab: five circuits, saturation, switching circuit, mistakes and pra
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('op-amp');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 144');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 145');
   await page.getByTestId('lab-op-amp').click();
   await expect(page).toHaveURL(/\/lab\/opamp$/);
 
