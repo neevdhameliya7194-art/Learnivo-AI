@@ -191,3 +191,4 @@ export * from './buckling';
 export * from './transformer';
 export * from './aircomp';
 export * from './ffconv';
+export * from './ttest';

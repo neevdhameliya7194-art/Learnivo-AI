@@ -72,6 +72,7 @@ import { showAxial, solveAxial } from './axial';
 import { showRect, solveRectifier } from './rectifier';
 import { checksumHex, solveChecksum } from './checksum';
 import { showZ, solveZ } from './ztest';
+import { parseT, showT, solveT } from './ttest';
 import { solveFlexure } from './flexure';
 import { solveHx } from './hx';
 import { solveRel } from './reliability';
@@ -131,7 +132,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -269,6 +270,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'transformer', name: 'Transformer efficiency', subject: 'Basic Electrical Engineering', href: '/lab/transformer', difficulty: 2 },
   { id: 'aircomp', name: 'Reciprocating air compressor', subject: 'Thermodynamics', href: '/lab/aircomp', difficulty: 2 },
   { id: 'ffconv', name: 'Flip-flop conversion', subject: 'Digital Electronics', href: '/lab/ffconv', difficulty: 2 },
+  { id: 'ttest', name: "Student's t-test", subject: 'Probability and Statistics', href: '/lab/ttest', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3861,6 +3863,53 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: row.source[k]!,
       hint: `First find the next state the ${target} flip-flop must give on this row, then read ${name} from the ${source} excitation table for Q = ${row.q} → Q+ = ${row.next}.`,
       working: [`${target} characteristic table: with ${values} the next state is ${row.next}.`, `${source} excitation for ${row.q} → ${row.next}: ${FF_INPUTS[source].map((v, i) => `${v} = ${row.source[i]}`).join(', ')}.`, out.answer],
+    };
+  },
+  ttest(r) {
+    const kind = pick(r, ['one', 'pooled', 'paired'] as const);
+    let prompt: string[];
+    let fields = { mean1: '', sd1: '', n1: '', mean2: '', sd2: '', n2: '', mu0: '0', first: '', second: '' };
+    if (kind === 'one') {
+      const n = pick(r, [9, 16, 25] as const);
+      const mu0 = pick(r, [40, 50, 100, 250] as const);
+      const sd = pick(r, [3, 4.5, 6, 9] as const);
+      const mean = mu0 + pick(r, [-3, -2, -1.5, 1.5, 2, 3] as const);
+      fields = { ...fields, mean1: String(mean), sd1: String(sd), n1: String(n), mu0: String(mu0) };
+      prompt = [`A sample of ${n} values has mean ${mean} and standard deviation s = ${sd} (divisor n − 1). The population standard deviation is unknown.`, `To test the claim that the population mean is ${mu0}, what is the test statistic t?`];
+    } else if (kind === 'pooled') {
+      const n1 = int(r, 6, 12);
+      const n2 = int(r, 6, 12);
+      const s1 = int(r, 2, 6);
+      const s2 = int(r, 2, 6);
+      const m2 = int(r, 40, 80);
+      const m1 = m2 + pick(r, [-6, -4, -3, 3, 4, 6] as const);
+      fields = { ...fields, mean1: String(m1), sd1: String(s1), n1: String(n1), mean2: String(m2), sd2: String(s2), n2: String(n2) };
+      prompt = [`Two independent samples: sample 1 has n₁ = ${n1}, mean ${m1}, s₁ = ${s1}; sample 2 has n₂ = ${n2}, mean ${m2}, s₂ = ${s2}.`, 'Assuming equal population variances (pooled test), what is t for H₀: μ₁ = μ₂?'];
+    } else {
+      const k = int(r, 4, 6);
+      const first = Array.from({ length: k }, () => int(r, 50, 90));
+      let second = first.map((x) => x + int(r, -2, 6));
+      if (second.every((x, i) => x - first[i]! === second[0]! - first[0]!)) second = second.map((x, i) => (i === 0 ? x + 1 : x));
+      fields = { ...fields, first: first.join(' '), second: second.join(' ') };
+      prompt = [`${k} students are tested before and after a course. Before: ${first.join(', ')}. After: ${second.join(', ')}.`, 'For a paired t-test of H₀: mean difference (after − before) = 0, what is t?'];
+    }
+    const out = solveT({ ...parseT(kind, fields).values!, tail: 'two', alpha: 0.05 });
+    const value = Number(showT(out.t).replace('−', '-'));
+    const pick2 = (ids: string[]) => out.lines.filter((l) => ids.includes(l.id)).map((l) => l.text);
+    return {
+      prompt,
+      ask: 'Test statistic t',
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.01, Math.abs(value) * 0.003),
+      answer: String(value),
+      hint:
+        kind === 'one'
+          ? 't = (x̄ − μ₀) ÷ (s/√n).'
+          : kind === 'pooled'
+            ? 'Pool the variances: s_p² = ((n₁ − 1)s₁² + (n₂ − 1)s₂²)/(n₁ + n₂ − 2); then t = (x̄₁ − x̄₂) ÷ (s_p·√(1/n₁ + 1/n₂)).'
+            : 'Work with the differences d = after − before: t = d̄ ÷ (s_d/√n), with s_d using divisor n − 1.',
+      working: pick2(['data', 'pool', 'se', 't']),
     };
   },
   conv(r) {
