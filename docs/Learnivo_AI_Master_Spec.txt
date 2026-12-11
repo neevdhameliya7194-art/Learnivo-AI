@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-11 (late night) — New visual labs: thin cylinders and log-based recovery**
+- New (committed locally, not yet live): a mechanics lab for thin cylinders and spheres under internal pressure (hoop and longitudinal stress, joint efficiency, changes in size and volume, thickness needed) and a DBMS lab that recovers from a crash using the log (which transactions to redo, undo or ignore, and every item's value afterwards). Both have practice questions. 160 labs in total.
+
 **2026-12-11 (night) — New visual labs: expanding opcodes and intermediate COCOMO**
 - New (committed locally, not yet live): a computer organisation lab that shares the codes of a fixed-length instruction between three-, two-, one- and zero-address instructions, and a software engineering lab for intermediate COCOMO with all 15 cost drivers. Both have practice questions. 158 labs in total; the full browser test suite passed.
 
