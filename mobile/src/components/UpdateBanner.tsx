@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { Button, Card, Row, Stack, T } from '@/components/ui/core';
 import { FadeIn } from '@/components/ui/motion';
-import { checkForUpdate, sizeLabel, startUpdate, useAppUpdate } from '@/services/appUpdate';
+import { cancelInstall, checkForUpdate, cleanOldDownloads, installUpdate, sizeLabel, startUpdate, useAppUpdate, type ReleaseInfo } from '@/services/appUpdate';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 
@@ -11,8 +11,12 @@ import { space } from '@/theme/tokens';
 export function UpdateBanner() {
   const { c } = useTheme();
   const { status, release, dismissed, webReady } = useAppUpdate();
+  const install = useAppUpdate((s) => s.install);
   useEffect(() => {
-    if (Platform.OS === 'android' && !__DEV__) void checkForUpdate({ quiet: true });
+    if (Platform.OS === 'android' && !__DEV__) {
+      void cleanOldDownloads();
+      void checkForUpdate({ quiet: true });
+    }
   }, []);
 
   if (Platform.OS === 'web') {
@@ -32,7 +36,9 @@ export function UpdateBanner() {
     );
   }
 
-  if (status !== 'available' || !release || dismissed === release.versionCode) return null;
+  if (status !== 'available' || !release) return null;
+  const busy = install.versionCode === release.versionCode && install.phase !== 'idle';
+  if (dismissed === release.versionCode && !busy) return null;
   return (
     <FadeIn offset={8}>
       <Card accent testID="update-banner">
@@ -47,6 +53,7 @@ export function UpdateBanner() {
                 </T>
               ) : null}
             </View>
+            {busy ? null : (
             <Pressable
               onPress={() => useAppUpdate.setState({ dismissed: release.versionCode })}
               accessibilityRole="button"
@@ -56,13 +63,67 @@ export function UpdateBanner() {
             >
               <X size={18} color={c.textMuted} />
             </Pressable>
+            )}
           </Row>
-          <Button title={`Download update${release.sizeBytes ? ` (${sizeLabel(release.sizeBytes)})` : ''}`} icon={Download} onPress={() => void startUpdate(release)} testID="update-download" />
-          <T variant="caption" tone="faint">
-            Your notes, cards and progress stay. Android asks once to allow installs from your browser.
-          </T>
+          <InstallControls release={release} />
         </Stack>
       </Card>
     </FadeIn>
+  );
+}
+
+/** Download progress, then Android's install screen (ADR-146). Shared by the Home banner and About. */
+export function InstallControls({ release }: { release: ReleaseInfo }) {
+  const { c } = useTheme();
+  const install = useAppUpdate((s) => s.install);
+  const mine = install.versionCode === release.versionCode ? install : null;
+  const phase = mine?.phase ?? 'idle';
+  const size = release.sizeBytes ? ` (${sizeLabel(release.sizeBytes)})` : '';
+  if (phase === 'downloading' || phase === 'verifying') {
+    const pct = Math.round((mine?.progress ?? 0) * 100);
+    return (
+      <Stack gap={space.xs}>
+        <Row>
+          <T variant="small" style={{ flex: 1 }} testID="update-progress-text">
+            {phase === 'verifying' ? 'Checking the download…' : `Downloading… ${pct}%`}
+          </T>
+          {phase === 'downloading' ? <Button title="Cancel" size="sm" variant="ghost" onPress={() => void cancelInstall()} testID="update-cancel" /> : null}
+        </Row>
+        <View
+          accessible
+          accessibilityRole="progressbar"
+          accessibilityLabel="Update download"
+          accessibilityValue={{ min: 0, max: 100, now: pct }}
+          style={{ height: 8, borderRadius: 4, backgroundColor: c.border, overflow: 'hidden' }}
+        >
+          <View style={{ width: `${phase === 'verifying' ? 100 : pct}%`, height: '100%', borderRadius: 4, backgroundColor: c.accent }} />
+        </View>
+      </Stack>
+    );
+  }
+  const ready = phase === 'ready' || phase === 'installing';
+  return (
+    <Stack gap={space.xs}>
+      <Button
+        title={ready ? 'Install update' : `Update now${size}`}
+        icon={ready ? RefreshCw : Download}
+        loading={phase === 'installing'}
+        onPress={() => void installUpdate(release)}
+        testID="update-download"
+      />
+      {phase === 'failed' && mine?.error ? (
+        <>
+          <T variant="small" tone="danger" testID="update-error">
+            {mine.error}
+          </T>
+          <Button title="Download in browser instead" size="sm" variant="ghost" onPress={() => void startUpdate(release)} testID="update-browser" style={{ alignSelf: 'flex-start' }} />
+        </>
+      ) : null}
+      <T variant="caption" tone="faint">
+        {ready
+          ? 'Tap Install on Android’s screen. Your notes, cards and progress stay.'
+          : 'Downloads inside the app, then Android asks you to tap Install. The first time, allow installs from Learnivo. Your notes, cards and progress stay.'}
+      </T>
+    </Stack>
   );
 }
