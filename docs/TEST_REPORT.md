@@ -1688,6 +1688,15 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3dq. Two more labs: venturi meters and belt drives (2026-12-11, morning, ADR-190)
+- **Unit tests:** venturi 5 passed; belt 5 passed. Whole shared suite **1,311 passed**.
+- **`npm run check`** after each lab: typecheck, lint (1 old warning) and tests passed (shared 1,306 then 1,311; backend 111 + 4 skipped; app 232). The first belt run failed typecheck on a spread argument in the new unit test; fixed and rerun green.
+- **`npm run export:web`:** passed after each lab (242, then 243 files precached).
+- **Browser tests:** venturi + fluid + thermo + practice + lab: **9 passed**; belt + practice + lab: **7 passed**, and belt again after the label fix (plus screenshot runs). Light and dark accessibility audits on both labs passed.
+- **Lab counts:** older browser tests updated 128 → 129 → 130, the Thermodynamics and fluids filter count 6 → 7 in fluid.spec.ts and thermo.spec.ts, practice topics 124 → 126; the search-rule script found 0 mismatches. The rest of the browser suite was not rerun.
+- **Screenshots** (400 px): venturi and orifice drawings in dark mode; the crossed belt in light mode (label clipping found and fixed) and the open belt in dark mode.
+- **Not checked:** Android and iPhone; not yet on the website (committed locally, waiting for approval).
+
 ## 3dp. Two more labs: Bode plot and shift-register counters (2026-12-11, morning, ADR-189)
 - **Unit tests:** bode 6 passed (the K = 12 marginal case was added after a probe called it "unstable"); shiftreg 6 passed. Whole shared suite **1,301 passed**.
 - **`npm run check`** after each lab: typecheck, lint (1 old warning) and tests passed (shared 1,295 then 1,301; backend 111 + 4 skipped; app 232).
