@@ -2,7 +2,7 @@
   "expo": {
     "name": "Learnivo AI",
     "slug": "learnivo-ai",
-    "version": "0.2.13",
+    "version": "0.2.14",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "learnivo",
@@ -18,7 +18,7 @@
     },
     "android": {
       "package": "com.learnivo.ai",
-      "versionCode": 15,
+      "versionCode": 16,
       "adaptiveIcon": {
         "backgroundColor": "#0B1325",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
