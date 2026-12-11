@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-11 (morning) — "keep making labs while Claude is open"**
+- Added: 2 new visual labs (123 in total): boundary value analysis (normal, robust and worst-case test cases with equivalence classes) and refrigerators and heat pumps (power, heat rejected and COP against the Carnot limit). Each has practice questions. Committed locally; not yet on the website.
+
 **2026-12-11 (overnight) — "colours look mixed in; light-mode banner looks wrong; keep making labs overnight"**
 - Changed: in light mode the header panels (Home, Study, Planner, Profile, sign-in) are now a light teal wash with dark text instead of a dark navy block. Dark mode is unchanged.
 - Changed: code colours are brighter and easier to read; on Android the code editor no longer draws lines in the wrong place while typing.

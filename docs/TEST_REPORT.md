@@ -1688,6 +1688,15 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3dm. Two new labs: boundary value analysis and refrigerators and heat pumps (2026-12-11, morning, ADR-186)
+- **Unit tests:** `npx vitest run test/bva.test.ts test/refrig.test.ts` 13 passed (first run: 2 failed because 255.15 K was shown as 255.1; kelvin is now shown to 0.01 K). Whole shared suite **1,274 passed** (was 1,261).
+- **`npm run check`:** typecheck, lint (1 old warning, AI_STATUS_LABEL) and tests passed: shared 1,274, backend 111 + 4 skipped, app 232.
+- **`npm run export:web`:** passed (236 files precached).
+- **Browser tests:** `npx playwright test` on bva, refrig, practice, lab, fluid, thermo, fpoints and swmetrics: **12 passed, 0 failed** (1.9 min), including light and dark accessibility audits on both new labs.
+- **Lab counts:** 72 older browser tests updated (121 → 123), plus four subject counts (Thermodynamics and fluids 5 → 6 in fluid and thermo; the "Software engineering" search 5 → 6 in fpoints and swmetrics) and practice topics 117 → 119. A script applying the app's search rule found 0 mismatches. The rest of the browser suite was not rerun.
+- **Screenshots** (website, 390 px wide): the BVA plane and the refrigerator energy-flow drawing are readable in light and dark mode.
+- **Not checked:** Android and iPhone; the labs are not yet on the website (committed locally, waiting for the owner's approval).
+
 ## 3dl. Light header panels, easier-to-read code, 12 new labs; releases 0.2.12 and 0.2.13 (2026-12-11, overnight)
 - **Light header panels and code colours (ADR-184), commit aa594b0:**
   - Website screenshots in light and dark mode: light mode shows a light teal wash with navy text; dark mode is unchanged.
