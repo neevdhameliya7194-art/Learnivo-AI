@@ -18,7 +18,7 @@ test('trie lab: shared prefixes, words inside words, lookups, mistakes and pract
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('autocomplete');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 147');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 148');
   await page.getByTestId('lab-trie').click();
   await expect(page).toHaveURL(/\/lab\/trie$/);
 
