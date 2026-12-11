@@ -94,6 +94,7 @@ import { solveBva, type BvaMode } from './bva';
 import { solveRefrig } from './refrig';
 import { solveSeqDet } from './seqdet';
 import { solveAddrMode, type AddrModeId } from './addrmode';
+import { solveGears } from './gears';
 import { nfaAccepts, parseRegex, solveRegex } from './regexlab';
 import { showEvm, solveEvm } from './evm';
 import { kruskal } from './mst';
@@ -104,7 +105,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -215,6 +216,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'refrig', name: 'Refrigerator and heat pump COP', subject: 'Thermodynamics', href: '/lab/refrig', difficulty: 2 },
   { id: 'seqdet', name: 'Sequence detector', subject: 'Theory of Computation', href: '/lab/seqdet', difficulty: 2 },
   { id: 'addrmode', name: 'Addressing modes', subject: 'Computer Organisation', href: '/lab/addrmode', difficulty: 1 },
+  { id: 'gears', name: 'Gear train speeds', subject: 'Engineering Mechanics', href: '/lab/gears', difficulty: 1 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3018,6 +3020,26 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(value),
       hint: `${out.chosen.name}: ${out.chosen.rule}.`,
       working: [out.chosen.working],
+    };
+  },
+  gears(r) {
+    const k = pick(r, [1, 2, 2, 3] as const);
+    const pairs = Array.from({ length: k }, (): [number, number] => [pick(r, [12, 15, 18, 20, 24, 25] as const), pick(r, [30, 36, 40, 45, 48, 50, 60] as const)]);
+    const speed = pick(r, [600, 900, 1200, 1440, 1500, 1800] as const);
+    const torque = pick(r, [5, 8, 10, 12, 20] as const);
+    const out = solveGears({ pairs, speed, torque, eta: 1 });
+    const last = out.shafts.at(-1)!;
+    const askSpeed = pick(r, [true, false] as const);
+    const value = Number((askSpeed ? last.speed : last.torque).toPrecision(4));
+    return {
+      prompt: [`A gear train has the meshing pairs ${pairs.map(([a, b]) => `${a}-${b}`).join(', ')} (driver-driven teeth; each driven gear shares a shaft with the next driver).`, `The input shaft turns at ${speed} rpm with a torque of ${torque} N·m. Ignore losses.`],
+      ask: askSpeed ? 'Output speed in rpm' : 'Output torque in N·m',
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.05, Math.abs(value) * 0.003),
+      answer: String(value),
+      hint: askSpeed ? 'Output speed = input speed × the product of (driver teeth ÷ driven teeth).' : 'With no losses, torque × speed is the same on every shaft, so torque rises as speed falls.',
+      working: [out.lines[0]!, askSpeed ? out.lines[1]! : out.lines[4]!],
     };
   },
   conv(r) {
