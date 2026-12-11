@@ -104,6 +104,7 @@ import { solveBelt, type BeltKind } from './belt';
 import { solveTwoPl, TWOPL_NAMES, type TwoPlMode } from './twopl';
 import { parseTso, solveTso, type TsoMode } from './tso';
 import { solveJoint } from './joint';
+import { parsePoset, solvePoset } from './poset';
 import { memChipHex, showWords, solveMemChip } from './memchip';
 import { solveHalstead } from './halstead';
 import { showRandVar, solveRandVar } from './randvar';
@@ -121,7 +122,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -249,6 +250,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'cla', name: 'Carry-lookahead adder', subject: 'Digital Logic', href: '/lab/cla', difficulty: 2 },
   { id: 'tso', name: 'Timestamp ordering', subject: 'Database Management Systems', href: '/lab/tso', difficulty: 2 },
   { id: 'joint', name: 'Joint distributions', subject: 'Probability and Statistics', href: '/lab/joint', difficulty: 2 },
+  { id: 'poset', name: 'Posets and Hasse diagrams', subject: 'Discrete Mathematics', href: '/lab/poset', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3559,6 +3561,41 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
             ? 'Cov(X, Y) = E[XY] − E[X]·E[Y]; find E[X] and E[Y] from the row and column sums.'
             : `Divide p(${xs[given]}, ${ys[yk]}) by the row sum p_X(${xs[given]}).`,
       working: what === 'exy' ? [out.lines[4]!] : what === 'cov' ? [out.lines[1]!, out.lines[2]!, out.lines[3]!, out.lines[4]!, out.lines[5]!] : [out.lines[1]!, out.lines[9]!],
+    };
+  },
+  poset(r) {
+    const n = pick(r, [12, 18, 20, 24, 28, 30, 36, 40, 42, 45, 50, 54] as const);
+    const els = parsePoset(`D${n}`, '1', '1').values!.els;
+    const inner = els.slice(1, -1);
+    const a = pick(r, inner);
+    let b = pick(r, inner);
+    if (b === a) b = inner[(inner.indexOf(a) + 1) % inner.length]!;
+    const out = solvePoset({ els, a, b });
+    const what = pick(r, ['edges', 'join', 'meet', 'chain'] as const);
+    const value = what === 'edges' ? out.covers.length : what === 'join' ? out.lub! : what === 'meet' ? out.glb! : out.chain.length;
+    return {
+      prompt: [`D${n} is the set of positive divisors of ${n}, {${els.join(', ')}}, ordered by divisibility (x ≤ y when x divides y).`],
+      ask:
+        what === 'edges'
+          ? 'How many edges does its Hasse diagram have?'
+          : what === 'join'
+            ? `The least upper bound ${a} ∨ ${b}`
+            : what === 'meet'
+              ? `The greatest lower bound ${a} ∧ ${b}`
+              : 'How many elements are in a longest chain?',
+      kind: 'number',
+      value,
+      tolerance: 0,
+      answer: String(value),
+      hint:
+        what === 'edges'
+          ? 'Draw an edge from x up to y only when y/x is a prime number: nothing fits in between.'
+          : what === 'join'
+            ? 'In Dn the least upper bound of two divisors is their lcm.'
+            : what === 'meet'
+              ? 'In Dn the greatest lower bound of two divisors is their gcd.'
+              : 'Climb from 1 to n multiplying by one prime at a time: the chain has one element per step plus 1.',
+      working: what === 'edges' ? [out.lines[1]!] : what === 'join' ? [out.lines[4]!] : what === 'meet' ? [out.lines[5]!] : [out.lines[3]!],
     };
   },
   conv(r) {
