@@ -310,7 +310,8 @@ async function handleGenerate(c: Ctx, forcedKind?: 'notes' | 'quiz' | 'flashcard
   if (long && !req.allowGemini) {
     return apiError(c, 413, 'source_too_long', `That's more than ${LIMITS.sourceTextChars.toLocaleString('en-IN')} characters. Turn on the long-document reader in Privacy, or pick fewer pages.`);
   }
-  const g = await gate(c, req.requestId, 'json', 'general', req.privateSource || !!req.sourceText, { allowGemini: req.allowGemini, longContext: long });
+  // Whole documents start with the stronger model: the light one covered only the first pages in a live test (2026-12-11).
+  const g = await gate(c, req.requestId, 'json', long ? 'deep' : 'general', req.privateSource || !!req.sourceText, { allowGemini: req.allowGemini, longContext: long });
   if (!g.ok) return g.res;
   const schema = VALIDATORS[req.kind]!;
   const validate = (text: string) => schema.safeParse(extractJson(text)).success;
