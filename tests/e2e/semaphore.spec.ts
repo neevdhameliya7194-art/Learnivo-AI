@@ -19,7 +19,7 @@ test('Producer–consumer lab: semaphores, blocking, waking, mistakes and practi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('bounded-buffer');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 149');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 150');
   await page.getByTestId('lab-producer–consumer').click();
   await expect(page).toHaveURL(/\/lab\/semaphore$/);
 
