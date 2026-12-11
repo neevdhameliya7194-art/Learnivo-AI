@@ -348,6 +348,7 @@ describe('structured generation', () => {
     const ok = await post('/api/ai/generate', { requestId: rid(), kind: 'notes', topic: 'Paging', sourceText: long, allowGemini: true }, e);
     expect(ok.status).toBe(200);
     expect(String(fetchMock.mock.calls[0]![0])).toContain('generativelanguage.googleapis.com');
+    expect((JSON.parse(String((fetchMock.mock.calls[0]![1] as RequestInit).body)) as { model: string }).model).toBe('gemini-3.5-flash');
     const sent = JSON.parse(String((fetchMock.mock.calls[0]![1] as RequestInit).body)) as { max_tokens?: number; max_completion_tokens?: number; messages: { content: string }[] };
     expect(sent.messages[1]!.content).toContain('cover ALL of it');
     expect(sent.messages[1]!.content).toContain('(p. 12)');
