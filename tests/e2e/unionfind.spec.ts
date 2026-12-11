@@ -18,7 +18,7 @@ test('disjoint sets lab: rank and compression on and off, a cycle check, mistake
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('union-find');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 121');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 123');
   await page.getByTestId('lab-disjoint').click();
   await expect(page).toHaveURL(/\/lab\/unionfind$/);
 
