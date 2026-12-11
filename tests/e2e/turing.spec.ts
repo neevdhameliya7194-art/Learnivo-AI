@@ -18,7 +18,7 @@ test('Turing machine lab: accept, reject, the step limit, mistakes and practice'
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('turing');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 121');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 123');
   await page.getByTestId('lab-turing').click();
   await expect(page).toHaveURL(/\/lab\/turing$/);
 

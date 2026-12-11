@@ -90,6 +90,8 @@ import { solveThevenin } from './thevenin';
 import { sigmoid } from './logistic';
 import { solveSemaphore } from './semaphore';
 import { solveBrayton } from './brayton';
+import { solveBva, type BvaMode } from './bva';
+import { solveRefrig } from './refrig';
 import { nfaAccepts, parseRegex, solveRegex } from './regexlab';
 import { showEvm, solveEvm } from './evm';
 import { kruskal } from './mst';
@@ -100,7 +102,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -207,6 +209,8 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'logistic', name: 'Logistic regression predictions', subject: 'Machine Learning', href: '/lab/logistic', difficulty: 2 },
   { id: 'semaphore', name: 'Producer–consumer semaphores', subject: 'Operating Systems', href: '/lab/semaphore', difficulty: 2 },
   { id: 'brayton', name: 'Brayton cycle efficiency', subject: 'Thermodynamics', href: '/lab/brayton', difficulty: 2 },
+  { id: 'bva', name: 'Boundary value analysis', subject: 'Software Engineering', href: '/lab/bva', difficulty: 1 },
+  { id: 'refrig', name: 'Refrigerator and heat pump COP', subject: 'Thermodynamics', href: '/lab/refrig', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -2900,6 +2904,57 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       working: out.lines.slice(0, 2).concat(out.lines.slice(3)),
     };
   },
+  bva(r) {
+    const askValues = pick(r, [true, false] as const);
+    if (askValues) {
+      const lo = int(r, 0, 30);
+      const hi = lo + int(r, 6, 90);
+      const out = solveBva({ vars: [{ name: 'x', lo, hi }], mode: 'normal' });
+      const vals = out.points[0]!.values;
+      return {
+        prompt: [`An input x is valid from ${lo} to ${hi} (whole numbers).`, 'List the five test values of normal boundary value analysis, smallest first. Take the nominal value as the middle of the range, rounded down.'],
+        ask: 'The five values, separated by spaces',
+        kind: 'text',
+        answer: vals.join(' '),
+        hint: 'Use min, min + 1, nominal, max − 1 and max.',
+        working: [out.lines[0]!],
+      };
+    }
+    const n = int(r, 1, 3);
+    const mode = pick<BvaMode>(r, ['normal', 'robust', 'worst', 'robustworst']);
+    const out = solveBva({ vars: Array.from({ length: n }, (_, i) => ({ name: `x${i + 1}`, lo: 1, hi: 100 })), mode });
+    const label = { normal: 'normal', robust: 'robust', worst: 'worst-case', robustworst: 'robust worst-case' }[mode];
+    return {
+      prompt: [`A function takes ${n} independent input${n === 1 ? '' : 's'}, each valid from 1 to 100.`, `How many test cases does ${label} boundary value analysis give?`],
+      ask: 'Number of test cases',
+      kind: 'number',
+      value: out.count,
+      tolerance: 0,
+      answer: String(out.count),
+      hint: 'Normal: 4n + 1. Robust: 6n + 1. Worst case: 5^n. Robust worst case: 7^n.',
+      working: [`${out.formula} = ${out.count} test cases.`],
+    };
+  },
+  refrig(r) {
+    const tl = pick(r, [-20, -10, -5, 0, 5] as const);
+    const th = pick(r, [25, 30, 35, 40] as const);
+    const ql = pick(r, [2, 5, 10, 20] as const);
+    const cop = pick(r, [2, 2.5, 3, 4] as const);
+    const out = solveRefrig({ tl, th, ql, cop });
+    const what = pick(r, ['carnot', 'power', 'heat'] as const);
+    const raw = what === 'carnot' ? out.copCarnot : what === 'power' ? out.w : out.qh;
+    const value = Number(raw.toPrecision(4));
+    return {
+      prompt: [`A refrigerator keeps a space at ${tl} °C and rejects heat to surroundings at ${th} °C. It removes ${ql} kW from the space with an actual COP of ${cop}.`.replace('-', '−')],
+      ask: what === 'carnot' ? 'The Carnot (largest possible) COP between these temperatures' : what === 'power' ? 'Power input in kW' : 'Heat rejected to the surroundings in kW',
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.005, Math.abs(value) * 0.003),
+      answer: String(value),
+      hint: what === 'carnot' ? 'Use kelvin: COP = T_L ÷ (T_H − T_L).' : what === 'power' ? 'W = Q_L ÷ COP.' : 'Q_H = Q_L + W, with W = Q_L ÷ COP.',
+      working: what === 'carnot' ? out.lines.slice(0, 2) : out.lines.slice(2, 4),
+    };
+  },
   conv(r) {
     const x = Array.from({ length: pick(r, [3, 4]) }, () => int(r, -2, 4));
     const h = Array.from({ length: pick(r, [2, 3]) }, () => int(r, -1, 3));
@@ -2991,7 +3046,7 @@ export function checkPractice(q: PracticeQuestion, typed: string): PracticeVerdi
     return { correct: Math.abs(v - q.value!) <= (q.tolerance ?? 0) + 1e-9 };
   }
   // A list of numbers: any separators, and a real minus sign, mean the same.
-  if (q.topic === 'conv' || q.topic === 'heap' || q.topic === 'avl' || q.topic === 'kmp' || q.topic === 'btree' || q.topic === 'topo' || q.topic === 'counter' || q.topic === 'bellman' || q.topic === 'dft' || q.topic === 'eigen' || q.topic === 'kmeans') {
+  if (q.topic === 'conv' || q.topic === 'heap' || q.topic === 'avl' || q.topic === 'kmp' || q.topic === 'btree' || q.topic === 'topo' || q.topic === 'counter' || q.topic === 'bellman' || q.topic === 'dft' || q.topic === 'eigen' || q.topic === 'kmeans' || q.topic === 'bva') {
     const list = (s: string) => s.replace(/[−–]/g, '-').replace(/[{}[\]()]/g, ' ').split(/[\s,;]+/).filter(Boolean).map(Number);
     const [mine, right] = [list(t), list(q.answer)];
     if (mine.some((v) => !Number.isFinite(v))) return { correct: false, problem: 'Type the samples as numbers separated by spaces, such as 1 3 6 5 3.' };
