@@ -1688,6 +1688,15 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3dn. Two more labs: sequence detectors and addressing modes (2026-12-11, morning, ADR-187)
+- **Unit tests:** seqdet 5 passed; addrmode 5 passed (the negative-address case was added after a probe showed EA −6 in direct mode). Whole shared suite **1,284 passed**.
+- **`npm run check`** after each lab: typecheck, lint (1 old warning) and tests passed (shared 1,279 then 1,284; backend 111 + 4 skipped; app 232).
+- **`npm run export:web`:** passed after each lab (237, then 238 files precached).
+- **Browser tests:** seqdet + practice + lab: **7 passed**; addrmode + coa + practice: **6 passed** (plus a screenshot run). Light and dark accessibility audits on both labs passed.
+- **Lab counts:** older browser tests updated 123 → 124 → 125, the Computer organisation filter count 5 → 6 in coa.spec.ts, practice topics 119 → 121; the search-rule script found 0 mismatches. The rest of the browser suite was not rerun.
+- **Screenshots** (390 px): the Moore diagram in dark mode and the addressing drawing in light mode are readable.
+- **Not checked:** Android and iPhone; not yet on the website (committed locally, waiting for approval).
+
 ## 3dm. Two new labs: boundary value analysis and refrigerators and heat pumps (2026-12-11, morning, ADR-186)
 - **Unit tests:** `npx vitest run test/bva.test.ts test/refrig.test.ts` 13 passed (first run: 2 failed because 255.15 K was shown as 255.1; kelvin is now shown to 0.01 K). Whole shared suite **1,274 passed** (was 1,261).
 - **`npm run check`:** typecheck, lint (1 old warning, AI_STATUS_LABEL) and tests passed: shared 1,274, backend 111 + 4 skipped, app 232.
