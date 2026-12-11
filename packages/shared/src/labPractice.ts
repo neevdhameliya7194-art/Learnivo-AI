@@ -80,6 +80,7 @@ import { parseOpcodes, solveOpcodes } from './opcodes';
 import { solveThin } from './thincyl';
 import { parseRecovery, solveRecovery } from './recovery';
 import { showUcp, solveUcp } from './ucp';
+import { solveAlias } from './aliasing';
 import { IC_DRIVERS, IC_MODES, IC_NOMINAL, IC_RATINGS, solveICocomo, type IcRating } from './icocomo';
 import { solveFlexure } from './flexure';
 import { solveHx } from './hx';
@@ -140,7 +141,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -287,6 +288,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'thincyl', name: 'Thin cylinders', subject: 'Mechanics of Solids', href: '/lab/thincyl', difficulty: 2 },
   { id: 'recovery', name: 'Log-based recovery', subject: 'Database Management Systems', href: '/lab/recovery', difficulty: 2 },
   { id: 'ucp', name: 'Use case points', subject: 'Software Engineering', href: '/lab/ucp', difficulty: 2 },
+  { id: 'aliasing', name: 'Sampling and aliasing', subject: 'Signals and Systems', href: '/lab/aliasing', difficulty: 1 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -4145,6 +4147,39 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(Number(value.toPrecision(ask === 'uucp' ? 6 : 4))),
       hint: 'Actors weigh 1, 2, 3; use cases weigh 5 (up to 3 transactions), 10 (4 to 7) or 15 (8 or more). TCF = 0.6 + 0.01 × TFactor, ECF = 1.4 − 0.03 × EFactor, UCP = UUCP × TCF × ECF.',
       working: out.steps.slice(0, ask === 'uucp' ? 3 : ask === 'ucp' ? 6 : 7),
+    };
+  },
+  aliasing(r) {
+    const unit = pick(r, ['Hz', 'kHz'] as const);
+    const fs = pick(r, [8, 10, 12, 16, 20, 40, 44, 48] as const);
+    const ask = pick(r, ['alias', 'alias', 'alias', 'nyquist'] as const);
+    if (ask === 'nyquist') {
+      const f1 = int(r, 1, 9) * 100;
+      const f2 = f1 + int(r, 1, 9) * 100;
+      const out = solveAlias({ freqs: [f1, f2], fs: 1000, unit: 'Hz' });
+      return {
+        prompt: [`x(t) = 3 cos(${2 * f1}πt) + sin(${2 * f2}πt), with t in seconds.`, 'What is its Nyquist rate, in Hz?'],
+        ask: 'Nyquist rate (Hz)',
+        kind: 'number',
+        value: out.nyquistRate,
+        tolerance: 0,
+        answer: String(out.nyquistRate),
+        hint: 'cos(2πft) has frequency f, so read f from each term (ω/2π). The Nyquist rate is twice the highest frequency.',
+        working: [out.steps[0]!],
+      };
+    }
+    const f = Number((fs / 2 + int(r, 1, 3 * fs)).toFixed(0));
+    const out = solveAlias({ freqs: [f], fs, unit });
+    const value = out.components[0]!.alias;
+    return {
+      prompt: [`A ${f} ${unit} cosine is sampled at ${fs} ${unit}.`, `At what frequency, between 0 and ${fs / 2} ${unit}, does it appear after sampling?`],
+      ask: `Apparent frequency (${unit})`,
+      kind: 'number',
+      value,
+      tolerance: 0.001,
+      answer: String(value),
+      hint: 'Subtract the nearest whole multiple of fs and take the size: fa = |f − k·fs|.',
+      working: out.steps.slice(0, 2),
     };
   },
   conv(r) {
