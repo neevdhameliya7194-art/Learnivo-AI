@@ -1688,6 +1688,15 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3dr. Two more labs: two-phase locking and RAM chips, plus a full browser run (2026-12-11, morning, ADR-191)
+- **Unit tests:** twopl 6 passed (400 random schedules); memchip 5 passed. Whole shared suite **1,322 passed**.
+- **`npm run check`** after each lab and after the fix: typecheck, lint (1 old warning) and tests passed (shared 1,317 then 1,322; backend 111 + 4 skipped; app 232).
+- **`npm run export:web`:** passed (244, then 245 files precached).
+- **Browser tests:** twopl + txn + practice + lab: **8 passed**; memchip + coa + practice + lab: **9 passed** (plus screenshot runs).
+- **Full browser suite** (`npx playwright test`, 26 min, all labs of this run included): **219 passed, 1 failed, 1 skipped**. The failure was real and caused by this run: the new lab's card shared the test ID `lab-memory` with "Memory management", so memlab.spec.ts could not click it. Renamed to "RAM chips and decoders"; memlab + memchip + coa then **4 passed**. The whole suite was not rerun after the rename.
+- **Lab counts:** older browser tests updated 130 → 131 → 132, the Computer organisation filter count 6 → 7 in coa.spec.ts, practice topics 126 → 128; the search-rule script found 0 mismatches.
+- **Not checked:** Android and iPhone; not yet on the website (committed locally, waiting for approval).
+
 ## 3dq. Two more labs: venturi meters and belt drives (2026-12-11, morning, ADR-190)
 - **Unit tests:** venturi 5 passed; belt 5 passed. Whole shared suite **1,311 passed**.
 - **`npm run check`** after each lab: typecheck, lint (1 old warning) and tests passed (shared 1,306 then 1,311; backend 111 + 4 skipped; app 232). The first belt run failed typecheck on a spread argument in the new unit test; fixed and rerun green.
