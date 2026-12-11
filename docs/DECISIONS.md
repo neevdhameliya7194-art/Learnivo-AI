@@ -128,6 +128,12 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
 - **Update 2026-12-09:** the list grew from 47 to 87 orderings (more DSA, OOP, OS, DBMS, networks, maths, circuits and ML) with more short forms (BFS, DFS, CNN, ER diagrams, TCP/IP, Big O, Thevenin, hash tables). Still original, still loop-free (tested), still only between the student's own topics in one subject.
+## ADR-188 · Gear train lab (2026-12-11)
+- **Context:** continuing the no-limit lab building; Mechanics and structures had 6 labs.
+- **Decision:** a deterministic gear train lab (`gears.ts`), 125 → 126 labs. Meshing pairs are typed as driver-driven teeth; each driven gear shares a shaft with the next driver, so the same notation covers simple trains, idlers (20-40, 40-60) and compound trains (20-60, 15-45). It gives the train value, every shaft's speed, direction and torque, and power with a fixed efficiency per mesh. The drawing shows pitch circles to scale by tooth count.
+- **Checks inside the tests:** the textbook 9 : 1 compound reduction; an idler changes direction only; on 200 random trains N × T is equal across every mesh, power out ÷ power in = η^meshes, and the direction alternates with each mesh.
+- **Limits stated on the page:** external spur gears of one module, no shaft or bearing losses; internal and epicyclic trains are not covered.
+
 ## ADR-187 · Sequence detector and addressing mode labs (2026-12-11)
 - **Context:** the owner asked for lab building to continue without a two-lab limit. Automata and compilers and Computer organisation had the fewest labs (5 each).
 - **Decision:** two more deterministic labs, each with a tested solver, a page, practice questions and a browser test (123 → 125 labs, same 16 subjects):
