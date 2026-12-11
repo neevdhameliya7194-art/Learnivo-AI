@@ -90,6 +90,7 @@ import { solveThevenin } from './thevenin';
 import { sigmoid } from './logistic';
 import { solveSemaphore } from './semaphore';
 import { solveBrayton } from './brayton';
+import { solveFin, showFin } from './fin';
 import { solveBva, type BvaMode } from './bva';
 import { solveRefrig } from './refrig';
 import { solveSeqDet } from './seqdet';
@@ -117,7 +118,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -241,6 +242,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'linrec', name: 'Homogeneous linear recurrences', subject: 'Discrete Mathematics', href: '/lab/linrec', difficulty: 2 },
   { id: 'lu', name: 'LU decomposition', subject: 'Linear Algebra', href: '/lab/lu', difficulty: 2 },
   { id: 'pid', name: 'PID controller', subject: 'Control Systems', href: '/lab/pid', difficulty: 2 },
+  { id: 'fin', name: 'Heat transfer from fins', subject: 'Thermodynamics', href: '/lab/fin', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3407,6 +3409,27 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: showPID(value),
       hint: what === 'ss' ? 'Without integral action the output settles at K·Kp/(1 + K·Kp).' : 'Write the closed-loop characteristic equation τ1τ2·s² + (τ1 + τ2 + K·Kd)s + (1 + K·Kp) = 0 and compare it with s² + 2ζωn·s + ωn².',
       working: [out.lines[0]!, out.lines[1]!, ...(what === 'ss' ? [out.lines[2]!] : z < 1 && what === 'os' ? [out.lines[out.lines.length - 1]!] : [])],
+    };
+  },
+  fin(r) {
+    const d = pick(r, [2, 3, 5, 8, 10] as const);
+    const L = pick(r, [20, 40, 50, 80, 100] as const);
+    const k = pick(r, [15, 45, 200, 385] as const);
+    const h = pick(r, [10, 25, 50, 100] as const);
+    const tb = pick(r, [80, 100, 150, 200] as const);
+    const tinf = pick(r, [20, 25, 30] as const);
+    const askEta = pick(r, [true, false] as const);
+    const out = solveFin({ shape: 'pin', tip: 'adiabatic', d: d / 1000, w: 0, L: L / 1000, k, h, tb, tinf });
+    const value = Number((askEta ? out.eta! * 100 : out.q).toPrecision(4));
+    return {
+      prompt: [`A pin fin of diameter ${d} mm and length ${L} mm (k = ${k} W/(m·K)) sticks out of a wall at ${tb} °C into air at ${tinf} °C with h = ${h} W/(m²·K).`, 'Treat the tip as insulated.'],
+      ask: askEta ? 'Fin efficiency in %' : 'Heat lost by the fin in W',
+      kind: 'number',
+      value,
+      tolerance: Math.max(askEta ? 0.05 : 0.0005, Math.abs(value) * 0.003),
+      answer: showFin(value),
+      hint: askEta ? 'm = √(hP ÷ kAc) with P = πD and Ac = πD²/4; for an insulated tip η = tanh(mL) ÷ mL.' : 'm = √(hP ÷ kAc) with P = πD and Ac = πD²/4; q = √(hPkAc)·(Tb − T∞)·tanh(mL).',
+      working: out.lines.slice(0, askEta ? 5 : 4),
     };
   },
   conv(r) {
