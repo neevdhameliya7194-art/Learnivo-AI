@@ -1688,6 +1688,13 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3ed. Average memory access time lab (2026-12-11, evening, ADR-201)
+- `npx vitest run test/amat.test.ts`: 5 passed (one and two levels in both organisations, 200 random hierarchies against a nested formula and a direct sum, hit ratios 1 and 0, every error).
+- `npm run check`: shared 1403, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 141 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/amat.spec.ts tests/e2e/coa.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/memchip.spec.ts`: 10 passed (1.4 min), including light and dark audits with no findings and 5 practice questions marked correct.
+- Lab counts in the browser specs changed from 144 to 145; the search-rule script found one subject-filter count to fix (`coa.spec.ts`, Computer organisation 7 → 8) and then checked all 99 "Showing k of N" assertions (0 mismatches).
+- Committed locally only (`4d1607c`), not pushed or deployed.
+
 ## 3ec. Basic blocks and flow graphs lab (2026-12-11, evening, ADR-201)
 - `npx vitest run test/bblocks.test.ts`: 5 passed (textbook matrix code, if-else, while loop with return and dead code, 120 random programs against brute-force dominators, every error).
 - `npm run check`: shared 1398, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 140 topics.
