@@ -168,6 +168,7 @@ const SIMS: { title: string; desc: string; icon: LucideIcon; href: Href; tags: s
   { title: 'Halstead metrics', desc: 'Software science from operator and operand counts: vocabulary, length and its estimate, volume, difficulty, effort, programming time and delivered bugs', icon: Gauge, href: '/lab/halstead', tags: 'Software engineering' },
   { title: 'Musa reliability growth models', desc: 'Failure intensity falling as bugs are fixed: the present intensity, the extra failures and CPU hours to reach a target, and expected failures over execution time, in the basic and logarithmic Poisson models', icon: TrendingDown, href: '/lab/musa', tags: 'Software engineering' },
   { title: 'Intermediate COCOMO', desc: 'Effort from size and 15 cost drivers: nominal effort, the effort adjustment factor from the driver ratings, development time, average staff and productivity', icon: Gauge, href: '/lab/icocomo', tags: 'Software engineering' },
+  { title: 'Use case points', desc: 'Karner’s estimate from requirements: actor and use case weights, 13 technical and 8 environmental factors, UCP and the effort in person-hours', icon: ListOrdered, href: '/lab/ucp', tags: 'Software engineering' },
 ];
 
 // Subjects in the order they first appear; simulations of one subject are shown together.
