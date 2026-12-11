@@ -164,3 +164,4 @@ export * from './refrig';
 export * from './seqdet';
 export * from './addrmode';
 export * from './gears';
+export * from './bode';

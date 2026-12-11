@@ -95,6 +95,7 @@ import { solveRefrig } from './refrig';
 import { solveSeqDet } from './seqdet';
 import { solveAddrMode, type AddrModeId } from './addrmode';
 import { solveGears } from './gears';
+import { bodeAsymDb, bodePhase, showBode } from './bode';
 import { nfaAccepts, parseRegex, solveRegex } from './regexlab';
 import { showEvm, solveEvm } from './evm';
 import { kruskal } from './mst';
@@ -105,7 +106,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -217,6 +218,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'seqdet', name: 'Sequence detector', subject: 'Theory of Computation', href: '/lab/seqdet', difficulty: 2 },
   { id: 'addrmode', name: 'Addressing modes', subject: 'Computer Organisation', href: '/lab/addrmode', difficulty: 1 },
   { id: 'gears', name: 'Gear train speeds', subject: 'Engineering Mechanics', href: '/lab/gears', difficulty: 1 },
+  { id: 'bode', name: 'Bode plot asymptotes and phase', subject: 'Control Systems', href: '/lab/bode', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3040,6 +3042,27 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(value),
       hint: askSpeed ? 'Output speed = input speed × the product of (driver teeth ÷ driven teeth).' : 'With no losses, torque × speed is the same on every shaft, so torque rises as speed falls.',
       working: [out.lines[0]!, askSpeed ? out.lines[1]! : out.lines[4]!],
+    };
+  },
+  bode(r) {
+    const k = pick(r, [2, 5, 10, 20, 50, 100] as const);
+    const n = pick(r, [0, 1, 1, 2] as const);
+    const poles = pick(r, [[2, 10], [1, 10], [5, 50], [1, 20], [2, 20]] as const).slice();
+    const zeros = n === 2 ? [pick(r, [0.5, 1] as const)] : [];
+    const g = { k, n, zeros, poles };
+    const w = pick(r, [0.1, 3, 4, 5, 30, 100] as const);
+    const askPhase = pick(r, [true, false] as const);
+    const form = `G(s) = ${k}${zeros.map((z) => `(1 + s/${z})`).join('')} ÷ [${n ? (n === 1 ? 's' : 's^2') : ''}${poles.map((p) => `(1 + s/${p})`).join('')}]`;
+    const value = Number((askPhase ? bodePhase(g, w) : bodeAsymDb(g, w)).toPrecision(4));
+    return {
+      prompt: [`The open-loop transfer function is ${form}.`, `Take ω = ${w} rad/s.`],
+      ask: askPhase ? 'Exact phase in degrees (negative for a lag)' : 'Magnitude on the straight-line (asymptotic) Bode plot, in dB',
+      kind: 'number',
+      value,
+      tolerance: askPhase ? 0.2 : 0.1,
+      answer: String(value),
+      hint: askPhase ? 'Phase = −90° per pole at the origin + tan⁻¹(ω/z) for each zero − tan⁻¹(ω/p) for each pole.' : 'Start at 20 log K − 20n log ω, then for every corner below ω add 20 log(ω/z) for a zero or subtract 20 log(ω/p) for a pole.',
+      working: [`20 log K = ${showBode(20 * Math.log10(k))} dB`, askPhase ? `Phase at ${w} rad/s = ${showBode(bodePhase(g, w))}°` : `Asymptote at ${w} rad/s = ${showBode(bodeAsymDb(g, w))} dB`],
     };
   },
   conv(r) {
