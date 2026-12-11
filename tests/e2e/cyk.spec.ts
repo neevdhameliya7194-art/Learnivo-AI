@@ -18,7 +18,7 @@ test('CYK lab: accepted and rejected strings, the table, a derivation, mistakes 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('cyk');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 147');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 148');
   await page.getByTestId('lab-cyk').click();
   await expect(page).toHaveURL(/\/lab\/cyk$/);
 

@@ -17,9 +17,9 @@ test('logic lab: tautology, equivalence, a counterexample, contradiction, three 
   const findings: Finding[] = [];
   await onboard(page);
   await page.goto('/lab');
-  await expect(page.getByTestId('labs-count')).toHaveText('147 simulations in 16 subjects');
+  await expect(page.getByTestId('labs-count')).toHaveText('148 simulations in 16 subjects');
   await page.getByTestId('labs-search').fill('propositional');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 147');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 148');
   await page.getByTestId('lab-propositional').click();
   await expect(page).toHaveURL(/\/lab\/proplogic$/);
 

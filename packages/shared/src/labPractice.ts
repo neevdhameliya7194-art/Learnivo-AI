@@ -113,6 +113,7 @@ import { parseBasicBlocks, solveBasicBlocks } from './bblocks';
 import { parseAmat, solveAmat } from './amat';
 import { parseMusa, solveMusa } from './musa';
 import { solveZtrans } from './ztrans';
+import { solveTaylor, TAYLOR_FUNCTIONS } from './taylor';
 import { showLinRec, solveLinRec } from './linrec';
 import { showLU, solveLU } from './ludecomp';
 import { showPID, solvePID } from './pid';
@@ -126,7 +127,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -259,6 +260,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'amat', name: 'Memory hierarchy access time', subject: 'Computer Organisation', href: '/lab/amat', difficulty: 2 },
   { id: 'musa', name: 'Software reliability growth', subject: 'Software Engineering', href: '/lab/musa', difficulty: 2 },
   { id: 'ztrans', name: 'Z-transform and impulse response', subject: 'Signals and Systems', href: '/lab/ztrans', difficulty: 2 },
+  { id: 'taylor', name: 'Taylor polynomials', subject: 'Engineering Mathematics', href: '/lab/taylor', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3724,6 +3726,31 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
           ? 'Put z = 1: H(1) = (sum of the numerator coefficients) ÷ (sum of the denominator coefficients).'
           : 'Write the difference equation y[n] = x[n] + b1 x[n−1] − a1 y[n−1] − a2 y[n−2] and run it with x = δ[n], starting from rest.',
       working: [`Difference equation: ${out.equation}.`, `h[0…3] = ${out.impulse.map((v) => Math.round(v * 10000) / 10000).join(', ')}.`, `Poles ${out.polesText.join(', ')}; DC gain ${out.dcGain === null ? 'unbounded' : Math.round(out.dcGain * 10000) / 10000}.`],
+    };
+  },
+  taylor(r) {
+    const fn = pick(r, ['exp', 'sin', 'cos', 'ln', 'geom'] as const);
+    const n = int(r, 2, 4);
+    const x = pick(r, [0.1, 0.2, 0.3, 0.4, 0.5] as const);
+    const out = solveTaylor({ fn, a: 0, n, x });
+    const name = TAYLOR_FUNCTIONS.find((f) => f.id === fn)!.name;
+    const nonzero = out.terms.filter((t) => t.k >= 1 && t.coefficient !== 0);
+    const ask = pick(r, ['value', 'coef'] as const);
+    const term = pick(r, nonzero);
+    const value = ask === 'value' ? out.approx : term.coefficient;
+    const sub = (k: number) => '₀₁₂₃₄₅₆₇₈₉'[k];
+    return {
+      prompt: [
+        `Take the Maclaurin polynomial (Taylor polynomial about a = 0) of order ${n} for f(x) = ${name}.`,
+        ask === 'value' ? `Find P${sub(n)}(${x}).` : `Find the coefficient of x^${term.k}.`,
+      ],
+      ask: ask === 'value' ? `P${sub(n)}(${x})` : `coefficient of x^${term.k}`,
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.00051, Math.abs(value) * 0.001),
+      answer: String(Math.round(value * 10000) / 10000),
+      hint: 'Pₙ(x) = f(a) + f′(a)(x − a) + f″(a)(x − a)²/2! + … + f⁽ⁿ⁾(a)(x − a)ⁿ/n!: the coefficient of (x − a)ᵏ is f⁽ᵏ⁾(a)/k!.',
+      working: [`Pₙ(x) = ${out.polynomial}.`, ...out.terms.map((t) => `k = ${t.k}: f⁽ᵏ⁾(0) = ${Math.round(t.derivative * 10000) / 10000}, coefficient ${Math.round(t.coefficient * 10000) / 10000}, term ${Math.round(t.term * 1e6) / 1e6}.`), `Sum P(${x}) = ${Math.round(out.approx * 1e6) / 1e6}; the true value is ${Math.round(out.exact * 1e6) / 1e6}.`],
     };
   },
   conv(r) {
