@@ -1688,6 +1688,20 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3ev. Sampling and aliasing lab (2026-12-11, night, ADR-208)
+- `npx vitest run test/aliasing.test.ts`: first run 1 failed (0.3 Hz at 0.1 Hz gave an alias of 5.6 × 10⁻¹⁷ instead of 0: floating-point noise); the solver now clears it. Then 5 passed. The step for a component exactly at fs/2 wrongly said "below fs/2"; reworded and tested.
+- `npm run check`: shared 1513, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 158 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/aliasing.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/signals.spec.ts`: 9 passed (1.1 min), light and dark audits with no findings, 5 practice questions marked correct.
+- Lab counts changed from 161 to 162; the search-rule script found the Signals and control filter in `signals.spec.ts` now shows 10 (fixed); 0 mismatches after. Screenshots of the four new labs at phone width were checked by eye.
+- Committed locally only (`e1404d5`), not pushed or deployed.
+
+## 3eu. Use case points lab (2026-12-11, night, ADR-208)
+- `npx vitest run test/ucp.test.ts`: 6 passed.
+- `npm run check`: shared 1508, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 157 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/ucp.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/fpoints.spec.ts tests/e2e/swmetrics.spec.ts`: 9 passed (1.2 min), light and dark audits with no findings, 5 practice questions marked correct.
+- Lab counts changed from 160 to 161; the search-rule script found the "Software engineering" search in `fpoints.spec.ts` and `swmetrics.spec.ts` now shows 10 (fixed); 0 mismatches after.
+- Committed locally only (`d55cdef`), not pushed or deployed.
+
 ## 3et. Log-based recovery lab (2026-12-11, night, ADR-208)
 - `npx vitest run test/recovery.test.ts`: 6 passed. The random check (300 strict logs × 2 modes against "committed writes only") failed first on seed 5: a transaction rolled back before the checkpoint restored the old value of its last write rather than its first. Fixed in the solver; then 6 passed.
 - `npm run check`: first run failed typecheck (`RecoveryResult` already exported by the transaction schedules lab); renamed to `LogRecoveryResult`. Then shared 1502, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 156 topics.
