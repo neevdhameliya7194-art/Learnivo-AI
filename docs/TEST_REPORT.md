@@ -1688,6 +1688,14 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3ds. Three more labs: Halstead metrics, random variables and three-address code (2026-12-11, late morning, ADR-192)
+- **Unit tests:** halstead 5 passed; randvar 6 passed; tac 5 passed. Whole shared suite **1,338 passed**.
+- **`npm run check`** after each lab: typecheck, lint (1 old warning) and tests passed (shared 1,327, 1,333, then 1,338; backend 111 + 4 skipped; app 232, then 240 after unrelated app-update changes appeared in the working tree, which this run did not touch or commit).
+- **`npm run export:web`:** passed after each lab.
+- **Browser tests:** halstead + practice + lab + fpoints + swmetrics: **9 passed**; randvar + practice + lab: **7 passed**; tac + practice + lab: **7 passed** (plus screenshot runs at phone width, dark and light). Light and dark accessibility audits on all three labs passed.
+- **Lab counts:** older browser tests updated 132 → 133 → 134 → 135, the "Software engineering" search count 6 → 7 in fpoints.spec.ts and swmetrics.spec.ts, practice topics 128 → 131; the search-rule script found 0 mismatches and no duplicate card IDs. The rest of the browser suite was not rerun.
+- **Not checked:** Android and iPhone; not yet on the website (committed locally, waiting for approval).
+
 ## 3dr. Two more labs: two-phase locking and RAM chips, plus a full browser run (2026-12-11, morning, ADR-191)
 - **Unit tests:** twopl 6 passed (400 random schedules); memchip 5 passed. Whole shared suite **1,322 passed**.
 - **`npm run check`** after each lab and after the fix: typecheck, lint (1 old warning) and tests passed (shared 1,317 then 1,322; backend 111 + 4 skipped; app 232).
