@@ -112,6 +112,7 @@ import { parseTac, solveTac } from './tac';
 import { parseBasicBlocks, solveBasicBlocks } from './bblocks';
 import { parseAmat, solveAmat } from './amat';
 import { parseMusa, solveMusa } from './musa';
+import { solveZtrans } from './ztrans';
 import { showLinRec, solveLinRec } from './linrec';
 import { showLU, solveLU } from './ludecomp';
 import { showPID, solvePID } from './pid';
@@ -125,7 +126,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -257,6 +258,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'bblocks', name: 'Basic blocks and flow graphs', subject: 'Theory of Computation', href: '/lab/bblocks', difficulty: 2 },
   { id: 'amat', name: 'Memory hierarchy access time', subject: 'Computer Organisation', href: '/lab/amat', difficulty: 2 },
   { id: 'musa', name: 'Software reliability growth', subject: 'Software Engineering', href: '/lab/musa', difficulty: 2 },
+  { id: 'ztrans', name: 'Z-transform and impulse response', subject: 'Signals and Systems', href: '/lab/ztrans', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3695,6 +3697,33 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
           ? 'Basic model: λ(μ) = λ0(1 − μ/ν0), Δμ = (ν0/λ0)(λP − λF), Δτ = (ν0/λ0) ln(λP/λF), μ(τ) = ν0(1 − e^(−λ0τ/ν0)).'
           : 'Logarithmic model: λ(μ) = λ0 e^(−θμ), Δμ = (1/θ) ln(λP/λF), Δτ = (1/θ)(1/λF − 1/λP), μ(τ) = (1/θ) ln(λ0θτ + 1).',
       working: out.steps,
+    };
+  },
+  ztrans(r) {
+    const p1 = pick(r, [0.5, 0.8, -0.5, 0.25, 0.6] as const);
+    const p2 = pick(r, [0, 0.2, -0.4, 0.3, 0.5] as const);
+    const b1 = pick(r, [0, 1, 0.5, -1] as const);
+    const a = [1, -(p1 + p2), p1 * p2].map((v) => Math.round(v * 10000) / 10000);
+    const out = solveZtrans({ b: [1, b1], a, samples: 4 });
+    const ask = pick(r, ['h2', 'h3', 'dc'] as const);
+    const value = ask === 'h2' ? out.impulse[2]! : ask === 'h3' ? out.impulse[3]! : out.dcGain!;
+    const show = (c: number, k: number) => (c === 0 ? '' : ` ${c < 0 ? '−' : '+'} ${Math.abs(c) === 1 ? '' : Math.abs(c)}z⁻${k === 1 ? '¹' : '²'}`);
+    const num = b1 === 0 ? '1' : `(1${show(b1, 1)})`;
+    return {
+      prompt: [
+        `A causal system has H(z) = ${num} / (1${show(a[1]!, 1)}${show(a[2]!, 2)}).`,
+        ask === 'dc' ? 'Find its gain at ω = 0.' : 'Find a sample of its impulse response h[n] (h[0] is the first).',
+      ],
+      ask: ask === 'h2' ? 'h[2]' : ask === 'h3' ? 'h[3]' : 'DC gain H(1)',
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.0051, Math.abs(value) * 0.002),
+      answer: String(Math.round(value * 10000) / 10000),
+      hint:
+        ask === 'dc'
+          ? 'Put z = 1: H(1) = (sum of the numerator coefficients) ÷ (sum of the denominator coefficients).'
+          : 'Write the difference equation y[n] = x[n] + b1 x[n−1] − a1 y[n−1] − a2 y[n−2] and run it with x = δ[n], starting from rest.',
+      working: [`Difference equation: ${out.equation}.`, `h[0…3] = ${out.impulse.map((v) => Math.round(v * 10000) / 10000).join(', ')}.`, `Poles ${out.polesText.join(', ')}; DC gain ${out.dcGain === null ? 'unbounded' : Math.round(out.dcGain * 10000) / 10000}.`],
     };
   },
   conv(r) {

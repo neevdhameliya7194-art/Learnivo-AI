@@ -19,7 +19,7 @@ test('Boundary value analysis lab: normal, robust and worst-case tests, classes,
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('boundary value');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 146');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 147');
   await page.getByTestId('lab-boundary').click();
   await expect(page).toHaveURL(/\/lab\/bva$/);
 

@@ -18,7 +18,7 @@ test('projectile lab: level ground, a cliff, a tower, straight up, mistakes and 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('projectile');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 146');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 147');
   await page.getByTestId('lab-projectile').click();
   await expect(page).toHaveURL(/\/lab\/projectile$/);
 
