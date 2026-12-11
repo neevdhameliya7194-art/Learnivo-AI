@@ -19,7 +19,7 @@ test('Musa reliability growth lab: basic and logarithmic models, a met target, m
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('musa');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 148');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 149');
   await page.getByTestId('lab-musa').click();
   await expect(page).toHaveURL(/\/lab\/musa$/);
 
