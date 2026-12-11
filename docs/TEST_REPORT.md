@@ -1688,6 +1688,13 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3ec. Basic blocks and flow graphs lab (2026-12-11, evening, ADR-201)
+- `npx vitest run test/bblocks.test.ts`: 5 passed (textbook matrix code, if-else, while loop with return and dead code, 120 random programs against brute-force dominators, every error).
+- `npm run check`: shared 1398, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 140 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/bblocks.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/proplogic.spec.ts tests/e2e/tac.spec.ts`: 9 passed (1.7 min), including light and dark audits with no findings and 5 practice questions marked correct. After moving dominators into their own table (the five-column table was cut off at phone width in a screenshot), `bblocks.spec.ts` passed again.
+- Lab counts in the browser specs changed from 143 to 144; the search-rule script checked all 97 "Showing k of N" assertions (0 mismatches).
+- Committed locally only (`3659c54`), not pushed or deployed.
+
 ## 3eb. Posets and Hasse diagrams lab (2026-12-11, evening, ADR-200)
 - `npx vitest run test/poset.test.ts`: 6 passed (D30, two non-lattices, every Dn up to 400 against lcm, gcd and prime quotients, 150 random sets against a transitive-closure check, every error).
 - `npm run check`: shared 1393, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 139 topics.

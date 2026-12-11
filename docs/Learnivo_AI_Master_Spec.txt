@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-11 (evening) — New visual lab: basic blocks and flow graphs**
+- New (committed locally, not yet live): a compiler design lab that finds the leaders in three-address code, splits it into basic blocks, draws the flow graph and finds loops from dominators and back edges, plus practice questions. 144 labs in total.
+
 **2026-12-11 (evening) — New visual lab: posets and Hasse diagrams**
 - New (committed locally, not yet live): a discrete maths lab that orders numbers by divisibility and draws the Hasse diagram, with minimal and maximal elements, joins, meets and the lattice check, plus practice questions. 143 labs in total.
 
