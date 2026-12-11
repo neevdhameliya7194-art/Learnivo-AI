@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-11 (night) — New visual labs: pushdown automata and groups modulo n**
+- New (committed locally, not yet live): an automata lab that runs a pushdown automaton on a string move by move, with the tape, the stack and non-deterministic machines such as even palindromes, and a discrete maths lab on the groups of integers modulo n with element orders, generators, cyclic subgroups, Lagrange's theorem and the Cayley table. Both have practice questions. 156 labs in total.
+
 **2026-12-11 (night) — New visual labs: Student's t-test and join algorithm cost**
 - New (committed locally, not yet live): a statistics lab for one-sample, two-sample (pooled or Welch) and paired t-tests with the t curve, p-value and confidence interval, and a DBMS lab that counts the disk block transfers of nested-loop, block nested-loop, indexed, sort-merge and hash joins. Both have practice questions. 154 labs in total.
 

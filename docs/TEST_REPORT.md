@@ -1688,6 +1688,20 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3ep. Groups modulo n lab (2026-12-11, night, ADR-207)
+- `npx vitest run test/zgroup.test.ts`: 6 passed (Z₁₂, Z₇*, Z₈*, Z₁₅*, number-theory checks for every n from 2 to 60, every error).
+- `npm run check`: shared 1477, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 152 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/zgroup.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/numtheory.spec.ts`: 8 passed (1.1 min), including light and dark audits with no findings and 5 practice questions marked correct. Phone-width screenshots of the t-test, PDA and groups pages were checked.
+- Lab counts changed from 155 to 156; the search-rule script checked all 109 "Showing k of N" assertions (0 mismatches).
+- Committed locally only (`b0e2761`), not pushed or deployed.
+
+## 3eo. Pushdown automata lab (2026-12-11, night, ADR-207)
+- `npx vitest run test/pda.test.ts`: 8 passed (four machines against their languages for every short string, determinism, furthest run, the search limit, bracketed syntax, every error). Two of the first test expectations were wrong (a mistyped final state, and an ε-loop that the search honestly reports as "not certain"); the tests were corrected, the solver was not weakened.
+- `npm run check`: shared 1471, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 151 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/pda.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/turing.spec.ts`: 8 passed (1.0 min), including light and dark audits with no findings and 5 practice questions marked correct.
+- Lab counts changed from 154 to 155; the search-rule script checked all 108 "Showing k of N" assertions (0 mismatches).
+- Committed locally only (`9fe6917`), not pushed or deployed.
+
 ## 3en. Join algorithm cost lab (2026-12-11, night, ADR-207)
 - `npx vitest run test/joincost.test.ts`: 6 passed (textbook relations with 3, 25, 120 and 402 buffers, sort passes against a run-by-run simulation for 77 sizes, 300 random cases, every error).
 - `npm run check`: shared 1463, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 150 topics.
