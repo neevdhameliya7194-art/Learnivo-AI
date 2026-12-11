@@ -202,3 +202,4 @@ export * from './recovery';
 export * from './ucp';
 export * from './aliasing';
 export * from './stardelta';
+export * from './ripple';
