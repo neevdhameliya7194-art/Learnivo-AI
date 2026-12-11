@@ -1688,6 +1688,13 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3eg. Taylor series lab (2026-12-11, evening, ADR-203)
+- `npx vitest run test/taylor.test.ts`: 7 passed (textbook Maclaurin polynomials, a new centre, closed-form derivatives against central differences, 500 random cases within the Lagrange bound, convergence inside, outside and on the edge, n = 0 and x = a, every error).
+- `npm run check`: shared 1420, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 144 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/taylor.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/coa.spec.ts tests/e2e/ztrans.spec.ts tests/e2e/lu.spec.ts`: 11 passed (1.9 min), including light and dark audits with no findings and 5 practice questions marked correct.
+- Lab counts in the browser specs changed from 147 to 148; the search-rule script checked all 101 "Showing k of N" assertions (0 mismatches, no subject or search counts changed).
+- Committed locally only (`f6ef35d`), not pushed or deployed.
+
 ## 3ef. Z-transform lab (2026-12-11, evening, ADR-202)
 - `npx vitest run test/ztrans.test.ts`: 5 passed (textbook system against partial fractions, complex, repeated, unstable and z = 1 poles, FIR filters, 200 random two-pole systems, every error).
 - `npm run check`: shared 1413, backend 114 (4 skipped), app 253, all passed (1 known lint warning). The first run had one app (Jest) failure that did not repeat: `npx jest --ci` and a second full `npm run check` both passed 253/253, and no app code changed in this lab. Practice now has 143 topics.
