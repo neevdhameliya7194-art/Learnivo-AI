@@ -1688,6 +1688,21 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3ex. Ripple counters lab, and the full browser suite (2026-12-11, night, ADR-208)
+- `npx vitest run test/ripple.test.ts`: 6 passed.
+- `npm run check`: first run passed tests but showed a second lint warning (an unused `showRipple` import in the page); removed. Then shared 1525, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 160 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/ripple.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/counter.spec.ts tests/e2e/digital.spec.ts`: 10 passed (1.2 min), light and dark audits with no findings, 5 practice questions marked correct.
+- Lab counts changed from 163 to 164; the search-rule script reports 0 mismatches.
+- **Full browser suite** after a fresh `npm run export:web`, `npx playwright test`: 256 passed, 1 skipped, 0 failed (31.2 min).
+- Committed locally only (`c126b5b`), not pushed or deployed.
+
+## 3ew. Star–delta transformation lab (2026-12-11, night, ADR-208)
+- `npx vitest run test/stardelta.test.ts`: 6 passed.
+- `npm run check`: shared 1519, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 159 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/stardelta.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts`: 7 passed (54 s). One expected value in the spec for a 10 V supply had been typed by estimate before running the solver; it was replaced with the solver's value (the solver is checked against nodal analysis in the unit tests). A screenshot showed current labels touching the bridge lines; labels were moved outwards, the build re-exported and the spec passed again.
+- Lab counts changed from 162 to 163; the search-rule script reports 0 mismatches.
+- Committed locally only (`2651c98`), not pushed or deployed.
+
 ## 3ev. Sampling and aliasing lab (2026-12-11, night, ADR-208)
 - `npx vitest run test/aliasing.test.ts`: first run 1 failed (0.3 Hz at 0.1 Hz gave an alias of 5.6 × 10⁻¹⁷ instead of 0: floating-point noise); the solver now clears it. Then 5 passed. The step for a component exactly at fs/2 wrongly said "below fs/2"; reworded and tested.
 - `npm run check`: shared 1513, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 158 topics.
