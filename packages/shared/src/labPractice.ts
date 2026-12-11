@@ -102,6 +102,7 @@ import { solveBelt, type BeltKind } from './belt';
 import { solveTwoPl, TWOPL_NAMES, type TwoPlMode } from './twopl';
 import { memChipHex, showWords, solveMemChip } from './memchip';
 import { solveHalstead } from './halstead';
+import { showRandVar, solveRandVar } from './randvar';
 import { nfaAccepts, parseRegex, solveRegex } from './regexlab';
 import { showEvm, solveEvm } from './evm';
 import { kruskal } from './mst';
@@ -112,7 +113,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -231,6 +232,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'twopl', name: 'Two-phase locking', subject: 'Database Management Systems', href: '/lab/twopl', difficulty: 2 },
   { id: 'memchip', name: 'Memory chips and decoders', subject: 'Computer Organisation', href: '/lab/memchip', difficulty: 1 },
   { id: 'halstead', name: 'Halstead metrics', subject: 'Software Engineering', href: '/lab/halstead', difficulty: 1 },
+  { id: 'randvar', name: 'Discrete random variables', subject: 'Probability and Statistics', href: '/lab/randvar', difficulty: 1 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3238,6 +3240,29 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(value),
       hint: what === 'volume' ? 'V = N log₂ n with N = N1 + N2 and n = n1 + n2.' : what === 'difficulty' ? 'D = (n1/2) × (N2/n2).' : what === 'effort' ? 'Find V = N log₂ n and D = (n1/2)(N2/n2), then multiply.' : 'N̂ = n1 log₂ n1 + n2 log₂ n2.',
       working: what === 'volume' ? [line('vocab'), line('length'), line('volume')] : what === 'difficulty' ? [line('difficulty')] : what === 'effort' ? [line('vocab'), line('length'), line('volume'), line('difficulty'), line('effort')] : [line('est')],
+    };
+  },
+  randvar(r) {
+    const start = int(r, -2, 2);
+    const step = pick(r, [1, 1, 2] as const);
+    const xs = Array.from({ length: 4 }, (_, i) => start + i * step);
+    const tenths = [1, 1, 1, 1];
+    for (let left = 6; left > 0; left--) tenths[int(r, 0, 3)]! += 1;
+    const ps = tenths.map((t) => t / 10);
+    const what = pick(r, ['mean', 'var', 'cdf'] as const);
+    const k = xs[int(r, 0, 2)]!;
+    const out = solveRandVar({ xs, ps, a: xs[0]!, b: k });
+    const raw = what === 'mean' ? out.mean : what === 'var' ? out.variance : out.pRange;
+    const value = Number(raw.toPrecision(4));
+    return {
+      prompt: [`A discrete random variable X has this probability mass function:`, ...xs.map((x, i) => `P(X = ${showRandVar(x)}) = ${ps[i]}`)],
+      ask: what === 'mean' ? 'The mean E[X]' : what === 'var' ? 'The variance Var(X)' : `P(X ≤ ${showRandVar(k)})`,
+      kind: 'number',
+      value,
+      tolerance: 0.005,
+      answer: String(value),
+      hint: what === 'mean' ? 'E[X] = Σ x·p(x).' : what === 'var' ? 'Var(X) = E[X²] − (E[X])², with E[X²] = Σ x²·p(x).' : `Add the probabilities of every value up to and including ${showRandVar(k)}.`,
+      working: what === 'mean' ? [out.lines[1]!] : what === 'var' ? [out.lines[1]!, out.lines[2]!, out.lines[3]!] : [out.lines[5]!],
     };
   },
   conv(r) {
