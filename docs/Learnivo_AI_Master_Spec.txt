@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-11 (morning) — lab building continues**
+- Added: gear trains lab (126 in total): simple and compound spur gear trains with every shaft's speed, direction and torque, idlers, and power with losses. Has practice questions. Committed locally; not yet on the website.
+
 **2026-12-11 (morning) — "no 2-lab limit, keep building labs"**
 - Added: 2 more visual labs (125 in total): Moore and Mealy sequence detectors (state diagrams, state tables and a clock-by-clock run) and addressing modes (effective address and operand in nine modes). Each has practice questions. Committed locally; not yet on the website.
 
