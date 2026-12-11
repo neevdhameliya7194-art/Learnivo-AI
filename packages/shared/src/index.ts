@@ -175,5 +175,6 @@ export * from './randvar';
 export * from './tac';
 export * from './linrec';
 export * from './ludecomp';
+export * from './openResources';
 export * from './pid';
 export * from './fin';

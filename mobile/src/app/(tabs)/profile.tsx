@@ -65,6 +65,7 @@ export default function Profile() {
         <LinkRow icon={Shield} label="Privacy, data & AI usage" hint="Export, delete, providers, daily limits" onPress={() => router.push('/privacy')} />
         <LinkRow icon={MessageSquareWarning} label="Send feedback" hint="Report a wrong answer or a bug, or send an idea" onPress={() => router.push('/feedback')} testID="profile-feedback" />
         {teamAlerts ? <LinkRow icon={Inbox} label="Team inbox" hint={teamAlerts.open_feedback ? `${teamAlerts.open_feedback} feedback message${teamAlerts.open_feedback === 1 ? '' : 's'} waiting · product numbers` : 'Feedback from students · product numbers'} onPress={() => router.push('/team')} testID="profile-team" /> : null}
+        <LinkRow icon={Sparkles} label="Why Learnivo?" hint="What it does that a chatbot doesn’t" onPress={() => router.push('/why')} />
         <LinkRow icon={CircleHelp} label="Help & about" hint="How Learnivo works and fair use" onPress={() => router.push('/about')} />
       </Stack>
 
