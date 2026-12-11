@@ -18,7 +18,7 @@ test('second-order response lab: four kinds of damping, both ways in, mistakes a
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('overshoot');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 3 of 146');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 3 of 147');
   await page.getByTestId('lab-second-order').click();
   await expect(page).toHaveURL(/\/lab\/secondorder$/);
 

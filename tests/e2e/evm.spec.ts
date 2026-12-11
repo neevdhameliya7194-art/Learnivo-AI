@@ -19,7 +19,7 @@ test('earned value lab: late, early, on plan and nothing earned, mistakes and pr
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('earned value');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 146');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 147');
   await page.getByTestId('lab-earned').click();
   await expect(page).toHaveURL(/\/lab\/evm$/);
 

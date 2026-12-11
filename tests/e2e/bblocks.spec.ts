@@ -19,7 +19,7 @@ test('basic blocks lab: textbook matrix code, if-else, while loop, dead code, mi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('dominators');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 146');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 147');
   await page.getByTestId('lab-basic').click();
   await expect(page).toHaveURL(/\/lab\/bblocks$/);
 
