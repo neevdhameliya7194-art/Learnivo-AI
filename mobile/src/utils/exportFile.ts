@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { Platform, Share } from 'react-native';
 
 /** Safe file name: letters, digits, dash, underscore and dot only. */
 export function safeFileName(name: string, ext: string): string {
@@ -34,9 +34,25 @@ export async function exportTextFile(fileName: string, content: string, mimeType
   await Sharing.shareAsync(file.uri, { mimeType, dialogTitle: fileName });
 }
 
-/** Save binary data (for example a .pptx) the same way as exportTextFile. */
-export async function exportBinaryFile(fileName: string, bytes: Uint8Array, mimeType: string): Promise<void> {
+/**
+ * Save binary data (for example a .pptx) the same way as exportTextFile.
+ * With `share`, browsers that can share files (most phone browsers) open the system share sheet
+ * instead of downloading; others download as usual.
+ */
+export async function exportBinaryFile(fileName: string, bytes: Uint8Array, mimeType: string, opts: { share?: boolean } = {}): Promise<void> {
   if (Platform.OS === 'web') {
+    if (opts.share && touchBrowser() && typeof navigator.canShare === 'function' && typeof globalThis.File === 'function') {
+      const file = new globalThis.File([bytes as BlobPart], fileName, { type: mimeType });
+      if (navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: fileName });
+          return;
+        } catch (e) {
+          // The student closed the share sheet: nothing to do. Anything else falls back to a download.
+          if (e instanceof Error && e.name === 'AbortError') return;
+        }
+      }
+    }
     const blob = new Blob([bytes as BlobPart], { type: mimeType });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -91,4 +107,30 @@ export async function svgToPng(svg: string, scale = 2): Promise<Uint8Array> {
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+
+/** Phone or tablet browser (touch screen): the share sheet is what people expect there; computers download or copy. */
+function touchBrowser(): boolean {
+  return typeof navigator !== 'undefined' && typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+}
+
+/**
+ * Share plain text (a note, an outline) through the system share sheet, for example straight into a
+ * chat message. Browsers without a share sheet copy it instead. Returns what happened.
+ */
+export async function shareText(title: string, text: string): Promise<'shared' | 'copied' | 'cancelled'> {
+  if (Platform.OS === 'web') {
+    if (touchBrowser() && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title, text });
+        return 'shared';
+      } catch (e) {
+        if (e instanceof Error && e.name === 'AbortError') return 'cancelled';
+      }
+    }
+    await navigator.clipboard.writeText(text);
+    return 'copied';
+  }
+  const r = await Share.share({ title, message: text }, { dialogTitle: title });
+  return r.action === Share.dismissedAction ? 'cancelled' : 'shared';
 }

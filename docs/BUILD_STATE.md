@@ -22,6 +22,7 @@
 | M9 V2.0 | 🟡 In progress | **Placement prep** done and published 2026-12-07 (ADR-027; TEST_REPORT §3q: 13 shared + 7 app tests + 1 browser test; migration applied, website redeployed, live 35/35; **in the APK rebuilt 2026-12-07 02:51** (also has tonight's learning order and date fixes), checked on the emulator). **Study groups** built and tested 2026-12-07 and **switched on by the owner 2026-12-07** (website published, APK rebuilt) (ADR-028; TEST_REPORT §3r and §3u: database 44/44 live, 5 shared + 8 app tests, browser test with two students). To switch on: build with `EXPO_PUBLIC_GROUPS=1`. **Mock interview with AI** done and published 2026-12-07 (ADR-036; TEST_REPORT §3ac: 6 shared + 4 API + 4 app + 2 browser tests; real AI checked; migration applied, `test:supabase` 43/43, live API 25/25) |
 
 ## Done this session (highlights)
+- **2026-12-11 (evening): long documents live; sharing fixed (ADR-198).** The server now reads whole documents through Gemini for students who opt in (verified live, 38 pages cited end to end). Mind map pictures and notes can be shared from phones; committed locally, not yet released.
 - **2026-12-11: whole-document notes and flashcards (ADR-195).** Opt-in Google Gemini reader in Privacy (off by default, 18+); up to 300,000 characters per request; Create screen states which pages one request reads. Live-tested on the local API; **not deployed** (deploying also publishes the waiting lab commits, so it needs the owner's yes, and the live Worker needs `GEMINI_TERMS_ACK=true`).
 
 - **Monorepo:**
