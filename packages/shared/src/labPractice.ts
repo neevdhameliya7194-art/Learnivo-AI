@@ -98,6 +98,7 @@ import { solveGears } from './gears';
 import { bodeAsymDb, bodePhase, showBode } from './bode';
 import { SHIFT_NAMES, solveShift, type ShiftKind } from './shiftreg';
 import { solveVenturi, type MeterKind } from './venturi';
+import { solveBelt, type BeltKind } from './belt';
 import { nfaAccepts, parseRegex, solveRegex } from './regexlab';
 import { showEvm, solveEvm } from './evm';
 import { kruskal } from './mst';
@@ -108,7 +109,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -223,6 +224,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'bode', name: 'Bode plot asymptotes and phase', subject: 'Control Systems', href: '/lab/bode', difficulty: 2 },
   { id: 'shiftreg', name: 'Shift-register counters', subject: 'Digital Electronics', href: '/lab/shiftreg', difficulty: 1 },
   { id: 'venturi', name: 'Venturi and orifice meters', subject: 'Fluid Mechanics', href: '/lab/venturi', difficulty: 2 },
+  { id: 'belt', name: 'Belt drives', subject: 'Engineering Mechanics', href: '/lab/belt', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3121,6 +3123,28 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(value),
       hint: askHead ? 'h = x (S_m ÷ S − 1), with x in metres.' : 'h = x (S_m ÷ S − 1); Q = C_d a1 a2 √(2gh) ÷ √(a1² − a2²). Multiply m³/s by 1000 for L/s.',
       working: askHead ? [out.lines[1]!] : [out.lines[0]!, out.lines[1]!, out.lines[3]!, out.lines[4]!],
+    };
+  },
+  belt(r) {
+    const kind = pick<BeltKind>(r, ['open', 'open', 'cross']);
+    const d1 = pick(r, [200, 250, 300, 400, 450, 500] as const);
+    const d2 = pick(r, [150, 200, 300, 600, 750] as const);
+    const c = pick(r, [1000, 1500, 2000, 2500, 3000] as const);
+    const n1 = pick(r, [200, 300, 480, 720, 960] as const);
+    const mu = pick(r, [0.25, 0.3, 0.35] as const);
+    const tmax = pick(r, [1000, 1500, 2000, 2500] as const);
+    const out = solveBelt({ kind, d1, d2, c, n1, slip: 0, mu, tmax, m: 0 });
+    const what = pick(r, ['angle', 'length', 'power'] as const);
+    const value = Number((what === 'angle' ? (out.theta * 180) / Math.PI : what === 'length' ? out.length : out.power).toPrecision(4));
+    return {
+      prompt: [`An ${kind === 'open' ? 'open' : 'crossed'} flat belt joins a ${d1} mm driver pulley to a ${d2} mm driven pulley ${c} mm apart (centre to centre).`, `The driver turns at ${n1} rpm, μ = ${mu} and the largest belt tension is ${tmax} N. Ignore slip and centrifugal tension.`],
+      ask: what === 'angle' ? (kind === 'open' ? 'Angle of contact on the smaller pulley in degrees' : 'Angle of contact in degrees') : what === 'length' ? 'Exact belt length in metres' : 'Power transmitted in kW',
+      kind: 'number',
+      value,
+      tolerance: Math.max(what === 'length' ? 0.002 : 0.05, Math.abs(value) * 0.004),
+      answer: String(value),
+      hint: what === 'angle' ? (kind === 'open' ? 'sin φ = (r1 − r2)/x and θ = 180° − 2φ.' : 'sin φ = (r1 + r2)/x and θ = 180° + 2φ.') : what === 'length' ? (kind === 'open' ? 'L = 2√(x² − (r1 − r2)²) + r_big (π + 2φ) + r_small (π − 2φ).' : 'L = 2√(x² − (r1 + r2)²) + (r1 + r2)(π + 2φ).') : 'T2 = T1 ÷ e^(μθ) with θ in radians; P = (T1 − T2) × πd1N1/60.',
+      working: what === 'angle' ? [out.lines[2]!] : what === 'length' ? [out.lines[2]!, out.lines[3]!] : [out.lines[1]!, out.lines[2]!, out.lines[4]!, out.lines[6]!],
     };
   },
   conv(r) {
