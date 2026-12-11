@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-11 (evening) — New visual lab: Musa reliability growth models**
+- New (committed locally, not yet live): a software engineering lab for how failure intensity falls during testing in Musa's basic and logarithmic Poisson models: the present intensity, the extra failures and CPU hours to reach a target, and expected failures over execution time, with a plotted curve and practice questions. 146 labs in total.
+
 **2026-12-11 (evening) — New visual lab: average memory access time**
 - New (committed locally, not yet live): a computer organisation lab for the average access time of one to four cache levels and main memory, searched one after another or all at once, with where each access is served, plus practice questions. 145 labs in total.
 
