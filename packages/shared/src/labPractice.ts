@@ -93,6 +93,7 @@ import { solveBrayton } from './brayton';
 import { solveBva, type BvaMode } from './bva';
 import { solveRefrig } from './refrig';
 import { solveSeqDet } from './seqdet';
+import { solveAddrMode, type AddrModeId } from './addrmode';
 import { nfaAccepts, parseRegex, solveRegex } from './regexlab';
 import { showEvm, solveEvm } from './evm';
 import { kruskal } from './mst';
@@ -103,7 +104,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -213,6 +214,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'bva', name: 'Boundary value analysis', subject: 'Software Engineering', href: '/lab/bva', difficulty: 1 },
   { id: 'refrig', name: 'Refrigerator and heat pump COP', subject: 'Thermodynamics', href: '/lab/refrig', difficulty: 2 },
   { id: 'seqdet', name: 'Sequence detector', subject: 'Theory of Computation', href: '/lab/seqdet', difficulty: 2 },
+  { id: 'addrmode', name: 'Addressing modes', subject: 'Computer Organisation', href: '/lab/addrmode', difficulty: 1 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -2985,6 +2987,37 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(out.matches.length),
       hint: overlap ? 'Count every place the pattern ends, even if it shares bits with the previous match.' : 'After each match, start looking again from the next bit.',
       working: [out.matches.length ? `Matches end at bits ${out.matches.join(', ')}.` : 'The pattern never appears.'],
+    };
+  },
+  addrmode(r) {
+    const a = int(r, 3, 9) * 100;
+    const pc = int(r, 1, 2) * 100 + 2;
+    const r1 = int(r, 3, 6) * 100;
+    const xr = pick(r, [50, 100, 150] as const);
+    const words = new Map<number, number>();
+    const put = (addr: number) => {
+      if (!words.has(addr)) words.set(addr, int(r, 1, 9) * 100 + int(r, 0, 9) * 10);
+    };
+    put(a);
+    put(words.get(a)!);
+    put(r1);
+    put(r1 - 1);
+    put(pc + a);
+    put(a + xr);
+    const memory = [...words.entries()].sort((x, y) => x[0] - y[0]).map(([addr, value]) => ({ addr, value }));
+    const mode = pick<AddrModeId>(r, ['direct', 'indirect', 'regindirect', 'autodec', 'relative', 'indexed']);
+    const out = solveAddrMode({ a, pc, r1, xr, memory, mode });
+    const askEa = pick(r, [true, false] as const);
+    const value = askEa ? out.chosen.ea! : out.chosen.operand;
+    return {
+      prompt: [`A two-word instruction LOAD AC has address field A = ${a}. After fetching it, PC = ${pc}. R1 = ${r1} and the index register XR = ${xr}.`, `Memory: ${memory.map((w) => `M[${w.addr}] = ${w.value}`).join(', ')}.`, `The mode is ${out.chosen.name.toLowerCase()}.`],
+      ask: askEa ? 'Effective address' : 'Operand loaded into AC',
+      kind: 'number',
+      value,
+      tolerance: 0,
+      answer: String(value),
+      hint: `${out.chosen.name}: ${out.chosen.rule}.`,
+      working: [out.chosen.working],
     };
   },
   conv(r) {
