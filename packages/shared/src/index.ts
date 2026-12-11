@@ -161,3 +161,4 @@ export * from './ics';
 export * from './syntax';
 export * from './bva';
 export * from './refrig';
+export * from './seqdet';

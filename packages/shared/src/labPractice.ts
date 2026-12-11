@@ -92,6 +92,7 @@ import { solveSemaphore } from './semaphore';
 import { solveBrayton } from './brayton';
 import { solveBva, type BvaMode } from './bva';
 import { solveRefrig } from './refrig';
+import { solveSeqDet } from './seqdet';
 import { nfaAccepts, parseRegex, solveRegex } from './regexlab';
 import { showEvm, solveEvm } from './evm';
 import { kruskal } from './mst';
@@ -102,7 +103,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -211,6 +212,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'brayton', name: 'Brayton cycle efficiency', subject: 'Thermodynamics', href: '/lab/brayton', difficulty: 2 },
   { id: 'bva', name: 'Boundary value analysis', subject: 'Software Engineering', href: '/lab/bva', difficulty: 1 },
   { id: 'refrig', name: 'Refrigerator and heat pump COP', subject: 'Thermodynamics', href: '/lab/refrig', difficulty: 2 },
+  { id: 'seqdet', name: 'Sequence detector', subject: 'Theory of Computation', href: '/lab/seqdet', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -2953,6 +2955,36 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(value),
       hint: what === 'carnot' ? 'Use kelvin: COP = T_L ÷ (T_H − T_L).' : what === 'power' ? 'W = Q_L ÷ COP.' : 'Q_H = Q_L + W, with W = Q_L ÷ COP.',
       working: what === 'carnot' ? out.lines.slice(0, 2) : out.lines.slice(2, 4),
+    };
+  },
+  seqdet(r) {
+    const pattern = pick(r, ['101', '110', '1011', '1101', '0110', '1001', '111', '0101'] as const);
+    const overlap = pick(r, [true, false] as const);
+    const input = Array.from({ length: int(r, 10, 14) }, () => pick(r, ['0', '1'] as const)).join('');
+    const out = solveSeqDet({ pattern, input, overlap });
+    const askState = pick(r, [true, false] as const);
+    const mode = overlap ? 'overlapping' : 'non-overlapping';
+    if (askState) {
+      return {
+        prompt: [`A Mealy machine detects ${pattern} (${mode} matches). States S0 to S${pattern.length - 1} count how many bits of the pattern have been seen.`],
+        ask: `After the bit that completes ${pattern}, which state number does it go to?`,
+        kind: 'number',
+        value: out.mealy[pattern.length - 1]![Number(pattern.at(-1))]![0],
+        tolerance: 0,
+        answer: String(out.mealy[pattern.length - 1]![Number(pattern.at(-1))]![0]),
+        hint: overlap ? 'Find the longest proper prefix of the pattern that is also a suffix: its length is the state to go to.' : 'Without overlap, the machine starts again.',
+        working: [out.lines[1]!],
+      };
+    }
+    return {
+      prompt: [`A sequence detector looks for ${pattern} (${mode} matches).`, `Input: ${input}`],
+      ask: 'How many times does the output become 1?',
+      kind: 'number',
+      value: out.matches.length,
+      tolerance: 0,
+      answer: String(out.matches.length),
+      hint: overlap ? 'Count every place the pattern ends, even if it shares bits with the previous match.' : 'After each match, start looking again from the next bit.',
+      working: [out.matches.length ? `Matches end at bits ${out.matches.join(', ')}.` : 'The pattern never appears.'],
     };
   },
   conv(r) {

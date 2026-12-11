@@ -18,7 +18,7 @@ test('naive Bayes lab: play tennis, zero factor and smoothing, three classes, mi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('bayes');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 123');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 124');
   await page.getByTestId('lab-naive').click();
   await expect(page).toHaveURL(/\/lab\/bayes$/);
 
