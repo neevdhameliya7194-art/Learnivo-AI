@@ -1688,6 +1688,13 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3el. Flip-flop conversion lab (2026-12-11, night, ADR-206)
+- `npx vitest run test/ffconv.test.ts test/labPractice.test.ts`: 15 passed (7 for the lab: textbook conversions, the D-from-JK table, SR don't-care rows, excitation against characteristic tables by brute force, all 12 conversions simulated, characteristic tables, every error).
+- `npm run check`: shared 1446, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 148 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/ffconv.spec.ts tests/e2e/aircomp.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/counter.spec.ts tests/e2e/numbers.spec.ts`: 9 passed (1.3 min), including light and dark audits with no findings and 5 practice questions marked correct. Screenshots of the table, K-maps and circuit at phone width were checked.
+- Lab counts in the browser specs changed from 151 to 152; the search-rule script checked all 105 "Showing k of N" assertions (0 mismatches).
+- Committed locally only (`4204043`), not pushed or deployed.
+
 ## 3ek. Reciprocating air compressor lab (2026-12-11, night, ADR-206)
 - `npx vitest run test/aircomp.test.ts`: 8 passed (textbook two-, one- and three-stage compressors, closed-form work against numerical integration, brute-force best intermediate pressure, 200 random compressors, clearance, every error).
 - `npm run check`: shared 1439, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 147 topics.
