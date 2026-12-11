@@ -1,6 +1,6 @@
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
-import { BookOpen, Copy, Download, Eye, GitFork, Layers, ListChecks, Pencil, Pin, PinOff, Save, TextCursorInput, Trash2 } from 'lucide-react-native';
+import { BookOpen, Copy, Download, Eye, GitFork, Layers, ListChecks, Pencil, Pin, PinOff, Save, Share2, TextCursorInput, Trash2 } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { toggleChecklistItem, wikiLinks, wordCount } from '@learnivo/shared';
@@ -15,7 +15,7 @@ import { makeClozeDeck } from '@/services/cloze';
 import { mindMapFromNote } from '@/services/mindmap';
 import { getState } from '@/stores/db';
 import { space } from '@/theme/tokens';
-import { exportTextFile, safeFileName } from '@/utils/exportFile';
+import { exportTextFile, safeFileName, shareText } from '@/utils/exportFile';
 import { relativeTime } from '@/utils/format';
 
 /** “820 words · 4 min read” at about 200 words a minute, a typical pace for study text. */
@@ -212,6 +212,20 @@ export default function NoteScreen() {
               onPress={async () => {
                 await Clipboard.setStringAsync(note.body);
                 toast('Copied');
+              }}
+            />
+            <Button
+              title="Share"
+              icon={Share2}
+              size="sm"
+              variant="ghost"
+              testID="note-share"
+              onPress={async () => {
+                try {
+                  if ((await shareText(note.title, `${note.title}\n\n${note.body}`)) === 'copied') toast('Copied. Paste it wherever you want to share it.');
+                } catch (e) {
+                  toast(e instanceof Error ? e.message : 'Sharing failed', 'error');
+                }
               }}
             />
             <Button

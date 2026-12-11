@@ -263,6 +263,11 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-11 (evening) — Long documents live; sharing fixes**
+- Live: whole-document notes, flashcards and quizzes through Google Gemini, for students who turn it on in Privacy (18+). Tested live on a 38-page document: answers cited pages from start to end.
+- Changed: long documents try three full Gemini models before giving up, because Google sometimes reports "high demand".
+- Fixed (not yet released): phones can share a mind map as a picture, and notes have a Share button. Names with apostrophes or "&" now draw correctly in mind map pictures.
+
 **2026-12-11 (afternoon) — Android 0.2.14: updates inside the app**
 - Added: tapping Update now downloads the new version inside the app with a progress bar and a Cancel button, checks it matches the published file, then opens Android's install screen. One tap on Install finishes it (Android doesn't allow apps outside the Play Store to install themselves silently). The first time, Android asks once to allow installs from Learnivo.
 - Changed: the Android download is now published on GitHub Releases because it outgrew the website's 25 MB file limit. Phones on 0.2.13 or older update by hand once.

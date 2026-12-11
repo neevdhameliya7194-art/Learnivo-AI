@@ -30,6 +30,7 @@ import { getState } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 import { exportBinaryFile, exportTextFile, safeFileName, svgToPng } from '@/utils/exportFile';
+import { useSvgSnapshot } from '@/components/SvgSnapshot';
 
 type View_ = 'map' | 'outline';
 const ZOOMS = [0.4, 0.5, 0.67, 0.8, 1, 1.25, 1.5];
@@ -63,6 +64,9 @@ export default function MindMapScreen() {
   const nodes = useMemo(() => map?.nodes ?? [], [map?.nodes]);
   const layout = useMemo(() => layoutMindMap(nodes, collapsed), [nodes, collapsed]);
   const kids = useMemo(() => childrenMap(nodes), [nodes]);
+  // Draws the map as a PNG on phones (browsers use a canvas instead).
+  const snapshot = useSvgSnapshot();
+  const [sharing, setSharing] = useState(false);
 
   if (!map) {
     return (
@@ -103,11 +107,18 @@ export default function MindMapScreen() {
     }
   };
   const exportPng = async () => {
+    if (sharing) return;
+    setSharing(true);
     try {
-      await exportBinaryFile(safeFileName(map.title, 'png'), await svgToPng(pictureSvg(), 2), 'image/png');
-      toast('Picture saved');
+      const svg = pictureSvg();
+      const png = Platform.OS === 'web' ? await svgToPng(svg, 2) : await snapshot.toPng(svg, 2);
+      await exportBinaryFile(safeFileName(map.title, 'png'), png, 'image/png', { share: true });
+      // Phones show their own share sheet; the website says the download happened.
+      if (Platform.OS === 'web') toast('Picture saved');
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Export failed', 'error');
+    } finally {
+      setSharing(false);
     }
   };
 
@@ -157,6 +168,7 @@ export default function MindMapScreen() {
 
   return (
     <Screen title={map.title} subtitle={subjectName(map.subjectId) ?? 'Mind map'} back>
+      {snapshot.element}
       <Row wrap>
         <OriginBadge origin={map.origin} provider={map.provider} demo={map.demo} />
         <Badge label={`${nodes.length} ideas`} tone="muted" />
@@ -299,8 +311,8 @@ export default function MindMapScreen() {
             }
           }}
         />
+        <Button title="Share picture (.png)" icon={ImageDown} size="sm" variant="secondary" loading={sharing} onPress={() => void exportPng()} testID="mindmap-export-png" />
         <Button title="Export image (.svg)" icon={ImageDown} size="sm" variant="ghost" onPress={() => void exportSvg()} testID="mindmap-export-svg" />
-        {Platform.OS === 'web' ? <Button title="Export picture (.png)" icon={ImageDown} size="sm" variant="ghost" onPress={() => void exportPng()} testID="mindmap-export-png" /> : null}
         <Button
           title="Delete map"
           icon={Trash2}
