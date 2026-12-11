@@ -19,7 +19,7 @@ test('Sequence detector lab: Mealy and Moore machines, overlap, clocking, mistak
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('mealy');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 140');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 141');
   await page.getByTestId('lab-moore').click();
   await expect(page).toHaveURL(/\/lab\/seqdet$/);
 

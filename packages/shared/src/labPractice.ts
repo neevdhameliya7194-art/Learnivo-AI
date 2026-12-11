@@ -102,6 +102,7 @@ import { SHIFT_NAMES, solveShift, type ShiftKind } from './shiftreg';
 import { solveVenturi, type MeterKind } from './venturi';
 import { solveBelt, type BeltKind } from './belt';
 import { solveTwoPl, TWOPL_NAMES, type TwoPlMode } from './twopl';
+import { parseTso, solveTso, type TsoMode } from './tso';
 import { memChipHex, showWords, solveMemChip } from './memchip';
 import { solveHalstead } from './halstead';
 import { showRandVar, solveRandVar } from './randvar';
@@ -119,7 +120,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -245,6 +246,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'pid', name: 'PID controller', subject: 'Control Systems', href: '/lab/pid', difficulty: 2 },
   { id: 'fin', name: 'Heat transfer from fins', subject: 'Thermodynamics', href: '/lab/fin', difficulty: 2 },
   { id: 'cla', name: 'Carry-lookahead adder', subject: 'Digital Logic', href: '/lab/cla', difficulty: 2 },
+  { id: 'tso', name: 'Timestamp ordering', subject: 'Database Management Systems', href: '/lab/tso', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3486,6 +3488,43 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(c.value),
       hint: `Pi = Ai XOR Bi and Gi = Ai AND Bi. C${i} is 1 when some bit below ${i} generates a carry and every bit between it and bit ${i} propagates it.`,
       working: [`P7…P0 = ${out.bits.map((x) => x.p).reverse().join('')}, G7…G0 = ${out.bits.map((x) => x.g).reverse().join('')}.`, c.numbers, c.why],
+    };
+  },
+  tso(r) {
+    const n = pick(r, [2, 3]);
+    // Every transaction 1..n takes part, so TS(Ti) = i as the prompt says.
+    let ops: string[] = [];
+    do ops = Array.from({ length: int(r, 4, 6) }, () => `${pick(r, ['R', 'W'] as const)}${int(r, 1, n)}(${pick(r, ['A', 'B'] as const)})`);
+    while (!Array.from({ length: n }, (_, i) => i + 1).every((t) => ops.some((o) => o[1] === String(t))));
+    const mode = pick<TsoMode>(r, ['basic', 'basic', 'thomas']);
+    const p = parseTso(ops.join(' '), '', mode).values!;
+    const out = solveTso(p);
+    const rule = mode === 'thomas' ? 'timestamp ordering with the Thomas write rule' : 'basic timestamp ordering';
+    const base = [`Run this schedule under ${rule}. TS(T1) < TS(T2)${n === 3 ? ' < TS(T3)' : ''}, and every R-TS and W-TS starts at 0. A rolled-back transaction's later operations do not run.`, p.ops.map((o) => o.text).join(' ')];
+    const working = out.rows.map((x) => `${x.step}. ${x.note}`);
+    if (pick(r, [true, false] as const)) {
+      return {
+        prompt: base,
+        ask: 'How many of the reads and writes actually run (not rejected, skipped or ignored)?',
+        kind: 'number',
+        value: out.ran,
+        tolerance: 0,
+        answer: String(out.ran),
+        hint: 'A read runs if TS(T) ≥ W-TS(item). A write runs if TS(T) ≥ R-TS(item) and TS(T) ≥ W-TS(item); otherwise the transaction is rolled back (or, under the Thomas rule, an obsolete write is ignored).',
+        working,
+      };
+    }
+    const x = pick(r, out.items);
+    const last = out.rows[out.rows.length - 1]!;
+    return {
+      prompt: base,
+      ask: `What is W-TS(${x}) at the end (TS(Ti) = i; 0 if no write to ${x} ran)?`,
+      kind: 'number',
+      value: last.wts[x]!,
+      tolerance: 0,
+      answer: String(last.wts[x]),
+      hint: 'W-TS(item) becomes TS(T) only when a write by T actually runs. Rejected, skipped and ignored writes change nothing.',
+      working,
     };
   },
   conv(r) {
