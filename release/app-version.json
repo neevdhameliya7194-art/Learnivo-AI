@@ -1,0 +1,15 @@
+{
+  "android": {
+    "version": "0.2.14",
+    "versionCode": 16,
+    "url": "https://github.com/neevdhameliya7194-art/Learnivo-AI/releases/download/v0.2.14/Learnivo-AI.apk",
+    "sizeBytes": 26278512,
+    "sha256": "f42b5a4198bf6f25f48448cf4918160b1d4b3dbb56bc65f14e06688538dea013",
+    "notes": [
+      "Updates now download inside the app, with a progress bar",
+      "Android's install screen opens straight from the app: one tap to install",
+      "18 new visual labs, including PID control, LU decomposition, Bode plots and gear trains"
+    ],
+    "publishedAt": "2026-12-11T09:09:04.183Z"
+  }
+}

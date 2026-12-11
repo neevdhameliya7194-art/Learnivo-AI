@@ -78,8 +78,14 @@ const headers = `/*
 writeFileSync(join(ROOT, 'mobile', 'dist', '_headers'), headers + '\n/app-version.json\n  Cache-Control: no-cache\n');
 
 // The latest Android release (npm run release:android), also outside the offline cache (ADR-146).
-const release = join(ROOT, 'build', 'release');
-if (existsSync(join(release, 'app-version.json'))) {
+// build/release holds a release made on this computer; release/app-version.json is the committed copy, so a
+// deploy from any clean checkout keeps in-app updates working. Deploying without either would remove it.
+const release = existsSync(join(ROOT, 'build', 'release', 'app-version.json')) ? join(ROOT, 'build', 'release') : join(ROOT, 'release');
+if (!existsSync(join(release, 'app-version.json'))) {
+  console.error('✖ No app-version.json (build/release or release/). Deploying now would stop installed apps finding updates.');
+  process.exit(1);
+}
+{
   const info = JSON.parse(readFileSync(join(release, 'app-version.json'), 'utf8')).android;
   // Since 0.2.14 the APK is a GitHub release file (over the 25 MiB limit here); older releases were copied in.
   if (!/^https:\/\//.test(info.url)) {

@@ -77,4 +77,7 @@ const manifest = {
   },
 };
 writeFileSync(join(out, 'app-version.json'), JSON.stringify(manifest, null, 2) + '\n');
-console.log(`\n✔ Release ready: ${name} (${(size / 1048576).toFixed(1)} MiB).\n  1. Commit mobile/app.json and push.\n  2. gh release create v${version} build/release/${name} --repo ${REPO} --title "Learnivo AI ${version}"\n  3. npm run deploy:web`);
+// Committed copy (with mobile/app.json), so any checkout's deploy:web publishes the same update file.
+mkdirSync(join(ROOT, 'release'), { recursive: true });
+writeFileSync(join(ROOT, 'release', 'app-version.json'), JSON.stringify(manifest, null, 2) + '\n');
+console.log(`\n✔ Release ready: ${name} (${(size / 1048576).toFixed(1)} MiB).\n  1. Commit mobile/app.json and release/app-version.json, and push.\n  2. gh release create v${version} build/release/${name} --repo ${REPO} --title "Learnivo AI ${version}"\n  3. npm run deploy:web`);
