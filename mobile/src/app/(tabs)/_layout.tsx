@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Logo } from '@/components/Logo';
 import { T } from '@/components/ui/core';
 import { useKeyboard } from '@/components/ui/keyboard';
-import { haptic, NATIVE_DRIVER } from '@/components/ui/motion';
+import { EASE_OUT, haptic, NATIVE_DRIVER } from '@/components/ui/motion';
 import { DOCK_HEIGHT, dockBottom } from '@/hooks/useDockSpace';
 import { useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -41,6 +41,27 @@ export default function TabsLayout() {
     a.start();
     return () => a.stop();
   }, [path, reducedMotion, enter]);
+  // One highlight glides between the dock's tabs (it stretches a little as it travels, then settles).
+  const active = Math.max(0, TABS.findIndex((t) => (t.href === '/' ? path === '/' : path.startsWith(t.href))));
+  const [dockWidth, setDockWidth] = useState(0);
+  const [glide] = useState(() => new Animated.Value(active));
+  const [stretch] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    if (reducedMotion) {
+      glide.setValue(active);
+      return;
+    }
+    const a = Animated.parallel([
+      Animated.spring(glide, { toValue: active, useNativeDriver: NATIVE_DRIVER, damping: 19, stiffness: 230, mass: 0.9 }),
+      Animated.sequence([
+        Animated.timing(stretch, { toValue: 1.22, duration: 110, easing: EASE_OUT, useNativeDriver: NATIVE_DRIVER }),
+        Animated.spring(stretch, { toValue: 1, useNativeDriver: NATIVE_DRIVER, damping: 14, stiffness: 220 }),
+      ]),
+    ]);
+    a.start();
+    return () => a.stop();
+  }, [active, reducedMotion, glide, stretch]);
+  const slot = dockWidth > 0 ? (dockWidth - 8) / TABS.length : 0;
   // The bottom bar steps aside while typing so the keyboard never covers the text box (it stays
   // mounted: the tab routes are declared by its triggers).
   const typing = useKeyboard() !== null;
@@ -57,7 +78,20 @@ export default function TabsLayout() {
       // The tabs float in a frosted-glass dock above the content: the web blurs with CSS; phones
       // draw a native blur layer of the same shape just underneath (below). The tab list must stay
       // a direct child of <Tabs>, which only finds its tabs there.
+      onLayout={wide ? undefined : (e) => setDockWidth(e.nativeEvent.layout.width)}
       style={wide ? styles.sideTabs : [styles.dock, { backgroundColor: web ? c.glass : 'transparent', borderColor: c.glassBorder, bottom: dockBottom(insets.bottom) }, web ? (GLASS_BLUR as object) : { boxShadow: 'none' }, typing && { display: 'none' }]}>
+      {!wide && slot > 0 ? (
+        // Not a tab trigger, so <Tabs> ignores it; it sits under the buttons.
+        <Animated.View
+          pointerEvents="none"
+          testID="tab-glide"
+          style={[
+            styles.glide,
+            { width: slot - 8, backgroundColor: c.accentSoft, borderColor: c.accent + '33' },
+            { transform: [{ translateX: glide.interpolate({ inputRange: [0, TABS.length - 1], outputRange: [0, (TABS.length - 1) * slot] }) }, { scaleX: stretch }] },
+          ]}
+        />
+      ) : null}
       {TABS.map((t) => (
         <TabTrigger key={t.name} name={t.name} href={t.href} asChild>
           <TabButton icon={t.icon} label={t.label} wide={wide} />
@@ -136,12 +170,6 @@ function TabButton({ icon: Icon, label, wide, isFocused, ...props }: TabTriggerS
       aria-selected={!!isFocused}
       style={({ hovered }: { pressed: boolean; hovered?: boolean }) => [wide ? styles.sideItem : styles.tabItem, wide && isFocused && { backgroundColor: c.accentSoft }, wide && hovered && !isFocused && { backgroundColor: c.cardAlt }]}>
       <View style={!wide && styles.iconPill}>
-        {wide ? null : (
-          <Animated.View
-            pointerEvents="none"
-            style={[StyleSheet.absoluteFill, { borderRadius: radius.pill, backgroundColor: c.accentSoft, opacity: on, transform: [{ scaleX: on.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }] }]}
-          />
-        )}
         <Animated.View style={wide ? null : { transform: [{ translateY: on.interpolate({ inputRange: [0, 1], outputRange: [0, -1.5] }) }, { scale: on.interpolate({ inputRange: [0, 1], outputRange: [1, 1.06] }) }] }}>
           <Icon size={wide ? 20 : 22} color={color} strokeWidth={isFocused ? 2.4 : 2} />
         </Animated.View>
@@ -156,6 +184,7 @@ function TabButton({ icon: Icon, label, wide, isFocused, ...props }: TabTriggerS
 const styles = StyleSheet.create({
   dock: { position: 'absolute', left: 12, right: 12, height: DOCK_HEIGHT, flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', borderRadius: 32, borderWidth: 1, paddingHorizontal: 4, boxShadow: '0 10px 30px rgba(11,19,37,0.22)' },
   tabItem: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 56 },
+  glide: { position: 'absolute', left: 8, top: 6, bottom: 6, borderRadius: 26, borderWidth: 1 },
   iconPill: { paddingHorizontal: 16, paddingVertical: 4, borderRadius: radius.pill },
   sidebar: { flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'stretch', width: 248, borderRightWidth: StyleSheet.hairlineWidth, paddingHorizontal: space.md, gap: 4 },
   sideTabs: { flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'stretch', gap: 4 },

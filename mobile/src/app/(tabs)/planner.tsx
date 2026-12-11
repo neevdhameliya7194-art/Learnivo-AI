@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { Bell, CalendarCheck, CalendarPlus, Check, Clock, LifeBuoy, Plus } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { haptic, Stagger, usePop } from '@/components/ui/motion';
 import { addDaysToKey, planToday, repeatLabel, tasksToIcs } from '@learnivo/shared';
 import { Badge, Button, Card, EmptyState, Row, Screen, SectionHeader, Stack, T, SrOnly } from '@/components/ui/core';
 import { toast, xpToast } from '@/components/ui/feedback';
@@ -47,6 +48,8 @@ export default function Planner() {
 
   return (
     <Screen>
+      {/* Sections build up one after another. */}
+      <Stagger>
       <PageHero eyebrow="Your week" title="Planner" subtitle={`Daily budget ${minutesLabel(dailyMinutes)} · change in Profile`} icon={CalendarCheck} right={<Button title="Task" icon={Plus} size="sm" onPress={() => router.push('/task')} testID="add-task" />}>
         <Row gap={space.sm}>
           <HeroStat value={tasks.filter((t) => !t.done && t.due === today).length} label="due today" />
@@ -172,17 +175,44 @@ export default function Planner() {
           />
         </Row>
       ) : null}
+      </Stagger>
     </Screen>
   );
 }
 
 function TaskRow({ t, today, onToggle }: { t: StudyTask; today: string; onToggle: () => void }) {
-  const { c } = useTheme();
+  const { c, reducedMotion } = useTheme();
+  // Ticking a task off: the box fills and springs at once, then the task moves to Done a moment
+  // later so the spring can be seen (at once when motion is reduced).
+  const tick = usePop(1.3);
+  const [ticking, setTicking] = useState(false);
+  const later = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (later.current) clearTimeout(later.current);
+  }, []);
+  const shownDone = t.done || ticking;
   const subject = useDb((s) => (t.subjectId ? s.data.subjects[t.subjectId]?.name : undefined));
   return (
     <View style={[styles.task, { backgroundColor: c.card, borderColor: c.border }]}>
-      <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: t.done }} aria-checked={t.done} accessibilityLabel={`Mark ${t.title} ${t.done ? 'not done' : 'done'}`} onPress={onToggle} style={styles.checkboxTarget}>
-        <View style={[styles.checkbox, { borderColor: t.done ? c.accent : c.border, backgroundColor: t.done ? c.accent : 'transparent' }]}>{t.done ? <Check size={16} color={c.accentText} /> : null}</View>
+      <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: t.done }} aria-checked={t.done} accessibilityLabel={`Mark ${t.title} ${t.done ? 'not done' : 'done'}`}
+        onPress={() => {
+          if (ticking) return;
+          if (t.done || reducedMotion) {
+            if (!t.done) haptic('success');
+            onToggle();
+            return;
+          }
+          setTicking(true);
+          tick.pop();
+          haptic('success');
+          later.current = setTimeout(() => {
+            later.current = null;
+            setTicking(false);
+            onToggle();
+          }, 380);
+        }}
+        style={styles.checkboxTarget}>
+        <Animated.View style={[styles.checkbox, { borderColor: shownDone ? c.accent : c.border, backgroundColor: shownDone ? c.accent : 'transparent' }, tick.style]}>{shownDone ? <Check size={16} color={c.accentText} /> : null}</Animated.View>
       </Pressable>
       <Pressable accessibilityRole="button" style={{ flex: 1, minHeight: 44, justifyContent: 'center' }} onPress={() => router.push({ pathname: '/task', params: { id: t.id } })}>
         <T variant="bodyStrong" tone={t.done ? 'faint' : 'default'} style={t.done && { textDecorationLine: 'line-through' }} numberOfLines={2}>

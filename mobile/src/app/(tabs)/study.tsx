@@ -17,6 +17,7 @@ import { getState, useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space, SUBJECT_COLORS, type } from '@/theme/tokens';
 import { relativeTime } from '@/utils/format';
+import { Stagger } from '@/components/ui/motion';
 
 type Tab = 'subjects' | 'documents' | 'notes' | 'quizzes' | 'cards';
 const TABS: { value: Tab; label: string; icon: typeof FileText }[] = [
@@ -77,6 +78,8 @@ export default function Study() {
 
   return (
     <Screen>
+      {/* Sections build up one after another. */}
+      <Stagger>
       <PageHero eyebrow="Your library" title="Study" subtitle="Everything you save works offline" icon={BookMarked}>
         <Row gap={space.sm}>
           <HeroStat value={subjects.length} label={subjects.length === 1 ? 'subject' : 'subjects'} />
@@ -301,6 +304,7 @@ export default function Study() {
         <Input label="Subject name" value={newSubject ?? ''} onChangeText={setNewSubject} placeholder="e.g. Theory of Computation" autoFocus onSubmitEditing={addSubject} />
         <Button title="Add subject" onPress={addSubject} />
       </Sheet>
+      </Stagger>
     </Screen>
   );
 }

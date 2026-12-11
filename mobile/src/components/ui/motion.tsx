@@ -10,7 +10,7 @@
  *   the way down.
  */
 import * as Haptics from 'expo-haptics';
-import { useEffect, useState, type ReactNode } from 'react';
+import { Children, isValidElement, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Platform, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -110,6 +110,100 @@ export function FadeIn({
       {children}
     </Animated.View>
   );
+}
+
+/**
+ * Shows its children one after another: each fades and lifts in a beat after the one before, so a
+ * screen builds up from the top instead of appearing all at once. Each child gets its own wrapper.
+ */
+export function Stagger({ children, step = 45, start = 0 }: { children: ReactNode; step?: number; start?: number }) {
+  return (
+    <>
+      {Children.toArray(children).map((child, i) => (
+        <FadeIn key={isValidElement(child) && child.key != null ? child.key : i} delay={start + i * step}>
+          {child}
+        </FadeIn>
+      ))}
+    </>
+  );
+}
+
+/** A number that counts up when it first appears and glides to each new value after that. */
+export function useCountUp(target: number, duration = 750) {
+  const { reducedMotion } = useTheme();
+  const [shown, setShown] = useState(() => (reducedMotion ? target : 0));
+  const from = useRef(reducedMotion ? target : 0);
+  useEffect(() => {
+    if (reducedMotion || !Number.isFinite(target) || from.current === target) {
+      from.current = target;
+      setShown(target);
+      return;
+    }
+    const v = new Animated.Value(from.current);
+    const id = v.addListener(({ value }) => {
+      from.current = value;
+      setShown(Math.round(value));
+    });
+    const a = Animated.timing(v, { toValue: target, duration, easing: EASE_OUT, useNativeDriver: false });
+    a.start(({ finished }) => {
+      if (finished) {
+        from.current = target;
+        setShown(target);
+      }
+    });
+    return () => {
+      a.stop();
+      v.removeListener(id);
+    };
+  }, [target, reducedMotion, duration]);
+  return shown;
+}
+
+/** Text whose first whole number counts up, e.g. "Lv 4" or "12". Other text is shown as it is. */
+export function CountUpText({ text }: { text: string }) {
+  const m = /^(\D*)(\d+)(.*)$/s.exec(text);
+  const n = useCountUp(m ? Number(m[2]) : 0);
+  return <>{m ? `${m[1]}${n}${m[3]}` : text}</>;
+}
+
+/** A quick sideways shake (a wrong answer). Returns the style to put on an Animated.View. */
+export function useShake() {
+  const { reducedMotion } = useTheme();
+  const [x] = useState(() => new Animated.Value(0));
+  const shake = useCallback(() => {
+    if (reducedMotion) return;
+    x.setValue(0);
+    Animated.sequence([-9, 8, -6, 4, -2, 0].map((toValue) => Animated.timing(x, { toValue, duration: 50, easing: Easing.out(Easing.quad), useNativeDriver: NATIVE_DRIVER }))).start();
+  }, [reducedMotion, x]);
+  return { shake, style: { transform: [{ translateX: x }] } };
+}
+
+/** A small springy pop (a right answer, a ticked task). Returns the style to put on an Animated.View. */
+export function usePop(peak = 1.06) {
+  const { reducedMotion } = useTheme();
+  const [s] = useState(() => new Animated.Value(1));
+  const pop = useCallback(() => {
+    if (reducedMotion) return;
+    s.setValue(1);
+    Animated.sequence([
+      Animated.timing(s, { toValue: peak, duration: 110, easing: EASE_OUT, useNativeDriver: NATIVE_DRIVER }),
+      Animated.spring(s, { toValue: 1, useNativeDriver: NATIVE_DRIVER, speed: 14, bounciness: 12 }),
+    ]).start();
+  }, [reducedMotion, s, peak]);
+  return { pop, style: { transform: [{ scale: s }] } };
+}
+
+/** A light band that sweeps across a loading placeholder, left to right, on a loop (0 → 1). */
+export function useShimmer() {
+  const { reducedMotion } = useTheme();
+  const [v] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (reducedMotion) return;
+    const loop = Animated.loop(Animated.timing(v, { toValue: 1, duration: 1300, easing: Easing.inOut(Easing.quad), useNativeDriver: NATIVE_DRIVER }));
+    loop.start();
+    return () => loop.stop();
+  }, [reducedMotion, v]);
+  return reducedMotion ? null : v;
 }
 
 /** A soft breathing pulse for loading placeholders. */

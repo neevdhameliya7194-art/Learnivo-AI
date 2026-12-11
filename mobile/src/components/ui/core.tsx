@@ -24,7 +24,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/ThemeProvider';
 import { GLASS_BLUR, MAX_CONTENT_WIDTH, MIN_TOUCH, radius, space, type, type TypeVariant } from '@/theme/tokens';
-import { EASE_OUT, FadeIn, haptic, NATIVE_DRIVER, usePressScale, usePulse } from './motion';
+import { EASE_OUT, FadeIn, haptic, NATIVE_DRIVER, usePressScale, useShimmer } from './motion';
 import { KeyboardAvoider, revealFocusedInput } from './keyboard';
 import { GradientFill, SoftGlow } from './Gradient';
 
@@ -485,9 +485,20 @@ export function EmptyState({ icon: Icon, title, body, action, onAction }: { icon
 }
 
 export function Skeleton({ height = 16, width = '100%' as const, style }: { height?: number; width?: number | `${number}%`; style?: StyleProp<ViewStyle> }) {
-  const { c } = useTheme();
-  const pulse = usePulse();
-  return <Animated.View accessibilityLabel="Loading" style={[{ height, width, borderRadius: radius.sm, backgroundColor: c.cardAlt, opacity: pulse }, style]} />;
+  const { c, scheme } = useTheme();
+  // A soft band of light sweeps across (still when motion is reduced).
+  const sweep = useShimmer();
+  const [w, setW] = useState(0);
+  const band = Math.max(60, w * 0.5);
+  return (
+    <View accessibilityLabel="Loading" onLayout={(e) => setW(e.nativeEvent.layout.width)} style={[{ height, width, borderRadius: radius.sm, backgroundColor: c.cardAlt, overflow: 'hidden' }, style]}>
+      {sweep && w > 0 ? (
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, width: band, transform: [{ translateX: sweep.interpolate({ inputRange: [0, 1], outputRange: [-band, w] }) }] }}>
+          <GradientFill angle="horizontal" colors={['rgba(255,255,255,0)', scheme === 'dark' ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.75)', 'rgba(255,255,255,0)']} />
+        </Animated.View>
+      ) : null}
+    </View>
+  );
 }
 
 export function Segmented<V extends string>({ options, value, onChange }: { options: { value: V; label: string }[]; value: V; onChange: (v: V) => void }) {
