@@ -504,6 +504,11 @@ export interface Settings {
   dailyReminder?: { time: string; id: string | null } | null;
   /** Flashcard review asks the student to type the answer before showing it (ADR-167). */
   typeAnswers?: boolean;
+  /**
+   * Long-document reader (opt-in, default off): lets Google Gemini's free tier read whole documents and pasted text,
+   * and step in when Groq is busy. Google may use that content; 18+ only. See services/longReader.ts.
+   */
+  geminiForDocs?: boolean;
   /** Has the student read the AI data disclosure? */
   aiDisclosureSeen: boolean;
   guestId: string;

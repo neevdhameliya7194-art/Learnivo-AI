@@ -8,6 +8,7 @@ import { confirm, toast } from '@/components/ui/feedback';
 import { ApiError, deleteCloudAccount, getUsage } from '@/services/api';
 import { signOut, useAuth } from '@/services/auth';
 import { cloudConfigured } from '@/services/config';
+import { disableLongReader, enableLongReader, LONG_READER_DISCLOSURE } from '@/services/longReader';
 import { deleteMyUsage, measureOn, myUsage, setMeasure, usageSentence, type UsageDay } from '@/services/measure';
 import { resetSyncState } from '@/services/sync';
 import { getState, live, useDb } from '@/stores/db';
@@ -162,6 +163,9 @@ export default function Privacy() {
         </Card>
       )}
 
+      <SectionHeader title="Long documents" />
+      <LongReaderCard />
+
       <SectionHeader title="Help improve Learnivo" />
       <Card testID="measure-card">
         <Stack>
@@ -254,5 +258,36 @@ export default function Privacy() {
         Draft policy — Learnivo is in development. See docs/PRIVACY.md in the project for details.
       </T>
     </Screen>
+  );
+}
+
+/** Opt-in switch for the long-document reader (Google Gemini). Off by default. */
+function LongReaderCard() {
+  const on = useDb((st) => st.settings.geminiForDocs === true);
+  return (
+    <Card testID="long-reader-card">
+      <Stack>
+        <Row>
+          <Stack gap={2} style={{ flex: 1 }}>
+            <T variant="bodyStrong">Read whole documents with Google Gemini</T>
+            <T variant="small" tone="muted" testID="long-reader-state">
+              {on ? 'On. Long PDFs and pasted text are read in full.' : 'Off. Learnivo reads about 8–10 pages per request.'}
+            </T>
+          </Stack>
+          <Toggle
+            label="Read whole documents with Google Gemini"
+            value={on}
+            onValueChange={(v) => {
+              if (v) void enableLongReader();
+              else disableLongReader();
+            }}
+            testID="long-reader-toggle"
+          />
+        </Row>
+        <T variant="small" tone="muted">
+          {LONG_READER_DISCLOSURE}
+        </T>
+      </Stack>
+    </Card>
   );
 }

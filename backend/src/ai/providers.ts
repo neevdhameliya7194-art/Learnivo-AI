@@ -157,7 +157,15 @@ export interface Candidate {
 /** Filter by configuration, privacy and budget; returns an ordered fallback list. */
 export function eligibleCandidates(
   providers: ProviderConfig[],
-  opts: { task: TaskKind; mode?: string; privateSource?: boolean },
+  opts: {
+    task: TaskKind;
+    mode?: string;
+    privateSource?: boolean;
+    /** The student allowed Google Gemini to read their private material (opt-in, default off). */
+    allowGemini?: boolean;
+    /** Only providers that can read a whole document in one request (Gemini, ~1M tokens). */
+    longContext?: boolean;
+  },
 ): Candidate[] {
   if (opts.task === "vision") {
     // Photos are always treated as private: only providers approved for private material.
@@ -181,7 +189,10 @@ export function eligibleCandidates(
   ];
   return providers
     .filter((p) => p.enabled && p.apiKey)
-    .filter((p) => !opts.privateSource || p.policy.privateDocsAllowed)
+    // Gemini's free tier is for people aged 18+ and may use content, so only students who opted in (and confirmed 18+) reach it.
+    .filter((p) => p.id !== "gemini" || opts.allowGemini === true)
+    .filter((p) => !opts.privateSource || p.policy.privateDocsAllowed || p.id === "gemini")
+    .filter((p) => !opts.longContext || p.id === "gemini")
     .flatMap((p) =>
       [...new Set(order.map((t) => p.models[t]))].map((model) => ({
         provider: p,

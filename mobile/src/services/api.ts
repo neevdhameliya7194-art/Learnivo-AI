@@ -3,7 +3,7 @@
  * streaming response bodies on Android, iOS and web.
  */
 import { fetch as expoFetch } from 'expo/fetch';
-import type { ApiErrorBody, ChatRequest, CodeRequest, GenerateRequest, UsageStatus } from '@learnivo/shared';
+import { LIMITS, type ApiErrorBody, type ChatRequest, type CodeRequest, type GenerateRequest, type UsageStatus } from '@learnivo/shared';
 import { apiBaseUrl } from './config';
 import { getAccessToken } from './auth';
 import { useDb } from '@/stores/db';
@@ -135,7 +135,8 @@ export async function streamPost(path: '/api/ai/chat' | '/api/ai/code', body: Ch
 }
 
 export async function generate<T>(req: GenerateRequest, signal?: AbortSignal): Promise<{ kind: string; data: T; meta: { provider: string; model: string; remainingToday?: number } }> {
-  return postJson('/api/ai/generate', req, signal);
+  // A whole document can take Gemini a couple of minutes.
+  return postJson('/api/ai/generate', req, signal, (req.sourceText?.length ?? 0) > LIMITS.sourceTextChars ? 170_000 : 90_000);
 }
 
 /** Sends raw bytes (for example audio) and reads a JSON reply. */
