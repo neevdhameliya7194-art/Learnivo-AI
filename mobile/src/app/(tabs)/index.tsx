@@ -1,6 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { UpdateBanner } from '@/components/UpdateBanner';
 import { ExamCountdown } from '@/components/ExamCountdown';
+import { StudyPathCard } from '@/components/StudyPathCard';
 import {
   ArrowUpRight,
   BrainCircuit,
@@ -373,6 +374,8 @@ export default function Home() {
           </Stack>
         </>
       ) : null}
+
+      <StudyPathCard />
 
       <SectionHeader title="Quick tools" action="All tools" onAction={() => router.push('/tools')} />
       <View style={styles.tools}>

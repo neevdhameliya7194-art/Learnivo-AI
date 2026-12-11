@@ -1,9 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { BookMarked, CloudOff, FileQuestion, FileText, FolderPlus, GitFork, Layers, ListChecks, NotebookPen, Plus, Search, Sparkles, Timer, Trash2 } from 'lucide-react-native';
+import { BookMarked, CloudOff, Route, FileQuestion, FileText, FolderPlus, GitFork, Layers, ListChecks, NotebookPen, Plus, Search, Sparkles, Timer, Trash2 } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { computeMastery, isDueOn, notePreview } from '@learnivo/shared';
 import { OriginBadge } from '@/components/OriginBadge';
+import { StudyPathChips } from '@/components/StudyPathCard';
 import { Badge, Button, Card, Chip, EmptyState, IconButton, Input, ProgressBar, Row, Screen, Stack, T } from '@/components/ui/core';
 import { confirm, toast } from '@/components/ui/feedback';
 import { HeroStat, PageHero } from '@/components/ui/PageHero';
@@ -117,7 +118,11 @@ export default function Study() {
 
       {tab === 'subjects' && (
         <Stack>
-          <Button title="Add subject" icon={FolderPlus} variant="secondary" onPress={() => setNewSubject('')} />
+          <Row>
+            <Button title="Add subject" icon={FolderPlus} variant="secondary" onPress={() => setNewSubject('')} style={{ flex: 1 }} />
+            <Button title="Free resources" icon={Route} variant="secondary" onPress={() => router.push('/resources')} style={{ flex: 1 }} testID="study-free-resources" />
+          </Row>
+          <StudyPathChips names={subjects.map((s) => s.name)} />
           {subjects.filter((s) => match(s.name)).map((s) => {
             const counts = [notes.filter((n) => n.subjectId === s.id).length, quizzes.filter((x) => x.subjectId === s.id).length, decks.filter((d) => d.subjectId === s.id).length];
             const subjectEvidence = evidence.filter((e) => e.topicKey === topicKeyFor(s.id) || e.topicKey.startsWith(`${topicKeyFor(s.id)}/`));
