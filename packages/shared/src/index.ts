@@ -172,3 +172,4 @@ export * from './twopl';
 export * from './memchip';
 export * from './halstead';
 export * from './randvar';
+export * from './tac';

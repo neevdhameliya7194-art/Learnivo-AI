@@ -103,6 +103,7 @@ import { solveTwoPl, TWOPL_NAMES, type TwoPlMode } from './twopl';
 import { memChipHex, showWords, solveMemChip } from './memchip';
 import { solveHalstead } from './halstead';
 import { showRandVar, solveRandVar } from './randvar';
+import { parseTac, solveTac } from './tac';
 import { nfaAccepts, parseRegex, solveRegex } from './regexlab';
 import { showEvm, solveEvm } from './evm';
 import { kruskal } from './mst';
@@ -113,7 +114,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -233,6 +234,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'memchip', name: 'Memory chips and decoders', subject: 'Computer Organisation', href: '/lab/memchip', difficulty: 1 },
   { id: 'halstead', name: 'Halstead metrics', subject: 'Software Engineering', href: '/lab/halstead', difficulty: 1 },
   { id: 'randvar', name: 'Discrete random variables', subject: 'Probability and Statistics', href: '/lab/randvar', difficulty: 1 },
+  { id: 'tac', name: 'Three-address code', subject: 'Theory of Computation', href: '/lab/tac', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3263,6 +3265,31 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(value),
       hint: what === 'mean' ? 'E[X] = Σ x·p(x).' : what === 'var' ? 'Var(X) = E[X²] − (E[X])², with E[X²] = Σ x²·p(x).' : `Add the probabilities of every value up to and including ${showRandVar(k)}.`,
       working: what === 'mean' ? [out.lines[1]!] : what === 'var' ? [out.lines[1]!, out.lines[2]!, out.lines[3]!] : [out.lines[5]!],
+    };
+  },
+  tac(r) {
+    const v = () => pick(r, ['a', 'b', 'c', 'd'] as const);
+    const pair = () => `${v()} ${pick(r, ['+', '-', '*'] as const)} ${v()}`;
+    const shapes = [
+      () => { const p = pair(); return `x = (${p}) * (${p}) + ${v()}`; },
+      () => { const p = `-${v()}`; return `x = ${v()} * ${p} + ${v()} * ${p}`; },
+      () => `x = (${pair()}) / (${pair()}) - ${v()}`,
+      () => { const p = pair(); return `x = ${v()} + (${p}) * ${v()} - (${p})`; },
+    ];
+    const text = pick(r, shapes)();
+    const reuse = pick(r, [false, true] as const);
+    const out = solveTac(parseTac(text, reuse).values!);
+    const what = pick(r, ['temps', 'instrs'] as const);
+    const value = what === 'temps' ? out.temps : out.instrs.length;
+    return {
+      prompt: [`Translate the statement ${text} into three-address code${reuse ? ', computing any repeated subexpression only once (as a DAG would)' : ', one instruction per operator with a new temporary for each result'}.`],
+      ask: what === 'temps' ? 'How many temporaries (t1, t2, …) are used?' : 'How many instructions, counting the final copy into x?',
+      kind: 'number',
+      value,
+      tolerance: 0,
+      answer: String(value),
+      hint: reuse ? 'Walk the tree bottom-up; if an identical subexpression was already computed, use its temporary instead of a new one.' : 'Each operator (including unary minus) makes one instruction and one temporary; the assignment adds a copy.',
+      working: out.instrs.map((i) => i.text),
     };
   },
   conv(r) {
