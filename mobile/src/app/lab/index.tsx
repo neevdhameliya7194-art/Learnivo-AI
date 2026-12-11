@@ -153,6 +153,7 @@ const SIMS: { title: string; desc: string; icon: LucideIcon; href: Href; tags: s
   { title: 'Earned value analysis', desc: 'Planned value, earned value and actual cost give the schedule and cost variances, SPI, CPI and the forecast at completion', icon: Milestone, href: '/lab/evm', tags: 'Software engineering' },
   { title: 'Boundary value analysis', desc: 'Black-box test cases at the edges of each input range (min, min+1, nominal, max−1, max) in normal, robust and worst-case forms, with equivalence classes', icon: Target, href: '/lab/bva', tags: 'Software engineering' },
   { title: 'Halstead metrics', desc: 'Software science from operator and operand counts: vocabulary, length and its estimate, volume, difficulty, effort, programming time and delivered bugs', icon: Gauge, href: '/lab/halstead', tags: 'Software engineering' },
+  { title: 'Musa reliability growth models', desc: 'Failure intensity falling as bugs are fixed: the present intensity, the extra failures and CPU hours to reach a target, and expected failures over execution time, in the basic and logarithmic Poisson models', icon: TrendingDown, href: '/lab/musa', tags: 'Software engineering' },
 ];
 
 // Subjects in the order they first appear; simulations of one subject are shown together.

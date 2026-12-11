@@ -111,6 +111,7 @@ import { showRandVar, solveRandVar } from './randvar';
 import { parseTac, solveTac } from './tac';
 import { parseBasicBlocks, solveBasicBlocks } from './bblocks';
 import { parseAmat, solveAmat } from './amat';
+import { parseMusa, solveMusa } from './musa';
 import { showLinRec, solveLinRec } from './linrec';
 import { showLU, solveLU } from './ludecomp';
 import { showPID, solvePID } from './pid';
@@ -124,7 +125,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -255,6 +256,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'poset', name: 'Posets and Hasse diagrams', subject: 'Discrete Mathematics', href: '/lab/poset', difficulty: 2 },
   { id: 'bblocks', name: 'Basic blocks and flow graphs', subject: 'Theory of Computation', href: '/lab/bblocks', difficulty: 2 },
   { id: 'amat', name: 'Memory hierarchy access time', subject: 'Computer Organisation', href: '/lab/amat', difficulty: 2 },
+  { id: 'musa', name: 'Software reliability growth', subject: 'Software Engineering', href: '/lab/musa', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -3657,6 +3659,42 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
           ? 'Every access pays L1; only misses go on and pay the next level: t1 + m1 × (t2 + m2 × Tm).'
           : 'Weight each level’s own time by the fraction of all accesses it serves; a miss does not add the time of the levels above.',
       working: [`${mode === 'hierarchical' ? 'Hierarchical' : 'Simultaneous'}: ${out.formula} = ${Math.round(out.amat * 10000) / 10000} ns.`],
+    };
+  },
+  musa(r) {
+    const model = pick(r, ['basic', 'basic', 'log'] as const);
+    const lambda0 = pick(r, [10, 12, 15, 20, 25, 30] as const);
+    const param = model === 'basic' ? pick(r, [100, 120, 150, 200, 250, 300] as const) : pick(r, [0.01, 0.02, 0.025, 0.05] as const);
+    const failures = model === 'basic' ? Math.round((param * int(r, 2, 6)) / 10) : pick(r, [10, 20, 30, 40, 50] as const);
+    const present = solveMusa(parseMusa(model, String(lambda0), String(param), String(failures), '1', '0').values!).present;
+    const target = Math.max(0.5, Math.round(present * pick(r, [0.25, 0.4, 0.5] as const) * 2) / 2);
+    const tau = pick(r, [5, 10, 20, 40] as const);
+    const out = solveMusa(parseMusa(model, String(lambda0), String(param), String(failures), String(target), String(tau)).values!);
+    const ask = pick(r, ['present', 'time', 'failures', 'at'] as const);
+    const value = ask === 'present' ? out.present : ask === 'time' ? out.moreTime : ask === 'failures' ? out.moreFailures : out.failuresAt;
+    const asks = {
+      present: 'Present failure intensity (failures per CPU hour)',
+      time: 'Additional execution time to reach the target (CPU hours)',
+      failures: 'Additional failures to reach the target',
+      at: `Expected failures after ${tau} CPU hours from the start`,
+    } as const;
+    return {
+      prompt: [
+        model === 'basic'
+          ? `Musa's basic execution-time model: initial failure intensity λ0 = ${lambda0} failures per CPU hour and ν0 = ${param} failures expected in infinite time.`
+          : `Musa's logarithmic Poisson model: initial failure intensity λ0 = ${lambda0} failures per CPU hour and failure intensity decay parameter θ = ${param} per failure.`,
+        `The program has experienced ${failures} failures so far, and the target failure intensity is ${target} failures per CPU hour.`,
+      ],
+      ask: asks[ask],
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.051, Math.abs(value) * 0.005),
+      answer: String(Math.round(value * 100) / 100),
+      hint:
+        model === 'basic'
+          ? 'Basic model: λ(μ) = λ0(1 − μ/ν0), Δμ = (ν0/λ0)(λP − λF), Δτ = (ν0/λ0) ln(λP/λF), μ(τ) = ν0(1 − e^(−λ0τ/ν0)).'
+          : 'Logarithmic model: λ(μ) = λ0 e^(−θμ), Δμ = (1/θ) ln(λP/λF), Δτ = (1/θ)(1/λF − 1/λP), μ(τ) = (1/θ) ln(λ0θτ + 1).',
+      working: out.steps,
     };
   },
   conv(r) {
