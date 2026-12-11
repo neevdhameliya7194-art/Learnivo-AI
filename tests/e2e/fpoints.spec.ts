@@ -18,7 +18,7 @@ test('function point lab: weighted counts, the adjustment factor, mistakes and p
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('unadjusted');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 125');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 126');
   await page.getByTestId('lab-function').click();
   await expect(page).toHaveURL(/\/lab\/fpoints$/);
 
@@ -59,7 +59,7 @@ test('function point lab: weighted counts, the adjustment factor, mistakes and p
 
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('Software engineering');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 6 of 125');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 6 of 126');
   await page.getByTestId('lab-function').click();
 
   await page.getByTestId('practise-link').click();
