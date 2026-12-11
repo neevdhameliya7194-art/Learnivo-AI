@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-11 (night) — New visual lab: reciprocating air compressor**
+- New (committed locally, not yet live): a thermodynamics lab for a one- to four-stage air compressor with perfect intercooling: stage pressures, work and power, delivery temperature, isothermal and volumetric efficiency, intercooler heat and the saving over one stage, with a p–V diagram, plus practice questions. 151 labs in total.
+
 **2026-12-11 (evening) — Android 0.2.15: smoother animations**
 - Changed: the tab bar has one highlight that glides to the tab you touch, starting the moment your finger lands; numbers on Home count up; Study, Planner and Profile build up section by section; a wrong quiz answer shakes, a right one pops; ticking a task springs; loading placeholders shimmer; progress bars slide smoothly. All of it turns off with Reduce motion.
 - Released: Android 0.2.15 with 9 new visual labs.
