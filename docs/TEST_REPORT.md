@@ -1688,6 +1688,22 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3fj. Central limit theorem lab (2026-12-12, ADR-212)
+- `npx vitest run test/clt.test.ts`: 6 passed (two dice 15/36, coin = binomial CDF, brute-force enumeration with mean and variance per n, error shrinking with n, every error message).
+- `npm run check`: shared 1601, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 172 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/clt.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts`: 7 passed, light and dark audits with no findings, 5 practice questions marked correct.
+- Lab counts changed from 175 to 176 (search-rule script: 0 mismatches).
+- Phone-width (375 px) screenshots: the first dark-mode chart of the "rare big value" population at n = 30 left most of the width empty, so the chart now zooms to where the probability is (bars above 10⁻⁵, μ ± 4 standard errors and c); rechecked, and the test passed again after the change.
+- Committed locally only (`9f8039b`), not pushed or deployed.
+
+## 3fi. Two-port network parameters lab (2026-12-12, ADR-212)
+- `npx vitest run test/twoport.test.ts`: 8 passed (textbook conversions, series-parallel check on 50 random loaded T networks, round trips on 40 random networks, series and shunt resistors, transistor h-parameter gains, number formatting, every error message).
+- `npm run check`: shared 1595, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 171 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/twoport.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts`: 7 passed, light and dark audits with no findings, 5 practice questions marked correct.
+- Lab counts changed from 174 to 175 (search-rule script: 0 mismatches over every "Showing k of N" assertion).
+- Phone-width (375 px) screenshots: the first layout let the "RL = 10000 Ω" label run into the box and off the right edge and the Zin label touch the box; labels moved beside the load and below the box, rechecked in light and dark mode. The input label also changed from "Z11 Z12…" to the proper "z11 z12…".
+- Committed locally only (`860e71f`), not pushed or deployed.
+
 ## 3fh. Moment of inertia of composite sections lab (2026-12-12, ADR-211)
 - `npx vitest run test/inertia.test.ts`: first run 6 passed, 1 failed: 99 996 printed as "100000" instead of "1 × 10⁵" because the formatter chose the style before rounding. Fixed; 7 passed.
 - `npm run check`: shared 1587, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 170 topics.
