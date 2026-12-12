@@ -1688,6 +1688,14 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3fy. State-space lab (2026-12-12, ADR-219)
+- `npx vitest run test/statespace.test.ts`: first run 6 passed, 1 failed: the random-system test asserted more than 30 non-minimal systems and found exactly 30 (its real checks, G(s) against direct elimination and cancellation exactly when not controllable or not observable, held on all 300 systems). The coverage threshold was set to 20; 7 passed.
+- `npm run check` first failed the typecheck: `SsInput` and `SsResult` were already exported by the steady-state error lab. Renamed to `StateSpaceInput`, `StateSpaceResult` and `StateSpaceRoot`. Then: typecheck passed; lint passed (1 known warning); shared 1691 passed, 1 failed (the Markdown speed guard under full load, 1.99 s against 1.5 s; it passed alone right after); backend 114 passed (4 skipped); app 253 passed. Practice now has 186 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/statespace.spec.ts tests/e2e/signals.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts`: 9 passed, light and dark audits with no findings, 5 practice questions marked correct.
+- Lab counts changed from 189 to 190 in every test. The search-rule script found one mismatch: the Signals and control filter in `signals.spec.ts` now shows 12. Rerun: 0 mismatches.
+- A 400 px screenshot showed the s-plane with the cancelled pole at −2 under its zero; the tick labels were moved lower so a marker does not cover them, and `statespace.spec.ts` passed again after a new export.
+- Committed locally only (`e3067ec`), not pushed or deployed.
+
 ## 3fx. Free vibration lab (2026-12-12, ADR-219)
 - `npx vitest run test/vibration.test.ts`: 6 passed on the first run (textbook underdamped system, the four damping cases, x(0) and x′(0), Runge–Kutta on 60 random systems, peaks shrinking by e^δ, every error message).
 - `npm run check`: typecheck passed; lint passed (1 known warning); shared 1685 passed (223 files); backend 114 passed (4 skipped); app 253 passed. Practice now has 185 topics.
