@@ -1688,6 +1688,20 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3gj. Nested quantifiers lab (2026-12-12, ADR-224)
+- `npx vitest run test/quantifier.test.ts`: 5 passed (textbook cases, 150 random domains for all 7 predicates and 6 orders against a direct nested loop, the negation always opposite, ∃y∀x implies ∀x∃y, every error message). A probe was run first and checked by hand.
+- `npm run check`: typecheck and lint clean (1 known warning), shared 1751 passed, backend 114 passed (4 skipped), app 253 passed.
+- Search-rule script: 154 "Showing k of N" assertions checked, 0 mismatches. Lab counts 199 → 200, practice 195 → 196.
+- `npm run export:web`, then `npx playwright test tests/e2e/quantifier.spec.ts tests/e2e/lexer.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts`: 8 passed, light and dark audits with no findings, 5 practice questions correct; `resources.spec.ts`: 1 passed.
+- Committed locally only (`9c7ad6da`), not pushed or deployed.
+
+## 3gi. Lexical analysis lab (2026-12-12, ADR-224)
+- `npx vitest run test/lexer.test.ts`: 6 passed (the printf statement, a small program, longest match, constants with # lines and comments, 100 random token sequences round-tripped with and without comments, every error message).
+- `npm run check`: the first run failed lint (the page's box layout reassigned a variable during render, rule react-hooks/immutability); moved into a plain layout function. Then typecheck and lint clean (1 known warning), shared 1746 passed, backend 114 passed (4 skipped), app 253 passed.
+- Search-rule script: 153 assertions checked, 0 mismatches (the script's own parser first missed 3 labs whose text uses double quotes; fixed in the script, not the tests). Lab counts 198 → 199, practice 194 → 195.
+- `npm run export:web`, then `npx playwright test tests/e2e/lexer.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts`: 7 passed, light and dark audits with no findings, 5 practice questions correct.
+- Committed locally only (`d33caccf`), not pushed or deployed.
+
 ## 3gh. Pipeline hazards and forwarding lab (2026-12-12, ADR-223)
 - `npx vitest run test/hazards.test.ts`: 6 passed (textbook sequences, load then store forwarded into MEM, R0, latest writer, 300 random programs against an independent cycle-by-cycle walk in both settings, every error message). A probe first showed a load followed by a store being labelled "EX/MEM → EX", which is impossible for a load; fixed to "MEM/WB → MEM" before the tests were written.
 - `npm run check` (twice): typecheck and lint clean (1 known warning), backend 114 passed (4 skipped), app 253 passed; shared 1739 passed, 1 failed both times: the Markdown speed guard (`markdownSpeed.test.ts`, 2111 ms and 1915 ms against a 1500 ms limit) while all 232 files run in parallel. Run alone it passed (5/5); the same guard failed under load in §3ge. Not caused by this lab (no Markdown code changed); not weakened.
