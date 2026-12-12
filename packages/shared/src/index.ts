@@ -222,3 +222,4 @@ export * from './curvefit';
 export * from './pumping';
 export * from './fpadd';
 export * from './lossless';
+export * from './putnam';
