@@ -204,3 +204,4 @@ export * from './aliasing';
 export * from './stardelta';
 export * from './ripple';
 export * from './anova';
+export * from './iterative';
