@@ -1688,6 +1688,20 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3gh. Pipeline hazards and forwarding lab (2026-12-12, ADR-223)
+- `npx vitest run test/hazards.test.ts`: 6 passed (textbook sequences, load then store forwarded into MEM, R0, latest writer, 300 random programs against an independent cycle-by-cycle walk in both settings, every error message). A probe first showed a load followed by a store being labelled "EX/MEM → EX", which is impossible for a load; fixed to "MEM/WB → MEM" before the tests were written.
+- `npm run check` (twice): typecheck and lint clean (1 known warning), backend 114 passed (4 skipped), app 253 passed; shared 1739 passed, 1 failed both times: the Markdown speed guard (`markdownSpeed.test.ts`, 2111 ms and 1915 ms against a 1500 ms limit) while all 232 files run in parallel. Run alone it passed (5/5); the same guard failed under load in §3ge. Not caused by this lab (no Markdown code changed); not weakened.
+- Search-rule script: 0 mismatches after one real fix (the Computer organisation filter in `coa.spec.ts` now shows 12 labs). Lab counts 197 → 198, practice 193 → 194.
+- `npm run export:web`, then `npx playwright test tests/e2e/hazards.spec.ts tests/e2e/distfit.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/coa.spec.ts tests/e2e/pipeline.spec.ts`: 11 passed, light and dark audits with no findings, 5 practice questions correct; `resources.spec.ts`: 1 passed.
+- Committed locally only (`1b3ea814`), not pushed or deployed.
+
+## 3gg. Fitting binomial and Poisson lab (2026-12-12, ADR-223)
+- `npx vitest run test/distfit.test.ts`: 7 passed (horse kicks, five coins, a rejected Poisson, too few groups, the level of significance, 300 random tables per model against the textbook formulas, every error message).
+- `npm run check`: first run failed on a real clash (`showFit` already exported by the curve-fitting lab), renamed to `showDistFit`; one test helper needed a return type. Then shared 1734 passed, backend 114 passed (4 skipped), app 253 passed, lint 1 known warning.
+- Search-rule script: 1 real mismatch fixed (the chi-square test's search "goodness" now finds 2 labs). Lab counts 196 → 197, practice 192 → 193.
+- `npm run export:web`, then `npx playwright test tests/e2e/distfit.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/chisq.spec.ts`: 8 passed, light and dark audits with no findings, 5 practice questions correct; `resources.spec.ts`: 1 passed.
+- Committed locally only (`2409bb82`), not pushed or deployed.
+
 ## 3gf. Full browser suite after four labs (2026-12-12, ADR-222)
 - `npx playwright test` (all specs, 46.5 min): 286 passed, 2 failed, 1 skipped.
 - `resources.spec.ts` failed on a stale count: the Computer Networks study path now has 14 practice topics (the longest prefix match topic), not 13. Both assertions updated (`034c3ae`); rerun passed.

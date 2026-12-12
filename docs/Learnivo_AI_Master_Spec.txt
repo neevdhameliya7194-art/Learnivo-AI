@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-12 — New visual labs: fitting binomial and Poisson distributions, and pipeline hazards and forwarding**
+- New (committed locally, not yet live): a Probability and statistics lab that fits a binomial or Poisson distribution to a frequency table, gives the expected frequency of every class and tests the fit with chi-square (classes joined until each expects at least 5); and a Computer organisation lab that draws the five-stage pipeline cycle by cycle, showing where instructions stall, which forwarding path supplies each value and how many cycles the code takes with and without forwarding. 198 labs, 194 practice topics. Each has unit tests with independent checks and a browser test in light and dark mode.
+
 **2026-12-12 — New visual labs: longest prefix match, and wait-die and wound-wait**
 - New (committed locally, not yet live): a Computer networks lab showing how a router chooses where to send a packet when several routes match (bit by bit, the most specific route wins, the default route, and when several routes can be merged into one); and a DBMS lab that runs lock requests under the wait-die and wound-wait schemes, showing which transactions wait and which are rolled back so that a deadlock can never form, and comparing the two schemes. Both have practice questions. 196 labs.
 
