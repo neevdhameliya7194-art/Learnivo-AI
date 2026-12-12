@@ -1688,6 +1688,22 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3fh. Moment of inertia of composite sections lab (2026-12-12, ADR-211)
+- `npx vitest run test/inertia.test.ts`: first run 6 passed, 1 failed: 99 996 printed as "100000" instead of "1 × 10⁵" because the formatter chose the style before rounding. Fixed; 7 passed.
+- `npm run check`: shared 1587, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 170 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/inertia.spec.ts tests/e2e/flexure.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/shaper.spec.ts`: 9 passed (1.2 min), light and dark audits with no findings, 5 practice questions marked correct.
+- Lab counts changed from 173 to 174. The new description contains "section modulus", so the bending stress search now shows 2 labs (test updated; the search-rule script reports 0 mismatches over 128 assertions).
+- Phone-width (390 px) dark-mode screenshot of the equal angle: section to scale, centroid at (28.68, 28.68), major principal axis drawn at +45°.
+- Committed locally only (`b75e7ac`), not pushed or deployed.
+
+## 3fg. Leaky bucket and token bucket lab (2026-12-12, ADR-211)
+- `npx vitest run test/shaper.test.ts`: 9 passed (textbook burst length, independent packet-by-packet and token-by-token simulations, window bound, every error message).
+- `npm run check`: shared 1580, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 169 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/shaper.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/netflow.spec.ts`: 7 passed, 1 failed. The failure was in the new test: switching to token mode with M = 6 is a valid input, so the answer rightly changed before M was set to 2; the test now expects the token answer first. Rerun: 1 passed, light and dark audits with no findings, 5 practice questions marked correct.
+- Lab counts changed from 172 to 173; the Computer networks filter in the sliding-window test now shows 11 (updated; search-rule script 0 mismatches).
+- Phone-width (390 px) dark-mode screenshot of the token-bucket chart and bucket gauge looked right.
+- Committed locally only (`0a2a866`), not pushed or deployed.
+
 ## 3ff. Principal component analysis lab (2026-12-12, ADR-210)
 - `npx vitest run test/pca.test.ts`: 6 passed. A probe showed a negative covariance printed as "−2.55²" in the working; it now prints "(−2.55)²", with a test for it (6 passed).
 - `npm run check`: shared 1571, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 168 topics.

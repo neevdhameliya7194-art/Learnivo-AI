@@ -263,6 +263,12 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-12 — New visual lab: moment of inertia of composite sections**
+- New (committed locally, not yet live): a mechanics lab that builds T, I, angle, channel and box sections from rectangles and gives the centroid, the second moments of area by the parallel axis theorem, radii of gyration, section modulus and principal axes, with the section drawn to scale. Has practice questions. 174 labs in total.
+
+**2026-12-12 — New visual lab: leaky bucket and token bucket**
+- New (committed locally, not yet live): a computer networks lab that shapes bursty traffic tick by tick with a leaky bucket (smooth output, overflow dropped) or a token bucket (saved tokens let bursts through), with the burst length S = B/(M − r). Has practice questions. 173 labs in total.
+
 **2026-12-12 — New visual lab: principal component analysis**
 - New (committed locally, not yet live): an AI / ML lab that finds the principal components of 2-D points: covariance or correlation matrix, eigenvalues and eigenvectors, variance explained, and a plot of every point dropped onto the first component. Has practice questions. 172 labs in total.
 
