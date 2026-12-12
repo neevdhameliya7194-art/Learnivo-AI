@@ -83,6 +83,7 @@ import { showUcp, solveUcp } from './ucp';
 import { solveAlias } from './aliasing';
 import { solveStarDelta } from './stardelta';
 import { solveRipple } from './ripple';
+import { solveAnova } from './anova';
 import { IC_DRIVERS, IC_MODES, IC_NOMINAL, IC_RATINGS, solveICocomo, type IcRating } from './icocomo';
 import { solveFlexure } from './flexure';
 import { solveHx } from './hx';
@@ -143,7 +144,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -293,6 +294,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'aliasing', name: 'Sampling and aliasing', subject: 'Signals and Systems', href: '/lab/aliasing', difficulty: 1 },
   { id: 'stardelta', name: 'Star–delta transformation', subject: 'Basic Electrical Engineering', href: '/lab/stardelta', difficulty: 2 },
   { id: 'ripple', name: 'Ripple counters', subject: 'Digital Electronics', href: '/lab/ripple', difficulty: 1 },
+  { id: 'anova', name: 'One-way ANOVA', subject: 'Probability and Statistics', href: '/lab/anova', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -4241,6 +4243,31 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(Number(value.toPrecision(4))),
       hint: ask === 'ff' ? 'The smallest n with 2ⁿ ≥ N.' : ask === 'fmax' ? 'Worst case the change ripples through all n flip-flops: fmax = 1/(n·tpd).' : 'A mod-N counter divides the clock by N.',
       working: out.steps.filter((_, i) => i === 0 || (ask === 'fmax' && (i === 2 || i === 3)) || (ask === 'msb' && i === 4)),
+    };
+  },
+  anova(r) {
+    const k = pick(r, [2, 3, 3, 4] as const);
+    const groups = Array.from({ length: k }, () => {
+      const centre = int(r, 4, 12);
+      return Array.from({ length: 4 }, () => centre + int(r, -3, 3));
+    });
+    // Each group needs some spread, or there is no variation within groups.
+    for (const g of groups) if (g.every((v) => v === g[0])) g[0]! += 1;
+    const out = solveAnova({ names: ['A', 'B', 'C', 'D'].slice(0, k), groups, alpha: 0.05 });
+    const ask = pick(r, ['f', 'f', 'ssb', 'msw'] as const);
+    const value = ask === 'f' ? out.f : ask === 'ssb' ? out.ssb : out.msw;
+    return {
+      prompt: [
+        `Four students each from ${k} colleges score: ${groups.map((g, i) => `${'ABCD'[i]}: ${g.join(', ')}`).join('; ')}.`,
+        ask === 'f' ? 'In a one-way ANOVA of these scores, what is F?' : ask === 'ssb' ? 'What is the sum of squares between groups (SSB)?' : 'What is the mean square within groups (MSW)?',
+      ],
+      ask: ask === 'f' ? 'F' : ask === 'ssb' ? 'SSB' : 'MSW',
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.011, Math.abs(value) * 0.003),
+      answer: String(Number(value.toPrecision(4))),
+      hint: ask === 'ssb' ? 'SSB = Σ nᵢ(x̄ᵢ − x̄)² using each group mean and the grand mean.' : ask === 'msw' ? 'MSW = SSW/(N − k), where SSW adds the squared distances of each value from its own group mean.' : 'F = MSB/MSW with MSB = SSB/(k − 1) and MSW = SSW/(N − k).',
+      working: out.lines.filter((l) => ['means', 'grand', 'ssb', 'ssw', 'ms', 'f'].includes(l.id)).map((l) => l.text),
     };
   },
   conv(r) {
