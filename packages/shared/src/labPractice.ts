@@ -131,6 +131,7 @@ import { parseBackprop, solveBackprop } from './backprop';
 import { parseWaitFor, solveWaitFor } from './waitfor';
 import { parseVibration, solveVibration } from './vibration';
 import { parseAdc, solveAdc } from './adc';
+import { parsePfc, solvePfc } from './pfc';
 import { parseStateSpace, solveStateSpace } from './statespace';
 import { PUMPING_LANGUAGES, showPumpString, solvePumping } from './pumping';
 import { showFloat, solveFpAdd } from './fpadd';
@@ -170,7 +171,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -360,6 +361,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'vibration', name: 'Damped free vibration', subject: 'Engineering Mechanics', href: '/lab/vibration', difficulty: 2 },
   { id: 'statespace', name: 'Controllability and observability', subject: 'Control Systems', href: '/lab/statespace', difficulty: 2 },
   { id: 'adc', name: 'Successive-approximation ADC', subject: 'Digital Logic', href: '/lab/adc', difficulty: 2 },
+  { id: 'pfc', name: 'Power factor correction', subject: 'Basic Electrical Engineering', href: '/lab/pfc', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -5084,6 +5086,37 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(Number(value.toPrecision(4))),
       hint: ask === 'time' ? 'A SAR ADC decides one bit per clock: time = n / f.' : 'LSB = Vref / 2ⁿ; the output code is ⌊Vin / LSB⌋ and it stands for code × LSB.',
       working,
+    };
+  },
+  pfc(r) {
+    const phases = pick(r, [1, 1, 3] as const);
+    const p = phases === 1 ? pick(r, [2, 3, 5, 8, 10, 15] as const) : pick(r, [20, 50, 75, 100, 150, 200] as const);
+    const pf1 = pick(r, [0.6, 0.65, 0.7, 0.75, 0.8] as const);
+    const pf2 = pick(r, [0.9, 0.92, 0.95, 0.98, 1] as const);
+    const v = phases === 1 ? 230 : pick(r, [400, 415, 440] as const);
+    const out = solvePfc(parsePfc(String(phases), String(p), String(pf1), String(pf2), String(v), '50').values!);
+    const prompt = [
+      phases === 1
+        ? `A single-phase load takes ${p} kW at ${pf1} power factor lagging from a ${v} V, 50 Hz supply. A capacitor across it raises the power factor to ${pf2}.`
+        : `A balanced three-phase load takes ${p} kW at ${pf1} power factor lagging from a ${v} V (line), 50 Hz supply. A delta-connected capacitor bank raises the power factor to ${pf2}.`,
+    ];
+    const ask = pick(r, ['qc', 'qc', 'c', 'i2', 's2'] as const);
+    const value = { qc: out.qc, c: out.c * 1e6, i2: out.i2, s2: out.s2 }[ask];
+    const asks = {
+      qc: 'Reactive power the capacitors must supply, in kVAR',
+      c: phases === 1 ? 'Capacitance needed, in µF' : 'Capacitance per phase of the delta bank, in µF',
+      i2: 'Line current after correction, in A',
+      s2: 'Apparent power after correction, in kVA',
+    } as const;
+    return {
+      prompt,
+      ask: asks[ask],
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.0006, Math.abs(value) * 0.004),
+      answer: String(Number(value.toPrecision(4))),
+      hint: 'Qc = P(tan φ1 − tan φ2) with φ = cos⁻¹ pf. Single-phase C = Qc/(2πfV²); a delta bank needs Qc/(3 × 2πfV²) per phase. I = S/V or S/(√3 V), with S = P/pf.',
+      working: [...out.steps, out.answer],
     };
   },
   conv(r) {
