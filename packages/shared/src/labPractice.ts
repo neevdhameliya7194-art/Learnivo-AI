@@ -125,6 +125,7 @@ import { solveRefrig } from './refrig';
 import { solveSeqDet } from './seqdet';
 import { parseLossless, solveLossless } from './lossless';
 import { parsePutnam, solvePutnam } from './putnam';
+import { funcMapCounts, parseFuncMap, solveFuncMap } from './funcmap';
 import { PUMPING_LANGUAGES, showPumpString, solvePumping } from './pumping';
 import { showFloat, solveFpAdd } from './fpadd';
 import { solveAddrMode, type AddrModeId } from './addrmode';
@@ -163,7 +164,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -346,6 +347,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'fpadd', name: 'Floating-point addition', subject: 'Computer Organisation', href: '/lab/fpadd', difficulty: 2 },
   { id: 'lossless', name: 'Lossless join decomposition', subject: 'Database Management Systems', href: '/lab/lossless', difficulty: 2 },
   { id: 'putnam', name: 'Putnam resource allocation model', subject: 'Software Engineering', href: '/lab/putnam', difficulty: 2 },
+  { id: 'funcmap', name: 'One-one and onto functions', subject: 'Discrete Mathematics', href: '/lab/funcmap', difficulty: 1 },
 ];
 
 export interface PracticeQuestion {
@@ -4835,6 +4837,44 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(Math.round(value * 100) / 100),
       hint: 'K = (L/C)³ / td⁴. Effort to delivery = 0.3935 K. Peak staff = K/(td√e). Another schedule: K2 = K (td/td2)⁴.',
       working: out.steps,
+    };
+  },
+  funcmap(r) {
+    const m = int(r, 3, 4);
+    const n = int(r, 3, 4);
+    const A = Array.from({ length: m }, (_, i) => String(i + 1));
+    const B = ['a', 'b', 'c', 'd'].slice(0, n);
+    const arrows = A.map((x) => `${x}→${pick(r, B)}`);
+    const out = solveFuncMap(parseFuncMap(A.join(' '), B.join(' '), arrows.join(', ')).values!);
+    const prompt = [`A = {${A.join(', ')}}, B = {${B.join(', ')}} and f: A → B is ${arrows.join(', ')}.`];
+    const ask = pick(r, ['oneone', 'onto', 'missed', 'countOnto', 'countOneOne'] as const);
+    if (ask === 'oneone' || ask === 'onto') {
+      const yes = ask === 'oneone' ? out.oneOne : out.onto;
+      return {
+        prompt,
+        ask: ask === 'oneone' ? 'Is f one-one (injective)? Answer yes or no' : 'Is f onto (surjective)? Answer yes or no',
+        kind: 'text',
+        answer: yes ? 'yes' : 'no',
+        hint: ask === 'oneone' ? 'One-one: no two elements of A share an image.' : 'Onto: every element of B is the image of something in A.',
+        working: out.steps.slice(0, 3),
+      };
+    }
+    const counts = funcMapCounts(m, n);
+    const value = ask === 'missed' ? out.missed.length : ask === 'countOnto' ? counts.onto : counts.oneOne;
+    return {
+      prompt: ask === 'missed' ? prompt : [`A has ${m} elements and B has ${n} elements.`],
+      ask: ask === 'missed' ? 'How many elements of B have no preimage?' : ask === 'countOnto' ? 'How many onto functions are there from A to B?' : 'How many one-one functions are there from A to B?',
+      kind: 'number',
+      value,
+      tolerance: 0,
+      answer: String(value),
+      hint:
+        ask === 'missed'
+          ? 'List the range f(A); count the elements of B that are not in it.'
+          : ask === 'countOnto'
+            ? 'Onto: Σ (−1)^k C(n, k) (n − k)^m for k = 0 … n.'
+            : 'One-one: n!/(n − m)! when m ≤ n, otherwise 0.',
+      working: ask === 'missed' ? out.steps.slice(0, 3) : [out.steps[out.steps.length - 1]!],
     };
   },
   conv(r) {
