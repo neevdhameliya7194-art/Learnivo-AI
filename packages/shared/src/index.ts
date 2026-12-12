@@ -234,3 +234,4 @@ export * from './pfc';
 export * from './notch';
 export * from './infoflow';
 export * from './lpm';
+export * from './deadprev';
