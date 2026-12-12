@@ -90,6 +90,7 @@ import { solveIo } from './iotransfer';
 import { solveRtSched } from './rtsched';
 import { solveShaper, tokenBurstLength } from './shaper';
 import { inertiaFmt, solveInertia } from './inertia';
+import { solveTwoPort } from './twoport';
 import { pcaSig, solvePca } from './pca';
 import { solveBoxes } from './boxes';
 import { parseSlr, solveSlr } from './slr';
@@ -153,7 +154,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -257,6 +258,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'fourier', name: 'Fourier series coefficients', subject: 'Signals and Systems', href: '/lab/fourier', difficulty: 2 },
   { id: 'segtree', name: 'Segment tree range queries', subject: 'Data Structures', href: '/lab/segtree', difficulty: 2 },
   { id: 'thevenin', name: 'Thévenin equivalent', subject: 'Circuit Theory', href: '/lab/thevenin', difficulty: 2 },
+  { id: 'twoport', name: 'Two-port parameters', subject: 'Circuit Theory', href: '/lab/twoport', difficulty: 2 },
   { id: 'consistent', name: 'Consistent hashing', subject: 'Distributed Systems', href: '/lab/consistent', difficulty: 2 },
   { id: 'logistic', name: 'Logistic regression predictions', subject: 'Machine Learning', href: '/lab/logistic', difficulty: 2 },
   { id: 'semaphore', name: 'Producer–consumer semaphores', subject: 'Operating Systems', href: '/lab/semaphore', difficulty: 2 },
@@ -4520,6 +4522,28 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(Number(value.toPrecision(4))),
       hint: askI ? 'Find ȳ first, then add b·h³/12 + A·d² for the flange and the web.' : 'ȳ = Σ A·y / Σ A, with each part measured to its own centroid.',
       working: [out.lines[1]!, ...out.rows.map((x) => x.note), ...(askI ? [`Ixx = ${inertiaFmt(out.ixx)} mm⁴.`] : [])],
+    };
+  },
+  twoport(r) {
+    const ra = int(r, 1, 9) * 10;
+    const rb = int(r, 1, 9) * 10;
+    const rc = int(r, 1, 9) * 10;
+    const rl = pick(r, [50, 100, 200] as const);
+    const out = solveTwoPort({ kind: 'z', p: [ra + rc, rc, rc, rb + rc], rl });
+    const t = out.sets.find((x) => x.kind === 'abcd')!.p!;
+    const y = out.sets.find((x) => x.kind === 'y')!.p!;
+    const which = pick(r, ['A', 'B', 'y11', 'zin'] as const);
+    const value = which === 'A' ? t[0] : which === 'B' ? t[1] : which === 'y11' ? y[0] : out.zin!;
+    const asks = { A: 'the transmission parameter A (no unit)', B: 'the transmission parameter B, in ohms', y11: 'y11, in siemens', zin: `the input resistance with RL = ${rl} Ω on port 2, in ohms` };
+    return {
+      prompt: [`A T network has series arms of ${ra} Ω (port 1 side) and ${rb} Ω (port 2 side) and a shunt arm of ${rc} Ω.`, `So z11 = ${ra + rc} Ω, z12 = z21 = ${rc} Ω and z22 = ${rb + rc} Ω. What is ${asks[which]}?`],
+      ask: which === 'zin' ? 'Zin (Ω)' : which === 'y11' ? 'y11 (S)' : which,
+      kind: 'number',
+      value,
+      tolerance: Math.abs(value) * 0.005,
+      answer: String(Number(value.toPrecision(4))),
+      hint: which === 'A' ? 'A = z11 / z21.' : which === 'B' ? 'B = Δz / z21, with Δz = z11·z22 − z12·z21.' : which === 'y11' ? 'y11 = z22 / Δz.' : 'Zin = z11 − z12·z21 / (z22 + RL).',
+      working: out.lines,
     };
   },
   conv(r) {
