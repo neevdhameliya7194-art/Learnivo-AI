@@ -60,12 +60,9 @@ function NotchPicture({ r, width }: { r: NotchResult; width: number }) {
       <Path d={water} fill={c.accent} fillOpacity={0.35} stroke="none" />
       <Path d={notch} fill="none" stroke={c.text} strokeWidth={2} />
       <Line x1={12} y1={yAt(H)} x2={width - 12} y2={yAt(H)} stroke={c.accent} strokeWidth={2} strokeDasharray="6 4" />
-      <Line x1={width - 22} y1={yAt(H)} x2={width - 22} y2={crestY} stroke={c.warning} strokeWidth={2} />
-      <SvgText x={width - 26} y={(yAt(H) + crestY) / 2 + 4} fontSize={10} fontWeight="700" textAnchor="end" fill={c.text}>
-        {`H = ${showNotch(r.input.h)} cm`}
-      </SvgText>
-      <SvgText x={cx} y={crestY + 14} fontSize={10} textAnchor="middle" fill={c.text}>
-        {kind === 'triangular' ? `θ = ${showNotch(theta)}°` : kind === 'rectangular' ? `b = ${showNotch(b)} m` : `b = ${showNotch(b)} m, θ = ${showNotch(theta)}°`}
+      <Line x1={cx} y1={yAt(H)} x2={cx} y2={crestY} stroke={c.warning} strokeWidth={2} />
+      <SvgText x={cx} y={crestY + 14} fontSize={10} fontWeight="700" textAnchor="middle" fill={c.text}>
+        {`${kind === 'triangular' ? `θ = ${showNotch(theta)}°` : kind === 'rectangular' ? `b = ${showNotch(b)} m` : `b = ${showNotch(b)} m, θ = ${showNotch(theta)}°`}, H = ${showNotch(r.input.h)} cm`}
       </SvgText>
       <G>
         <Line x1={left} y1={top} x2={left} y2={top + plotH} stroke={c.text} strokeWidth={1} />
