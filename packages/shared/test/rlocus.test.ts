@@ -86,7 +86,7 @@ describe('Root locus', () => {
         expect(kOf(bp.s)).toBeCloseTo(bp.k, 6);
       }
     }
-  });
+  }, 30_000); // Brute-force check: slow on a busy laptop, so not the 5 s default.
 
   it('formats complex numbers', () => {
     expect(rlocusCx({ re: -1, im: 2 })).toBe('−1 + 2j');

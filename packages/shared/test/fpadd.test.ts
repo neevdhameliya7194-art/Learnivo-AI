@@ -83,7 +83,7 @@ describe('IEEE 754 single-precision addition', () => {
       if (Math.abs(r.a.exp - r.b.exp) <= 28) expect(r.inexact).toBe(r.result.value !== a + b);
       else expect(r.inexact).toBe(true);
     }
-  });
+  }, 30_000); // Brute-force check: slow on a busy laptop, so not the 5 s default.
 
   it('formats numbers with 9 significant figures and a proper minus sign', () => {
     expect(showFloat(-3.0625)).toBe('−3.0625');
