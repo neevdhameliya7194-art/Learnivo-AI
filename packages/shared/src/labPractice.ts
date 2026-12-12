@@ -137,6 +137,7 @@ import { solveInfoFlow } from './infoflow';
 import { ipText, solveLpm } from './lpm';
 import { parseDeadPrev, solveDeadPrev, type DeadPrevScheme } from './deadprev';
 import { showDistFit, solveDistFit } from './distfit';
+import { parseHazards, solveHazards } from './hazards';
 import { parseStateSpace, solveStateSpace } from './statespace';
 import { PUMPING_LANGUAGES, showPumpString, solvePumping } from './pumping';
 import { showFloat, solveFpAdd } from './fpadd';
@@ -176,7 +177,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -372,6 +373,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'lpm', name: 'Longest prefix match', subject: 'Computer Networks', href: '/lab/lpm', difficulty: 2 },
   { id: 'deadprev', name: 'Wait-die and wound-wait', subject: 'Database Management Systems', href: '/lab/deadprev', difficulty: 2 },
   { id: 'distfit', name: 'Fitting binomial and Poisson', subject: 'Probability and Statistics', href: '/lab/distfit', difficulty: 2 },
+  { id: 'hazards', name: 'Pipeline hazards and forwarding', subject: 'Computer Organisation', href: '/lab/hazards', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -5240,6 +5242,26 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: showDistFit(expected),
       hint: model === 'binomial' ? 'Find the mean x̄ = Σfx / N, then p = x̄ / n. The expected frequency is N · C(n, x) pˣ qⁿ⁻ˣ.' : 'Find the mean x̄ = Σfx / N, which is λ. The expected frequency is N · e^(−λ) λˣ / x!.',
       working: [out.lines[0]!, out.lines[1]!, `Expected frequency of x = ${x}: ${out.total} × ${showDistFit(out.classes[x]!.prob)} = ${showDistFit(expected)}.`],
+    };
+  },
+  hazards(r) {
+    const forwarding = r() < 0.5;
+    const first = pick(r, ['LW R1, 0(R2)', 'ADD R1, R2, R3', 'LW R1, 8(R5)', 'SUB R1, R4, R2'] as const);
+    const middle = pick(r, [[], ['ADD R6, R7, R8'], ['OR R6, R1, R7']] as const);
+    const use = pick(r, ['ADD R3, R1, R4', 'SUB R3, R4, R1', 'AND R3, R1, R1'] as const);
+    const last = pick(r, ['SW R3, 4(R2)', 'ADDI R5, R3, 1', 'OR R5, R6, R7'] as const);
+    const lines = [first, ...middle, use, last];
+    const out = solveHazards(parseHazards(lines.join('\n'), forwarding).values!);
+    const mode = forwarding ? 'with full forwarding' : 'without forwarding (the register file is written in the first half of a cycle and read in the second)';
+    return {
+      prompt: [`These instructions run on the classic five-stage pipeline (IF ID EX MEM WB) ${mode}:`, ...lines, 'How many clock cycles does it take until the last instruction finishes WB?'],
+      ask: 'Total clock cycles',
+      kind: 'number',
+      value: out.run.cycles,
+      tolerance: 0,
+      answer: String(out.run.cycles),
+      hint: forwarding ? 'With forwarding only a load followed at once by an instruction that uses the loaded value stalls, for one cycle. Total = instructions + 4 + stalls.' : 'Without forwarding a dependent instruction may read the register in the producer’s WB cycle at the earliest. Total = instructions + 4 + stalls.',
+      working: [...out.run.rows.map((x, i) => `${i + 1}. ${x.text}: IF ${x.at[0]}, ID ${x.at[1]}, EX ${x.at[2]}, MEM ${x.at[3]}, WB ${x.at[4]}${x.stalls ? ` (${x.stalls} stall${x.stalls === 1 ? '' : 's'})` : ''}.`), `${lines.length} + 4 + ${out.run.stalls} stalls = ${out.run.cycles} cycles.`],
     };
   },
   conv(r) {
