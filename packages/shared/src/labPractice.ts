@@ -88,6 +88,7 @@ import { solveIter } from './iterative';
 import { solveJet } from './jet';
 import { solveIo } from './iotransfer';
 import { solveBoxes } from './boxes';
+import { parseSlr, solveSlr } from './slr';
 import { IC_DRIVERS, IC_MODES, IC_NOMINAL, IC_RATINGS, solveICocomo, type IcRating } from './icocomo';
 import { solveFlexure } from './flexure';
 import { solveHx } from './hx';
@@ -148,7 +149,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'boxes';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'boxes' | 'slr';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -303,6 +304,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'jet', name: 'Impact of jets', subject: 'Fluid Mechanics', href: '/lab/jet', difficulty: 2 },
   { id: 'iotransfer', name: 'Polling, interrupts and DMA', subject: 'Computer Organisation', href: '/lab/iotransfer', difficulty: 2 },
   { id: 'boxes', name: 'Objects into boxes', subject: 'Discrete Mathematics', href: '/lab/boxes', difficulty: 2 },
+  { id: 'slr', name: 'SLR(1) parsing', subject: 'Theory of Computation', href: '/lab/slr', difficulty: 3 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -4380,6 +4382,29 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: out.count.toString(),
       hint: objects === 'distinct' ? (boxes === 'distinct' ? 'Different objects, different boxes: kⁿ, or k!·S(n, k) when no box may be empty.' : 'Different objects, identical boxes: Stirling numbers of the second kind S(n, j).') : boxes === 'distinct' ? 'Identical objects, different boxes: stars and bars, C(n + k − 1, k − 1), or C(n − 1, k − 1) with no box empty.' : 'Identical objects, identical boxes: count the partitions of n into at most (or exactly) k parts.',
       working: [out.formula + ` = ${out.count.toString()}`, out.why],
+    };
+  },
+  slr(r) {
+    const ids = int(r, 2, 4);
+    const tokens: string[] = ['id'];
+    for (let i = 1; i < ids; i++) tokens.push(pick(r, ['+', '*'] as const), 'id');
+    if (ids >= 3 && r() < 0.5) {
+      // Bracket the first two operands.
+      tokens.splice(0, 3, '(', tokens[0]!, tokens[1]!, tokens[2]!, ')');
+    }
+    const out = solveSlr(parseSlr('E -> E + T | T\nT -> T * F | F\nF -> ( E ) | id', tokens.join(' ')).values!);
+    const rows = out.parse!.rows;
+    const ask = pick(r, ['reduce', 'shift'] as const);
+    const value = rows.filter((x) => x.action.startsWith(ask === 'reduce' ? 'Reduce' : 'Shift')).length;
+    return {
+      prompt: ['An SLR(1) parser for E → E + T | T, T → T * F | F, F → ( E ) | id parses', tokens.join(' '), ask === 'reduce' ? 'How many reductions does it make before it accepts?' : 'How many shifts does it make before it accepts?'],
+      ask: ask === 'reduce' ? 'Reductions' : 'Shifts',
+      kind: 'number',
+      value,
+      tolerance: 0,
+      answer: String(value),
+      hint: ask === 'reduce' ? 'Every id is reduced to F, then T (and E when it starts a sum); every + T and T * F and ( E ) is one more reduction.' : 'A shift-reduce parser shifts every input symbol exactly once.',
+      working: rows.map((x) => `${x.stack}  |  ${x.input}  |  ${x.action}`),
     };
   },
   conv(r) {
