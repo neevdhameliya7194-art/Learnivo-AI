@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-12 — New visual labs: objects into boxes and SLR(1) parsing**
+- New (committed locally, not yet live): a discrete maths lab that counts the ways to put objects into boxes in all eight cases (alike or different objects and boxes, with or without empty boxes), exactly, with small cases listed; and a compiler design lab for bottom-up SLR(1) parsing (item sets, the ACTION and GOTO table, conflicts, and a step-by-step shift-reduce parse). Both have practice questions. 170 labs in total.
+
 **2026-12-12 — New visual labs: impact of jets and programmed I/O, interrupts and DMA**
 - New (committed locally, not yet live): a fluid mechanics lab for the force of a water jet on flat plates and curved vanes, held still or moving (single plate or a wheel of plates), with the work done, efficiency and the best plate speed; and a computer organisation lab comparing how much CPU time a device takes when polled, when it interrupts for every transfer, and with DMA. Both have practice questions. 168 labs in total.
 
