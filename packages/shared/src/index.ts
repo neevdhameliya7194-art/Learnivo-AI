@@ -240,3 +240,4 @@ export * from './hazards';
 export * from './lexer';
 export * from './quantifier';
 export * from './truss';
+export * from './hydrostatic';
