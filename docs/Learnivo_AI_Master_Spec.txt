@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-12 — New visual lab: real-time scheduling (RM and EDF)**
+- New (committed locally, not yet live): an operating systems lab for periodic tasks with deadlines: utilisation, the Liu–Layland bound, rate-monotonic response-time analysis, and a step-by-step RM or EDF timeline over the hyperperiod with missed deadlines marked. Has practice questions. 171 labs in total.
+
 **2026-12-12 — New visual labs: objects into boxes and SLR(1) parsing**
 - New (committed locally, not yet live): a discrete maths lab that counts the ways to put objects into boxes in all eight cases (alike or different objects and boxes, with or without empty boxes), exactly, with small cases listed; and a compiler design lab for bottom-up SLR(1) parsing (item sets, the ACTION and GOTO table, conflicts, and a step-by-step shift-reduce parse). Both have practice questions. 170 labs in total.
 
