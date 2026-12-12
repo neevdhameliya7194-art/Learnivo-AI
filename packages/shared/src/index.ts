@@ -226,3 +226,4 @@ export * from './putnam';
 export * from './funcmap';
 export * from './complexnum';
 export * from './backprop';
+export * from './waitfor';
