@@ -227,3 +227,4 @@ export * from './funcmap';
 export * from './complexnum';
 export * from './backprop';
 export * from './waitfor';
+export * from './vibration';
