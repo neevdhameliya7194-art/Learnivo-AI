@@ -1689,7 +1689,7 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
 ## 3fv. Full browser suite after the Putnam, functions, complex numbers and backpropagation labs (2026-12-12)
-- `npx playwright test` (all specs, 187 labs, after `npm run export:web`): 276 passed, 1 skipped, 3 failed, 1.7 h. Two failures were timeouts while the laptop paused (the Bode test ran 9 minutes and the objects-into-boxes test 43.5 minutes of wall-clock time against a 90 s limit; the next test found the page not ready). The third was "mock exam works offline" (`ERR_INTERNET_DISCONNECTED` on the offline page load), the known flaky test noted in §3dr and earlier.
+- `npx playwright test` (all specs, 187 labs, after `npm run export:web`): 276 passed, 1 skipped, 3 failed, 1.7 h. Two failures were timeouts while the laptop paused (the Bode test ran 9 minutes and the objects-into-boxes test 43.5 minutes of wall-clock time against a 90 s limit; the next test found the page not ready). The third was "mock exam works offline" (`ERR_INTERNET_DISCONNECTED` on the offline page load), the known flaky test noted in §3ej.
 - Rerun `npx playwright test tests/e2e/bode.spec.ts tests/e2e/boxes.spec.ts tests/e2e/mock.spec.ts`: 4 passed, 1 failed (the offline mock test again). `npx playwright test tests/e2e/mock.spec.ts -g "offline" --repeat-each=3`: 2 passed, 1 failed. No lab code touches the mock exam or the service worker; it stays listed as a known flaky test, not fixed in this run.
 
 ## 3fu. Backpropagation lab (2026-12-12, ADR-218)
