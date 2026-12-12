@@ -1688,6 +1688,21 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3gc. Information flow metrics lab (2026-12-12, ADR-221)
+- `npx vitest run test/infoflow.test.ts`: 6 passed on the first run. `test/labPractice.test.ts`: 8 passed after fixing a straight apostrophe in the new practice prompt that broke the file's parsing.
+- The search-rule script (now also reading the three labs whose titles use double quotes, which it had skipped) found the two Software engineering subject counts at 11; corrected to 12. Rerun: 147 assertions, 0 mismatches. Lab counts 193 → 194, practice 189 → 190.
+- `npm run check`: typecheck passed; lint passed (1 known warning); shared 1716 passed, 1 failed (the Markdown speed guard under full load, 1659 ms against 1500); backend 114 passed (4 skipped); app 252 passed, 1 failed (the celebration animation test timed out, suite took 43 s under load). Both files passed when run alone right after (5/5 and 7/7).
+- `npm run export:web`, then `npx playwright test tests/e2e/infoflow.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/fpoints.spec.ts tests/e2e/swmetrics.spec.ts`: 9 passed, light and dark audits with no findings, 5 practice questions correct.
+- 390 px screenshots: call lines showed through the module boxes, and the notch lab's head label sat on the notch's sloping edge. Boxes now have a solid card fill and the head goes in the label under the crest; after re-export both specs passed again (2/2).
+- Committed locally only (`2ee310f`, with the notch label fix `5c83082`), not pushed or deployed.
+
+## 3gb. Notches and weirs lab (2026-12-12, ADR-221)
+- `npx vitest run test/notch.test.ts`: 5 of 6 passed on the first run; the V-notch error factor came out 2.5000000000000004 from the general weighted formula, so single-shape notches now use exactly 1.5 or 2.5; 6 passed. `test/labPractice.test.ts`: 8 passed.
+- Lab counts 192 → 193, practice 188 → 189; the Thermodynamics and fluids subject counts in `fluid.spec.ts` and `thermo.spec.ts` went 11 → 12. Search-rule script: 147 assertions, 0 mismatches.
+- `npm run check`: all passed on the first full run (shared 1711, backend 114 with 4 skipped, app 253; lint 1 known warning). A second run hit the Markdown speed guard under load (2155 ms); it passed alone (5/5).
+- `npm run export:web`, then `npx playwright test tests/e2e/notch.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/fluid.spec.ts tests/e2e/thermo.spec.ts`: 9 passed, light and dark audits with no findings, 5 practice questions correct.
+- Committed locally only (`4a778ad`), not pushed or deployed.
+
 ## 3ga. Power factor correction lab (2026-12-12, ADR-220)
 - `npx vitest run test/pfc.test.ts`: 6 passed on the first run (textbook single-phase motor, three-phase star against delta, 300 random loads checked by V²ωC, S² = P² + Q² and the current ratio, unity target, every error message). `test/labPractice.test.ts`: 8 passed.
 - The search-rule script found one mismatch after the card was added: the three-phase lab's search for "three-phase" would show 2. The new card's description was reworded (no assertion changed); rerun: 146 assertions, 0 mismatches. Lab counts 191 → 192, practice 187 → 188.

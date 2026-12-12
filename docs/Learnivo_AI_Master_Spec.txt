@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-12 — New visual labs: notches and weirs, and information flow metrics**
+- New (committed locally, not yet live): a Thermodynamics and fluids lab for the flow of water over a rectangular, V-shaped or trapezoidal notch (the discharge from the head, the Francis formula, a drawing of the notch and the discharge–head curve, and why a small error in the head matters more for a V-notch); and a Software engineering lab that counts each module's fan-in and fan-out in a call graph, ranks modules by Henry–Kafura complexity and draws the structure chart with its depth and width. Both have practice questions. 194 labs.
+
 **2026-12-12 — New visual labs: successive-approximation ADC and power factor correction**
 - New (committed locally, not yet live): a Digital logic lab that turns an analog voltage into a binary code one bit per clock, showing the DAC voltage tried for each bit, whether the comparator keeps it, the step size (LSB), the quantisation error and how the conversion time compares with counter and flash converters; and a Circuits lab that works out the capacitors needed to raise a lagging power factor (kVAR, capacitance for one capacitor or a star or delta bank, power triangles before and after, and the drop in line current). Both have practice questions. 192 labs.
 
