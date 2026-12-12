@@ -51,7 +51,7 @@ function TokenStrip({ tokens, current }: { tokens: LexToken[]; current: number }
   return (
     <Svg width={W} height={height}>
       {boxes.map((b) => (
-        <G key={b.i} opacity={b.i <= current ? 1 : 0.35}>
+        <G key={b.i} opacity={b.i <= current ? 1 : 0.6}>
           <Rect x={b.x + 1} y={b.y + 1} width={b.w - 2} height={BOX_H - 2} rx={5} fill={colours[b.t.kind]} fillOpacity={0.22} stroke={b.i === current ? c.text : colours[b.t.kind]} strokeWidth={b.i === current ? 2 : 1} />
           <SvgText x={b.x + b.w / 2} y={b.y + 16} fontSize={11.5} fontFamily="monospace" fontWeight="700" textAnchor="middle" fill={c.text}>
             {label(b.t)}
