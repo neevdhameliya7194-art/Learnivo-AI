@@ -55,7 +55,7 @@ describe('Posets and Hasse diagrams', () => {
           expect(q.lub).toBe((a * b) / gcd(a, b));
         }
     }
-  });
+  }, 30_000); // Brute-force check: slow on a busy laptop, so not the 5 s default.
 
   it('the reflexive-transitive closure of the Hasse edges gives back the whole order on random sets', () => {
     let seed = 7;

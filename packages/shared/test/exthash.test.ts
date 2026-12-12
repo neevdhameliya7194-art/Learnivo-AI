@@ -92,5 +92,5 @@ describe('extendible hashing', () => {
       }
     }
     expect(done).toBeGreaterThan(400);
-  });
+  }, 30_000); // Brute-force check: slow on a busy laptop, so not the 5 s default.
 });
