@@ -1688,6 +1688,23 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3fx. Free vibration lab (2026-12-12, ADR-219)
+- `npx vitest run test/vibration.test.ts`: 6 passed on the first run (textbook underdamped system, the four damping cases, x(0) and x′(0), Runge–Kutta on 60 random systems, peaks shrinking by e^δ, every error message).
+- `npm run check`: typecheck passed; lint passed (1 known warning); shared 1685 passed (223 files); backend 114 passed (4 skipped); app 253 passed. Practice now has 185 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/vibration.spec.ts tests/e2e/waitfor.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts`: 8 passed, light and dark audits with no findings, 5 practice questions marked correct.
+- A 400 px dark-mode screenshot showed the results table cut off on the right; it was changed to two columns and `vibration.spec.ts` rerun after a new export: 1 passed.
+- Lab counts changed from 188 to 189 in every test; the search-rule script found 0 mismatches.
+- Committed locally only (`531a207`), not pushed or deployed.
+
+## 3fw. Deadlock detection lab (2026-12-12, ADR-219)
+- `npx vitest run test/waitfor.test.ts`: 6 passed on the first run (textbook cycle with a process behind it, a chain, a cycle among later processes, several resources per process, 200 random graphs against brute-force reachability, every error message).
+- `npm run check` first failed in the shared suite: 5 older tests timed out or ran slow under the full parallel run (root locus, posets, extendible hashing, floating-point addition past 5 s; the Markdown speed guard at 1.7 s against 1.5 s). They passed when run alone, and the shared suite at the previous commit (`git stash -u`, then `npx vitest run`) failed the same way, so the new lab did not cause it. The four brute-force tests got explicit 30 s timeouts (`a4a6e4e`); the shared suite then had 1 failure, the Markdown speed guard (1.7 s), which passed 3 of 3 times alone and was left unchanged. In the next lab's `npm run check` everything passed.
+- Backend 114 passed (4 skipped); app 253 passed; typecheck and lint passed (1 known warning). Practice now has 184 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/waitfor.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts`: 7 passed, light and dark audits with no findings, 5 practice questions marked correct.
+- Lab counts changed from 187 to 188 in every test. The search-rule script (now also reading titles in double quotes) found one mismatch: the Operating systems filter in `lab.spec.ts` now shows 12. Rerun: 0 mismatches.
+- A 400 px screenshot showed the ring graph with the cycle in red, the stuck process in amber, and readable resource labels.
+- Committed locally only (`2015c39`), not pushed or deployed.
+
 ## 3fv. Full browser suite after the Putnam, functions, complex numbers and backpropagation labs (2026-12-12)
 - `npx playwright test` (all specs, 187 labs, after `npm run export:web`): 276 passed, 1 skipped, 3 failed, 1.7 h. Two failures were timeouts while the laptop paused (the Bode test ran 9 minutes and the objects-into-boxes test 43.5 minutes of wall-clock time against a 90 s limit; the next test found the page not ready). The third was "mock exam works offline" (`ERR_INTERNET_DISCONNECTED` on the offline page load), the known flaky test noted in §3ej.
 - Rerun `npx playwright test tests/e2e/bode.spec.ts tests/e2e/boxes.spec.ts tests/e2e/mock.spec.ts`: 4 passed, 1 failed (the offline mock test again). `npx playwright test tests/e2e/mock.spec.ts -g "offline" --repeat-each=3`: 2 passed, 1 failed. No lab code touches the mock exam or the service worker; it stays listed as a known flaky test, not fixed in this run.

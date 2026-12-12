@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-12 — New visual labs: deadlock detection and free vibration**
+- New (committed locally, not yet live): an Operating systems lab that finds deadlocks from who holds and who waits for each resource, using a wait-for graph and showing the cycle and every stuck process, and a Mechanics lab for a mass on a spring with a damper (natural frequency, damping ratio, logarithmic decrement and the motion drawn over time). Both have practice questions. 189 labs.
+
 **2026-12-12 — New visual labs: complex numbers and De Moivre, and backpropagation**
 - New (committed locally, not yet live): a Maths lab for complex numbers (modulus, argument and polar form on the Argand plane, powers by De Moivre's theorem and all n roots drawn as a regular polygon), and an AI / ML lab that trains a small neural network for one step by backpropagation, showing every delta and weight change. Both have practice questions. 187 labs.
 
