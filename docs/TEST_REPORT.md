@@ -1688,6 +1688,12 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3gf. Full browser suite after four labs (2026-12-12, ADR-222)
+- `npx playwright test` (all specs, 46.5 min): 286 passed, 2 failed, 1 skipped.
+- `resources.spec.ts` failed on a stale count: the Computer Networks study path now has 14 practice topics (the longest prefix match topic), not 13. Both assertions updated (`034c3ae`); rerun passed.
+- `mock.spec.ts` "mock exam works offline" failed: `page.goto('/mock')` after `context.setOffline(true)` gives `net::ERR_INTERNET_DISCONNECTED` (the service worker did not answer the navigation). It fails the same way 3 times in a row, **and also on `6dae02a`, the commit before this run's labs** (checked out, exported and tested), so it is not caused by these labs. Not fixed in this run; it needs a separate look at offline navigation in the service worker or in the test. The other two mock-exam tests pass.
+- After switching back to `master` and re-exporting, `resources.spec.ts` and `lpm.spec.ts` passed (2/2).
+
 ## 3ge. Wait-die and wound-wait lab (2026-12-12, ADR-222)
 - `npx vitest run test/deadprev.test.ts`: 2 of 5 passed on the first run. Real fixes: a wound was reported after the grant it caused (order of events), and the final answer joined its parts inconsistently; one expectation of mine listed committed transactions by number instead of by age. 5 passed after the fixes, including 400 random schedules per scheme.
 - The first practice generator gave each transaction the same item twice, so requests never crossed; fixed to lock A then B (or B then A) and checked by printing 12 generated questions. `test/labPractice.test.ts`: 8 passed.
