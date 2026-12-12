@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-12 — New visual labs: BCD and Gray codes; curve fitting by least squares**
+- New (committed locally, not yet live): a digital logic lab that writes a decimal number in binary, Gray code, BCD, excess-3 and 2421 code, turns Gray code back into binary bit by bit, and adds BCD numbers with the 0110 correction; and a maths lab that fits a straight line, parabola, exponential or power curve to data by least squares, with the table of sums, normal equations, errors and R². Both have practice questions. 180 labs in total.
+
 **2026-12-12 — New visual lab: root locus**
 - New (committed locally, not yet live): a control systems lab that traces where the closed-loop poles move as the gain K grows, with every construction rule (real-axis segments, asymptotes, breakaway points, imaginary-axis crossings, departure angles) and the closed-loop poles at a chosen K. Has practice questions. 178 labs in total.
 

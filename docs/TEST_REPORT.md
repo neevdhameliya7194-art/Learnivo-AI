@@ -1688,6 +1688,21 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3fn. Curve fitting by least squares lab (2026-12-12, ADR-214)
+- `npx vitest run test/curvefit.test.ts`: first run 5 passed, 1 failed: the test's hand-computed Σx²y for Grewal's parabola was wrong (133.1 instead of 130.3; the coefficients were right). Fixed the test; rerun 6 passed (textbook line and parabola, exact exponential and power data, normal-equation residuals and a perturbation check on 60 random data sets, formatting, every error message).
+- `npm run check`: shared 1631, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 176 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/curvefit.spec.ts tests/e2e/bincodes.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts`: 8 passed, light and dark audits with no findings, 5 practice questions marked correct.
+- Lab counts changed from 179 to 180 in every test (search-rule script: 0 mismatches; no subject filter in the tests covers Maths).
+- Phone-width (400 px) screenshots of the exponential fit plot and both BCD and Gray diagrams looked right; the BCD column labels were changed to units/tens/hundreds and the checks and the BCD and Gray test were rerun (passed).
+- Committed locally only (`ee09dca`), not pushed or deployed.
+
+## 3fm. BCD and Gray codes lab (2026-12-12, ADR-214)
+- `npx vitest run test/bincodes.test.ts`: 9 passed (25 in every code, one-bit Gray steps, encode/decode for every value below 4096, self-complementing codes, BCD 47 + 38 and 99 + 99, 300 random BCD sums, every error message).
+- `npm run check`: shared 1625, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 175 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/bincodes.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts`: 7 passed, light and dark audits with no findings, 5 practice questions marked correct.
+- Lab counts changed from 178 to 179 in every test (search-rule script: 0 mismatches; no subject filter in the tests covers Digital logic).
+- Committed locally only (`0ebeb83`), not pushed or deployed.
+
 ## 3fl. Root locus lab (2026-12-12, ADR-213)
 - `npx vitest run test/rlocus.test.ts`: 8 passed (textbook rules for three poles, stability on either side of the crossing gain, circle locus, departure angles, origin crossing for an unstable pole, magnitude and angle conditions on random pole sets, formatting, every error message).
 - A probe of an open-loop pole at +1 first reported "never crosses the imaginary axis"; the branch through s = 0 at K = 3 is now reported (test added).
