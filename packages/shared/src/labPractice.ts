@@ -126,6 +126,7 @@ import { solveSeqDet } from './seqdet';
 import { parseLossless, solveLossless } from './lossless';
 import { parsePutnam, solvePutnam } from './putnam';
 import { funcMapCounts, parseFuncMap, solveFuncMap } from './funcmap';
+import { complexNumText, complexRootName, parseComplexNum, solveComplexNum } from './complexnum';
 import { PUMPING_LANGUAGES, showPumpString, solvePumping } from './pumping';
 import { showFloat, solveFpAdd } from './fpadd';
 import { solveAddrMode, type AddrModeId } from './addrmode';
@@ -164,7 +165,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -348,6 +349,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'lossless', name: 'Lossless join decomposition', subject: 'Database Management Systems', href: '/lab/lossless', difficulty: 2 },
   { id: 'putnam', name: 'Putnam resource allocation model', subject: 'Software Engineering', href: '/lab/putnam', difficulty: 2 },
   { id: 'funcmap', name: 'One-one and onto functions', subject: 'Discrete Mathematics', href: '/lab/funcmap', difficulty: 1 },
+  { id: 'complexnum', name: 'Complex numbers and De Moivre', subject: 'Engineering Mathematics', href: '/lab/complexnum', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -4875,6 +4877,30 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
             ? 'Onto: Σ (−1)^k C(n, k) (n − k)^m for k = 0 … n.'
             : 'One-one: n!/(n − m)! when m ≤ n, otherwise 0.',
       working: ask === 'missed' ? out.steps.slice(0, 3) : [out.steps[out.steps.length - 1]!],
+    };
+  },
+  complexnum(r) {
+    const [re, im] = pick(r, [[3, 4], [1, 1], [1, -1], [-1, 1], [-2, 2], [0, 2], [-8, 0], [5, 12], [-3, 4], [6, -8], [1, 2], [-2, -1]] as const);
+    const n = int(r, 2, 6);
+    const out = solveComplexNum(parseComplexNum(complexNumText(re, im), String(n)).values!);
+    const ask = pick(r, ['mod', 'arg', 'powRe', 'powIm', 'rootRe'] as const);
+    const value = ask === 'mod' ? out.modulus : ask === 'arg' ? out.argDeg : ask === 'powRe' ? out.power.re : ask === 'powIm' ? out.power.im : out.roots[0]!.re;
+    const asks = {
+      mod: 'Modulus |z|',
+      arg: 'Principal argument of z in degrees (−180 to 180)',
+      powRe: `Real part of z^${n}`,
+      powIm: `Imaginary part of z^${n}`,
+      rootRe: `Real part of the principal (k = 0) ${complexRootName(n).replace(/s$/, '')} of z`,
+    } as const;
+    return {
+      prompt: [`z = ${complexNumText(re, im)}.`],
+      ask: asks[ask],
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.011, Math.abs(value) * 0.002),
+      answer: String(Math.round(value * 1000) / 1000),
+      hint: 'r = √(a² + b²), θ = atan2(b, a). De Moivre: zⁿ = rⁿ(cos nθ + i sin nθ). Roots: r^(1/n) at angles (θ + 360°k)/n.',
+      working: out.steps,
     };
   },
   conv(r) {

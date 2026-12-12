@@ -224,3 +224,4 @@ export * from './fpadd';
 export * from './lossless';
 export * from './putnam';
 export * from './funcmap';
+export * from './complexnum';
