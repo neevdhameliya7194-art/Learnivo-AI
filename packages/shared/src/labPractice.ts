@@ -88,6 +88,7 @@ import { solveIter } from './iterative';
 import { solveJet } from './jet';
 import { solveIo } from './iotransfer';
 import { solveRtSched } from './rtsched';
+import { pcaSig, solvePca } from './pca';
 import { solveBoxes } from './boxes';
 import { parseSlr, solveSlr } from './slr';
 import { IC_DRIVERS, IC_MODES, IC_NOMINAL, IC_RATINGS, solveICocomo, type IcRating } from './icocomo';
@@ -150,7 +151,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'boxes' | 'slr';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -305,6 +306,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'jet', name: 'Impact of jets', subject: 'Fluid Mechanics', href: '/lab/jet', difficulty: 2 },
   { id: 'iotransfer', name: 'Polling, interrupts and DMA', subject: 'Computer Organisation', href: '/lab/iotransfer', difficulty: 2 },
   { id: 'rtsched', name: 'Rate-monotonic scheduling', subject: 'Operating Systems', href: '/lab/rtsched', difficulty: 2 },
+  { id: 'pca', name: 'Principal component analysis', subject: 'Machine Learning', href: '/lab/pca', difficulty: 2 },
   { id: 'boxes', name: 'Objects into boxes', subject: 'Discrete Mathematics', href: '/lab/boxes', difficulty: 2 },
   { id: 'slr', name: 'SLR(1) parsing', subject: 'Theory of Computation', href: '/lab/slr', difficulty: 3 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
@@ -4439,6 +4441,29 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: askResponse ? String(value) : String(Number(value.toPrecision(4))),
       hint: askResponse ? 'Iterate R = C + Σ ⌈R / Tj⌉ · Cj over the higher-priority tasks until R stops changing.' : 'Add C ÷ T for every task.',
       working: askResponse ? [out.lines[3]!, out.lines[4 + out.rmOrder.indexOf(low)]!] : [out.lines[0]!],
+    };
+  },
+  pca(r) {
+    let pts: [number, number][] = [];
+    for (let tries = 0; tries < 40; tries++) {
+      const n = pick(r, [4, 5] as const);
+      const slope = pick(r, [-1, 1, 2] as const);
+      pts = Array.from({ length: n }, (_, i) => [i + int(r, 0, 1), slope * i + int(r, -1, 1)] as [number, number]);
+      const t = solvePca({ points: pts, standardise: false });
+      if (!t.tie && t.lambda2 > 0) break;
+    }
+    const out = solvePca({ points: pts, standardise: false });
+    const askShare = r() < 0.5;
+    const value = askShare ? out.explained1 * 100 : out.lambda1;
+    return {
+      prompt: [`Points: ${pts.map((p) => `(${p[0]}, ${p[1]})`).join(', ')}.`, askShare ? 'Using the sample covariance matrix (divide by n − 1), what percentage of the total variance does the first principal component explain?' : 'Using the sample covariance matrix (divide by n − 1), what is its largest eigenvalue λ1?'],
+      ask: askShare ? 'Variance explained by PC1 (%)' : 'λ1',
+      kind: 'number',
+      value,
+      tolerance: Math.abs(value) * 0.004,
+      answer: pcaSig(value),
+      hint: 'Centre the points, form [[sxx, sxy], [sxy, syy]], then λ = (a + d)/2 ± √(((a − d)/2)² + b²).',
+      working: [out.lines[0]!, out.lines[1]!, out.lines[2]!, ...(askShare ? [out.lines[5]!] : [])],
     };
   },
   conv(r) {
