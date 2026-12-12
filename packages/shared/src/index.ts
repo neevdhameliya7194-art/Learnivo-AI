@@ -237,3 +237,4 @@ export * from './lpm';
 export * from './deadprev';
 export * from './distfit';
 export * from './hazards';
+export * from './lexer';
