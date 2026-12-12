@@ -1688,6 +1688,20 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3ez. Jacobi and Gauss–Seidel lab (2026-12-12, ADR-209)
+- `npx vitest run test/iterative.test.ts`: 6 passed (after making the random test's systems at least twice diagonally dominant: with a margin of 1, Jacobi sometimes needed more than 50 iterations for a 0.000001 tolerance, a slow case the solver reports correctly).
+- `npm run check`: shared 1537, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 162 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/iterative.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts`: 7 passed (56 s), light and dark audits with no findings, 5 practice questions marked correct.
+- Lab counts changed from 165 to 166; the search-rule script reports 0 mismatches.
+- Committed locally only (`c0d445b`), not pushed or deployed.
+
+## 3ey. One-way ANOVA lab (2026-12-12, ADR-209)
+- `npx vitest run test/anova.test.ts`: 6 passed.
+- `npm run check`: shared 1531, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 161 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/anova.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts`: first run 6 passed, 1 failed: the test itself typed values in an order that passed through a valid state, so the answer changed before the expected error appeared (the page behaved correctly). The steps were reordered; `anova.spec.ts` then passed (light and dark audits with no findings, 5 practice questions correct).
+- Lab counts changed from 164 to 165; the search-rule script reports 0 mismatches.
+- Committed locally only (`de2036c`), not pushed or deployed.
+
 ## 3ex. Ripple counters lab, and the full browser suite (2026-12-11, night, ADR-208)
 - `npx vitest run test/ripple.test.ts`: 6 passed.
 - `npm run check`: first run passed tests but showed a second lint warning (an unused `showRipple` import in the page); removed. Then shared 1525, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 160 topics.
