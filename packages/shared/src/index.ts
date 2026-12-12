@@ -219,3 +219,4 @@ export * from './psychro';
 export * from './rlocus';
 export * from './bincodes';
 export * from './curvefit';
+export * from './pumping';

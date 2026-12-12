@@ -123,6 +123,7 @@ import { solveCla } from './cla';
 import { solveBva, type BvaMode } from './bva';
 import { solveRefrig } from './refrig';
 import { solveSeqDet } from './seqdet';
+import { PUMPING_LANGUAGES, showPumpString, solvePumping } from './pumping';
 import { solveAddrMode, type AddrModeId } from './addrmode';
 import { solveGears } from './gears';
 import { bodeAsymDb, bodePhase, showBode } from './bode';
@@ -159,7 +160,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -338,6 +339,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'dft', name: '4-point DFT', subject: 'Signals and Systems', href: '/lab/dft', difficulty: 2 },
   { id: 'routh', name: 'Routh–Hurwitz stability', subject: 'Control Systems', href: '/lab/routh', difficulty: 3 },
   { id: 'conv', name: 'Discrete convolution', subject: 'Signals and Systems', href: '/lab/convolution', difficulty: 2 },
+  { id: 'pumping', name: 'Pumping lemma', subject: 'Theory of Computation', href: '/lab/pumping', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -4690,6 +4692,40 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: showFit(value).replace('−', '-'),
       hint: model === 'line' ? 'Make the Σx, Σy, Σx², Σxy table, then b = (nΣxy − ΣxΣy) / (nΣx² − (Σx)²) and a = (Σy − bΣx) / n.' : 'Take Y = ln y and fit the line Y = A + bx; then a = e^A.',
       working: [...out.normal, ...out.steps.slice(0, -1)],
+    };
+  },
+  pumping(r) {
+    const kind = pick(r, ['count', 'break', 'break'] as const);
+    if (kind === 'count') {
+      const p = int(r, 2, 8);
+      return {
+        prompt: [`The pumping lemma for regular languages is used with pumping length p = ${p} on a string w of ${p + int(r, 1, 6)} letters.`, 'The split w = xyz must have |xy| ≤ p and |y| ≥ 1.'],
+        ask: 'How many different splits are allowed?',
+        kind: 'number',
+        value: (p * (p + 1)) / 2,
+        tolerance: 0,
+        answer: String((p * (p + 1)) / 2),
+        hint: 'Only the first p letters matter: choose where y starts and where it ends inside them.',
+        working: [`x can have 0 to ${p - 1} letters; for |x| = k, y can have 1 to ${p} − k letters.`, `Total = ${p} + ${p - 1} + … + 1 = ${(p * (p + 1)) / 2}.`],
+      };
+    }
+    const lang = pick(r, ['anbn', 'palin', 'ww', 'prime', 'square'] as const);
+    const p = lang === 'square' ? int(r, 2, 4) : int(r, 2, 5);
+    const a = 'a'.repeat(p);
+    const q = [5, 7, 11, 13].find((x) => x >= p + 2)!;
+    const w = lang === 'anbn' ? a + 'b'.repeat(p) : lang === 'palin' ? a + 'b' + a : lang === 'ww' ? a + 'b' + a + 'b' : lang === 'prime' ? 'a'.repeat(q) : 'a'.repeat(p * p);
+    const out = solvePumping({ lang, p, w });
+    const split = pick(r, out.splits);
+    const name = PUMPING_LANGUAGES.find((l) => l.id === lang)!.name;
+    return {
+      prompt: [`L = ${name}, p = ${p}, w = ${showPumpString(w)}.`, `The opponent splits w as x = ${showPumpString(split.x)}, y = ${showPumpString(split.y)}, z = ${showPumpString(split.z)}.`],
+      ask: 'Smallest i (0, 2, 3, …) for which xyⁱz is NOT in L',
+      kind: 'number',
+      value: split.breakI!,
+      tolerance: 0,
+      answer: String(split.breakI),
+      hint: 'Try i = 0 first (remove y), then i = 2, 3, … until the pumped string leaves the language.',
+      working: [split.note],
     };
   },
   conv(r) {
