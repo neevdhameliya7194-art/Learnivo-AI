@@ -123,6 +123,7 @@ import { solveCla } from './cla';
 import { solveBva, type BvaMode } from './bva';
 import { solveRefrig } from './refrig';
 import { solveSeqDet } from './seqdet';
+import { parseLossless, solveLossless } from './lossless';
 import { PUMPING_LANGUAGES, showPumpString, solvePumping } from './pumping';
 import { showFloat, solveFpAdd } from './fpadd';
 import { solveAddrMode, type AddrModeId } from './addrmode';
@@ -161,7 +162,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -342,6 +343,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'conv', name: 'Discrete convolution', subject: 'Signals and Systems', href: '/lab/convolution', difficulty: 2 },
   { id: 'pumping', name: 'Pumping lemma', subject: 'Theory of Computation', href: '/lab/pumping', difficulty: 2 },
   { id: 'fpadd', name: 'Floating-point addition', subject: 'Computer Organisation', href: '/lab/fpadd', difficulty: 2 },
+  { id: 'lossless', name: 'Lossless join decomposition', subject: 'Database Management Systems', href: '/lab/lossless', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -4769,6 +4771,40 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(out.result.value),
       hint: 'Align, add or subtract the significands, normalise, then read the value back.',
       working: out.steps,
+    };
+  },
+  lossless(r) {
+    const attrs = ['A', 'B', 'C', 'D'];
+    const fdList: string[] = [];
+    while (fdList.length < 3) {
+      const lhs = pick(r, ['A', 'B', 'C', 'D', 'AB', 'BC', 'CD', 'AC']);
+      const rhs = attrs.filter((a) => !lhs.includes(a));
+      const fd = `${lhs} -> ${pick(r, rhs)}`;
+      if (!fdList.includes(fd)) fdList.push(fd);
+    }
+    const rels = pick(r, ['AB; BCD', 'ABC; CD', 'AB; ACD', 'ABD; BC', 'AC; BCD', 'AB; BC; CD', 'ABC; AD', 'AD; BCD']);
+    const out = solveLossless(parseLossless(attrs.join(' '), fdList.join('\n'), rels).values!);
+    const prompt = [`R(A, B, C, D) with F = { ${fdList.join(', ').replace(/->/g, '→')} } is decomposed into ${rels.split('; ').join(', ')}.`];
+    const tableau = [...out.steps.map((s) => s.note), out.lossless ? `Row ${out.fullRow! + 1} is all a.` : 'No more changes and no row is all a.'];
+    if (pick(r, [true, false] as const)) {
+      return {
+        prompt,
+        ask: 'Is the decomposition lossless? Answer yes or no',
+        kind: 'text',
+        answer: out.lossless ? 'yes' : 'no',
+        hint: out.binary ? 'For two relations: the join is lossless when (R1 ∩ R2)⁺ contains R1 or R2.' : 'Build the tableau (a where the relation has the attribute) and apply each dependency until a row is all a or nothing changes.',
+        working: out.binary ? [out.binary, ...tableau] : tableau,
+      };
+    }
+    return {
+      prompt,
+      ask: 'How many dependencies of F are lost (not preserved)?',
+      kind: 'number',
+      value: out.lost.length,
+      tolerance: 0,
+      answer: String(out.lost.length),
+      hint: 'A dependency inside one relation is kept. Otherwise grow X with (X ∩ Rᵢ)⁺ ∩ Rᵢ over every relation and see if the right side is reached.',
+      working: out.checks.map((c) => c.note),
     };
   },
   conv(r) {
