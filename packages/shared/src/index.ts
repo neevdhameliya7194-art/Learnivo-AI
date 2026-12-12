@@ -225,3 +225,4 @@ export * from './lossless';
 export * from './putnam';
 export * from './funcmap';
 export * from './complexnum';
+export * from './backprop';
