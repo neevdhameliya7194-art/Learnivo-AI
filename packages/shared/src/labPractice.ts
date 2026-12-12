@@ -92,6 +92,7 @@ import { solveShaper, tokenBurstLength } from './shaper';
 import { inertiaFmt, solveInertia } from './inertia';
 import { solveTwoPort } from './twoport';
 import { solveClt } from './clt';
+import { solvePsychro } from './psychro';
 import { pcaSig, solvePca } from './pca';
 import { solveBoxes } from './boxes';
 import { parseSlr, solveSlr } from './slr';
@@ -155,7 +156,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -247,6 +248,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'flexure', name: 'Bending stress', subject: 'Mechanics of Solids', href: '/lab/flexure', difficulty: 2 },
   { id: 'inertia', name: 'Composite section inertia', subject: 'Mechanics of Solids', href: '/lab/inertia', difficulty: 2 },
   { id: 'lmtd', name: 'LMTD of a heat exchanger', subject: 'Thermodynamics', href: '/lab/hx', difficulty: 2 },
+  { id: 'psychro', name: 'Psychrometry of moist air', subject: 'Thermodynamics', href: '/lab/psychro', difficulty: 2 },
   { id: 'availability', name: 'Availability from MTBF and MTTR', subject: 'Software Engineering', href: '/lab/reliability', difficulty: 1 },
   { id: 'division', name: 'Restoring and non-restoring division', subject: 'Computer Organisation', href: '/lab/division', difficulty: 3 },
   { id: 'sserror', name: 'Steady-state error', subject: 'Control Systems', href: '/lab/sserror', difficulty: 2 },
@@ -4570,6 +4572,24 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(Number(value.toPrecision(4))),
       hint: askSe ? 'Find σ of one draw from Σ (x − μ)²·p, then divide by √n.' : 'z = (c − μ) / (σ/√n), then read Φ(z).',
       working: [out.lines[0]!, `σ/√n = ${Number(out.sigma.toPrecision(4))}/√${n} = ${Number((out.sigma / Math.sqrt(n)).toPrecision(4))}.`, ...(askSe ? [] : [`z = (${c} − ${Number(out.mu.toPrecision(4))}) / ${Number((out.sigma / Math.sqrt(n)).toPrecision(4))} = ${Number(z.toPrecision(4))}; Φ(z) = ${Number(phi(z).toPrecision(4))}.`])],
+    };
+  },
+  psychro(r) {
+    const t = int(r, 6, 8) * 5;
+    const rh = int(r, 3, 8) * 10;
+    const out = solvePsychro({ mode: 'rh', t, second: rh, p: 101.325 });
+    const which = pick(r, ['w', 'dew', 'h'] as const);
+    const value = which === 'w' ? out.w * 1000 : which === 'dew' ? out.dew! : out.h;
+    const asks = { w: 'the humidity ratio ω, in grams of water per kg of dry air', dew: 'the dew point, in °C', h: 'the enthalpy, in kJ per kg of dry air' };
+    return {
+      prompt: [`Air at ${t} °C dry bulb and ${rh} % relative humidity, at 101.325 kPa. The saturation pressure of water at ${t} °C is ${Number(out.pws.toPrecision(4))} kPa.`, `What is ${asks[which]}?`],
+      ask: which === 'w' ? 'ω (g/kg)' : which === 'dew' ? 'Dew point (°C)' : 'h (kJ/kg)',
+      kind: 'number',
+      value,
+      tolerance: which === 'dew' ? 0.5 : value * 0.015,
+      answer: String(Number(value.toPrecision(4))),
+      hint: which === 'w' ? 'pv = φ·pws, then ω = 0.622·pv / (p − pv).' : which === 'dew' ? 'Find pv = φ·pws, then the temperature whose saturation pressure is pv (steam tables).' : 'h = 1.006·T + ω·(2501 + 1.86·T) with ω in kg/kg.',
+      working: out.steps,
     };
   },
   conv(r) {
