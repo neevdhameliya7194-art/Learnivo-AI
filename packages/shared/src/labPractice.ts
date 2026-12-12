@@ -86,6 +86,7 @@ import { solveRipple } from './ripple';
 import { solveAnova } from './anova';
 import { solveIter } from './iterative';
 import { solveJet } from './jet';
+import { solveIo } from './iotransfer';
 import { IC_DRIVERS, IC_MODES, IC_NOMINAL, IC_RATINGS, solveICocomo, type IcRating } from './icocomo';
 import { solveFlexure } from './flexure';
 import { solveHx } from './hx';
@@ -146,7 +147,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -299,6 +300,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'anova', name: 'One-way ANOVA', subject: 'Probability and Statistics', href: '/lab/anova', difficulty: 2 },
   { id: 'iterative', name: 'Jacobi and Gauss–Seidel', subject: 'Engineering Mathematics', href: '/lab/iterative', difficulty: 2 },
   { id: 'jet', name: 'Impact of jets', subject: 'Fluid Mechanics', href: '/lab/jet', difficulty: 2 },
+  { id: 'iotransfer', name: 'Polling, interrupts and DMA', subject: 'Computer Organisation', href: '/lab/iotransfer', difficulty: 2 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
   { id: 'evm', name: 'Earned value analysis', subject: 'Software Engineering', href: '/lab/evm', difficulty: 1 },
   { id: 'binomial', name: 'Binomial probability', subject: 'Probability and Statistics', href: '/lab/probability', difficulty: 2 },
@@ -4324,6 +4326,38 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(Number(value.toPrecision(4))),
       hint: motion === 'single' ? 'A single plate moving away receives ρa(V − u) kg/s; F = ρa(V − u)²(1 − cos θ), where θ is the angle the jet is turned through.' : motion === 'series' ? 'A series of plates receives the whole jet, ρaV kg/s; F = ρaV(V − u)(1 − cos θ) and η = Fu ÷ ½ρaV³.' : 'F = ρaV²(1 − cos θ), where θ is the angle the jet is turned through (90° for a flat plate).',
       working: out.steps,
+    };
+  },
+  iotransfer(r) {
+    const mb = r() < 0.5;
+    const rateValue = mb ? pick(r, [1, 2, 4, 5, 8, 10, 20] as const) : pick(r, [20, 40, 50, 100, 200, 500] as const);
+    const clock = pick(r, [100, 200, 250, 500, 1000, 2000] as const);
+    const unitBytes = pick(r, [1, 2, 4, 8, 16] as const);
+    const cyclesPoll = pick(r, [100, 200, 300, 400, 500] as const);
+    const cyclesInterrupt = pick(r, [200, 300, 500, 800, 1000] as const);
+    const blockKB = pick(r, [2, 4, 8, 16, 32] as const);
+    const cyclesDma = pick(r, [1000, 1500, 2000, 3000] as const);
+    const out = solveIo({ rate: rateValue * (mb ? 1e6 : 1e3), unit: mb ? 'MB' : 'kB', clockMHz: clock, unitBytes, cyclesPoll, cyclesInterrupt, blockKB, cyclesDma });
+    const k = pick(r, [0, 1, 2] as const);
+    const m = out.methods[k]!;
+    const value = m.share * 100;
+    return {
+      prompt: [
+        `A device sends data at ${rateValue} ${mb ? 'MB' : 'kB'}/s (decimal units) to a ${clock} MHz processor.`,
+        k === 0
+          ? `It is polled, each poll moving ${unitBytes} byte${unitBytes === 1 ? '' : 's'} and costing ${cyclesPoll} cycles, and no data may be missed.`
+          : k === 1
+            ? `Each interrupt moves ${unitBytes} byte${unitBytes === 1 ? '' : 's'} and costs ${cyclesInterrupt} cycles.`
+            : `It uses DMA with ${blockKB} kB blocks; each block costs the CPU ${cyclesDma} cycles to set up and finish.`,
+        'What percentage of the CPU time does the transfer take?',
+      ],
+      ask: 'CPU time (%)',
+      kind: 'number',
+      value,
+      tolerance: Math.abs(value) * 0.004,
+      answer: String(Number(value.toPrecision(4))),
+      hint: k === 2 ? 'Blocks per second = rate ÷ block size; CPU share = blocks per second × cycles per block ÷ clock rate.' : 'Transfers per second = rate ÷ bytes per transfer; CPU share = transfers per second × cycles each ÷ clock rate.',
+      working: [m.line],
     };
   },
   conv(r) {

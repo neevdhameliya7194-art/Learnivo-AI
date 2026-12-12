@@ -206,3 +206,4 @@ export * from './ripple';
 export * from './anova';
 export * from './iterative';
 export * from './jet';
+export * from './iotransfer';
