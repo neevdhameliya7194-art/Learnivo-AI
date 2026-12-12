@@ -1688,6 +1688,14 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3ff. Principal component analysis lab (2026-12-12, ADR-210)
+- `npx vitest run test/pca.test.ts`: 6 passed. A probe showed a negative covariance printed as "−2.55²" in the working; it now prints "(−2.55)²", with a test for it (6 passed).
+- `npm run check`: shared 1571, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 168 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/pca.spec.ts tests/e2e/rtsched.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/joint.spec.ts tests/e2e/dtree.spec.ts`: 10 passed (1.5 min), light and dark audits with no findings, 5 practice questions marked correct.
+- Lab counts changed from 171 to 172. The new description contains "covariance" and the AI / ML tag, so the joint distributions search now shows 2 labs and the "AI / ML" search 11 (both tests updated; the search-rule script reports 0 mismatches).
+- Phone-width screenshots (390 px) of the PCA plot and the real-time timeline in dark mode looked right: PC1 along the trend, the missed deadline marked at t = 7.
+- Committed locally only (`6bd1a20`), not pushed or deployed.
+
 ## 3fe. Real-time scheduling lab (2026-12-12, ADR-210)
 - `npx vitest run test/rtsched.test.ts`: first run 5 passed, 1 failed: the test's hand-written timeline for 1/4, 2/6, 3/12 had T3 still running at t = 10, but T3 finishes at t = 10 (its response time is 10), so slots 10 and 11 are idle. The test was wrong; corrected, 6 passed.
 - `npm run check`, first run: 2 failures in the shared package straight after the route-regeneration step; `npx vitest run` in `packages/shared` alone then passed 1565 of 1565, and a second full `npm run check` passed: shared 1565, backend 114 (4 skipped), app 253 (1 known lint warning). The two first-run failures were not identified (the output was cut short); worth watching. Practice now has 167 topics.
