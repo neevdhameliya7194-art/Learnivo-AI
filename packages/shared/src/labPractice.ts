@@ -146,6 +146,7 @@ import { solveGears } from './gears';
 import { bodeAsymDb, bodePhase, showBode } from './bode';
 import { SHIFT_NAMES, solveShift, type ShiftKind } from './shiftreg';
 import { solveVenturi, type MeterKind } from './venturi';
+import { solveHydrostatic, showHydro, type HydroShape } from './hydrostatic';
 import { solveBelt, type BeltKind } from './belt';
 import { solveTwoPl, TWOPL_NAMES, type TwoPlMode } from './twopl';
 import { parseTso, solveTso, type TsoMode } from './tso';
@@ -180,7 +181,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -380,6 +381,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'lexer', name: 'Counting tokens', subject: 'Theory of Computation', href: '/lab/lexer', difficulty: 1 },
   { id: 'quant', name: 'Nested quantifiers', subject: 'Discrete Mathematics', href: '/lab/quantifier', difficulty: 2 },
   { id: 'truss', name: 'Truss member forces', subject: 'Engineering Mechanics', href: '/lab/truss', difficulty: 2 },
+  { id: 'hydro', name: 'Hydrostatic force on a plane', subject: 'Fluid Mechanics', href: '/lab/hydrostatic', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -5340,6 +5342,31 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: trussNum(m.force),
       hint: 'Find the reactions from the whole truss first, then start at a joint with at most two unknown members and use ΣFx = 0 and ΣFy = 0.',
       working: [`Reactions: ${out.reactions.map((x) => `${x.name} (${trussNum(x.rx)}, ${trussNum(x.ry)}) kN`).join(', ')}.`, ...out.members.map((x) => `${x.name}: ${trussNum(x.force)} kN (${x.state})`)],
+    };
+  },
+  hydro(r) {
+    const shape = pick<HydroShape>(r, ['rect', 'rect', 'tridown', 'triup', 'circle']);
+    const b = pick(r, [1, 1.5, 2, 3, 4] as const);
+    const d = pick(r, [1, 1.5, 2, 3, 4] as const);
+    const top = pick(r, [0, 0.5, 1, 1.5, 2, 3] as const);
+    const theta = pick(r, [90, 90, 60, 45, 30] as const);
+    const s = pick(r, [1, 1, 0.9, 0.8] as const);
+    const out = solveHydrostatic({ shape, b: shape === 'circle' ? d : b, d, top, theta, s });
+    const askDepth = r() < 0.5;
+    const value = Number((askDepth ? out.hcp : out.force).toPrecision(4));
+    const what = shape === 'circle' ? `circular plate ${d} m in diameter` : shape === 'rect' ? `rectangular plate ${b} m wide and ${d} m long` : `triangular plate with a ${b} m base and ${d} m height, ${shape === 'tridown' ? 'base' : 'apex'} uppermost,`;
+    return {
+      prompt: [
+        `A ${what} is immersed in a liquid of specific gravity ${s}, ${theta === 90 ? 'vertically' : `at ${theta}° to the free surface`}.`,
+        `Its top edge is ${top} m below the free surface. Take g = 9.81 m/s².`,
+      ],
+      ask: askDepth ? 'Depth of the centre of pressure below the free surface (m)' : 'Total pressure force on one face (kN)',
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.002, Math.abs(value) * 0.004),
+      answer: showHydro(value),
+      hint: askDepth ? 'h̄ = h_top + (centroid distance) sin θ, then h_cp = h̄ + I_G sin²θ ÷ (A h̄).' : 'F = ρ g A h̄, with h̄ the depth of the centroid.',
+      working: askDepth ? [out.lines[0]!, out.lines[1]!, out.lines[3]!] : [out.lines[0]!, out.lines[1]!, out.lines[2]!],
     };
   },
   conv(r) {
