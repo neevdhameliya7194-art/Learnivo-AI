@@ -233,3 +233,4 @@ export * from './adc';
 export * from './pfc';
 export * from './notch';
 export * from './infoflow';
+export * from './lpm';

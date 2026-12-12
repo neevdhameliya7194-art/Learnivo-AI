@@ -134,6 +134,7 @@ import { parseAdc, solveAdc } from './adc';
 import { parsePfc, solvePfc } from './pfc';
 import { solveNotch, type NotchKind } from './notch';
 import { solveInfoFlow } from './infoflow';
+import { ipText, solveLpm } from './lpm';
 import { parseStateSpace, solveStateSpace } from './statespace';
 import { PUMPING_LANGUAGES, showPumpString, solvePumping } from './pumping';
 import { showFloat, solveFpAdd } from './fpadd';
@@ -173,7 +174,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -366,6 +367,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'pfc', name: 'Power factor correction', subject: 'Basic Electrical Engineering', href: '/lab/pfc', difficulty: 2 },
   { id: 'notch', name: 'Notches and weirs', subject: 'Fluid Mechanics', href: '/lab/notch', difficulty: 2 },
   { id: 'infoflow', name: 'Information flow metrics', subject: 'Software Engineering', href: '/lab/infoflow', difficulty: 2 },
+  { id: 'lpm', name: 'Longest prefix match', subject: 'Computer Networks', href: '/lab/lpm', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -5166,6 +5168,33 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(row.hk),
       hint: 'Fan-in counts the distinct modules that call it; fan-out counts the distinct modules it calls.',
       working: [`${row.module} is called by ${row.callers.join(', ')} (fan-in ${row.fanIn}) and calls ${row.callees.length ? row.callees.join(', ') : 'nothing'} (fan-out ${row.fanOut}).`, `HK = ${row.loc} × (${row.fanIn} × ${row.fanOut})² = ${row.hk}.`],
+    };
+  },
+  lpm(r) {
+    // A /16 block with a /20 inside it, a /23 inside that, and a /24 elsewhere in the /16.
+    const a = int(r, 11, 223);
+    const b = int(r, 0, 255);
+    const c20 = 16 * int(r, 0, 14);
+    const c23 = c20 + 2 * int(r, 0, 7);
+    const c24 = c20 + 16;
+    const route = (c: number, len: number) => ({ net: ((a << 24) >>> 0) + (b << 16) + (c << 8), len });
+    const hops = ['R1', 'R2', 'R3', 'R4', 'ISP'];
+    const routes = [route(0, 16), route(c20, 20), route(c23, 23), route(c24, 24), { net: 0, len: 0 }].map((x, i) => ({ ...x, hop: hops[i]!, text: `${ipText(x.net)}/${x.len}` }));
+    const third = pick(r, [c23 + int(r, 0, 1), c20 + int(r, 0, 15), c24, (c20 + 32 + int(r, 0, 200)) % 256] as const);
+    const address = ((a << 24) >>> 0) + (b << 16) + (third << 8) + int(r, 1, 254);
+    const out = solveLpm({ routes, addresses: [address] });
+    const res = out.results[0]!;
+    const hop = res.chosen === -1 ? 'dropped' : routes[res.chosen]!.hop;
+    const askLen = pick(r, [false, true] as const);
+    return {
+      prompt: ['A router’s forwarding table:', ...routes.map((x) => `${x.text} → ${x.hop}`), `A packet arrives for ${res.addressText}.`],
+      ask: askLen ? 'Prefix length of the route used' : 'Next hop it is sent to',
+      kind: askLen ? 'number' : 'text',
+      value: askLen ? routes[res.chosen]!.len : undefined,
+      tolerance: askLen ? 0 : undefined,
+      answer: askLen ? String(routes[res.chosen]!.len) : hop,
+      hint: 'Keep every route whose first /n bits equal the address’s first n bits; the longest such prefix wins. 0.0.0.0/0 matches everything.',
+      working: [res.note],
     };
   },
   conv(r) {
