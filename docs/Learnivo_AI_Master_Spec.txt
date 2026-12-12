@@ -263,6 +263,12 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-12 — New visual lab: central limit theorem**
+- New (committed locally, not yet live): a probability lab that builds the exact distribution of the mean of n dice, coins or a student's own population and compares it with the normal curve as n grows, with the standard error, shrinking skewness and P(X̄ ≤ c) exactly and approximately. Has practice questions. 176 labs in total.
+
+**2026-12-12 — New visual lab: two-port network parameters**
+- New (committed locally, not yet live): a circuits lab that converts between Z, Y, h, g and ABCD parameters, tests reciprocity and symmetry, draws the equivalent T and gives the input resistance and gains with a load. Has practice questions. 175 labs in total.
+
 **2026-12-12 — New visual lab: moment of inertia of composite sections**
 - New (committed locally, not yet live): a mechanics lab that builds T, I, angle, channel and box sections from rectangles and gives the centroid, the second moments of area by the parallel axis theorem, radii of gyration, section modulus and principal axes, with the section drawn to scale. Has practice questions. 174 labs in total.
 
