@@ -239,3 +239,4 @@ export * from './distfit';
 export * from './hazards';
 export * from './lexer';
 export * from './quantifier';
+export * from './truss';

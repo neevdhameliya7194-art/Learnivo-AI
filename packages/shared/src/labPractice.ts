@@ -157,6 +157,7 @@ import { showRandVar, solveRandVar } from './randvar';
 import { parseTac, solveTac } from './tac';
 import { parseBasicBlocks, solveBasicBlocks } from './bblocks';
 import { parseLexer, solveLexer } from './lexer';
+import { parseTruss, solveTruss, trussNum } from './truss';
 import { parseQuantifier, solveQuantifier, QUANT_ORDERS, QUANT_PREDICATES, type QuantOrder, type QuantPredicate } from './quantifier';
 import { parseAmat, solveAmat } from './amat';
 import { parseMusa, solveMusa } from './musa';
@@ -179,7 +180,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -378,6 +379,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'hazards', name: 'Pipeline hazards and forwarding', subject: 'Computer Organisation', href: '/lab/hazards', difficulty: 2 },
   { id: 'lexer', name: 'Counting tokens', subject: 'Theory of Computation', href: '/lab/lexer', difficulty: 1 },
   { id: 'quant', name: 'Nested quantifiers', subject: 'Discrete Mathematics', href: '/lab/quantifier', difficulty: 2 },
+  { id: 'truss', name: 'Truss member forces', subject: 'Engineering Mechanics', href: '/lab/truss', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -5313,6 +5315,31 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer,
       hint: 'Work from the outside in: for each value of the outer variable, check the inner quantifier over the whole domain. ∀ needs every case, ∃ needs one witness.',
       working: [...out.rows.map((x) => x.note), out.answer, `Its negation: ${out.negation}.`],
+    };
+  },
+  truss(r) {
+    const w = int(r, 2, 4);
+    const h = int(r, 2, 4);
+    const P = pick(r, [6, 8, 10, 12, 20] as const);
+    const four = r() < 0.5;
+    const joints = four ? `A 0 0, B ${w} 0, C ${2 * w} 0, D ${w} ${h}` : `A 0 0, B ${2 * w} 0, C ${w} ${h}`;
+    const members = four ? 'AB BC CD DA BD' : 'AB BC CA';
+    const supports = four ? 'A pin, C roller' : 'A pin, B roller';
+    const at = four ? pick(r, ['B', 'D'] as const) : 'C';
+    const out = solveTruss(parseTruss(joints, members, supports, `${at} 0 -${P}`).values!);
+    const m = pick(r, out.members);
+    return {
+      prompt: [
+        `A plane truss has joints ${joints} (metres) and members ${members}.`,
+        `${supports.replace(', ', ' and ').replace('pin', 'is pinned').replace('roller', 'is on a roller')}. A load of ${P} kN acts downwards at ${at}.`,
+      ],
+      ask: `Force in member ${m.name} (kN, tension positive, compression negative)`,
+      kind: 'number',
+      value: m.force,
+      tolerance: Math.max(0.011, Math.abs(m.force) * 0.002),
+      answer: trussNum(m.force),
+      hint: 'Find the reactions from the whole truss first, then start at a joint with at most two unknown members and use ΣFx = 0 and ΣFy = 0.',
+      working: [`Reactions: ${out.reactions.map((x) => `${x.name} (${trussNum(x.rx)}, ${trussNum(x.ry)}) kN`).join(', ')}.`, ...out.members.map((x) => `${x.name}: ${trussNum(x.force)} kN (${x.state})`)],
     };
   },
   conv(r) {
