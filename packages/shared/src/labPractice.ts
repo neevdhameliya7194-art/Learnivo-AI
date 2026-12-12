@@ -93,6 +93,7 @@ import { inertiaFmt, solveInertia } from './inertia';
 import { solveTwoPort } from './twoport';
 import { solveClt } from './clt';
 import { solvePsychro } from './psychro';
+import { solveRlocus } from './rlocus';
 import { pcaSig, solvePca } from './pca';
 import { solveBoxes } from './boxes';
 import { parseSlr, solveSlr } from './slr';
@@ -156,7 +157,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -252,6 +253,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'availability', name: 'Availability from MTBF and MTTR', subject: 'Software Engineering', href: '/lab/reliability', difficulty: 1 },
   { id: 'division', name: 'Restoring and non-restoring division', subject: 'Computer Organisation', href: '/lab/division', difficulty: 3 },
   { id: 'sserror', name: 'Steady-state error', subject: 'Control Systems', href: '/lab/sserror', difficulty: 2 },
+  { id: 'rlocus', name: 'Root locus', subject: 'Control Systems', href: '/lab/rlocus', difficulty: 3 },
   { id: 'markov', name: 'Markov chains', subject: 'Probability and Statistics', href: '/lab/markov', difficulty: 2 },
   { id: 'chisq', name: 'Chi-square statistic', subject: 'Probability and Statistics', href: '/lab/chisq', difficulty: 2 },
   { id: 'transient', name: 'RC and RL transients', subject: 'Circuit Theory', href: '/lab/transient', difficulty: 2 },
@@ -4590,6 +4592,24 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(Number(value.toPrecision(4))),
       hint: which === 'w' ? 'pv = φ·pws, then ω = 0.622·pv / (p − pv).' : which === 'dew' ? 'Find pv = φ·pws, then the temperature whose saturation pressure is pv (steam tables).' : 'h = 1.006·T + ω·(2501 + 1.86·T) with ω in kg/kg.',
       working: out.steps,
+    };
+  },
+  rlocus(r) {
+    const a = int(r, 1, 4);
+    const b = a + int(r, 1, 5);
+    const out = solveRlocus({ poles: [{ re: 0, im: 0 }, { re: -a, im: 0 }, { re: -b, im: 0 }], zeros: [], k: 1 });
+    const which = pick(r, ['centroid', 'kmax', 'w', 'break'] as const);
+    const value = which === 'centroid' ? out.centroid! : which === 'kmax' ? out.crossings[0]!.k : which === 'w' ? out.crossings[0]!.w : out.breakaway[0]!.s;
+    const asks = { centroid: 'Where do the asymptotes meet the real axis (the centroid)?', kmax: 'Up to what gain K is the closed loop stable?', w: 'At what frequency ω (rad/s) does the locus cross the imaginary axis?', break: 'Where is the breakaway point on the real axis?' };
+    return {
+      prompt: [`Unity feedback with G(s) = K / (s(s + ${a})(s + ${b})).`, asks[which]],
+      ask: which === 'centroid' ? 'σ' : which === 'kmax' ? 'K' : which === 'w' ? 'ω (rad/s)' : 's',
+      kind: 'number',
+      value,
+      tolerance: Math.max(Math.abs(value) * 0.005, 0.005),
+      answer: String(Number(value.toPrecision(4))),
+      hint: which === 'centroid' ? 'σ = (Σ poles − Σ zeros) / (n − m).' : which === 'kmax' || which === 'w' ? `Routh on s³ + ${a + b}s² + ${a * b}s + K: the s¹ row vanishes at the limit, and the s² row gives the auxiliary equation.` : 'Set dK/ds = 0 with K = −s(s + a)(s + b) and keep the root between 0 and the nearer pole.',
+      working: out.rules.slice(1, 5),
     };
   },
   conv(r) {
