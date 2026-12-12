@@ -1688,6 +1688,14 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3fq. Lossless join test lab (2026-12-12, ADR-216)
+- `npx vitest run test/lossless.test.ts`: 6 passed (two-relation textbook cases, the five-relation chase, preservation through a chain, 300 random cases against the R1 ∩ R2 rule and a brute-force F⁺ projection, named relations, every error message).
+- `npm run check` (exit 0): shared 1655, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 179 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/lossless.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/coa.spec.ts tests/e2e/fpoints.spec.ts tests/e2e/swmetrics.spec.ts tests/e2e/dtree.spec.ts`: 12 passed, light and dark audits with no findings, 5 practice questions marked correct.
+- Lab counts changed from 182 to 183 in every test; the search-rule script found 0 mismatches.
+- No screenshot was taken in this run; the page was checked through the browser test and its accessibility audits.
+- Committed locally only (`ecc0c0f`), not pushed or deployed.
+
 ## 3fp. Floating-point addition lab (2026-12-12, ADR-215)
 - `npx vitest run test/fpadd.test.ts`: first run 7 passed, 1 failed: the random test assumed every double-precision sum is exact, which is false when the exponents differ by more than 28 (the solver was right: 100 000 random results all equalled `Math.fround(a + b)`). The exactness check now applies only where it holds; rerun 8 passed (textbook example with every row, 0.1 + 0.2, both tie-to-even cases, cancellation, zeros, overflow and underflow, 100 000 random pairs, formatting, every error message).
 - `npm run check` (exit 0): shared 1649, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 178 topics.

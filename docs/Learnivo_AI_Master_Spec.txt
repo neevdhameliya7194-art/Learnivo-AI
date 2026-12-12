@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-12 — New visual lab: lossless join test**
+- New (committed locally, not yet live): a DBMS lab that tests a decomposition the student types: the tableau (chase) test change by change, the two-relation key rule, and which functional dependencies are preserved or lost. It has practice questions. 183 labs.
+
 **2026-12-12 — New visual labs: pumping lemma; floating-point addition**
 - New (committed locally, not yet live): an automata lab that plays the pumping lemma for regular languages, trying every split w = xyz and finding the i that pumps the string out of the language, for eight languages including two regular ones that can never be refuted; and a computer organisation lab that adds two IEEE 754 single-precision numbers step by step (align, add, normalise, round to nearest even), with the three 32-bit words drawn field by field. Both have practice questions. 182 labs in total.
 
