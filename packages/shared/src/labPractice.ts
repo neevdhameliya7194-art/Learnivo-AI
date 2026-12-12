@@ -156,6 +156,7 @@ import { solveHalstead } from './halstead';
 import { showRandVar, solveRandVar } from './randvar';
 import { parseTac, solveTac } from './tac';
 import { parseBasicBlocks, solveBasicBlocks } from './bblocks';
+import { parseLexer, solveLexer } from './lexer';
 import { parseAmat, solveAmat } from './amat';
 import { parseMusa, solveMusa } from './musa';
 import { solveZtrans } from './ztrans';
@@ -177,7 +178,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -374,6 +375,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'deadprev', name: 'Wait-die and wound-wait', subject: 'Database Management Systems', href: '/lab/deadprev', difficulty: 2 },
   { id: 'distfit', name: 'Fitting binomial and Poisson', subject: 'Probability and Statistics', href: '/lab/distfit', difficulty: 2 },
   { id: 'hazards', name: 'Pipeline hazards and forwarding', subject: 'Computer Organisation', href: '/lab/hazards', difficulty: 2 },
+  { id: 'lexer', name: 'Counting tokens', subject: 'Theory of Computation', href: '/lab/lexer', difficulty: 1 },
 ];
 
 export interface PracticeQuestion {
@@ -5262,6 +5264,37 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(out.run.cycles),
       hint: forwarding ? 'With forwarding only a load followed at once by an instruction that uses the loaded value stalls, for one cycle. Total = instructions + 4 + stalls.' : 'Without forwarding a dependent instruction may read the register in the producer’s WB cycle at the earliest. Total = instructions + 4 + stalls.',
       working: [...out.run.rows.map((x, i) => `${i + 1}. ${x.text}: IF ${x.at[0]}, ID ${x.at[1]}, EX ${x.at[2]}, MEM ${x.at[3]}, WB ${x.at[4]}${x.stalls ? ` (${x.stalls} stall${x.stalls === 1 ? '' : 's'})` : ''}.`), `${lines.length} + 4 + ${out.run.stalls} stalls = ${out.run.cycles} cycles.`],
+    };
+  },
+  lexer(r) {
+    const v = () => pick(r, ['a', 'b', 'i', 'n', 'sum', 'count', 'x', 'y'] as const);
+    const k = () => String(int(r, 0, 99));
+    const stmts = [
+      () => `int ${v()} = ${v()} + ${k()};`,
+      () => `printf("${pick(r, ['%d', 'x = %d', 'sum = %d, i = %d', 'done'] as const)}", ${v()});`,
+      () => `for (${v()} = 0; ${v()} < ${v()}; ${v()}++)`,
+      () => `${v()} = ${v()}+++${v()};`,
+      () => `if (${v()} >= ${k()}) ${v()} -= ${k()};`,
+      () => `while (${v()} != 0) { ${v()} = ${v()} / 10; }`,
+      () => `${v()} += ${v()} * ${k()}; /* update */`,
+      () => `return ${v()} % ${k()}; // result`,
+      () => `float ${v()} = ${pick(r, ['2.5', '0.75', '1e3'] as const)} * ${v()};`,
+      () => `scanf("%d", &${v()});`,
+    ];
+    const n = int(r, 1, 2);
+    const code = Array.from({ length: n }, () => pick(r, stmts)()).join('\n');
+    const out = solveLexer(parseLexer(code).values!);
+    const what = pick(r, ['tokens', 'tokens', 'tokens', 'identifier', 'operator'] as const);
+    const value = what === 'tokens' ? out.tokens.length : out.counts[what];
+    return {
+      prompt: ['The lexical analyser of a C compiler reads:', ...code.split('\n')],
+      ask: what === 'tokens' ? 'How many tokens are there?' : `How many ${what} tokens are there (count every occurrence)?`,
+      kind: 'number',
+      value,
+      tolerance: 0,
+      answer: String(value),
+      hint: 'Scan left to right taking the longest lexeme that forms a token; whitespace and comments are not tokens, and a whole string literal is one token.',
+      working: [out.tokens.map((t) => t.text).join('  ·  '), out.answer],
     };
   },
   conv(r) {
