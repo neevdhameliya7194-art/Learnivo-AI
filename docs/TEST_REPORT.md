@@ -1688,6 +1688,14 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3gk. Truss lab, method of joints (2026-12-13, ADR-224)
+- `npx vitest run test/truss.test.ts`: 5 passed (the apex-loaded triangle against the textbook formulas, a zero-force member, a horizontal load, 120 random Pratt and Warren trusses with every joint and the whole truss balanced from the answers alone, every error message). A probe of seven cases was checked by hand first.
+- `npm run check`: the first run failed the shared typecheck (possibly-undefined matrix entries); fixed with a small helper. Then typecheck and lint clean (1 known warning), shared 1756 passed, backend 114 passed (4 skipped), app 253 passed.
+- Search-rule script: 155 assertions checked, 0 mismatches. Lab counts 200 → 201, practice 196 → 197.
+- `npm run export:web`, then `npx playwright test tests/e2e/truss.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/resources.spec.ts`: 8 passed, light and dark audits with no findings, 5 practice questions correct.
+- Screenshots at phone width showed the load labels overlapping member-force labels and a clipped label at the apex; the load arrows were redrawn (hanging below bottom-chord joints, label beside incoming arrows) and the lexer's upcoming tokens made less faint. After the change `truss.spec.ts` and `lexer.spec.ts`: 2 passed; lint clean.
+- Committed locally only (`12283e73`), not pushed or deployed. The full browser suite last ran at 196 labs (§3gf); it is due again within the next labs.
+
 ## 3gj. Nested quantifiers lab (2026-12-12, ADR-224)
 - `npx vitest run test/quantifier.test.ts`: 5 passed (textbook cases, 150 random domains for all 7 predicates and 6 orders against a direct nested loop, the negation always opposite, ∃y∀x implies ∀x∃y, every error message). A probe was run first and checked by hand.
 - `npm run check`: typecheck and lint clean (1 known warning), shared 1751 passed, backend 114 passed (4 skipped), app 253 passed.
