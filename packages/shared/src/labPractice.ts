@@ -94,6 +94,7 @@ import { solveTwoPort } from './twoport';
 import { solveClt } from './clt';
 import { solvePsychro } from './psychro';
 import { solveRlocus } from './rlocus';
+import { binaryToGray, solveBinCodes } from './bincodes';
 import { pcaSig, solvePca } from './pca';
 import { solveBoxes } from './boxes';
 import { parseSlr, solveSlr } from './slr';
@@ -157,7 +158,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -254,6 +255,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'division', name: 'Restoring and non-restoring division', subject: 'Computer Organisation', href: '/lab/division', difficulty: 3 },
   { id: 'sserror', name: 'Steady-state error', subject: 'Control Systems', href: '/lab/sserror', difficulty: 2 },
   { id: 'rlocus', name: 'Root locus', subject: 'Control Systems', href: '/lab/rlocus', difficulty: 3 },
+  { id: 'bincodes', name: 'Gray, BCD and excess-3 codes', subject: 'Digital Electronics', href: '/lab/bincodes', difficulty: 1 },
   { id: 'markov', name: 'Markov chains', subject: 'Probability and Statistics', href: '/lab/markov', difficulty: 2 },
   { id: 'chisq', name: 'Chi-square statistic', subject: 'Probability and Statistics', href: '/lab/chisq', difficulty: 2 },
   { id: 'transient', name: 'RC and RL transients', subject: 'Circuit Theory', href: '/lab/transient', difficulty: 2 },
@@ -4610,6 +4612,59 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(Number(value.toPrecision(4))),
       hint: which === 'centroid' ? 'σ = (Σ poles − Σ zeros) / (n − m).' : which === 'kmax' || which === 'w' ? `Routh on s³ + ${a + b}s² + ${a * b}s + K: the s¹ row vanishes at the limit, and the s² row gives the auxiliary equation.` : 'Set dK/ds = 0 with K = −s(s + a)(s + b) and keep the root between 0 and the nearer pole.',
       working: out.rules.slice(1, 5),
+    };
+  },
+  bincodes(r) {
+    const kind = pick(r, ['gray', 'degray', 'xs3', 'bcdadd'] as const);
+    if (kind === 'gray') {
+      const n = int(r, 9, 255);
+      const out = solveBinCodes({ mode: 'decimal', n });
+      return {
+        prompt: [`Convert ${n} to binary, then to Gray code.`, `Give the Gray code with the same number of bits as the binary (${out.binary.length}).`],
+        ask: 'Gray code',
+        kind: 'text',
+        answer: out.gray,
+        hint: 'Copy the top binary bit, then each Gray bit is the XOR of two neighbouring binary bits.',
+        working: [`${n} = ${out.binary} in binary.`, ...out.xorRows.map((x) => x.text + '.')],
+      };
+    }
+    if (kind === 'degray') {
+      const n = int(r, 9, 255);
+      const g = binaryToGray(n.toString(2));
+      const out = solveBinCodes({ mode: 'gray', gray: g });
+      return {
+        prompt: [`The Gray code ${g} is read from an encoder.`, 'What decimal number does it stand for?'],
+        ask: 'Decimal value',
+        kind: 'number',
+        value: n,
+        tolerance: 0,
+        answer: String(n),
+        hint: 'Copy the top bit; each next binary bit is the binary bit before it XOR the Gray bit in its place.',
+        working: [...out.xorRows.map((x) => x.text + '.'), `Binary ${out.binary} = ${n}.`],
+      };
+    }
+    if (kind === 'xs3') {
+      const n = int(r, 10, 999);
+      const out = solveBinCodes({ mode: 'decimal', n });
+      return {
+        prompt: [`Write ${n} in excess-3 code.`],
+        ask: 'Excess-3 code (4 bits per digit)',
+        kind: 'text',
+        answer: out.xs3.join(' '),
+        hint: 'Add 3 to every decimal digit, then write each result in 4 bits.',
+        working: [`Digits ${String(n).split('').join(', ')} + 3 = ${String(n).split('').map((d) => Number(d) + 3).join(', ')}.`, `Excess-3: ${out.xs3.join(' ')}.`],
+      };
+    }
+    const a = int(r, 15, 89);
+    const b = int(r, 15, 89);
+    const out = solveBinCodes({ mode: 'bcdadd', a, b });
+    return {
+      prompt: [`Add ${a} and ${b} in BCD.`, 'Give the BCD result, 4 bits per decimal digit.'],
+      ask: 'BCD sum',
+      kind: 'text',
+      answer: out.bcd.join(' '),
+      hint: 'Add each 4-bit digit as binary; if a digit sum is above 9 or carries out, add 0110 and carry 1.',
+      working: out.columns.map((c) => c.note),
     };
   },
   conv(r) {
