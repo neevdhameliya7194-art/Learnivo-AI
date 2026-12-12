@@ -19,7 +19,7 @@ test('groups modulo n lab: orders, generators, subgroups, mistakes and practice'
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('cayley');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 188');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 189');
   await page.getByTestId('lab-groups').click();
   await expect(page).toHaveURL(/\/lab\/zgroup$/);
 

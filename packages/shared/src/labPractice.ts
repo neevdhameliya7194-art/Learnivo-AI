@@ -129,6 +129,7 @@ import { funcMapCounts, parseFuncMap, solveFuncMap } from './funcmap';
 import { complexNumText, complexRootName, parseComplexNum, solveComplexNum } from './complexnum';
 import { parseBackprop, solveBackprop } from './backprop';
 import { parseWaitFor, solveWaitFor } from './waitfor';
+import { parseVibration, solveVibration } from './vibration';
 import { PUMPING_LANGUAGES, showPumpString, solvePumping } from './pumping';
 import { showFloat, solveFpAdd } from './fpadd';
 import { solveAddrMode, type AddrModeId } from './addrmode';
@@ -167,7 +168,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -354,6 +355,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'complexnum', name: 'Complex numbers and De Moivre', subject: 'Engineering Mathematics', href: '/lab/complexnum', difficulty: 2 },
   { id: 'backprop', name: 'Backpropagation step', subject: 'Machine Learning', href: '/lab/backprop', difficulty: 3 },
   { id: 'waitfor', name: 'Deadlock detection', subject: 'Operating Systems', href: '/lab/waitfor', difficulty: 2 },
+  { id: 'vibration', name: 'Damped free vibration', subject: 'Engineering Mechanics', href: '/lab/vibration', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -4982,6 +4984,32 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(out.deadlocked.length),
       hint: 'Reduce the wait-for graph: remove any process that waits on no remaining process, again and again. Whoever is left is deadlocked.',
       working: [...out.steps.map((s) => s.note), out.answer],
+    };
+  },
+  vibration(r) {
+    const m = pick(r, [2, 4, 5, 8, 10, 20] as const);
+    const k = pick(r, [800, 1000, 2000, 5000, 8000, 20000] as const);
+    const c = pick(r, [10, 20, 40, 60, 100, 150] as const);
+    const out = solveVibration(parseVibration(String(m), String(k), String(c), '10', '0').values!);
+    const ask = out.kind === 'underdamped' ? pick(r, ['wn', 'fn', 'cc', 'zeta', 'wd', 'delta'] as const) : pick(r, ['wn', 'fn', 'cc', 'zeta'] as const);
+    const value = { wn: out.wn, fn: out.fn, cc: out.cc, zeta: out.zeta, wd: out.wd ?? 0, delta: out.delta ?? 0 }[ask];
+    const asks = {
+      wn: 'Undamped natural frequency ωn in rad/s',
+      fn: 'Natural frequency fn in Hz',
+      cc: 'Critical damping coefficient cc in N·s/m',
+      zeta: 'Damping ratio ζ',
+      wd: 'Damped natural frequency ωd in rad/s',
+      delta: 'Logarithmic decrement δ',
+    } as const;
+    return {
+      prompt: [`A mass of ${m} kg hangs on a spring of stiffness ${k} N/m with a viscous damper of ${c} N·s/m. It is pulled down 10 mm and released.`],
+      ask: asks[ask],
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.0006, Math.abs(value) * 0.003),
+      answer: String(Number(value.toPrecision(4))),
+      hint: 'ωn = √(k/m), fn = ωn/2π, cc = 2√(km), ζ = c/cc, ωd = ωn√(1 − ζ²), δ = 2πζ/√(1 − ζ²).',
+      working: out.steps,
     };
   },
   conv(r) {
