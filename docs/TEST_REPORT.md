@@ -1688,6 +1688,24 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3fl. Root locus lab (2026-12-12, ADR-213)
+- `npx vitest run test/rlocus.test.ts`: 8 passed (textbook rules for three poles, stability on either side of the crossing gain, circle locus, departure angles, origin crossing for an unstable pole, magnitude and angle conditions on random pole sets, formatting, every error message).
+- A probe of an open-loop pole at +1 first reported "never crosses the imaginary axis"; the branch through s = 0 at K = 3 is now reported (test added).
+- `npm run check`: shared 1616, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 174 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/rlocus.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/signals.spec.ts`: 9 passed (plus a screenshot helper), light and dark audits with no findings, 5 practice questions marked correct.
+- Lab counts changed from 177 to 178; the Signals and control filter in the signals test now shows 11 (updated; search-rule script 0 mismatches).
+- Phone-width (375 px) screenshots: the circle example's break-in showed straight cuts; extra gains near breakaway points fixed it (rechecked; test passed again).
+- Committed locally only (`441af14`), not pushed or deployed.
+- Full browser suite after these four labs (`npx playwright test`, 36.1 min): 269 passed, 1 skipped (study groups hidden unless switched on), 1 failed: `resources.spec.ts` expected the Computer Networks study path to have 12 topics, but the leaky/token bucket lab (ADR-211) had rightly made it 13. The test's count was stale, not the app; updated to 13 and rerun: 1 passed.
+
+## 3fk. Psychrometry of moist air lab (2026-12-12, ADR-213)
+- `npx vitest run test/psychro.test.ts`: first run 5 passed, 2 failed. One expected a remembered value (ω = 0.00646) that the hand-worked relation does not give (0.00640): the test was wrong, now checks the relation. The other read the dew point of very dry random air, which is rightly null below 0 °C: the round-trip test now skips those (and asserts more than 70 of 80 states were checked). Rerun: 7 passed.
+- `npm run check`: shared 1608, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 173 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/psychro.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/fluid.spec.ts tests/e2e/thermo.spec.ts`: 9 passed (plus a screenshot helper), light and dark audits with no findings, 5 practice questions marked correct.
+- Lab counts changed from 176 to 177; the Thermodynamics and fluids filter in the fluid and thermo tests now shows 11 (updated; search-rule script 0 mismatches).
+- Phone-width (375 px) screenshots of the chart in light and dark mode looked right.
+- Committed locally only (`657105b`), not pushed or deployed.
+
 ## 3fj. Central limit theorem lab (2026-12-12, ADR-212)
 - `npx vitest run test/clt.test.ts`: 6 passed (two dice 15/36, coin = binomial CDF, brute-force enumeration with mean and variance per n, error shrinking with n, every error message).
 - `npm run check`: shared 1601, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 172 topics.
