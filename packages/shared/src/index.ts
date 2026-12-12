@@ -218,3 +218,4 @@ export * from './clt';
 export * from './psychro';
 export * from './rlocus';
 export * from './bincodes';
+export * from './curvefit';

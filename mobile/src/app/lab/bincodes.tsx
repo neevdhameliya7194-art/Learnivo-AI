@@ -21,6 +21,7 @@ const EXAMPLES: { label: string; f: Fields }[] = [
   { label: 'BCD 47 + 38', f: { mode: 'bcdadd', a: '47', b: '38' } },
   { label: 'BCD 99 + 99', f: { mode: 'bcdadd', a: '99', b: '99' } },
 ];
+const PLACE = ['units', 'tens', 'hundreds', 'thousands'];
 const MODES: { id: BinCodeMode; label: string }[] = [
   { id: 'decimal', label: 'Decimal to codes' },
   { id: 'gray', label: 'Gray to binary' },
@@ -108,7 +109,7 @@ function BcdColumns({ r, width }: { r: BinCodeResult; width: number }) {
           return (
             <G key={col.place}>
               <SvgText x={x + colW / 2} y={12} fontSize={10} fill={c.text} textAnchor="middle">
-                {col.carryIn ? 'carry in 1' : `10^${col.place}`}
+                {`${PLACE[col.place]}${col.carryIn ? ' +1' : ''}`}
               </SvgText>
               <Rect x={x + 2} y={18 + 4 * rowH} width={colW - 4} height={rowH - 4} rx={4} fill={fix} fillOpacity={0.2} stroke={fix} strokeWidth={col.corrected ? 2 : 1} />
               {col.corrected ? <Rect x={x + 2} y={18 + 3 * rowH} width={colW - 4} height={rowH - 4} rx={4} fill={c.warning} fillOpacity={0.12} stroke={c.warning} strokeWidth={1} strokeDasharray="3 2" /> : null}
