@@ -1688,6 +1688,20 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3fb. Programmed I/O, interrupts and DMA lab (2026-12-12, ADR-209)
+- `npx vitest run test/iotransfer.test.ts`: first run 3 passed, 1 failed: the expected text had "1563" but the solver groups thousands ("1,563"), as intended; the expectation was corrected. Then 4 passed.
+- `npm run check`: shared 1547, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 164 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/iotransfer.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/coa.spec.ts`: 9 passed (1.1 min), light and dark audits with no findings, 5 practice questions marked correct.
+- Lab counts changed from 167 to 168, and the Computer organisation filter in `coa.spec.ts` from 9 to 10; the search-rule script reports 0 mismatches.
+- Committed locally only (`df194f9`), not pushed or deployed.
+
+## 3fa. Impact of jets lab (2026-12-12, ADR-209)
+- `npx vitest run test/jet.test.ts`: 6 passed.
+- `npm run check`: shared 1543, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 163 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/jet.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/fluid.spec.ts tests/e2e/thermo.spec.ts`: 9 passed (1.2 min), light and dark audits with no findings, 5 practice questions marked correct.
+- Lab counts changed from 166 to 167, and the Thermodynamics and fluids filter in `fluid.spec.ts` and `thermo.spec.ts` from 9 to 10; the search-rule script reports 0 mismatches.
+- Committed locally only (`86cc27b`), not pushed or deployed.
+
 ## 3ez. Jacobi and Gauss–Seidel lab (2026-12-12, ADR-209)
 - `npx vitest run test/iterative.test.ts`: 6 passed (after making the random test's systems at least twice diagonally dominant: with a margin of 1, Jacobi sometimes needed more than 50 iterations for a 0.000001 tolerance, a slow case the solver reports correctly).
 - `npm run check`: shared 1537, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 162 topics.
