@@ -215,3 +215,4 @@ export * from './inertia';
 export * from './pca';
 export * from './twoport';
 export * from './clt';
+export * from './psychro';
