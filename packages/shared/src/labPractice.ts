@@ -87,6 +87,7 @@ import { solveAnova } from './anova';
 import { solveIter } from './iterative';
 import { solveJet } from './jet';
 import { solveIo } from './iotransfer';
+import { solveRtSched } from './rtsched';
 import { solveBoxes } from './boxes';
 import { parseSlr, solveSlr } from './slr';
 import { IC_DRIVERS, IC_MODES, IC_NOMINAL, IC_RATINGS, solveICocomo, type IcRating } from './icocomo';
@@ -149,7 +150,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'boxes' | 'slr';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'boxes' | 'slr';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -303,6 +304,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'iterative', name: 'Jacobi and Gauss–Seidel', subject: 'Engineering Mathematics', href: '/lab/iterative', difficulty: 2 },
   { id: 'jet', name: 'Impact of jets', subject: 'Fluid Mechanics', href: '/lab/jet', difficulty: 2 },
   { id: 'iotransfer', name: 'Polling, interrupts and DMA', subject: 'Computer Organisation', href: '/lab/iotransfer', difficulty: 2 },
+  { id: 'rtsched', name: 'Rate-monotonic scheduling', subject: 'Operating Systems', href: '/lab/rtsched', difficulty: 2 },
   { id: 'boxes', name: 'Objects into boxes', subject: 'Discrete Mathematics', href: '/lab/boxes', difficulty: 2 },
   { id: 'slr', name: 'SLR(1) parsing', subject: 'Theory of Computation', href: '/lab/slr', difficulty: 3 },
   { id: 'regex', name: 'Regular expressions', subject: 'Theory of Computation', href: '/lab/regex', difficulty: 2 },
@@ -4405,6 +4407,38 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(value),
       hint: ask === 'reduce' ? 'Every id is reduced to F, then T (and E when it starts a sum); every + T and T * F and ( E ) is one more reduction.' : 'A shift-reduce parser shifts every input symbol exactly once.',
       working: rows.map((x) => `${x.stack}  |  ${x.input}  |  ${x.action}`),
+    };
+  },
+  rtsched(r) {
+    const periods = [4, 5, 6, 8, 10, 12, 15, 20] as const;
+    let tasks = [{ name: 'T1', c: 1, t: 4 }, { name: 'T2', c: 2, t: 6 }, { name: 'T3', c: 3, t: 12 }];
+    for (let tries = 0; tries < 40; tries++) {
+      const cand = [0, 1, 2].map((i) => {
+        const t = pick(r, periods);
+        return { name: `T${i + 1}`, c: int(r, 1, Math.max(1, Math.floor(t / 3))), t };
+      });
+      const out = solveRtSched({ policy: 'rm', tasks: cand });
+      if (out.utilisation <= 1 && out.rmSchedulable && out.hyperperiod <= 120) {
+        tasks = cand;
+        break;
+      }
+    }
+    const out = solveRtSched({ policy: 'rm', tasks });
+    const askResponse = r() < 0.5;
+    const low = out.rmOrder.at(-1)!;
+    const list = tasks.map((k) => `${k.name} (C = ${k.c}, T = ${k.t})`).join(', ');
+    const value = askResponse ? out.responses[low]!.response! : out.utilisation;
+    return {
+      prompt: askResponse
+        ? [`Periodic tasks ${list} run under rate-monotonic scheduling, all released at t = 0, with deadlines equal to their periods.`, `What is the worst-case response time of ${tasks[low]!.name}, the lowest-priority task?`]
+        : [`Periodic tasks ${list} share one processor, with deadlines equal to their periods.`, 'What is the total processor utilisation U = Σ C/T (as a decimal)?'],
+      ask: askResponse ? `Response time of ${tasks[low]!.name}` : 'Utilisation U',
+      kind: 'number',
+      value,
+      tolerance: askResponse ? 0.01 : 0.0006,
+      answer: askResponse ? String(value) : String(Number(value.toPrecision(4))),
+      hint: askResponse ? 'Iterate R = C + Σ ⌈R / Tj⌉ · Cj over the higher-priority tasks until R stops changing.' : 'Add C ÷ T for every task.',
+      working: askResponse ? [out.lines[3]!, out.lines[4 + out.rmOrder.indexOf(low)]!] : [out.lines[0]!],
     };
   },
   conv(r) {
