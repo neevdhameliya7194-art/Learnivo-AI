@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-12 — New visual labs: complex numbers and De Moivre, and backpropagation**
+- New (committed locally, not yet live): a Maths lab for complex numbers (modulus, argument and polar form on the Argand plane, powers by De Moivre's theorem and all n roots drawn as a regular polygon), and an AI / ML lab that trains a small neural network for one step by backpropagation, showing every delta and weight change. Both have practice questions. 187 labs.
+
 **2026-12-12 — New visual labs: Putnam resource allocation model, and functions (one-one, onto and inverse)**
 - New (committed locally, not yet live): a Software engineering lab for Putnam's model (total effort from the software equation, the Rayleigh staffing curve with the peak team size, and what a shorter or longer schedule costs), and a Discrete maths lab that draws a function as arrows and says whether it is one-one, onto or a bijection, with its inverse and the number of such functions. Both have practice questions. 185 labs.
 

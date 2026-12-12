@@ -1688,6 +1688,27 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3fv. Full browser suite after the Putnam, functions, complex numbers and backpropagation labs (2026-12-12)
+- `npx playwright test` (all specs, 187 labs, after `npm run export:web`): 276 passed, 1 skipped, 3 failed, 1.7 h. Two failures were timeouts while the laptop paused (the Bode test ran 9 minutes and the objects-into-boxes test 43.5 minutes of wall-clock time against a 90 s limit; the next test found the page not ready). The third was "mock exam works offline" (`ERR_INTERNET_DISCONNECTED` on the offline page load), the known flaky test noted in §3dr and earlier.
+- Rerun `npx playwright test tests/e2e/bode.spec.ts tests/e2e/boxes.spec.ts tests/e2e/mock.spec.ts`: 4 passed, 1 failed (the offline mock test again). `npx playwright test tests/e2e/mock.spec.ts -g "offline" --repeat-each=3`: 2 passed, 1 failed. No lab code touches the mock exam or the service worker; it stays listed as a known flaky test, not fixed in this run.
+
+## 3fu. Backpropagation lab (2026-12-12, ADR-218)
+- `npx vitest run test/backprop.test.ts`: first run 3 passed, 1 failed: the expected hidden output was typed to too many places (0.68026 against the exact 0.680267); after correcting the expectation 4 passed (textbook example, 200 random networks against a central-difference gradient for all nine weights, a perfect output, saturated units, every error message).
+- Typecheck first failed on the new test (possibly-undefined array entries); fixed. The shared suite first failed one older test: the practice subject "AI and Machine Learning" was not a known area; renamed "Machine Learning".
+- Then: typecheck passed; lint passed (1 known warning); `npm test -w @learnivo/shared -- --maxWorkers=4` 1673 passed; backend 114 passed (4 skipped); app 253 passed. Practice now has 183 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/backprop.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/dtree.spec.ts tests/e2e/gradient.spec.ts`: 9 passed, light and dark audits (before and after the step) with no findings, 5 practice questions marked correct.
+- Lab counts changed from 186 to 187 in every test. The search-rule script found two mismatches: the AI / ML filter in `dtree.spec.ts` now shows 12, and the card wording was changed so the gradient descent search still finds two labs. Rerun: 0 mismatches.
+- A 390 px screenshot showed the network with every weight label readable.
+- Committed locally only (`52499da`), not pushed or deployed.
+
+## 3ft. Complex numbers and De Moivre lab (2026-12-12, ADR-218)
+- `npx vitest run test/complexnum.test.ts`: first run 4 passed, 1 failed: the hand-worked expectation for the first cube root of 3 + 4i was wrong (0.5137i; the right value, 1.71 × sin 17.71°, is 0.5202i, as the solver said). Corrected; 5 passed, and 6 after the wording of root names was improved ("cube roots", "4th roots").
+- Typecheck passed; lint passed (1 known warning); `npm test -w @learnivo/shared -- --maxWorkers=4` 1669 passed; backend 114 passed (4 skipped); app 253 passed. Practice now has 182 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/complexnum.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts`: 7 passed, light and dark audits with no findings, 5 practice questions marked correct.
+- Lab counts changed from 185 to 186 in every test; the search-rule script found 0 mismatches.
+- 390 px dark screenshots of the complex numbers, functions and Putnam pages showed the Argand planes, the arrow diagram and the Rayleigh curves drawn correctly and readable.
+- Committed locally only (`ca25138`), not pushed or deployed.
+
 ## 3fs. Functions: one-one, onto and inverse lab (2026-12-12, ADR-217)
 - `npx vitest run test/funcmap.test.ts`: first run 4 passed, 1 failed: a relation with both an extra image and a missing image read "… (a, b and c) and q and r have no image"; the reasons are now joined with "; ". Rerun 5 passed (bijection and inverse, one-one only, onto only, neither, three kinds of non-function, all 494 functions between sets of 1–4 elements against brute-force counts, every error message).
 - `npm run check`: typecheck and lint passed (1 known lint warning); backend 114 (4 skipped) and app 253 passed. Shared: 2 to 5 older timing-sensitive tests (floating-point 100 000 pairs, root locus, posets, Markdown speed, AVL) went over their time limits while the machine was busy (the suite took 18 s instead of 11 s); each passed on its own, and the whole shared suite then passed with `npx vitest run --maxWorkers=4`: 1664 passed. No code in those tests changed. Practice now has 181 topics.
