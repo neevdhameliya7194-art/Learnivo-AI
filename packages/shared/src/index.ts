@@ -217,3 +217,4 @@ export * from './twoport';
 export * from './clt';
 export * from './psychro';
 export * from './rlocus';
+export * from './bincodes';
