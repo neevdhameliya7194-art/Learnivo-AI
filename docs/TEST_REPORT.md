@@ -1688,6 +1688,22 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3fd. SLR(1) parsing lab, and the full browser suite (2026-12-12, ADR-209)
+- `npx vitest run test/slr.test.ts`: first run 5 passed, 1 failed: the test expected the reduce/reduce conflict in state 3, but the item sets are numbered in the order they are found and it is state 4 (the test's own count was wrong). Corrected; 6 passed.
+- `npm run check`, first run: 1 failure in `openResources.test.ts`. The new practice topic used the subject "Compiler Design", which is not one of the resource areas; the other compiler labs use "Theory of Computation", so the topic now does too.
+- `npm run check`, second run: 1 failure in `labPractice.test.ts` ("every topic … for 60 seeds"), which passed 3 times when run on its own (about 0.9 s) and took 6.2 s under the parallel check, over the default 5 s limit. It now has a 20 s limit, with its checks unchanged. Third run: shared 1559, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 166 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/slr.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts`: 7 passed (1.1 min), light and dark audits with no findings, 5 practice questions marked correct.
+- Lab counts changed from 169 to 170; the search-rule script reports 0 mismatches.
+- **Full browser suite** (`npx playwright test`): 259 passed, 1 skipped, 3 failed (56.8 min, much slower than the usual 31 min). All three failures were in `mock.spec.ts`, which these labs do not touch: two hit the 90 s test time limit (an accessibility scan and the first onboarding click), and the third reported `net::ERR_INTERNET_DISCONNECTED` loading `/mock`. `npx playwright test tests/e2e/mock.spec.ts` straight afterwards: 3 passed (30 s). Taken as a slow, overloaded machine during that run, not an app bug; worth watching in the next full run.
+- Committed locally only (`24094cc`), not pushed or deployed.
+
+## 3fc. Objects into boxes lab (2026-12-12, ADR-209)
+- `npx vitest run test/boxes.test.ts`: 6 passed.
+- `npm run check`: shared 1553, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 165 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/boxes.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts`: 7 passed (1.0 min), light and dark audits with no findings, 5 practice questions marked correct.
+- Lab counts changed from 168 to 169; the search-rule script reports 0 mismatches.
+- Committed locally only (`59ca530`), not pushed or deployed.
+
 ## 3fb. Programmed I/O, interrupts and DMA lab (2026-12-12, ADR-209)
 - `npx vitest run test/iotransfer.test.ts`: first run 3 passed, 1 failed: the expected text had "1563" but the solver groups thousands ("1,563"), as intended; the expectation was corrected. Then 4 passed.
 - `npm run check`: shared 1547, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 164 topics.
