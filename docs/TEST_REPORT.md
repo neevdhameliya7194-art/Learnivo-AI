@@ -1688,6 +1688,22 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3fp. Floating-point addition lab (2026-12-12, ADR-215)
+- `npx vitest run test/fpadd.test.ts`: first run 7 passed, 1 failed: the random test assumed every double-precision sum is exact, which is false when the exponents differ by more than 28 (the solver was right: 100 000 random results all equalled `Math.fround(a + b)`). The exactness check now applies only where it holds; rerun 8 passed (textbook example with every row, 0.1 + 0.2, both tie-to-even cases, cancellation, zeros, overflow and underflow, 100 000 random pairs, formatting, every error message).
+- `npm run check` (exit 0): shared 1649, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 178 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/fpadd.spec.ts tests/e2e/pumping.spec.ts tests/e2e/coa.spec.ts tests/e2e/knn.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts`: 11 passed, light and dark audits with no findings, 5 practice questions marked correct.
+- Lab counts changed from 181 to 182 in every test. The search-rule script found two mismatches, both fixed: the Computer organisation filter in `coa.spec.ts` now shows 11, and the card wording was changed so the kNN search for "nearest" still finds one lab. Rerun: 0 mismatches.
+- A 360 px dark-mode screenshot showed the three 32-bit words readable; the significand table scrolls sideways on narrow screens.
+- Committed locally only (`88d6754`), not pushed or deployed.
+
+## 3fo. Pumping lemma lab (2026-12-12, ADR-215)
+- `npx vitest run test/pumping.test.ts`: 10 passed (aⁿbⁿ, primes, a*b*, even length at p = 1 and 2, textbook strings for every p from 1 to 8, 300 random regular cases, 400 random cases against a second membership test, runs notation, every error message).
+- `npm run check`: shared 1641, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 177 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/pumping.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts`: first run 6 passed, 1 failed: the answer said "0 of 1 split break" when no split broke. Fixed the sentence ("No split breaks: …"), added unit tests for it, re-exported; the pumping test then passed.
+- Lab counts changed from 180 to 181 in every test (search-rule script: 0 mismatches; no subject filter in the tests covers Automata and compilers).
+- 390 px light and dark screenshots of the split diagram looked right.
+- Committed locally only (`42db1f9`), not pushed or deployed.
+
 ## 3fn. Curve fitting by least squares lab (2026-12-12, ADR-214)
 - `npx vitest run test/curvefit.test.ts`: first run 5 passed, 1 failed: the test's hand-computed Σx²y for Grewal's parabola was wrong (133.1 instead of 130.3; the coefficients were right). Fixed the test; rerun 6 passed (textbook line and parabola, exact exponential and power data, normal-equation residuals and a perturbation check on 60 random data sets, formatting, every error message).
 - `npm run check`: shared 1631, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 176 topics.
