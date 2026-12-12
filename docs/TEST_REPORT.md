@@ -1688,6 +1688,22 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3ge. Wait-die and wound-wait lab (2026-12-12, ADR-222)
+- `npx vitest run test/deadprev.test.ts`: 2 of 5 passed on the first run. Real fixes: a wound was reported after the grant it caused (order of events), and the final answer joined its parts inconsistently; one expectation of mine listed committed transactions by number instead of by age. 5 passed after the fixes, including 400 random schedules per scheme.
+- The first practice generator gave each transaction the same item twice, so requests never crossed; fixed to lock A then B (or B then A) and checked by printing 12 generated questions. `test/labPractice.test.ts`: 8 passed.
+- `npm run check`: shared 1 real failure (`openResources.test.ts`: practice subject "DBMS" belongs to no study area), fixed by using "Database Management Systems"; then shared 1726 passed, 1 failed (the Markdown speed guard under load, which passed alone just before), backend 114 passed (4 skipped), app 253 passed, lint 1 known warning.
+- Search-rule script: 149 assertions, 0 mismatches. Lab counts 195 → 196, practice 191 → 192.
+- `npm run export:web`, then `npx playwright test tests/e2e/deadprev.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/twopl.spec.ts`: 8 passed, light and dark audits with no findings, 5 practice questions correct. A 390 px dark screenshot of the lanes was readable.
+- Committed locally only (`6029ca8`), not pushed or deployed.
+
+## 3gd. Longest prefix match lab (2026-12-12, ADR-222)
+- `npx vitest run test/lpm.test.ts`: 5 passed on the first run (including 200 random tables against a bit-string brute force). `test/labPractice.test.ts`: 8 passed.
+- Lab counts 194 → 195, practice 190 → 191; the Computer networks subject count in `netflow.spec.ts` went 11 → 12. Search-rule script: 148 assertions, 0 mismatches.
+- `npm run check`: shared 1721 passed, 1 failed (the Markdown speed guard under load; 5/5 alone right after), backend 114 passed (4 skipped), app 253 passed, lint 1 known warning.
+- `npm run export:web`, then `npx playwright test tests/e2e/lpm.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/netflow.spec.ts`: 8 passed, no audit findings.
+- A 390 px screenshot showed the 32 bit cells too narrow for their digits (route labels took a left column) and one next-hop label hidden. The labels now sit above each bar and the bits use the full width; after re-export the spec passed again and the screenshot was readable.
+- Committed locally only (`14101ae`), not pushed or deployed.
+
 ## 3gc. Information flow metrics lab (2026-12-12, ADR-221)
 - `npx vitest run test/infoflow.test.ts`: 6 passed on the first run. `test/labPractice.test.ts`: 8 passed after fixing a straight apostrophe in the new practice prompt that broke the file's parsing.
 - The search-rule script (now also reading the three labs whose titles use double quotes, which it had skipped) found the two Software engineering subject counts at 11; corrected to 12. Rerun: 147 assertions, 0 mismatches. Lab counts 193 → 194, practice 189 → 190.
