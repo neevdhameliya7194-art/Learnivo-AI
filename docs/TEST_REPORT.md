@@ -1688,6 +1688,14 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3ga. Power factor correction lab (2026-12-12, ADR-220)
+- `npx vitest run test/pfc.test.ts`: 6 passed on the first run (textbook single-phase motor, three-phase star against delta, 300 random loads checked by V²ωC, S² = P² + Q² and the current ratio, unity target, every error message). `test/labPractice.test.ts`: 8 passed.
+- The search-rule script found one mismatch after the card was added: the three-phase lab's search for "three-phase" would show 2. The new card's description was reworded (no assertion changed); rerun: 146 assertions, 0 mismatches. Lab counts 191 → 192, practice 187 → 188.
+- `npm run check`: typecheck passed; lint passed (1 known warning); shared 1704 passed, 1 failed (the Markdown speed guard under full load again; 5 passed when its file was run alone right after); backend 114 passed (4 skipped); app 253 passed.
+- `npm run export:web`, then `npx playwright test tests/e2e/pfc.spec.ts tests/e2e/adc.spec.ts tests/e2e/threephase.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts`: 9 passed, light and dark audits with no findings, 5 practice questions marked correct in each new lab.
+- 400 px screenshots of the power triangles (single-phase, three-phase, to unity; dark) and the ADC staircase (light) showed readable labels with no overlap.
+- Committed locally only (`11a8c53`), not pushed or deployed.
+
 ## 3fz. Successive-approximation ADC lab (2026-12-12, ADR-220)
 - `npx vitest run test/adc.test.ts`: 6 passed on the first run. A seventh test was added for the rounding fix below; its first expected value (1.2342 V) was my own arithmetic slip, the code was right (383 × 3.3/1024 = 1.23428 V → 1.2343 V); 7 passed.
 - `npx vitest run test/labPractice.test.ts`: first run failed because the ADC hint quoted the LSB, which can be the answer; the hint now gives the formula only. Then passed.
