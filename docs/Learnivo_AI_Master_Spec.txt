@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-12 — New visual labs: longest prefix match, and wait-die and wound-wait**
+- New (committed locally, not yet live): a Computer networks lab showing how a router chooses where to send a packet when several routes match (bit by bit, the most specific route wins, the default route, and when several routes can be merged into one); and a DBMS lab that runs lock requests under the wait-die and wound-wait schemes, showing which transactions wait and which are rolled back so that a deadlock can never form, and comparing the two schemes. Both have practice questions. 196 labs.
+
 **2026-12-12 — New visual labs: notches and weirs, and information flow metrics**
 - New (committed locally, not yet live): a Thermodynamics and fluids lab for the flow of water over a rectangular, V-shaped or trapezoidal notch (the discharge from the head, the Francis formula, a drawing of the notch and the discharge–head curve, and why a small error in the head matters more for a V-notch); and a Software engineering lab that counts each module's fan-in and fan-out in a call graph, ranks modules by Henry–Kafura complexity and draws the structure chart with its depth and width. Both have practice questions. 194 labs.
 
