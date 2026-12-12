@@ -127,6 +127,7 @@ import { parseLossless, solveLossless } from './lossless';
 import { parsePutnam, solvePutnam } from './putnam';
 import { funcMapCounts, parseFuncMap, solveFuncMap } from './funcmap';
 import { complexNumText, complexRootName, parseComplexNum, solveComplexNum } from './complexnum';
+import { parseBackprop, solveBackprop } from './backprop';
 import { PUMPING_LANGUAGES, showPumpString, solvePumping } from './pumping';
 import { showFloat, solveFpAdd } from './fpadd';
 import { solveAddrMode, type AddrModeId } from './addrmode';
@@ -165,7 +166,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -350,6 +351,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'putnam', name: 'Putnam resource allocation model', subject: 'Software Engineering', href: '/lab/putnam', difficulty: 2 },
   { id: 'funcmap', name: 'One-one and onto functions', subject: 'Discrete Mathematics', href: '/lab/funcmap', difficulty: 1 },
   { id: 'complexnum', name: 'Complex numbers and De Moivre', subject: 'Engineering Mathematics', href: '/lab/complexnum', difficulty: 2 },
+  { id: 'backprop', name: 'Backpropagation step', subject: 'Machine Learning', href: '/lab/backprop', difficulty: 3 },
 ];
 
 export interface PracticeQuestion {
@@ -4900,6 +4902,38 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       tolerance: Math.max(0.011, Math.abs(value) * 0.002),
       answer: String(Math.round(value * 1000) / 1000),
       hint: 'r = √(a² + b²), θ = atan2(b, a). De Moivre: zⁿ = rⁿ(cos nθ + i sin nθ). Roots: r^(1/n) at angles (θ + 360°k)/n.',
+      working: out.steps,
+    };
+  },
+  backprop(r) {
+    const wt = () => pick(r, [-0.5, -0.4, -0.3, -0.2, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8] as const);
+    const x = [pick(r, [0, 0.5, 1] as const), pick(r, [0.5, 1] as const)] as const;
+    const target = pick(r, [0, 1, 0.5] as const);
+    const rate = pick(r, [0.5, 1] as const);
+    const units = [`${wt()} ${wt()} 0`, `${wt()} ${wt()} 0`, `${wt()} ${wt()} 0`];
+    const out = solveBackprop(parseBackprop(`${x[0]} ${x[1]}`, String(target), units[0]!, units[1]!, units[2]!, String(rate)).values!);
+    const ask = pick(r, ['o', 'error', 'deltaO', 'v1', 'w11'] as const);
+    const value = ask === 'o' ? out.before.o : ask === 'error' ? out.before.error : ask === 'deltaO' ? out.deltaO : ask === 'v1' ? out.newOut[0] : out.newH1[0];
+    const [a, b] = [units[0]!.split(' '), units[1]!.split(' ')];
+    const v = units[2]!.split(' ');
+    const asks = {
+      o: 'Output o (4 decimal places)',
+      error: 'Error E = ½(t − o)² before the update (4 decimal places)',
+      deltaO: 'Output delta δo = (t − o)·o(1 − o) (4 decimal places)',
+      v1: 'New weight v1 from h1 to the output (4 decimal places)',
+      w11: 'New weight from x1 to h1 (4 decimal places)',
+    } as const;
+    return {
+      prompt: [
+        `A 2-2-1 network with sigmoid units and no biases gets x1 = ${x[0]}, x2 = ${x[1]} with target t = ${target} and learning rate η = ${rate}.`,
+        `Weights: x1→h1 = ${a[0]}, x2→h1 = ${a[1]}, x1→h2 = ${b[0]}, x2→h2 = ${b[1]}, h1→o = ${v[0]}, h2→o = ${v[1]}.`,
+      ],
+      ask: asks[ask],
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.0006, Math.abs(value) * 0.003),
+      answer: String(Math.round(value * 10000) / 10000),
+      hint: 'h = σ(Σwx), o = σ(Σvh). δo = (t − o)o(1 − o); v ← v + η δo h. δh = h(1 − h)·v·δo with the old v; w ← w + η δh x.',
       working: out.steps,
     };
   },
