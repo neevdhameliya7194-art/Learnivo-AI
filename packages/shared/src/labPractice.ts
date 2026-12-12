@@ -130,6 +130,7 @@ import { complexNumText, complexRootName, parseComplexNum, solveComplexNum } fro
 import { parseBackprop, solveBackprop } from './backprop';
 import { parseWaitFor, solveWaitFor } from './waitfor';
 import { parseVibration, solveVibration } from './vibration';
+import { parseAdc, solveAdc } from './adc';
 import { parseStateSpace, solveStateSpace } from './statespace';
 import { PUMPING_LANGUAGES, showPumpString, solvePumping } from './pumping';
 import { showFloat, solveFpAdd } from './fpadd';
@@ -169,7 +170,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -358,6 +359,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'waitfor', name: 'Deadlock detection', subject: 'Operating Systems', href: '/lab/waitfor', difficulty: 2 },
   { id: 'vibration', name: 'Damped free vibration', subject: 'Engineering Mechanics', href: '/lab/vibration', difficulty: 2 },
   { id: 'statespace', name: 'Controllability and observability', subject: 'Control Systems', href: '/lab/statespace', difficulty: 2 },
+  { id: 'adc', name: 'Successive-approximation ADC', subject: 'Digital Logic', href: '/lab/adc', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -5047,6 +5049,41 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(Math.round(value * 1000) / 1000),
       hint: 'For a 2 × 2 matrix, det(sI − A) = s² − (trace A)s + det A.',
       working: [out.steps[2]!],
+    };
+  },
+  adc(r) {
+    const bits = pick(r, [4, 6, 8, 8, 10, 12] as const);
+    const vref = pick(r, [2.5, 5, 5, 10] as const);
+    const vin = Math.round(int(r, 3, 97) * vref) / 100;
+    const clock = pick(r, [100, 200, 500, 1000, 2000] as const);
+    const out = solveAdc(parseAdc(String(bits), String(vref), String(vin), String(clock)).values!);
+    const prompt = [`${bits === 8 ? 'An' : 'A'} ${bits}-bit successive-approximation ADC has Vref = ${vref} V and a ${clock} kHz clock (one bit per clock). The input is Vin = ${vin} V.`];
+    const ask = pick(r, ['lsb', 'code', 'code', 'vout', 'flash', 'time'] as const);
+    const working = [...out.steps.map((s) => s.note), out.answer];
+    if (ask === 'code' || ask === 'flash') {
+      const value = ask === 'code' ? out.code : out.flashComparators;
+      return {
+        prompt,
+        ask: ask === 'code' ? 'Output code in decimal' : `How many comparators would ${bits === 8 ? 'an' : 'a'} ${bits}-bit flash ADC need?`,
+        kind: 'number',
+        value,
+        tolerance: 0,
+        answer: String(value),
+        hint: ask === 'code' ? 'Try each bit from the top: keep it when Vin ≥ the DAC voltage of the trial code. The result is ⌊Vin / LSB⌋ with LSB = Vref / 2ⁿ.' : 'A flash ADC compares Vin with every threshold at once: 2ⁿ − 1 comparators.',
+        working,
+      };
+    }
+    const value = ask === 'lsb' ? out.lsb * 1000 : ask === 'vout' ? out.vout : out.sarTime * 1e6;
+    const asks = { lsb: 'One LSB (step size) in mV', vout: 'Voltage the output code stands for, in V', time: 'Conversion time in µs' } as const;
+    return {
+      prompt,
+      ask: asks[ask],
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.0006, Math.abs(value) * 0.003),
+      answer: String(Number(value.toPrecision(4))),
+      hint: ask === 'time' ? 'A SAR ADC decides one bit per clock: time = n / f.' : 'LSB = Vref / 2ⁿ; the output code is ⌊Vin / LSB⌋ and it stands for code × LSB.',
+      working,
     };
   },
   conv(r) {
