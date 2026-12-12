@@ -232,3 +232,4 @@ export * from './statespace';
 export * from './adc';
 export * from './pfc';
 export * from './notch';
+export * from './infoflow';
