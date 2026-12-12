@@ -136,6 +136,7 @@ import { solveNotch, type NotchKind } from './notch';
 import { solveInfoFlow } from './infoflow';
 import { ipText, solveLpm } from './lpm';
 import { parseDeadPrev, solveDeadPrev, type DeadPrevScheme } from './deadprev';
+import { showDistFit, solveDistFit } from './distfit';
 import { parseStateSpace, solveStateSpace } from './statespace';
 import { PUMPING_LANGUAGES, showPumpString, solvePumping } from './pumping';
 import { showFloat, solveFpAdd } from './fpadd';
@@ -175,7 +176,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -370,6 +371,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'infoflow', name: 'Information flow metrics', subject: 'Software Engineering', href: '/lab/infoflow', difficulty: 2 },
   { id: 'lpm', name: 'Longest prefix match', subject: 'Computer Networks', href: '/lab/lpm', difficulty: 2 },
   { id: 'deadprev', name: 'Wait-die and wound-wait', subject: 'Database Management Systems', href: '/lab/deadprev', difficulty: 2 },
+  { id: 'distfit', name: 'Fitting binomial and Poisson', subject: 'Probability and Statistics', href: '/lab/distfit', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -5217,6 +5219,27 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(out.aborted.length),
       hint: scheme === 'wait-die' ? 'On a conflict, an older requester waits and a younger one dies. A rolled-back transaction’s later steps are skipped.' : 'On a conflict, an older requester wounds (rolls back) the younger holder; a younger requester waits.',
       working: out.rows.map((x) => `${x.text}: ${x.note}`),
+    };
+  },
+  distfit(r) {
+    const model = pick(r, ['binomial', 'poisson'] as const);
+    const k = model === 'binomial' ? pick(r, [4, 5, 6] as const) : 5;
+    const freq = Array.from({ length: k }, (_, x) => (model === 'binomial' ? int(r, 3, 30) + (x > 0 && x < k - 1 ? 20 : 0) : int(r, 4, 12) * (k - x) * (k - x)));
+    const out = solveDistFit({ freq, model, alpha: 0.05 });
+    const x = int(r, 0, k - 2);
+    const expected = out.classes[x]!.expected;
+    const value = Number(expected.toPrecision(4));
+    const table = `x: ${freq.map((_, i) => i).join(', ')}; f: ${freq.join(', ')}`;
+    const lead = model === 'binomial' ? `A binomial distribution (n = ${k - 1}) is fitted to this frequency table:` : 'A Poisson distribution is fitted to this frequency table:';
+    return {
+      prompt: [lead, table, `What is the expected frequency of x = ${x}?`],
+      ask: `Expected frequency of x = ${x}`,
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.01, value * 0.002),
+      answer: showDistFit(expected),
+      hint: model === 'binomial' ? 'Find the mean x̄ = Σfx / N, then p = x̄ / n. The expected frequency is N · C(n, x) pˣ qⁿ⁻ˣ.' : 'Find the mean x̄ = Σfx / N, which is λ. The expected frequency is N · e^(−λ) λˣ / x!.',
+      working: [out.lines[0]!, out.lines[1]!, `Expected frequency of x = ${x}: ${out.total} × ${showDistFit(out.classes[x]!.prob)} = ${showDistFit(expected)}.`],
     };
   },
   conv(r) {
