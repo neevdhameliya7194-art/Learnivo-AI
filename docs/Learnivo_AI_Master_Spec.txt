@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-12 — New visual lab: successive-approximation ADC**
+- New (committed locally, not yet live): a Digital logic lab that turns an analog voltage into a binary code one bit per clock, showing the DAC voltage tried for each bit, whether the comparator keeps it, the step size (LSB), the quantisation error and how the conversion time compares with counter and flash converters. It has practice questions. 191 labs.
+
 **2026-12-12 — New visual labs: deadlock detection, free vibration and state space**
 - New (committed locally, not yet live): an Operating systems lab that finds deadlocks from who holds and who waits for each resource, using a wait-for graph and showing the cycle and every stuck process; a Mechanics lab for a mass on a spring with a damper (natural frequency, damping ratio, logarithmic decrement and the motion drawn over time); and a Signals and control lab that tests a state-space model for controllability and observability, finds its transfer function and shows poles and zeros, including a hidden mode that cancels. All three have practice questions. 190 labs.
 

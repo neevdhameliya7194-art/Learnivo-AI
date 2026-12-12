@@ -1688,6 +1688,15 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3fz. Successive-approximation ADC lab (2026-12-12, ADR-220)
+- `npx vitest run test/adc.test.ts`: 6 passed on the first run. A seventh test was added for the rounding fix below; its first expected value (1.2342 V) was my own arithmetic slip, the code was right (383 × 3.3/1024 = 1.23428 V → 1.2343 V); 7 passed.
+- `npx vitest run test/labPractice.test.ts`: first run failed because the ADC hint quoted the LSB, which can be the answer; the hint now gives the formula only. Then passed.
+- A probe run showed a step note reading "Vin = 1.234 V < 1.234 V" (four figures hid the difference) and "A 8-bit" in practice prompts. Both fixed: comparisons now add figures until the two voltages differ, and the article is "An" before 8.
+- `npm run check`: typecheck passed; lint passed (1 known warning); shared 1698 passed, 1 failed (the Markdown speed guard under full load, as in §3fy; it passed alone right after); backend 114 passed (4 skipped); app 253 passed. Practice now has 187 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/adc.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/coa.spec.ts`: 9 passed, light and dark audits with no findings, 5 practice questions marked correct.
+- Lab counts changed from 190 to 191 in every test. The search-rule script checked all 145 "Showing k of N" assertions (with subject filters): 0 mismatches.
+- Committed locally only (`84387fd`), not pushed or deployed.
+
 ## 3fy. State-space lab (2026-12-12, ADR-219)
 - `npx vitest run test/statespace.test.ts`: first run 6 passed, 1 failed: the random-system test asserted more than 30 non-minimal systems and found exactly 30 (its real checks, G(s) against direct elimination and cancellation exactly when not controllable or not observable, held on all 300 systems). The coverage threshold was set to 20; 7 passed.
 - `npm run check` first failed the typecheck: `SsInput` and `SsResult` were already exported by the steady-state error lab. Renamed to `StateSpaceInput`, `StateSpaceResult` and `StateSpaceRoot`. Then: typecheck passed; lint passed (1 known warning); shared 1691 passed, 1 failed (the Markdown speed guard under full load, 1.99 s against 1.5 s; it passed alone right after); backend 114 passed (4 skipped); app 253 passed. Practice now has 186 topics.
