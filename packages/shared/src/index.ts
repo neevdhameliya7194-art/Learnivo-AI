@@ -238,3 +238,4 @@ export * from './deadprev';
 export * from './distfit';
 export * from './hazards';
 export * from './lexer';
+export * from './quantifier';
