@@ -1688,6 +1688,21 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3fs. Functions: one-one, onto and inverse lab (2026-12-12, ADR-217)
+- `npx vitest run test/funcmap.test.ts`: first run 4 passed, 1 failed: a relation with both an extra image and a missing image read "… (a, b and c) and q and r have no image"; the reasons are now joined with "; ". Rerun 5 passed (bijection and inverse, one-one only, onto only, neither, three kinds of non-function, all 494 functions between sets of 1–4 elements against brute-force counts, every error message).
+- `npm run check`: typecheck and lint passed (1 known lint warning); backend 114 (4 skipped) and app 253 passed. Shared: 2 to 5 older timing-sensitive tests (floating-point 100 000 pairs, root locus, posets, Markdown speed, AVL) went over their time limits while the machine was busy (the suite took 18 s instead of 11 s); each passed on its own, and the whole shared suite then passed with `npx vitest run --maxWorkers=4`: 1664 passed. No code in those tests changed. Practice now has 181 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/funcmap.spec.ts tests/e2e/putnam.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts`: 8 passed, light and dark audits with no findings, 5 practice questions marked correct.
+- Lab counts changed from 184 to 185 in every test; the search-rule script found 0 mismatches.
+- No screenshot was taken; the page was checked through the browser test and its accessibility audits.
+- Committed locally only (`944ba36`), not pushed or deployed.
+
+## 3fr. Putnam resource allocation model lab (2026-12-12, ADR-217)
+- `npx vitest run test/putnam.test.ts`: first run 3 passed, 1 failed: the random test compared huge efforts (up to 10⁹ person-years) with absolute precision; the checks are now relative. Rerun 4 passed (textbook case, longer, equal and over-squeezed schedules, 200 random projects for the software equation, peak, curve area and fourth-power law, every error message).
+- `npm run check` (exit 0): shared 1659, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 180 topics.
+- `npm run export:web`, then `npx playwright test tests/e2e/putnam.spec.ts tests/e2e/practice.spec.ts tests/e2e/lab.spec.ts tests/e2e/fpoints.spec.ts tests/e2e/swmetrics.spec.ts`: 9 passed, light and dark audits with no findings, 5 practice questions marked correct.
+- Lab counts changed from 183 to 184 in every test. The search-rule script found two mismatches, both fixed: the Software engineering filter in `fpoints.spec.ts` and `swmetrics.spec.ts` now shows 11. Rerun: 0 mismatches.
+- Committed locally only (`9bafdee`), not pushed or deployed.
+
 ## 3fq. Lossless join test lab (2026-12-12, ADR-216)
 - `npx vitest run test/lossless.test.ts`: 6 passed (two-relation textbook cases, the five-relation chase, preservation through a chain, 300 random cases against the R1 ∩ R2 rule and a brute-force F⁺ projection, named relations, every error message).
 - `npm run check` (exit 0): shared 1655, backend 114 (4 skipped), app 253, all passed (1 known lint warning). Practice now has 179 topics.
