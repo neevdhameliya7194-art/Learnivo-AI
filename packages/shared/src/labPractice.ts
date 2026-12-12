@@ -91,6 +91,7 @@ import { solveRtSched } from './rtsched';
 import { solveShaper, tokenBurstLength } from './shaper';
 import { inertiaFmt, solveInertia } from './inertia';
 import { solveTwoPort } from './twoport';
+import { solveClt } from './clt';
 import { pcaSig, solvePca } from './pca';
 import { solveBoxes } from './boxes';
 import { parseSlr, solveSlr } from './slr';
@@ -152,9 +153,9 @@ import { parseGraph } from './graphlab';
 import { DISK_INFO, diskSchedule, PAGE_INFO, pageReplacement, schedule, SCHED_INFO, type DiskAlgorithm, type PageAlgorithm, type Proc, type SchedAlgorithm } from './oslab';
 import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
-import { choose } from './statlab';
+import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -242,6 +243,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'rectifier', name: 'Rectifier output', subject: 'Basic Electrical Engineering', href: '/lab/rectifier', difficulty: 1 },
   { id: 'checksum', name: 'Internet checksum', subject: 'Computer Networks', href: '/lab/checksum', difficulty: 2 },
   { id: 'ztest', name: 'z-test statistic', subject: 'Probability and Statistics', href: '/lab/ztest', difficulty: 1 },
+  { id: 'clt', name: 'Central limit theorem', subject: 'Probability and Statistics', href: '/lab/clt', difficulty: 2 },
   { id: 'flexure', name: 'Bending stress', subject: 'Mechanics of Solids', href: '/lab/flexure', difficulty: 2 },
   { id: 'inertia', name: 'Composite section inertia', subject: 'Mechanics of Solids', href: '/lab/inertia', difficulty: 2 },
   { id: 'lmtd', name: 'LMTD of a heat exchanger', subject: 'Thermodynamics', href: '/lab/hx', difficulty: 2 },
@@ -4544,6 +4546,30 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(Number(value.toPrecision(4))),
       hint: which === 'A' ? 'A = z11 / z21.' : which === 'B' ? 'B = Δz / z21, with Δz = z11·z22 − z12·z21.' : which === 'y11' ? 'y11 = z22 / Δz.' : 'Zin = z11 − z12·z21 / (z22 + RL).',
       working: out.lines,
+    };
+  },
+  clt(r) {
+    const pop = pick(r, [
+      { text: 'a fair six-sided die (1 to 6)', values: [1, 2, 3, 4, 5, 6], weights: [1, 1, 1, 1, 1, 1] },
+      { text: 'a fair coin scored 0 for tails and 1 for heads', values: [0, 1], weights: [1, 1] },
+      { text: 'a spinner showing 0, 2 or 4 with chances 0.5, 0.3 and 0.2', values: [0, 2, 4], weights: [5, 3, 2] },
+      { text: 'a fair four-sided die (1 to 4)', values: [1, 2, 3, 4], weights: [1, 1, 1, 1] },
+    ] as const);
+    const n = pick(r, [16, 25, 30] as const);
+    const out = solveClt({ values: [...pop.values], weights: [...pop.weights], n, c: 0 });
+    const askSe = r() < 0.4;
+    const c = Number((out.mu + (pick(r, [-1, 1] as const) * int(r, 3, 12) * out.sigma) / 10 / Math.sqrt(n) * 2).toFixed(2));
+    const z = (c - out.mu) / (out.sigma / Math.sqrt(n));
+    const value = askSe ? out.sigma / Math.sqrt(n) : phi(z);
+    return {
+      prompt: [`Samples of n = ${n} are taken from ${pop.text}.`, askSe ? 'What is the standard error of the sample mean, σ/√n?' : `Using the central limit theorem (no continuity correction), what is P(X̄ ≤ ${c})?`],
+      ask: askSe ? 'σ/√n' : `P(X̄ ≤ ${c})`,
+      kind: 'number',
+      value,
+      tolerance: askSe ? value * 0.005 : 0.005,
+      answer: String(Number(value.toPrecision(4))),
+      hint: askSe ? 'Find σ of one draw from Σ (x − μ)²·p, then divide by √n.' : 'z = (c − μ) / (σ/√n), then read Φ(z).',
+      working: [out.lines[0]!, `σ/√n = ${Number(out.sigma.toPrecision(4))}/√${n} = ${Number((out.sigma / Math.sqrt(n)).toPrecision(4))}.`, ...(askSe ? [] : [`z = (${c} − ${Number(out.mu.toPrecision(4))}) / ${Number((out.sigma / Math.sqrt(n)).toPrecision(4))} = ${Number(z.toPrecision(4))}; Φ(z) = ${Number(phi(z).toPrecision(4))}.`])],
     };
   },
   conv(r) {
