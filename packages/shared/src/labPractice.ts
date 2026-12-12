@@ -88,6 +88,7 @@ import { solveIter } from './iterative';
 import { solveJet } from './jet';
 import { solveIo } from './iotransfer';
 import { solveRtSched } from './rtsched';
+import { solveShaper, tokenBurstLength } from './shaper';
 import { pcaSig, solvePca } from './pca';
 import { solveBoxes } from './boxes';
 import { parseSlr, solveSlr } from './slr';
@@ -151,7 +152,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -306,6 +307,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'jet', name: 'Impact of jets', subject: 'Fluid Mechanics', href: '/lab/jet', difficulty: 2 },
   { id: 'iotransfer', name: 'Polling, interrupts and DMA', subject: 'Computer Organisation', href: '/lab/iotransfer', difficulty: 2 },
   { id: 'rtsched', name: 'Rate-monotonic scheduling', subject: 'Operating Systems', href: '/lab/rtsched', difficulty: 2 },
+  { id: 'shaper', name: 'Leaky and token bucket', subject: 'Computer Networks', href: '/lab/shaper', difficulty: 2 },
   { id: 'pca', name: 'Principal component analysis', subject: 'Machine Learning', href: '/lab/pca', difficulty: 2 },
   { id: 'boxes', name: 'Objects into boxes', subject: 'Discrete Mathematics', href: '/lab/boxes', difficulty: 2 },
   { id: 'slr', name: 'SLR(1) parsing', subject: 'Theory of Computation', href: '/lab/slr', difficulty: 3 },
@@ -4464,6 +4466,39 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: pcaSig(value),
       hint: 'Centre the points, form [[sxx, sxy], [sxy, syy]], then λ = (a + d)/2 ± √(((a − d)/2)² + b²).',
       working: [out.lines[0]!, out.lines[1]!, out.lines[2]!, ...(askShare ? [out.lines[5]!] : [])],
+    };
+  },
+  shaper(r) {
+    if (r() < 0.5) {
+      const C = pick(r, [0.5, 1, 2, 4, 8] as const);
+      const M = pick(r, [10, 20, 25, 50] as const);
+      const rho = pick(r, [1, 2, 4, 5] as const);
+      const value = tokenBurstLength(C, rho, M) * 1000;
+      const shown = String(Number(value.toPrecision(4)));
+      return {
+        prompt: [`A host is shaped by a token bucket of capacity ${C} MB that fills at ${rho} MB/s. The bucket is full and the link runs at ${M} MB/s.`, 'For how long, in milliseconds, can the host send at the full link speed?'],
+        ask: 'Burst length (ms)',
+        kind: 'number',
+        value,
+        tolerance: value * 0.004,
+        answer: shown,
+        hint: 'During the burst the bucket drains at M − ρ, so S = C / (M − ρ).',
+        working: [`S = C / (M − ρ) = ${C} / (${M} − ${rho}) s = ${shown} ms.`],
+      };
+    }
+    const arrivals = Array.from({ length: 6 }, () => (r() < 0.3 ? 0 : int(r, 1, 6)));
+    const B = int(r, 3, 6);
+    const rate = int(r, 1, 3);
+    const out = solveShaper({ mode: 'leaky', arrivals, capacity: B, rate, peak: rate });
+    return {
+      prompt: [`A leaky bucket holds at most ${B} packets and lets out ${rate} per tick. Packets arriving in ticks 0 to 5: ${arrivals.join(', ')}.`, 'In each tick the arrivals enter if there is room (the rest are dropped), then the bucket leaks. How many packets are dropped in total?'],
+      ask: 'Packets dropped',
+      kind: 'number',
+      value: out.totalDropped,
+      tolerance: 0,
+      answer: String(out.totalDropped),
+      hint: 'Track the bucket level: add the arrivals up to the size, count the overflow, then take away the leak rate.',
+      working: out.ticks.map((t) => t.note),
     };
   },
   conv(r) {
