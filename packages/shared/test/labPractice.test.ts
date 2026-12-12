@@ -19,7 +19,7 @@ describe('lab practice questions', () => {
         expect(checkPractice(q, q.answer), `${t.id} ${seed}: ${q.answer}`).toEqual({ correct: true });
       }
     }
-  });
+  }, 20000); // About 1 s alone; slower when the whole check runs in parallel.
   it('is repeatable and varied', () => {
     expect(practiceQuestion('disk', 7)).toEqual(practiceQuestion('disk', 7));
     const answers = new Set(Array.from({ length: 30 }, (_, i) => practiceQuestion('cpu', i + 1).prompt.join('|')));

@@ -208,3 +208,4 @@ export * from './iterative';
 export * from './jet';
 export * from './iotransfer';
 export * from './boxes';
+export * from './slr';
