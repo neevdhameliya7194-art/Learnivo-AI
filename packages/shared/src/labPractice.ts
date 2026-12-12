@@ -89,6 +89,7 @@ import { solveJet } from './jet';
 import { solveIo } from './iotransfer';
 import { solveRtSched } from './rtsched';
 import { solveShaper, tokenBurstLength } from './shaper';
+import { inertiaFmt, solveInertia } from './inertia';
 import { pcaSig, solvePca } from './pca';
 import { solveBoxes } from './boxes';
 import { parseSlr, solveSlr } from './slr';
@@ -152,7 +153,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -241,6 +242,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'checksum', name: 'Internet checksum', subject: 'Computer Networks', href: '/lab/checksum', difficulty: 2 },
   { id: 'ztest', name: 'z-test statistic', subject: 'Probability and Statistics', href: '/lab/ztest', difficulty: 1 },
   { id: 'flexure', name: 'Bending stress', subject: 'Mechanics of Solids', href: '/lab/flexure', difficulty: 2 },
+  { id: 'inertia', name: 'Composite section inertia', subject: 'Mechanics of Solids', href: '/lab/inertia', difficulty: 2 },
   { id: 'lmtd', name: 'LMTD of a heat exchanger', subject: 'Thermodynamics', href: '/lab/hx', difficulty: 2 },
   { id: 'availability', name: 'Availability from MTBF and MTTR', subject: 'Software Engineering', href: '/lab/reliability', difficulty: 1 },
   { id: 'division', name: 'Restoring and non-restoring division', subject: 'Computer Organisation', href: '/lab/division', difficulty: 3 },
@@ -4499,6 +4501,25 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(out.totalDropped),
       hint: 'Track the bucket level: add the arrivals up to the size, count the overflow, then take away the leak rate.',
       working: out.ticks.map((t) => t.note),
+    };
+  },
+  inertia(r) {
+    const bf = pick(r, [80, 100, 120, 150] as const);
+    const tf = pick(r, [10, 15, 20] as const);
+    const tw = pick(r, [10, 12, 20] as const);
+    const hw = pick(r, [60, 80, 100, 120] as const);
+    const out = solveInertia({ rects: [{ b: tw, h: hw, x: (bf - tw) / 2, y: 0 }, { b: bf, h: tf, x: 0, y: hw }] });
+    const askI = r() < 0.5;
+    const value = askI ? out.ixx / 1e6 : out.yBar;
+    return {
+      prompt: [`A T-section has a flange ${bf} mm × ${tf} mm on top of a web ${tw} mm thick and ${hw} mm deep (the web stands centrally under the flange).`, askI ? 'What is its second moment of area Ixx about the horizontal axis through the centroid, in units of 10⁶ mm⁴?' : 'How far is the centroid above the bottom of the web, in mm?'],
+      ask: askI ? 'Ixx (× 10⁶ mm⁴)' : 'ȳ (mm)',
+      kind: 'number',
+      value,
+      tolerance: value * 0.004,
+      answer: String(Number(value.toPrecision(4))),
+      hint: askI ? 'Find ȳ first, then add b·h³/12 + A·d² for the flange and the web.' : 'ȳ = Σ A·y / Σ A, with each part measured to its own centroid.',
+      working: [out.lines[1]!, ...out.rows.map((x) => x.note), ...(askI ? [`Ixx = ${inertiaFmt(out.ixx)} mm⁴.`] : [])],
     };
   },
   conv(r) {
