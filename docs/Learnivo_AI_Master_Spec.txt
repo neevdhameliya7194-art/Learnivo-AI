@@ -263,6 +263,12 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-12 — New visual lab: root locus**
+- New (committed locally, not yet live): a control systems lab that traces where the closed-loop poles move as the gain K grows, with every construction rule (real-axis segments, asymptotes, breakaway points, imaginary-axis crossings, departure angles) and the closed-loop poles at a chosen K. Has practice questions. 178 labs in total.
+
+**2026-12-12 — New visual lab: psychrometry of moist air**
+- New (committed locally, not yet live): a thermodynamics lab that finds the humidity ratio, dew point, wet bulb, enthalpy and specific volume of air from the dry bulb and the relative humidity or wet bulb, and plots the state on a psychrometric chart. Has practice questions. 177 labs in total.
+
 **2026-12-12 — New visual lab: central limit theorem**
 - New (committed locally, not yet live): a probability lab that builds the exact distribution of the mean of n dice, coins or a student's own population and compares it with the normal curve as n grows, with the standard error, shrinking skewness and P(X̄ ≤ c) exactly and approximately. Has practice questions. 176 labs in total.
 
