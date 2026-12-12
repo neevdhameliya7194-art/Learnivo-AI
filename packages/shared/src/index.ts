@@ -210,4 +210,5 @@ export * from './iotransfer';
 export * from './boxes';
 export * from './slr';
 export * from './rtsched';
+export * from './shaper';
 export * from './pca';
