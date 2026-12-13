@@ -19,7 +19,7 @@ test('fluid mechanics lab: pipe flow, Bernoulli, mistakes and practice', async (
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-tag-thermodynamics-and-fluids').click();
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 14 of 219');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 14 of 220');
   await page.getByTestId('lab-fluid').click();
   await expect(page).toHaveURL(/\/lab\/fluid$/);
 
