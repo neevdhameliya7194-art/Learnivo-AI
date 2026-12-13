@@ -155,6 +155,7 @@ import { solveSeqAnalysis } from './seqana';
 import { laplaceAt, solveLaplace } from './laplace';
 import { ordinal, solveArqSim } from './arqsim';
 import { MGL_MODES, solveMgl } from './mgl';
+import { showCode, showEdge, solvePrufer } from './prufer';
 import { MDP_ARROW, parseMdp, solveMdp } from './mdp';
 import { solveBelt, type BeltKind } from './belt';
 import { solveTwoPl, TWOPL_NAMES, type TwoPlMode } from './twopl';
@@ -190,7 +191,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -400,6 +401,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'laplace', name: 'Inverse Laplace by partial fractions', subject: 'Control Systems', href: '/lab/laplace', difficulty: 2 },
   { id: 'arqsim', name: 'Go-Back-N and Selective Repeat transmissions', subject: 'Computer Networks', href: '/lab/arq', difficulty: 2 },
   { id: 'mgl', name: 'Multiple granularity locking', subject: 'Database Management Systems', href: '/lab/mgl', difficulty: 2 },
+  { id: 'prufer', name: 'Prüfer codes of labelled trees', subject: 'Discrete Mathematics', href: '/lab/prufer', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -5702,6 +5704,46 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
     const v = out.rows[1]!.locks[file]!.T1!;
     return { prompt: [treeText, `T1 locks ${first.replace(' ', ' on ')}, then asks for ${second.replace(' ', ' on ')}.`], ask: `Which lock does T1 hold on ${file} afterwards? (IS, IX, S, SIX or X)`, kind: 'text', answer: v, hint: 'A transaction keeps the weakest mode that covers both needs: IS with IX gives IX, and S with IX gives SIX.', working: out.rows.map((x) => x.note) };
   },
+  prufer(r) {
+    const n = int(r, 5, 8);
+    const code = Array.from({ length: n - 2 }, () => int(r, 1, n));
+    const tree = solvePrufer({ mode: 'decode', n, edges: [], code });
+    const kind = pick(r, ['encode', 'degree', 'neighbour'] as const);
+    if (kind === 'encode') {
+      return {
+        prompt: [`A labelled tree on ${n} vertices has the edges ${tree.edges.map(showEdge).join(', ')}.`],
+        ask: `Its Prüfer code (${n - 2} numbers, such as ${Array.from({ length: n - 2 }, (_, i) => i + 1).join(' ')})`,
+        kind: 'text',
+        answer: code.join(' '),
+        hint: 'Again and again, remove the leaf with the smallest label and write down its neighbour, until two vertices are left.',
+        working: solvePrufer({ mode: 'encode', n, edges: tree.edges, code: [] }).steps.map((s) => s.note),
+      };
+    }
+    if (kind === 'degree') {
+      const v = int(r, 1, n);
+      return {
+        prompt: [`A labelled tree on ${n} vertices has the Prüfer code ${showCode(code)}.`],
+        ask: `The degree of vertex ${v}`,
+        kind: 'number',
+        value: tree.degree[v]!,
+        tolerance: 0,
+        answer: String(tree.degree[v]),
+        hint: 'A vertex appears in the Prüfer code one time fewer than its degree, so degree = 1 + (number of times it appears).',
+        working: [`${v} appears ${code.filter((x) => x === v).length} time(s), so its degree is ${tree.degree[v]}.`, tree.answer],
+      };
+    }
+    const first = tree.steps[0]!;
+    return {
+      prompt: [`Decode the Prüfer code ${showCode(code)} into a labelled tree on ${n} vertices.`],
+      ask: `The first edge joins the smallest leaf to ${first.other}. Which vertex is that leaf?`,
+      kind: 'number',
+      value: first.leaf,
+      tolerance: 0,
+      answer: String(first.leaf),
+      hint: 'The leaves of the tree are exactly the vertices that do not appear in the code. Take the smallest of them.',
+      working: [first.note, tree.answer],
+    };
+  },
   conv(r) {
     const x = Array.from({ length: pick(r, [3, 4]) }, () => int(r, -2, 4));
     const h = Array.from({ length: pick(r, [2, 3]) }, () => int(r, -1, 3));
@@ -5793,7 +5835,7 @@ export function checkPractice(q: PracticeQuestion, typed: string): PracticeVerdi
     return { correct: Math.abs(v - q.value!) <= (q.tolerance ?? 0) + 1e-9 };
   }
   // A list of numbers: any separators, and a real minus sign, mean the same.
-  if (q.topic === 'conv' || q.topic === 'heap' || q.topic === 'avl' || q.topic === 'kmp' || q.topic === 'btree' || q.topic === 'topo' || q.topic === 'counter' || q.topic === 'bellman' || q.topic === 'dft' || q.topic === 'eigen' || q.topic === 'kmeans' || q.topic === 'bva') {
+  if (q.topic === 'conv' || q.topic === 'heap' || q.topic === 'avl' || q.topic === 'kmp' || q.topic === 'btree' || q.topic === 'topo' || q.topic === 'counter' || q.topic === 'bellman' || q.topic === 'dft' || q.topic === 'eigen' || q.topic === 'kmeans' || q.topic === 'bva' || q.topic === 'prufer') {
     const list = (s: string) => s.replace(/[−–]/g, '-').replace(/[{}[\]()]/g, ' ').split(/[\s,;]+/).filter(Boolean).map(Number);
     const [mine, right] = [list(t), list(q.answer)];
     if (mine.some((v) => !Number.isFinite(v))) return { correct: false, problem: 'Type the samples as numbers separated by spaces, such as 1 3 6 5 3.' };
