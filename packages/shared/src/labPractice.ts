@@ -151,6 +151,7 @@ import { parseBuddy, solveBuddy } from './buddy';
 import { solveSpearman } from './spearman';
 import { solveExtrema } from './extrema';
 import { solveInduction } from './induction';
+import { solveSeqAnalysis } from './seqana';
 import { MDP_ARROW, parseMdp, solveMdp } from './mdp';
 import { solveBelt, type BeltKind } from './belt';
 import { solveTwoPl, TWOPL_NAMES, type TwoPlMode } from './twopl';
@@ -186,7 +187,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -392,6 +393,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'mdp', name: 'Value iteration (grid world)', subject: 'Machine Learning', href: '/lab/mdp', difficulty: 2 },
   { id: 'extrema', name: 'Maxima and minima of f(x, y)', subject: 'Engineering Mathematics', href: '/lab/extrema', difficulty: 2 },
   { id: 'induction', name: 'Induction motor slip and torque', subject: 'Basic Electrical Engineering', href: '/lab/induction', difficulty: 2 },
+  { id: 'seqana', name: 'Sequential circuit analysis', subject: 'Digital Electronics', href: '/lab/seqana', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -5530,6 +5532,48 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
             ? 'Find s = (Ns − N)/Ns and ωs = 2πNs/60, then T = 3sE2²R2 / (ωs(R2² + (sX2)²)).'
             : 'Find the slip s = (Ns − N)/Ns; the rotor current alternates at s × f.',
       working: [`Ns = 120 × ${hz} / ${poles} = ${ns} rpm, s = (${ns} − ${rpm}) / ${ns} = ${slipPct / 100}.`, out.answer],
+    };
+  },
+  seqana(r) {
+    const circuits = [
+      "DA = AX + BX; DB = A'X; Y = (A + B)X'",
+      "DA = A'X + BX'; DB = AX; Y = AB'",
+      "JA = B; KA = BX'; JB = X'; KB = A ^ X; Y = AB",
+      "JA = X; KA = B; JB = A'; KB = X'; Y = A'BX",
+      "TA = BX; TB = X; Y = AB",
+      "TA = A'X + B; TB = A + X'; Y = BX",
+    ] as const;
+    const text = pick(r, circuits);
+    const start = pick(r, ['00', '01', '10', '11'] as const);
+    const seq = Array.from({ length: int(r, 3, 5) }, () => pick(r, [0, 1] as const));
+    const equations = text.split(';').map((p) => {
+      const [name, rhs] = p.split('=');
+      return { name: name!.trim(), text: rhs!.trim() };
+    });
+    const out = solveSeqAnalysis({ equations, start, inputs: seq });
+    const askState = pick(r, [true, false] as const);
+    const prompt = [`A clocked circuit with flip-flops A and B and input X: ${text}.`, `It starts in AB = ${start} and receives x = ${seq.join(' ')}, one bit per clock.`];
+    if (askState) {
+      const last = out.steps.at(-1)!.next;
+      return {
+        prompt,
+        ask: 'State AB after the last clock (two bits)',
+        kind: 'text',
+        answer: last,
+        hint: 'For each clock, work out the flip-flop inputs from the present state and x, then apply D: Q+ = D, T: Q+ = T ⊕ Q, or JK: Q+ = JQ\' + K\'Q.',
+        working: [out.answer],
+      };
+    }
+    const ones = out.outputs.filter((v) => v === 1).length;
+    return {
+      prompt,
+      ask: 'How many of the clocks give Y = 1?',
+      kind: 'number',
+      value: ones,
+      tolerance: 0,
+      answer: String(ones),
+      hint: 'Y is worked out from the present state (and x, for a Mealy output) before each clock edge; then move to the next state.',
+      working: [out.answer],
     };
   },
   conv(r) {
