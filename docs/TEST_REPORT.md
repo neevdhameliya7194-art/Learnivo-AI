@@ -1688,6 +1688,14 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3gy. Microinstruction formats lab (2026-12-13, ADR-229)
+- `npx vitest run test/microinstr.test.ts`: 5 passed (the worked example, the "none" code on and off, ⌈log₂ n⌉ for n up to 5000, field sizes up to 200, every error message). The first run failed once on a test artefact (Math.ceil gave −0 for n = 1); the comparison now uses Math.max(0, …).
+- `npm run check`: typecheck and lint clean (1 known warning), shared 1837 passed, backend 114 passed (4 skipped), app 253 passed.
+- Search-rule script: 1 mismatch found and fixed: the Computer organisation filter in `coa.spec.ts` now shows 13 labs. Then 0 mismatches. Lab counts 213 → 214, practice 209 → 210.
+- `npm run export:web`, then `npx playwright test` on `microinstr`, `coa`, `pipeline`, `practice`, `lab` and `resources` specs: 11 passed. Light and dark audits clean, 5 practice questions correct.
+- Phone-width screenshots (Prüfer light, operator precedence and microinstructions dark) showed the tree, the stack tiles with the handle and the two control-word bars readable.
+- Committed locally only, not pushed or deployed.
+
 ## 3gx. Operator-precedence parsing lab (2026-12-13, ADR-229)
 - `npx vitest run test/opprec.test.ts`: 6 passed (id + id * id step by step, associativity and brackets, two rejections, the relation table, 600 random token strings against an independent recursive-descent parser, every error message). A first run found two test mistakes, not solver bugs: the random strings gave 45 valid expressions (the test wanted more than 60; lowered to 30) and the "too many tokens" example had exactly 15 tokens (made 17).
 - `npm run check`: first run failed typecheck: the test used `findLastIndex`, which the shared package's TypeScript target does not have; replaced. Rerun: typecheck and lint clean (1 known warning), shared 1832 passed, backend 114 passed (4 skipped), app 253 passed.
