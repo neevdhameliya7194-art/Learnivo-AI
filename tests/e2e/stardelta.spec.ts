@@ -18,7 +18,7 @@ test('star–delta lab: both conversions, unbalanced and balanced bridges, mista
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('wheatstone');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 204');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 205');
   await page.getByTestId('lab-star–delta').click();
   await expect(page).toHaveURL(/\/lab\/stardelta$/);
 
