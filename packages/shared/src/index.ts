@@ -241,3 +241,4 @@ export * from './lexer';
 export * from './quantifier';
 export * from './truss';
 export * from './hydrostatic';
+export * from './buddy';
