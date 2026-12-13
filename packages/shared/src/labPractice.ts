@@ -152,6 +152,7 @@ import { solveSpearman } from './spearman';
 import { solveExtrema } from './extrema';
 import { solveInduction } from './induction';
 import { solveSeqAnalysis } from './seqana';
+import { laplaceAt, solveLaplace } from './laplace';
 import { MDP_ARROW, parseMdp, solveMdp } from './mdp';
 import { solveBelt, type BeltKind } from './belt';
 import { solveTwoPl, TWOPL_NAMES, type TwoPlMode } from './twopl';
@@ -187,7 +188,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -394,6 +395,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'extrema', name: 'Maxima and minima of f(x, y)', subject: 'Engineering Mathematics', href: '/lab/extrema', difficulty: 2 },
   { id: 'induction', name: 'Induction motor slip and torque', subject: 'Basic Electrical Engineering', href: '/lab/induction', difficulty: 2 },
   { id: 'seqana', name: 'Sequential circuit analysis', subject: 'Digital Electronics', href: '/lab/seqana', difficulty: 2 },
+  { id: 'laplace', name: 'Inverse Laplace by partial fractions', subject: 'Control Systems', href: '/lab/laplace', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -5573,6 +5575,58 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       tolerance: 0,
       answer: String(ones),
       hint: 'Y is worked out from the present state (and x, for a Mealy output) before each clock edge; then move to the next state.',
+      working: [out.answer],
+    };
+  },
+  laplace(r) {
+    const pool = [0, -1, -2, -3, -4, -5];
+    const count = pick(r, [2, 3] as const);
+    const chosen: number[] = [];
+    while (chosen.length < count) {
+      const p = pick(r, pool);
+      if (!chosen.includes(p)) chosen.push(p);
+    }
+    const num = count === 2 ? [int(r, 1, 4), int(r, 1, 9)] : pick(r, [[1, int(r, 1, 9)], [int(r, 1, 9)], [1, int(r, 0, 5), int(r, 1, 9)]] as const).slice();
+    chosen.sort((a, b) => b - a);
+    const out = solveLaplace({ num, poles: chosen.map((re) => ({ re, im: 0 })) });
+    const which = chosen.includes(0) ? pick(r, ['coef', 'at1', 'final'] as const) : pick(r, ['coef', 'at1'] as const);
+    const prompt = [`${out.fText}`, 'Find f(t) by partial fractions.'];
+    if (which === 'coef') {
+      const term = pick(r, out.terms);
+      const p = term.pole.re;
+      return {
+        prompt,
+        ask: p === 0 ? 'The constant term of f(t) (the residue at s = 0)' : `The coefficient of e^(−${p === -1 ? '' : -p}t) in f(t)`,
+        kind: 'number',
+        value: term.a,
+        tolerance: Math.max(0.005, Math.abs(term.a) * 0.002),
+        answer: sig4(term.a).replace('−', '-'),
+        hint: 'Cover-up rule: the coefficient of 1/(s − p) is N(p) divided by the other factors of the denominator, all evaluated at s = p.',
+        working: [out.terms.map((t) => t.fraction).join(' + '), out.answer],
+      };
+    }
+    if (which === 'final') {
+      const v = out.final ?? 0;
+      return {
+        prompt,
+        ask: 'The final value of f(t) as t → ∞',
+        kind: 'number',
+        value: v,
+        tolerance: Math.max(0.005, Math.abs(v) * 0.002),
+        answer: sig4(v).replace('−', '-'),
+        hint: 'The other poles are in the left half-plane and the pole at 0 is simple, so the final value theorem applies: lim sF(s) as s → 0.',
+        working: [out.finalNote, out.answer],
+      };
+    }
+    const v = laplaceAt(out.terms, 1);
+    return {
+      prompt,
+      ask: 'f(1), the value at t = 1 s (to 3 decimal places)',
+      kind: 'number',
+      value: v,
+      tolerance: Math.max(0.002, Math.abs(v) * 0.002),
+      answer: v.toFixed(3),
+      hint: 'Split F(s) into A/(s − p) terms with the cover-up rule, invert each to Ae^(pt), then put t = 1.',
       working: [out.answer],
     };
   },
