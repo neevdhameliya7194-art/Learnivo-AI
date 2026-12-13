@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-13 — New visual labs: the Buckingham π theorem and the Spanning Tree Protocol**
+- New (committed locally, not yet live): a Fluids lab for dimensional analysis that reads each variable's powers of M, L, T and Θ, finds the rank of the dimension matrix, checks or chooses the repeating variables and solves every dimensionless group exactly (drag, pipe flow, pendulum and heat-transfer examples); and a Computer networks lab that runs the 802.1D spanning tree protocol on switches joined in loops, electing the root bridge and marking root, designated and blocked ports on a drawing of the network. Both work offline with practice questions. 220 labs (ADR-230).
+
 **2026-12-13 — New visual labs: the working-set model, and divergence and curl**
 - New (committed locally, not yet live): an Operating systems lab that slides a window of Δ references along a page reference string, showing the working set at any time (tap a reference to look), its size over time, the faults under working-set replacement and when too few frames would cause thrashing; and a Maths lab that takes a plane vector field P i + Q j, finds the partial derivatives, divergence and curl, says whether a point is a source or sink and which way the field spins, checks Green's theorem on a small square and draws the field as arrows. Both work offline with practice questions. 218 labs (ADR-230).
 
