@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-13 — New visual labs: sequential circuit analysis and inverse Laplace transform**
+- New (committed locally, not yet live): a Digital logic lab that turns D, T or JK flip-flop input equations into the state table and state diagram, says Mealy or Moore, finds unreachable states and clocks an input through; and a Signals and control lab for the inverse Laplace transform by partial fractions (real, repeated and complex poles, f(t) term by term, the s-plane, initial and final value theorems). 209 labs, 205 practice topics. Offline and deterministic, with unit, browser and practice tests (ADR-228).
+
 **2026-12-13 — New visual lab: three-phase induction motor**
 - New (committed locally, not yet live): a Circuits lab for the three-phase induction motor: synchronous speed, slip, rotor frequency and current, the torque–speed curve with maximum and starting torque, and the rotor power flow. 207 labs, 203 practice topics. Offline and deterministic, with unit, browser and practice tests (ADR-227).
 
