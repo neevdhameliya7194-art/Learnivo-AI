@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-13 — New visual labs: the working-set model, and divergence and curl**
+- New (committed locally, not yet live): an Operating systems lab that slides a window of Δ references along a page reference string, showing the working set at any time (tap a reference to look), its size over time, the faults under working-set replacement and when too few frames would cause thrashing; and a Maths lab that takes a plane vector field P i + Q j, finds the partial derivatives, divergence and curl, says whether a point is a source or sink and which way the field spins, checks Green's theorem on a small square and draws the field as arrows. Both work offline with practice questions. 218 labs (ADR-230).
+
 **2026-12-13 — New visual labs: defect removal efficiency and the superposition theorem**
 - New (committed locally, not yet live): a Software engineering lab that treats each review and test as a defect filter, giving the overall defect removal efficiency, the DRE of every step from what the next step catches, the weakest filter and the defect density that reached users; and a Circuits lab that switches two voltage sources and a current source on one at a time (voltage sources shorted, current sources opened), draws each case, adds the currents and shows why powers cannot be added. Both work offline with practice questions. 216 labs (ADR-230).
 

@@ -1688,6 +1688,22 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3hc. Divergence and curl lab (2026-12-13, ADR-230)
+- `npx vitest run test/vecfield.test.ts`: 5 passed (rotation, x²y i + xy² j, a gradient field and a spiral sink, 150 random fields against central differences and Green's theorem, every error message).
+- A first probe of the outputs showed "2x − 2x" for a curl that cancels and repeated terms in some practice fields; both were fixed (cancelled expressions now read "= 0", practice fields use two different terms) before the tests were finalised.
+- `npm run check`: typecheck and lint clean (1 known warning), shared 1858 passed, backend 114 passed (4 skipped), app 253 passed.
+- Search-rule script: 0 mismatches. Lab counts 217 → 218, practice 213 → 214.
+- `npm run export:web`, then `npx playwright test` on `vecfield`, `practice`, `lab`, `gradient` and `extrema` specs: 9 passed. Light and dark audits clean, 5 practice questions correct. A dark-mode phone screenshot of the spiral sink showed the arrows turning clockwise into the point.
+- Committed locally only, not pushed or deployed.
+
+## 3hb. Working-set model lab (2026-12-13, ADR-230)
+- `npx vitest run test/workingset.test.ts`: 4 passed (the textbook string, early times and Δ = 1, 300 random strings against a last-use simulation, every error message). The first run failed on expected values I had guessed for the textbook string (peak, faults, times over the frames); each was checked by hand against the window rule and the test was corrected; the solver was unchanged.
+- `npm run check`: typecheck and lint clean (1 known warning), shared 1853 passed, backend 114 passed (4 skipped), app 253 passed.
+- Search-rule script: 1 mismatch found and fixed (the Operating systems filter in `lab.spec.ts` now shows 14). Then 0 mismatches. Lab counts 216 → 217, practice 212 → 213.
+- `npm run export:web`, then `npx playwright test` on `workingset`, `practice`, `lab` and `paging` specs: the new spec first failed the accessibility audit (axe label-content-name-mismatch: the tiles' spoken names did not contain their visible text). The names now start with the visible time and page; rerun: all passed, light and dark audits clean, 5 practice questions correct.
+- A phone-width screenshot showed the 37 tiles wrapping in rows of six with the window tinted, and the size bars red where they pass the frames line.
+- Committed locally only, not pushed or deployed.
+
 ## 3ha. Superposition theorem lab (2026-12-13, ADR-230)
 - `npx vitest run test/superposition.test.ts`: 6 passed (two batteries, a current source opened when off, one source, negative sources, subtracted parts, 300 random networks against KCL and two-mesh analysis, every error message). One hand-worked expectation in the test was wrong (it forgot R2 stays in the circuit when V2 is shorted); the solver was right and the test was corrected.
 - `npm run check`: typecheck and lint clean (1 known warning), shared 1849 passed, backend 114 passed (4 skipped), app 253 passed.
