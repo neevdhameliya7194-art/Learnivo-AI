@@ -256,3 +256,4 @@ export * from './induction';
 export * from './dre';
 export * from './superposition';
 export * from './workingset';
+export * from './vecfield';
