@@ -1688,6 +1688,15 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3go. Value iteration on a grid world lab (2026-12-13, ADR-226)
+- `npx vitest run test/mdp.test.ts`: 5 passed (the classic 4 × 3 world matches the textbook utilities and policy, corridor and cliff cases, 150 random deterministic grids against a breadth-first search, the Bellman equation on noisy grids, a world that never settles, every error message).
+- Typecheck and lint clean (1 known warning); shared 1777 passed (whole suite, the Markdown speed guard passed this time), app 253 passed, backend 114 passed (4 skipped).
+- Search-rule script: 2 mismatches found and fixed: the AI / ML subject filter in `dtree.spec.ts` now shows 13, and the search "markov" in `markov.spec.ts` now finds 2 labs (the new lab is a Markov decision process). Lab counts 204 → 205, practice 200 → 201.
+- `npm run export:web`, then `npx playwright test` on `mdp`, `practice`, `lab`, `dtree`, `markov` and `spearman` specs: 8 passed and 2 failed with "Target page, context or browser has been closed" (a browser crash, no assertion failed); rerunning `lab` and `markov` alone: 4 passed. Light and dark audits with no findings, 5 practice questions correct.
+- A dark-mode phone-width screenshot of the last sweep showed the textbook values and arrows, readable on every cell.
+- The "Cliff edge" example first settled on waiting against a wall (it relied on slips) while the answer said the agent stays away from every exit; the answer now says so honestly for noisy worlds (unit-tested), and the example uses γ = 0.95, step −0.2, noise 0.1, where the detour along the top wins.
+- Committed locally only (`c8073b27`), not pushed or deployed.
+
 ## 3gn. Spearman's rank correlation lab (2026-12-13, ADR-226)
 - `npx vitest run test/spearman.test.ts`: 5 passed (two judges Σd² = 200 and ρ = −0.2121 checked by hand; marks with ties, average ranks, CF = 3, ρ = 0.5455; perfect ±1; scale invariance; 200 random permutations against Pearson's r on the ranks; every error message). The first draft of the test used a remembered Σd² of 214 for the judges example; the hand sum is 200 and the test was corrected to the hand-checked value.
 - `npm run check`: typecheck and lint clean (1 known warning), backend 114 passed (4 skipped), app 253 passed; shared 1771 passed and 1 failed: the known Markdown speed guard (`markdownSpeed.test.ts`), which then passed alone (5 passed). App tests were run separately with `npm run test -w mobile`: 253 passed.
