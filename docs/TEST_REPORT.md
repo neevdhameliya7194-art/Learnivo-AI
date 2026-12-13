@@ -1688,6 +1688,20 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3gx. Operator-precedence parsing lab (2026-12-13, ADR-229)
+- `npx vitest run test/opprec.test.ts`: 6 passed (id + id * id step by step, associativity and brackets, two rejections, the relation table, 600 random token strings against an independent recursive-descent parser, every error message). A first run found two test mistakes, not solver bugs: the random strings gave 45 valid expressions (the test wanted more than 60; lowered to 30) and the "too many tokens" example had exactly 15 tokens (made 17).
+- `npm run check`: first run failed typecheck: the test used `findLastIndex`, which the shared package's TypeScript target does not have; replaced. Rerun: typecheck and lint clean (1 known warning), shared 1832 passed, backend 114 passed (4 skipped), app 253 passed.
+- Search-rule script: 0 mismatches. Lab counts 212 → 213, practice 208 → 209.
+- `npm run export:web`, then `npx playwright test` on `opprec`, `prufer`, `practice` and `lab` specs: 8 passed. Light and dark audits clean, 5 practice questions correct.
+- Committed locally only, not pushed or deployed.
+
+## 3gw. Prüfer codes lab (2026-12-13, ADR-229)
+- `npx vitest run test/prufer.test.ts`: 7 passed (the textbook tree, a decode by hand, a path and a star, a single edge, all 125 sequences for n = 5 against Cayley's count and the degree rule, 200 random trees round-tripped, every error message).
+- `npm run check`: typecheck and lint clean (1 known warning), shared 1826 passed, backend 114 passed (4 skipped), app 253 passed.
+- Search-rule script: 1 mismatch found and fixed: the first description used the word "Cayley", which made the groups-modulo-n search in `zgroup.spec.ts` find 2 labs; reworded. Then 0 mismatches. Lab counts 211 → 212, practice 207 → 208.
+- `npm run export:web`, then `npx playwright test` on `prufer`, `practice`, `lab` and `zgroup` specs: 8 passed. Light and dark audits clean, 5 practice questions correct.
+- Committed locally only, not pushed or deployed.
+
 ## 3gv. Full browser suite after four new labs (2026-12-13, ADR-228)
 - `npx playwright test` (whole suite, 211 labs): 302 passed, 1 skipped, 1 failed in 38.7 min. The failure was a stale count in `resources.spec.ts`: the Computer Networks study path now has 15 practice topics (the new Go-Back-N and Selective Repeat topic), not 14. Both assertions (0 and 1 of 15 measured) updated; `npx playwright test tests/e2e/resources.spec.ts`: 1 passed.
 - The offline mock-exam test noted in §3gf passed in this run.

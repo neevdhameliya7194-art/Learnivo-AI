@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-13 — New visual labs: Prüfer codes and operator-precedence parsing**
+- New (committed locally, not yet live): a Discrete maths lab that turns a labelled tree into its Prüfer sequence by removing the smallest leaf again and again, decodes a sequence back into the tree, reads degrees off the code and explains Cayley's nⁿ⁻² count; and an Automata and compilers lab for operator-precedence parsing (⋖, ≐ and ⋗ relations, the stack and input at every step, each handle reduced, the relation table, rejections with a reason). 213 labs, 209 practice topics. Offline and deterministic, with unit, browser and practice tests (ADR-229).
+
 **2026-12-13 — New visual labs: Go-Back-N and Selective Repeat, and multiple granularity locking**
 - New (committed locally, not yet live): a Computer networks lab that follows Go-Back-N and Selective Repeat transmission by transmission with lost frames (resends, frames thrown away, a case where Go-Back-N never finishes, sequence-number bits); and a DBMS lab for multiple granularity locking (IS, IX, S, SIX and X on a lock tree, intention locks root-down, waits and deadlock). 211 labs, 207 practice topics. Offline and deterministic, with unit, browser and practice tests (ADR-228).
 
