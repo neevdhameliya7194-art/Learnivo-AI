@@ -266,3 +266,4 @@ export * from './proptest';
 export * from './firwin';
 export * from './linhash';
 export * from './interleave';
+export * from './liveness';
