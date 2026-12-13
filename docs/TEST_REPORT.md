@@ -1688,6 +1688,14 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3gp. Maxima and minima of f(x, y) lab (2026-12-13, ADR-227)
+- `npx vitest run test/extrema.test.ts`: 7 passed (the bowl example and its Lagrange point worked by hand, maximum, saddle, largest xy on x + y = 10, degenerate cases, 200 random quadratics against a ring-of-neighbours check and a brute-force search along the constraint line, the plot window and contours, every error message). `test/labPractice.test.ts`: 8 passed.
+- `npm run check`: typecheck and lint clean (1 known warning), shared 1784 passed, backend 114 passed (4 skipped), app 253 passed.
+- Search-rule script: every "Showing k of N" assertion checked against the app's matching rule plus subject filters, 0 mismatches. Lab counts 205 → 206, practice 201 → 202.
+- `npm run export:web`, then `npx playwright test` on `extrema`, `practice` and `lab` specs: 7 passed, light and dark audits with no findings, 5 practice questions correct.
+- A phone-width screenshot of the largest-xy example showed the hyperbola contours, the saddle at the origin and the line touching a contour at (5, 5). The page title wrapped as "f(x, / y)", so the on-page title was shortened to "Maxima and minima"; typecheck clean and the lab spec rerun (1 passed, on the build made before that text change).
+- Committed locally only (`e76ca5d7`), not pushed or deployed.
+
 ## 3go. Value iteration on a grid world lab (2026-12-13, ADR-226)
 - `npx vitest run test/mdp.test.ts`: 5 passed (the classic 4 × 3 world matches the textbook utilities and policy, corridor and cliff cases, 150 random deterministic grids against a breadth-first search, the Bellman equation on noisy grids, a world that never settles, every error message).
 - Typecheck and lint clean (1 known warning); shared 1777 passed (whole suite, the Markdown speed guard passed this time), app 253 passed, backend 114 passed (4 skipped).
