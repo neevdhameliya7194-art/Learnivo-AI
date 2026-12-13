@@ -1688,6 +1688,28 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3gv. Full browser suite after four new labs (2026-12-13, ADR-228)
+- `npx playwright test` (whole suite, 211 labs): 302 passed, 1 skipped, 1 failed in 38.7 min. The failure was a stale count in `resources.spec.ts`: the Computer Networks study path now has 15 practice topics (the new Go-Back-N and Selective Repeat topic), not 14. Both assertions (0 and 1 of 15 measured) updated; `npx playwright test tests/e2e/resources.spec.ts`: 1 passed.
+- The offline mock-exam test noted in §3gf passed in this run.
+- Committed locally only, not pushed or deployed.
+
+## 3gu. Multiple granularity locking lab (2026-12-13, ADR-228)
+- `npx vitest run test/mgl.test.ts`: 7 passed (the compatibility matrix and joins, a worked schedule with a wake-up, the SIX upgrade, implicit locks, a deadlock, 400 random schedules against the protocol invariants, every error message).
+- `npm run check`: first run 1 failure in `test/openResources.test.ts`: the new practice topic's subject "DBMS" was not one of the subject names the study-resource areas know; changed to "Database Management Systems" like the two-phase locking topic. Rerun: typecheck and lint clean (1 known warning), shared 1819 passed, backend 114 passed (4 skipped), app 253 passed.
+- Search-rule script: 0 mismatches. Lab counts 210 → 211, practice 206 → 207.
+- `npm run export:web`, then `npx playwright test` on `mgl`, `practice` and `lab` specs: 7 passed; after the subject fix `mgl` and `practice` again: 4 passed. Light and dark audits clean, 5 practice questions correct.
+- Phone-width screenshots (light and dark) showed the lock tree with each transaction's mode under its node; the edges started on the last lock label, so they were moved 4 px lower (spec rerun: 1 passed).
+- Committed locally only, not pushed or deployed.
+
+## 3gt. Go-Back-N and Selective Repeat lab (2026-12-13, ADR-228)
+- `npx vitest run test/arqsim.test.ts`: 8 passed (the exam case traced by hand, lost lists, a lost last frame, a Go-Back-N case that never finishes, window 1 against a hand count, 300 random cases against the protocol invariants, sequence-number bits, every error message).
+- While probing practice questions, one Go-Back-N case returned 400 transmissions (the safety cap): the resends kept landing on lost transmissions. The solver now detects the repeated state and says so; practice skips those cases (199 seeds × 5 questions checked, all below 80 transmissions).
+- `npm run check`: typecheck and lint clean (1 known warning), shared 1812 passed, backend 114 passed (4 skipped), app 253 passed.
+- Search-rule script: 1 mismatch found and fixed: the Computer networks filter in `netflow.spec.ts` now shows 13 labs. Then 0 mismatches. Lab counts 209 → 210, practice 205 → 206.
+- `npm run export:web`, then `npx playwright test` on `arq`, `netflow`, `practice` and `lab` specs: 7 passed, 1 failed: the dark and light audits found low contrast on the tiles of transmissions not yet reached (they were dimmed with opacity). They now keep full-contrast text with a dashed border; rerun: 1 passed.
+- Phone-width screenshots (Go-Back-N light, Selective Repeat dark) showed the window bracket, acknowledged and waiting frames and the tiles readable.
+- Committed locally only, not pushed or deployed.
+
 ## 3gs. Inverse Laplace transform lab (2026-12-13, ADR-228)
 - `npx vitest run test/laplace.test.ts`: 7 passed (three real poles, a repeated pole, a complex pair worked by hand, sin t, cos 2t, t² and an unstable case, the initial value, fractions adding back to F(s) and a numerical Laplace integral of f(t) matching F(s) for seven functions, every error message).
 - `npm run check`: typecheck and lint clean (1 known warning), shared 1804 passed, backend 114 passed (4 skipped), app 253 passed.
