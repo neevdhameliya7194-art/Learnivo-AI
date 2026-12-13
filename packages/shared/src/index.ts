@@ -245,6 +245,7 @@ export * from './lexer';
 export * from './quantifier';
 export * from './prufer';
 export * from './opprec';
+export * from './microinstr';
 export * from './truss';
 export * from './hydrostatic';
 export * from './buddy';
