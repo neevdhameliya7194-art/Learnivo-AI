@@ -1688,6 +1688,14 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3gl. Hydrostatic force on a submerged plane lab (2026-12-13, ADR-225)
+- `npx vitest run test/hydrostatic.test.ts`: 7 passed (vertical rectangle 88.29 kN at 2 m, 3 m circle 242.7 kN at 3.661 m, triangles with the apex or base at the surface, an inclined gate in oil, a horizontal plate, 80 random plates of all four shapes against a 20,000-strip numerical integration of p = ρgh, the centre of pressure between the centroid and the bottom edge, every error message). The first run failed one case because the test's own "textbook" values for the triangles were wrong (h_cp = 3d/4 with the apex at the surface, d/2 with the base there); the solver agreed with the integration, so the test was corrected.
+- `npm run check`: typecheck and lint clean (1 known warning), shared 1763 passed, backend 114 passed (4 skipped), app 253 passed.
+- Search-rule script: every "Showing k of N" assertion checked; 2 mismatches found and fixed (the Thermodynamics and fluids filter in `fluid.spec.ts` and `thermo.spec.ts` now shows 13). Lab counts 201 → 202, practice 197 → 198.
+- `npm run export:web`, then `npx playwright test` on `hydrostatic`, `practice`, `lab`, `fluid`, `thermo` and `proplogic` specs: 10 passed, light and dark audits with no findings, 5 practice questions correct.
+- Phone-width screenshots showed the pressure arrows lying along an inclined plate instead of normal to it; the drawing was corrected (plate drawn down to the left, arrows along the true normal) and checked again at 90°, 45°, 30° and 0°. After the fix `npm run check` passed again and `hydrostatic.spec.ts`: 1 passed.
+- Committed locally only (`673c8c3a`), not pushed or deployed.
+
 ## 3gk. Truss lab, method of joints (2026-12-13, ADR-224)
 - `npx vitest run test/truss.test.ts`: 5 passed (the apex-loaded triangle against the textbook formulas, a zero-force member, a horizontal load, 120 random Pratt and Warren trusses with every joint and the whole truss balanced from the answers alone, every error message). A probe of seven cases was checked by hand first.
 - `npm run check`: the first run failed the shared typecheck (possibly-undefined matrix entries); fixed with a small helper. Then typecheck and lint clean (1 known warning), shared 1756 passed, backend 114 passed (4 skipped), app 253 passed.

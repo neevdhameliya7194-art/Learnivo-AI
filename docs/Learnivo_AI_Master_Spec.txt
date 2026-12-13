@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-13 — New visual lab: hydrostatic force on a submerged plane**
+- New (committed locally, not yet live): a Thermodynamics and fluids lab that finds the total pressure force on a rectangle, triangle or circle under a liquid, vertical, inclined or horizontal, and where it acts (the centre of pressure), with the plate drawn edge-on and pressure arrows growing with depth. 202 labs, 198 practice topics. Unit tests checked against numerical integration and a browser test in light and dark mode.
+
 **2026-12-13 — New visual lab: trusses by the method of joints**
 - New (committed locally, not yet live): a Mechanics and structures lab that finds the force in every member of a plane truss (tension or compression), the support reactions and the zero-force members, checks that the truss is determinate and stable, and steps through the balance of forces at each joint. 201 labs, 197 practice topics. Unit tests with independent equilibrium checks and a browser test in light and dark mode.
 
