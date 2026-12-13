@@ -19,7 +19,7 @@ test('Markov chain lab: steps, the stationary distribution, special chains, mist
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('markov');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 218');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 219');
   await page.getByTestId('lab-markov').click();
   await expect(page).toHaveURL(/\/lab\/markov$/);
 

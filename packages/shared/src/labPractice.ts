@@ -162,6 +162,7 @@ import { parseDre, solveDre } from './dre';
 import { parseSuperposition, solveSuperposition } from './superposition';
 import { parseWorkingSet, solveWorkingSet, workingSetText } from './workingset';
 import { parseVecField, solveVecField } from './vecfield';
+import { buckinghamDimText, buckinghamFracValue, parseBuckingham, solveBuckingham } from './buckingham';
 import { MDP_ARROW, parseMdp, solveMdp } from './mdp';
 import { solveBelt, type BeltKind } from './belt';
 import { solveTwoPl, TWOPL_NAMES, type TwoPlMode } from './twopl';
@@ -197,7 +198,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -411,6 +412,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'opprec', name: 'Operator-precedence parsing', subject: 'Theory of Computation', href: '/lab/opprec', difficulty: 2 },
   { id: 'micro', name: 'Microinstruction width', subject: 'Computer Organisation', href: '/lab/microinstr', difficulty: 2 },
   { id: 'dre', name: 'Defect removal efficiency', subject: 'Software Engineering', href: '/lab/dre', difficulty: 1 },
+  { id: 'buckingham', name: 'Buckingham π theorem', subject: 'Fluid Mechanics', href: '/lab/buckingham', difficulty: 2 },
   { id: 'vecfield', name: 'Divergence and curl', subject: 'Engineering Mathematics', href: '/lab/vecfield', difficulty: 2 },
   { id: 'workingset', name: 'Working-set model', subject: 'Operating Systems', href: '/lab/workingset', difficulty: 2 },
   { id: 'superposition', name: 'Superposition theorem', subject: 'Circuit Theory', href: '/lab/superposition', difficulty: 2 },
@@ -5926,6 +5928,36 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(Math.round(value * 1000) / 1000),
       hint: 'div F = ∂P/∂x + ∂Q/∂y. curl F = (∂Q/∂x − ∂P/∂y) k.',
       working: out.steps.slice(0, 3),
+    };
+  },
+  buckingham(r) {
+    const problems = [
+      { what: 'Drag force F on a sphere', vars: 'F: M L T^-2\nρ: M L^-3\nV: L T^-1\nD: L\nμ: M L^-1 T^-1', rep: 'ρ V D' },
+      { what: 'Pressure drop Δp in a pipe', vars: 'Δp: M L^-1 T^-2\nD: L\nℓ: L\nV: L T^-1\nρ: M L^-3\nμ: M L^-1 T^-1', rep: 'D V ρ' },
+      { what: 'Power P of a pump', vars: 'P: M L^2 T^-3\nQ: L^3 T^-1\nρ: M L^-3\ng: L T^-2\nH: L', rep: 'ρ g H' },
+      { what: 'Discharge Q over a weir', vars: 'Q: L^3 T^-1\nH: L\ng: L T^-2\nb: L', rep: 'H g' },
+      { what: 'Period t of a pendulum', vars: 't: T\nm: M\nℓ: L\ng: L T^-2', rep: 'm ℓ g' },
+      { what: 'Thrust F of a propeller', vars: 'F: M L T^-2\nD: L\nV: L T^-1\nN: T^-1\nρ: M L^-3\nμ: M L^-1 T^-1', rep: 'D V ρ' },
+    ] as const;
+    const pr = pick(r, problems);
+    const p = parseBuckingham(pr.vars, pr.rep).values!;
+    const out = solveBuckingham(p);
+    const ask = pick(r, ['count', 'exp', 'exp'] as const);
+    const g = int(r, 0, out.groups.length - 1);
+    const j = int(r, 0, out.repeating.length - 1);
+    const value = ask === 'count' ? out.groups.length : buckinghamFracValue(out.groups[g]!.exps[j]!);
+    return {
+      prompt: [
+        `${pr.what} depends on: ${p.vars.map((v) => `${v.name} [${buckinghamDimText(v.dims)}]`).join(', ')}.`,
+        `Use the Buckingham π theorem with repeating variables ${out.repeating.join(', ')}.`,
+      ],
+      ask: ask === 'count' ? 'Number of dimensionless π groups' : `Power of ${out.repeating[j]} in the π group built on ${out.groups[g]!.base}`,
+      kind: 'number',
+      value,
+      tolerance: 0.001,
+      answer: String(Math.round(value * 1000) / 1000),
+      hint: 'Groups = variables − rank of the dimension matrix. For a group X · R1^a · R2^b · …, make the total power of each of M, L, T zero and solve for a, b, ….',
+      working: out.steps.slice(1),
     };
   },
   conv(r) {

@@ -18,7 +18,7 @@ test('curve fitting lab: line, parabola, exponential and power fits, mistakes an
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('least squares');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 218');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 219');
   await page.getByTestId('lab-curve').click();
   await expect(page).toHaveURL(/\/lab\/curvefit$/);
 
