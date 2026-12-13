@@ -147,6 +147,7 @@ import { bodeAsymDb, bodePhase, showBode } from './bode';
 import { SHIFT_NAMES, solveShift, type ShiftKind } from './shiftreg';
 import { solveVenturi, type MeterKind } from './venturi';
 import { solveHydrostatic, showHydro, type HydroShape } from './hydrostatic';
+import { parseBuddy, solveBuddy } from './buddy';
 import { solveBelt, type BeltKind } from './belt';
 import { solveTwoPl, TWOPL_NAMES, type TwoPlMode } from './twopl';
 import { parseTso, solveTso, type TsoMode } from './tso';
@@ -181,7 +182,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -382,6 +383,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'quant', name: 'Nested quantifiers', subject: 'Discrete Mathematics', href: '/lab/quantifier', difficulty: 2 },
   { id: 'truss', name: 'Truss member forces', subject: 'Engineering Mechanics', href: '/lab/truss', difficulty: 2 },
   { id: 'hydro', name: 'Hydrostatic force on a plane', subject: 'Fluid Mechanics', href: '/lab/hydrostatic', difficulty: 2 },
+  { id: 'buddy', name: 'Buddy system allocation', subject: 'Operating Systems', href: '/lab/buddy', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -5367,6 +5369,43 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: showHydro(value),
       hint: askDepth ? 'h̄ = h_top + (centroid distance) sin θ, then h_cp = h̄ + I_G sin²θ ÷ (A h̄).' : 'F = ρ g A h̄, with h̄ the depth of the centroid.',
       working: askDepth ? [out.lines[0]!, out.lines[1]!, out.lines[3]!] : [out.lines[0]!, out.lines[1]!, out.lines[2]!],
+    };
+  },
+  buddy(r) {
+    const total = pick(r, [512, 1024] as const);
+    const min = pick(r, [16, 32] as const);
+    const names = ['A', 'B', 'C', 'D', 'E', 'F'];
+    const ops: string[] = [];
+    const held: string[] = [];
+    let n = 0;
+    while (ops.length < 5) {
+      if (held.length >= 2 && r() < 0.3) ops.push(`free ${held.splice(int(r, 0, held.length - 1), 1)[0]}`);
+      else {
+        const name = names[n++]!;
+        held.push(name);
+        ops.push(`${name} ${int(r, 5, Math.floor(total / 4))}`);
+      }
+    }
+    const out = solveBuddy(parseBuddy(String(total), String(min), ops.join(', ')).values!);
+    const last = out.steps[out.steps.length - 1]!;
+    const holders = last.blocks.filter((b) => b.owner);
+    const mode = holders.length && r() < 0.5 ? 'start' : pick(r, ['largest', 'internal'] as const);
+    const target = holders.length ? pick(r, holders) : undefined;
+    const value = mode === 'start' && target ? target.start : mode === 'largest' ? out.largestFree : out.internal;
+    return {
+      prompt: [`A buddy system manages ${total} KB of memory with a smallest block of ${min} KB, all free at the start.`, `In order: ${ops.join(', ')} (sizes in KB). A request goes to the lowest-addressed smallest block that fits.`],
+      ask:
+        mode === 'start' && target
+          ? `Start address (KB) of the block that ${target.owner} holds at the end`
+          : mode === 'largest'
+            ? 'Size of the largest free block at the end (KB)'
+            : 'Total internal fragmentation at the end (KB)',
+      kind: 'number',
+      value,
+      tolerance: 0.01,
+      answer: String(value),
+      hint: 'Round each request up to a power of two, split the smallest free block that fits in halves, and merge a freed block with its buddy whenever the buddy is free.',
+      working: [...out.steps.slice(1).map((x) => `${x.label}: ${x.note}`), out.answer],
     };
   },
   conv(r) {
