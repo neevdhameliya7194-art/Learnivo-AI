@@ -255,3 +255,4 @@ export * from './extrema';
 export * from './induction';
 export * from './dre';
 export * from './superposition';
+export * from './workingset';
