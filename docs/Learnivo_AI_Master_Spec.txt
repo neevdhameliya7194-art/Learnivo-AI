@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-13 — New visual lab: maxima and minima of f(x, y)**
+- New (committed locally, not yet live): a Maths lab that finds the stationary point of a two-variable quadratic, classifies it with rt − s² (maximum, minimum or saddle), finds the best point on a straight-line constraint with a Lagrange multiplier and the bordered Hessian, and draws a contour map. 206 labs, 202 practice topics. Offline and deterministic, with unit, browser and practice tests (ADR-227).
+
 **2026-12-13 — New visual lab: value iteration on a grid world**
 - New (committed locally, not yet live): an AI / ML lab that solves a small Markov decision process (walls, good and bad exits, step reward, discount, slip noise) by value iteration sweep by sweep, showing every cell's value, its best move and the route from the start. 205 labs, 201 practice topics. Offline and deterministic, with unit, browser and practice tests (ADR-226).
 
