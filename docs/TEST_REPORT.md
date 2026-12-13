@@ -1688,6 +1688,11 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3hg. Release 0.2.16 (2026-12-13, ADR-232)
+- **Checks** on a clean copy at 448393af: `npm run check` passed (shared 1898, backend 114 + 4 skipped, app 253); full browser suite 313 passed, 5 skipped (39.5 min).
+- **Live:** GitHub release v0.2.16, `Learnivo-AI.apk` 28,204,596 bytes, SHA-256 c9d955ee…7ad0acb; downloaded through the public link and matched (the link answered 404 for about a minute after upload, then worked). Both website addresses serve `app-version.json` 0.2.16; the four-bar linkage lab is in the live practice list.
+- **Not tested:** 0.2.16 on a real phone, and the in-app update from 0.2.15 on a device.
+
 ## 3hf. Four-bar linkage, hierarchical clustering, static hazards, test for a proportion and FIR window design labs (2026-12-13, ADR-231)
 - Unit tests: `npx vitest run test/fourbar.test.ts` 7 passed, `hclust.test.ts` 6 passed, `sthazard.test.ts` 5 passed, `proptest.test.ts` 6 passed, `firwin.test.ts` 6 passed. Two hand-worked expectations in the clustering test were wrong (the merge order {D, F} then E, and complete linkage C to {D, E, F} = 2.5) and were corrected after checking by hand; the toggle example in the four-bar test was re-chosen so AO4 really equals b + c; one parse test read a curly ’ as a prime, which is the intended behaviour. The practice test caught an FIR question whose answer was −1.8e−17 (sin kπ); such values are now 0.
 - `npm run check`: typecheck and lint clean (1 known warning), shared 1898 passed, backend 114 passed (4 skipped), app 253 passed.
