@@ -164,6 +164,7 @@ export * from './refrig';
 export * from './seqdet';
 export * from './seqana';
 export * from './laplace';
+export * from './arqsim';
 export * from './addrmode';
 export * from './gears';
 export * from './bode';
