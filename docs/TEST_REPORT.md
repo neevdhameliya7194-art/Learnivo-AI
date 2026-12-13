@@ -1688,6 +1688,22 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3he. Spanning Tree Protocol lab (2026-12-13, ADR-230)
+- `npx vitest run test/stp.test.ts`: 4 passed (square with a diagonal, a tree, 300 random networks against a BPDU simulation, every error message). One expected error message had the two bridge names in the other order; the test was corrected.
+- `npm run check`: typecheck and lint clean (1 known warning), shared 1868 passed, backend 114 passed (4 skipped), app 253 passed.
+- Search-rule script: 1 mismatch found and fixed (the Computer networks filter in `netflow.spec.ts` now shows 14). Then 0 mismatches. Lab counts 219 → 220, practice 215 → 216.
+- `npm run export:web`, then `npx playwright test` on `stp`, `practice`, `lab`, `netflow` and `bellman` specs: 9 passed. Light and dark audits clean, 5 practice questions correct.
+- A phone screenshot showed the cost labels under the bridges colliding with the port marks; the cost moved inside each bridge circle, the spec passed again and a dark-mode screenshot was clean.
+- Full browser suite (`npx playwright test`, after `npm run export:web`, run by the next scheduled run on 2026-12-13): 310 passed, 2 failed, 1 skipped (43.8 min). `mock.spec.ts` (mock exam offline) passed when rerun alone: a service-worker timing flake. `resources.spec.ts` was a real stale count: the Spanning Tree lab added a 16th Computer Networks practice topic, so the study path now says "0 of 16 topics measured"; the test was updated and passed.
+- Committed locally only, not pushed or deployed.
+
+## 3hd. Buckingham π theorem lab (2026-12-13, ADR-230)
+- `npx vitest run test/buckingham.test.ts`: 6 passed (drag, pipe flow, pendulum, a heat-transfer case with Θ, 300 random problems where every group is dimensionless, every error message). The random test first failed on a real gap (a dependent variable with a dimension no other variable has); the parser now rejects it with a clear message. One placeholder expectation in the heat-transfer test was replaced by the group worked by hand, (c D V ρ)/k.
+- `npm run check`: typecheck and lint clean (1 known warning), shared 1864 passed, backend 114 passed (4 skipped), app 253 passed.
+- Search-rule script: 2 mismatches found and fixed (the Thermodynamics and fluids filter in `fluid.spec.ts` and `thermo.spec.ts` now shows 14). Then 0 mismatches. Lab counts 218 → 219, practice 214 → 215.
+- `npm run export:web`, then `npx playwright test` on `buckingham`, `practice`, `lab`, `fluid` and `thermo` specs: 9 passed. Light and dark audits clean, 5 practice questions correct.
+- Committed locally only, not pushed or deployed.
+
 ## 3hc. Divergence and curl lab (2026-12-13, ADR-230)
 - `npx vitest run test/vecfield.test.ts`: 5 passed (rotation, x²y i + xy² j, a gradient field and a spiral sink, 150 random fields against central differences and Green's theorem, every error message).
 - A first probe of the outputs showed "2x − 2x" for a curl that cancels and repeated terms in some practice fields; both were fixed (cancelled expressions now read "= 0", practice fields use two different terms) before the tests were finalised.
