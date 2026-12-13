@@ -1688,6 +1688,21 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3ha. Superposition theorem lab (2026-12-13, ADR-230)
+- `npx vitest run test/superposition.test.ts`: 6 passed (two batteries, a current source opened when off, one source, negative sources, subtracted parts, 300 random networks against KCL and two-mesh analysis, every error message). One hand-worked expectation in the test was wrong (it forgot R2 stays in the circuit when V2 is shorted); the solver was right and the test was corrected.
+- `npm run check`: typecheck and lint clean (1 known warning), shared 1849 passed, backend 114 passed (4 skipped), app 253 passed.
+- Search-rule script: 0 mismatches. Lab counts 215 → 216, practice 211 → 212.
+- `npm run export:web`, then `npx playwright test` on `superposition`, `practice` and `lab` specs: 7 passed. Light and dark audits clean, 5 practice questions correct. After moving the source labels off the wires, the superposition spec passed again.
+- Phone-width screenshots (375 px) of the circuit with three sources and the DRE bars showed every label readable with no overlap.
+- Committed locally only, not pushed or deployed.
+
+## 3gz. Defect removal efficiency lab (2026-12-13, ADR-230)
+- `npx vitest run test/dre.test.ts`: 6 passed (five-step example, two-step 90% check, zero and perfect cases, 300 random sets against a direct count, name parsing, every error message).
+- `npm run check`: the first run had 4 failures in the shared suite under full parallel load; the shared suite alone passed 1843/1843 and a full rerun of `npm run check` passed: typecheck and lint clean (1 known warning), shared 1843 passed, backend 114 passed (4 skipped), app 253 passed.
+- Search-rule script: 2 mismatches found and fixed (the "Software engineering" search in `fpoints.spec.ts` and `swmetrics.spec.ts` now shows 13). Then 0 mismatches. Lab counts 214 → 215, practice 210 → 211.
+- `npm run export:web`, then `npx playwright test` on `dre`, `practice`, `lab`, `fpoints`, `swmetrics` and `proplogic` specs: 10 passed. Light and dark audits clean, 5 practice questions correct.
+- Committed locally only, not pushed or deployed.
+
 ## 3gy. Microinstruction formats lab (2026-12-13, ADR-229)
 - `npx vitest run test/microinstr.test.ts`: 5 passed (the worked example, the "none" code on and off, ⌈log₂ n⌉ for n up to 5000, field sizes up to 200, every error message). The first run failed once on a test artefact (Math.ceil gave −0 for n = 1); the comparison now uses Math.max(0, …).
 - `npm run check`: typecheck and lint clean (1 known warning), shared 1837 passed, backend 114 passed (4 skipped), app 253 passed.
