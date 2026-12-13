@@ -164,6 +164,11 @@ import { parseWorkingSet, solveWorkingSet, workingSetText } from './workingset';
 import { parseVecField, solveVecField } from './vecfield';
 import { buckinghamDimText, buckinghamFracValue, parseBuckingham, solveBuckingham } from './buckingham';
 import { parseStp, solveStp } from './stp';
+import { solveFourbar } from './fourbar';
+import { HC_LINKAGE_INFO, hcLabel, solveHclust } from './hclust';
+import { STHAZARD_VARS, solveSthazard, sthazardSop } from './sthazard';
+import { solveProp } from './proptest';
+import { FIR_WINDOWS, showFir, solveFirwin } from './firwin';
 import { MDP_ARROW, parseMdp, solveMdp } from './mdp';
 import { solveBelt, type BeltKind } from './belt';
 import { solveTwoPl, TWOPL_NAMES, type TwoPlMode } from './twopl';
@@ -199,7 +204,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -418,6 +423,11 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'vecfield', name: 'Divergence and curl', subject: 'Engineering Mathematics', href: '/lab/vecfield', difficulty: 2 },
   { id: 'workingset', name: 'Working-set model', subject: 'Operating Systems', href: '/lab/workingset', difficulty: 2 },
   { id: 'superposition', name: 'Superposition theorem', subject: 'Circuit Theory', href: '/lab/superposition', difficulty: 2 },
+  { id: 'fourbar', name: 'Four-bar linkage positions', subject: 'Engineering Mechanics', href: '/lab/fourbar', difficulty: 2 },
+  { id: 'hclust', name: 'Hierarchical clustering', subject: 'Machine Learning', href: '/lab/hclust', difficulty: 2 },
+  { id: 'sthazard', name: 'Static-1 hazards', subject: 'Digital Electronics', href: '/lab/sthazard', difficulty: 2 },
+  { id: 'proptest', name: 'Test for a proportion', subject: 'Probability and Statistics', href: '/lab/proptest', difficulty: 1 },
+  { id: 'firwin', name: 'FIR filter coefficients by windowing', subject: 'Signals and Systems', href: '/lab/firwin', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -5993,6 +6003,127 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(value),
       hint: 'The lowest ID is the root. Root path cost = cheapest total cost to the root. Blocked links = links − (bridges − 1).',
       working: out.steps,
+    };
+  },
+  fourbar(r) {
+    let out = solveFourbar({ a: 40, b: 120, c: 80, d: 100, theta2: 60, omega2: 1, circuit: 'open' });
+    for (let k = 0; k < 50; k++) {
+      const a = pick(r, [20, 25, 30, 40] as const);
+      const d = pick(r, [80, 90, 100, 120] as const);
+      const b = pick(r, [90, 100, 110, 120, 130] as const);
+      const c = pick(r, [60, 70, 80, 90] as const);
+      const theta2 = pick(r, [30, 45, 60, 90, 120, 135, 150] as const);
+      const t = solveFourbar({ a, b, c, d, theta2, omega2: 1, circuit: 'open' });
+      if (t.kind === 'crank-rocker' && t.muRange[0] > 15 && t.pose) {
+        out = t;
+        break;
+      }
+    }
+    const { a, b, c, d, theta2 } = out.input;
+    const ask = pick(r, ['theta4', 'mu', 'ratio'] as const);
+    const raw = ask === 'theta4' ? out.pose!.theta4 : ask === 'mu' ? out.pose!.mu : out.rocker!.timeRatio;
+    const value = Number(raw.toPrecision(4));
+    return {
+      prompt: [`A four-bar linkage has crank a = ${a} mm, coupler b = ${b} mm, output link c = ${c} mm and frame d = ${d} mm (O2 at the origin, O4 at (${d}, 0)).`, ask === 'ratio' ? 'The crank turns at a steady speed.' : `The crank is at θ2 = ${theta2}° on the open circuit (B above the line from A to O4).`],
+      ask: ask === 'theta4' ? 'Output link angle θ4 in degrees' : ask === 'mu' ? 'Transmission angle μ in degrees' : 'Time ratio of the rocker (slower stroke ÷ faster stroke)',
+      kind: 'number',
+      value,
+      tolerance: ask === 'ratio' ? 0.01 : 0.5,
+      answer: String(value),
+      hint: ask === 'theta4' ? 'Find A = (a cos θ2, a sin θ2), then B where the circles of radius b about A and c about O4 meet; θ4 is the angle of O4B.' : ask === 'mu' ? 'cos μ = (b² + c² − AO4²) ÷ 2bc, with AO4² = a² + d² − 2ad cos θ2.' : 'The rocker is at its extremes when crank and coupler line up (O2B = b + a and b − a). Compare the crank angles turned between them.',
+      working: ask === 'ratio' ? [out.lines[0]!, out.lines.at(-1)!] : [out.lines[2]!, out.lines[3]!],
+    };
+  },
+  hclust(r) {
+    const xs: number[] = [];
+    while (xs.length < 5) {
+      const v = int(r, 0, 30);
+      if (!xs.includes(v)) xs.push(v);
+    }
+    const linkage = pick(r, ['single', 'complete', 'average'] as const);
+    const out = solveHclust({ points: xs.map((x) => [x]), linkage, metric: 'euclidean', k: 2 });
+    const ask = pick(r, ['last', 'second', 'size'] as const);
+    const raw = ask === 'last' ? out.merges.at(-1)!.height : ask === 'second' ? out.merges[1]!.height : Math.max(...out.cut.map((c) => c.length));
+    const value = Number(raw.toPrecision(4));
+    return {
+      prompt: [`Points on a line: ${xs.map((x, i) => `${hcLabel(i)} = ${x}`).join(', ')}.`, `Cluster them bottom-up with ${HC_LINKAGE_INFO[linkage].name.toLowerCase()} (${HC_LINKAGE_INFO[linkage].rule}).`],
+      ask: ask === 'last' ? 'Height (distance) of the final merge' : ask === 'second' ? 'Height (distance) of the second merge' : 'Number of points in the bigger cluster when the tree is cut into 2 clusters',
+      kind: 'number',
+      value,
+      tolerance: ask === 'size' ? 0 : 0.01,
+      answer: String(value),
+      hint: 'Merge the closest pair of clusters, update the distances with the linkage rule, and repeat. Cutting into 2 clusters undoes the final merge.',
+      working: out.lines.slice(1),
+    };
+  },
+  sthazard(r) {
+    const n = pick(r, [3, 3, 4] as const);
+    const vars = STHAZARD_VARS.slice(0, n);
+    let out = solveSthazard({ vars: ['A', 'B', 'C'], terms: [[1, 0, null], [null, 1, 1]] });
+    for (let k = 0; k < 30; k++) {
+      const terms = Array.from({ length: int(r, 2, 3) }, () => vars.map(() => pick(r, [0, 1, null, null] as const)) as (0 | 1 | null)[]).filter((t) => t.filter((v) => v !== null).length >= 2);
+      if (terms.length < 2) continue;
+      const t = solveSthazard({ vars, terms });
+      out = t;
+      if (t.hazards.length || r() < 0.3) break;
+    }
+    const ask = pick(r, ['hazards', 'added'] as const);
+    const value = ask === 'hazards' ? out.hazards.length : out.added.length;
+    return {
+      prompt: [`A two-level AND-OR circuit computes F = ${sthazardSop(out.input.terms, out.input.vars)}.`, 'Look for static-1 hazards: neighbouring 1-cells of the K-map that no single product term covers.'],
+      ask: ask === 'hazards' ? 'Number of pairs of neighbouring 1-cells with a static-1 hazard' : 'Number of consensus terms needed to remove every static-1 hazard',
+      kind: 'number',
+      value,
+      tolerance: 0,
+      answer: String(value),
+      hint: 'Mark the 1-cells of every term on a K-map. For each pair of 1-cells that differ in one variable, check whether one term covers both. Each uncovered pair is fixed by the consensus of the two terms; one consensus term can fix several pairs.',
+      working: out.lines.filter((l) => !l.startsWith('Simulated')),
+    };
+  },
+  proptest(r) {
+    const n = pick(r, [100, 200, 250, 400, 500, 625] as const);
+    const p0 = pick(r, [0.1, 0.2, 0.25, 0.4, 0.5, 0.6] as const);
+    const x = Math.max(1, Math.round(n * p0) + int(r, -12, 12));
+    const ask = pick(r, ['z', 'z', 'size'] as const);
+    const margin = pick(r, [0.02, 0.03, 0.04, 0.05] as const);
+    const out = solveProp({ x, n, p0, tail: 'two', alpha: 0.05, margin });
+    const value = ask === 'z' ? Number(out.z.toPrecision(4)) : out.sizeSafe!;
+    return {
+      prompt:
+        ask === 'z'
+          ? [`A claim says a proportion p₀ = ${p0}. In a sample of ${n}, ${x} have the property.`, 'Test H₀: p = p₀ against p ≠ p₀ with the normal approximation.']
+          : [`How large a sample is needed to estimate a proportion to within ±${margin} with 95% confidence?`, 'Nothing is known about p, so use the safe guess p = 0.5 and z = 1.96.'],
+      ask: ask === 'z' ? 'Test statistic z' : 'Smallest sample size n',
+      kind: 'number',
+      value,
+      tolerance: ask === 'z' ? 0.01 : 0,
+      answer: String(value),
+      hint: ask === 'z' ? 'p̂ = x/n and SE = √(p₀(1 − p₀)/n) under H₀; then z = (p̂ − p₀)/SE.' : 'n = z²p(1 − p)/E², always rounded up.',
+      working: ask === 'z' ? out.lines.slice(0, 3) : [out.lines.at(-1)!],
+    };
+  },
+  firwin(r) {
+    const n = pick(r, [7, 9, 11, 15, 21] as const);
+    const fs = pick(r, [1000, 8000, 16000] as const);
+    const fc = fs * pick(r, [0.1, 0.125, 0.2, 0.25, 0.3] as const);
+    const type = pick(r, ['lowpass', 'lowpass', 'highpass'] as const);
+    const window = pick(r, ['rect', 'hann', 'hamming', 'blackman'] as const);
+    const out = solveFirwin({ n, fs, fc, type, window });
+    const k = out.alpha + pick(r, [1, 2] as const);
+    const tap = out.taps[k]!;
+    const ask = pick(r, ['ideal', 'h'] as const);
+    const raw = ask === 'ideal' ? tap.ideal : tap.h;
+    // sin(kπ) is exactly 0 on paper; keep floating-point dust out of the answer.
+    const value = Math.abs(raw) < 1e-9 ? 0 : Number(raw.toPrecision(4));
+    return {
+      prompt: [`Design a ${n}-tap linear-phase ${type === 'lowpass' ? 'low-pass' : 'high-pass'} FIR filter with cut-off ${fc} Hz at a sampling rate of ${fs} Hz.`, `Use the ${FIR_WINDOWS[window].name} window: ${FIR_WINDOWS[window].formula}.`],
+      ask: ask === 'ideal' ? `Ideal coefficient h_d[${k}]` : `Windowed coefficient h[${k}] = h_d[${k}] × w[${k}]`,
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.0005, Math.abs(value) * 0.002),
+      answer: String(value),
+      hint: `α = (N − 1)/2 and ωc = 2π fc/fs. Low-pass: h_d[n] = sin(ωc(n − α))/(π(n − α)); high-pass: δ[n − α] minus that.`,
+      working: [out.lines[0]!, out.lines[1]!, `h_d[${k}] = ${showFir(tap.ideal)}, w[${k}] = ${showFir(tap.w)}, h[${k}] = ${showFir(tap.h)}`],
     };
   },
   conv(r) {

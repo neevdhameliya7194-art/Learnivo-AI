@@ -259,3 +259,8 @@ export * from './workingset';
 export * from './vecfield';
 export * from './buckingham';
 export * from './stp';
+export * from './fourbar';
+export * from './hclust';
+export * from './sthazard';
+export * from './proptest';
+export * from './firwin';
