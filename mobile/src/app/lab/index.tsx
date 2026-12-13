@@ -222,6 +222,7 @@ const SIMS: { title: string; desc: string; icon: LucideIcon; href: Href; tags: s
   { title: 'Intermediate COCOMO', desc: 'Effort from size and 15 cost drivers: nominal effort, the effort adjustment factor from the driver ratings, development time, average staff and productivity', icon: Gauge, href: '/lab/icocomo', tags: 'Software engineering' },
   { title: 'Use case points', desc: 'Karner’s estimate from requirements: actor and use case weights, 13 technical and 8 environmental factors, UCP and the effort in person-hours', icon: ListOrdered, href: '/lab/ucp', tags: 'Software engineering' },
   { title: 'Putnam resource allocation model', desc: 'The software equation and the Rayleigh staffing curve: total effort in person-years, effort to delivery, peak staff, and how a shorter or longer schedule changes effort by the fourth power', icon: TrendingUp, href: '/lab/putnam', tags: 'Software engineering' },
+  { title: 'Defect removal efficiency', desc: 'Reviews and tests as defect filters: overall DRE from defects found before and after release, the DRE of each step from what the next step catches, the weakest filter, and defect density per KLOC escaped to users', icon: Percent, href: '/lab/dre', tags: 'Software engineering' },
 ];
 
 // Subjects in the order they first appear; simulations of one subject are shown together.
