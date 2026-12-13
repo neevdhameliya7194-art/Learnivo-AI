@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-13 — New visual lab: value iteration on a grid world**
+- New (committed locally, not yet live): an AI / ML lab that solves a small Markov decision process (walls, good and bad exits, step reward, discount, slip noise) by value iteration sweep by sweep, showing every cell's value, its best move and the route from the start. 205 labs, 201 practice topics. Offline and deterministic, with unit, browser and practice tests (ADR-226).
+
 **2026-12-13 — New visual labs: buddy system allocation and Spearman's rank correlation**
 - New (committed locally, not yet live): an Operating systems lab that splits memory into halves for each request and merges freed blocks with their buddies step by step, showing internal and external fragmentation; and a Probability and statistics lab that ranks two lists (average ranks for ties), shows d and d² for every pair, applies the tie correction and plots rank against rank. 204 labs, 200 practice topics. Both offline and deterministic, with unit, browser and practice tests (ADR-226).
 
