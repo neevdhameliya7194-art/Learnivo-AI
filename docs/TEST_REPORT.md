@@ -1688,6 +1688,22 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3gs. Inverse Laplace transform lab (2026-12-13, ADR-228)
+- `npx vitest run test/laplace.test.ts`: 7 passed (three real poles, a repeated pole, a complex pair worked by hand, sin t, cos 2t, t² and an unstable case, the initial value, fractions adding back to F(s) and a numerical Laplace integral of f(t) matching F(s) for seven functions, every error message).
+- `npm run check`: typecheck and lint clean (1 known warning), shared 1804 passed, backend 114 passed (4 skipped), app 253 passed.
+- Search-rule script: 1 mismatch found and fixed: the Signals and control filter in `signals.spec.ts` now shows 13 labs. The new spec's first search "laplace" matched 2 labs in the browser (the script had been run before the spec was written); it now searches "inverse laplace". Then 0 mismatches. Lab counts 208 → 209, practice 204 → 205.
+- `npm run export:web`, then `npx playwright test` on `laplace`, `signals`, `practice` and `lab` specs: 8 passed and 1 failed on the search count above; after the fix the Laplace spec failed once more because the test typed a valid numerator before the wrong one (the test's order was wrong, not the app); reordered, then 1 passed, with light and dark audits clean and 5 practice questions correct.
+- Phone-width screenshots (light complex pair, dark unstable case) showed the f(t) curve with the dashed term, the s-plane with the tinted right half-plane and readable labels.
+- Committed locally only, not pushed or deployed.
+
+## 3gr. Sequential circuit analysis lab (2026-12-13, ADR-228)
+- `npx vitest run test/seqana.test.ts`: 8 passed (D, JK and T textbook circuits, Mealy and Moore, unreachable states, a 3-bit counter, characteristic-equation checks on every row, every error message). `test/labPractice.test.ts` passed in the full run.
+- `npm run check`: typecheck and lint clean (1 known warning), backend 114 passed (4 skipped), app 253 passed; shared 1796 passed and 1 failed: the known Markdown speed guard (1825 ms against 1500 ms under full parallel load); `npx vitest run test/markdownSpeed.test.ts test/seqana.test.ts` alone: 13 passed.
+- Search-rule script: 1 mismatch found and fixed: "mealy" in `seqdet.spec.ts` now also matched the new lab, so that spec searches "mealy detect". Then 0 mismatches. Lab counts 207 → 208, practice 203 → 204.
+- `npm run export:web`, then `npx playwright test` on `seqana`, `seqdet`, `practice`, `lab` and `proplogic` specs: 9 passed, light and dark audits with no findings, 5 practice questions correct.
+- Phone-width screenshots: the first showed the self-loop labels clipped at the top and bottom of the diagram; the margin was enlarged and the 4-state and 8-state (dark) diagrams then read cleanly. A caption that said "Arrows show x" for a Moore circuit without an input was corrected. Seqana spec rerun: 1 passed.
+- Committed locally only, not pushed or deployed.
+
 ## 3gq. Three-phase induction motor lab (2026-12-13, ADR-227)
 - `npx vitest run test/induction.test.ts`: 5 passed (textbook maximum-torque speed 1440 rpm, a hand-worked 6-pole case, 200 random machines against the T/T_max and T_st/T_max ratio formulas and a brute-force peak search, s_m = 1 and s_m > 1, every error message). `test/labPractice.test.ts`: 8 passed.
 - `npm run check`: typecheck and lint clean (1 known warning), shared 1789 passed, backend 114 passed (4 skipped); app tests `npm run test -w mobile`: 253 passed.
