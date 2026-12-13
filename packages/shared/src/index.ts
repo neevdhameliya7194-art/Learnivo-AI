@@ -264,3 +264,4 @@ export * from './hclust';
 export * from './sthazard';
 export * from './proptest';
 export * from './firwin';
+export * from './linhash';
