@@ -253,3 +253,4 @@ export * from './spearman';
 export * from './mdp';
 export * from './extrema';
 export * from './induction';
+export * from './dre';
