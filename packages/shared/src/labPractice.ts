@@ -154,6 +154,7 @@ import { solveInduction } from './induction';
 import { solveSeqAnalysis } from './seqana';
 import { laplaceAt, solveLaplace } from './laplace';
 import { ordinal, solveArqSim } from './arqsim';
+import { MGL_MODES, solveMgl } from './mgl';
 import { MDP_ARROW, parseMdp, solveMdp } from './mdp';
 import { solveBelt, type BeltKind } from './belt';
 import { solveTwoPl, TWOPL_NAMES, type TwoPlMode } from './twopl';
@@ -189,7 +190,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -398,6 +399,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'seqana', name: 'Sequential circuit analysis', subject: 'Digital Electronics', href: '/lab/seqana', difficulty: 2 },
   { id: 'laplace', name: 'Inverse Laplace by partial fractions', subject: 'Control Systems', href: '/lab/laplace', difficulty: 2 },
   { id: 'arqsim', name: 'Go-Back-N and Selective Repeat transmissions', subject: 'Computer Networks', href: '/lab/arq', difficulty: 2 },
+  { id: 'mgl', name: 'Multiple granularity locking', subject: 'Database Management Systems', href: '/lab/mgl', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -5658,6 +5660,47 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
         : 'Only the lost frames are sent again, so the total is the number of frames plus the number of lost transmissions; keep counting, because resends can be lost too.',
       working: [out.answer],
     };
+  },
+  mgl(r) {
+    const tree = 'DB: A1 A2; A1: Fa Fb; A2: Fc; Fa: ra1 ra2; Fb: rb1; Fc: rc1 rc2';
+    const treeText = 'Lock tree: database DB → areas A1, A2 → files Fa, Fb (in A1) and Fc (in A2) → records ra1, ra2 (Fa), rb1 (Fb), rc1, rc2 (Fc).';
+    const nodes = ['DB', 'A1', 'A2', 'Fa', 'Fb', 'Fc', 'ra1', 'ra2', 'rb1', 'rc1', 'rc2'];
+    const steps = (text: string) =>
+      text.split(';').map((p) => {
+        const [tx, mode, node] = p.trim().split(' ');
+        return { kind: 'lock' as const, tx: tx!, mode: mode as (typeof MGL_MODES)[number], node: node! };
+      });
+    const kind = pick(r, ['ancestor', 'granted', 'upgrade'] as const);
+    if (kind === 'ancestor') {
+      const mode = pick(r, ['S', 'X', 'SIX', 'IS', 'IX'] as const);
+      const node = pick(r, ['ra1', 'ra2', 'rb1', 'rc1', 'Fa', 'Fb', 'Fc'] as const);
+      const out = solveMgl({ tree, steps: steps(`T1 ${mode} ${node}`) });
+      const area = node.startsWith('rc') || node === 'Fc' ? 'A2' : 'A1';
+      const v = out.rows[0]!.locks[area]!.T1!;
+      return { prompt: [treeText, `T1 asks for ${mode} on ${node}; nobody else holds a lock.`], ask: `Which lock must T1 hold on ${area} first? (IS, IX, S, SIX or X)`, kind: 'text', answer: v, hint: 'S and IS need IS on every ancestor; X, IX and SIX need IX on every ancestor.', working: [out.rows[0]!.note] };
+    }
+    if (kind === 'granted') {
+      const m1 = pick(r, MGL_MODES);
+      const m2 = pick(r, MGL_MODES);
+      const n1 = pick(r, nodes);
+      // Mostly a node on the same branch as n1 (itself, above or below it), where clashes happen.
+      const up: Record<string, string> = { A1: 'DB', A2: 'DB', Fa: 'A1', Fb: 'A1', Fc: 'A2', ra1: 'Fa', ra2: 'Fa', rb1: 'Fb', rc1: 'Fc', rc2: 'Fc' };
+      const onPath = (a: string, b: string) => {
+        for (let x: string | undefined = b; x; x = up[x]) if (x === a) return true;
+        return false;
+      };
+      const branch = nodes.filter((n) => onPath(n, n1) || onPath(n1, n));
+      const n2 = r() < 0.65 ? pick(r, branch) : pick(r, nodes);
+      const out = solveMgl({ tree, steps: steps(`T1 ${m1} ${n1}; T2 ${m2} ${n2}`) });
+      const yes = out.rows[1]!.note.startsWith('Granted');
+      return { prompt: [treeText, `T1 holds ${m1} on ${n1} (with its intention locks above).`, `T2 now asks for ${m2} on ${n2}.`], ask: 'Is T2 granted at once? (yes or no)', kind: 'text', answer: yes ? 'yes' : 'no', hint: 'Walk from DB down to the node: T2 needs IS or IX on each ancestor and its own mode on the node. Check each against T1\'s lock there with the compatibility matrix.', working: [out.rows[0]!.note, out.rows[1]!.note] };
+    }
+    const first = pick(r, ['S Fa', 'S ra1', 'IS Fa', 'S Fb', 'S rb1'] as const);
+    const file = first.includes('b') ? 'Fb' : 'Fa';
+    const second = pick(r, file === 'Fa' ? (['X ra2', 'X ra1', 'IX ra2'] as const) : (['X rb1'] as const));
+    const out = solveMgl({ tree, steps: steps(`T1 ${first}; T1 ${second}`) });
+    const v = out.rows[1]!.locks[file]!.T1!;
+    return { prompt: [treeText, `T1 locks ${first.replace(' ', ' on ')}, then asks for ${second.replace(' ', ' on ')}.`], ask: `Which lock does T1 hold on ${file} afterwards? (IS, IX, S, SIX or X)`, kind: 'text', answer: v, hint: 'A transaction keeps the weakest mode that covers both needs: IS with IX gives IX, and S with IX gives SIX.', working: out.rows.map((x) => x.note) };
   },
   conv(r) {
     const x = Array.from({ length: pick(r, [3, 4]) }, () => int(r, -2, 4));
