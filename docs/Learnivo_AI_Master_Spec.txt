@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-13 — New visual labs: Go-Back-N and Selective Repeat, and multiple granularity locking**
+- New (committed locally, not yet live): a Computer networks lab that follows Go-Back-N and Selective Repeat transmission by transmission with lost frames (resends, frames thrown away, a case where Go-Back-N never finishes, sequence-number bits); and a DBMS lab for multiple granularity locking (IS, IX, S, SIX and X on a lock tree, intention locks root-down, waits and deadlock). 211 labs, 207 practice topics. Offline and deterministic, with unit, browser and practice tests (ADR-228).
+
 **2026-12-13 — New visual labs: sequential circuit analysis and inverse Laplace transform**
 - New (committed locally, not yet live): a Digital logic lab that turns D, T or JK flip-flop input equations into the state table and state diagram, says Mealy or Moore, finds unreachable states and clocks an input through; and a Signals and control lab for the inverse Laplace transform by partial fractions (real, repeated and complex poles, f(t) term by term, the s-plane, initial and final value theorems). 209 labs, 205 practice topics. Offline and deterministic, with unit, browser and practice tests (ADR-228).
 
