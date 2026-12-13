@@ -1688,6 +1688,15 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3gq. Three-phase induction motor lab (2026-12-13, ADR-227)
+- `npx vitest run test/induction.test.ts`: 5 passed (textbook maximum-torque speed 1440 rpm, a hand-worked 6-pole case, 200 random machines against the T/T_max and T_st/T_max ratio formulas and a brute-force peak search, s_m = 1 and s_m > 1, every error message). `test/labPractice.test.ts`: 8 passed.
+- `npm run check`: typecheck and lint clean (1 known warning), shared 1789 passed, backend 114 passed (4 skipped); app tests `npm run test -w mobile`: 253 passed.
+- Search-rule script: 1 mismatch found and fixed: the search "three-phase" in `threephase.spec.ts` now finds 2 labs (the new lab's description says "Three-phase induction motor"). Then 0 mismatches. Lab counts 206 → 207, practice 202 → 203.
+- `npm run export:web`, then `npx playwright test` on `induction`, `threephase`, `extrema`, `practice` and `lab` specs: 9 passed, light and dark audits with no findings, 5 practice questions correct.
+- A dark-mode phone-width screenshot showed the torque–speed curve, the running, maximum and starting points and the labels readable.
+- The first wording for s_m > 1 called the peak beyond standstill "the maximum"; the answer now names the starting torque as the largest motoring torque (unit-tested), and the maximum-torque marker is hidden in that case.
+- Committed locally only, not pushed or deployed.
+
 ## 3gp. Maxima and minima of f(x, y) lab (2026-12-13, ADR-227)
 - `npx vitest run test/extrema.test.ts`: 7 passed (the bowl example and its Lagrange point worked by hand, maximum, saddle, largest xy on x + y = 10, degenerate cases, 200 random quadratics against a ring-of-neighbours check and a brute-force search along the constraint line, the plot window and contours, every error message). `test/labPractice.test.ts`: 8 passed.
 - `npm run check`: typecheck and lint clean (1 known warning), shared 1784 passed, backend 114 passed (4 skipped), app 253 passed.
