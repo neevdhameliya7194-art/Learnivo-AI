@@ -156,6 +156,7 @@ import { laplaceAt, solveLaplace } from './laplace';
 import { ordinal, solveArqSim } from './arqsim';
 import { MGL_MODES, solveMgl } from './mgl';
 import { showCode, showEdge, solvePrufer } from './prufer';
+import { opPrecRelation, parseOpPrec, solveOpPrec } from './opprec';
 import { MDP_ARROW, parseMdp, solveMdp } from './mdp';
 import { solveBelt, type BeltKind } from './belt';
 import { solveTwoPl, TWOPL_NAMES, type TwoPlMode } from './twopl';
@@ -191,7 +192,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -402,6 +403,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'arqsim', name: 'Go-Back-N and Selective Repeat transmissions', subject: 'Computer Networks', href: '/lab/arq', difficulty: 2 },
   { id: 'mgl', name: 'Multiple granularity locking', subject: 'Database Management Systems', href: '/lab/mgl', difficulty: 2 },
   { id: 'prufer', name: 'Prüfer codes of labelled trees', subject: 'Discrete Mathematics', href: '/lab/prufer', difficulty: 2 },
+  { id: 'opprec', name: 'Operator-precedence parsing', subject: 'Theory of Computation', href: '/lab/opprec', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -5742,6 +5744,51 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(first.leaf),
       hint: 'The leaves of the tree are exactly the vertices that do not appear in the code. Take the smallest of them.',
       working: [first.note, tree.answer],
+    };
+  },
+  opprec(r) {
+    const ops = ['+', '-', '*', '/', '^'] as const;
+    const kind = pick(r, ['relation', 'first', 'steps'] as const);
+    if (kind === 'relation') {
+      const a = pick(r, ops);
+      const b = pick(r, ops);
+      const rel = opPrecRelation(a, b);
+      return {
+        prompt: ['Grammar: E → E + E | E − E | E * E | E / E | E ^ E | ( E ) | id, with ^ highest and right-associative, * and / next, + and − lowest, the others left-associative.', `The topmost terminal on the stack is ${a.replace('-', '−')} and the next input is ${b.replace('-', '−')}.`],
+        ask: 'The relation: type < for ⋖ (shift) or > for ⋗ (reduce)',
+        kind: 'text',
+        answer: rel === '⋖' ? '<' : '>',
+        hint: 'Higher precedence on the stack reduces first (⋗). Equal precedence: left-associative reduces (⋗), right-associative shifts (⋖).',
+        working: [`${a.replace('-', '−')} ${rel} ${b.replace('-', '−')}`],
+      };
+    }
+    const names = ['a', 'b', 'c', 'd'];
+    const n = int(r, 3, 4);
+    const chosen = Array.from({ length: n - 1 }, () => pick(r, ops));
+    const text = names.slice(0, n).map((v, i) => (i ? `${chosen[i - 1]} ${v}` : v)).join(' ');
+    const out = solveOpPrec(parseOpPrec(text).values!);
+    const shown = text.replace(/-/g, '−');
+    if (kind === 'first') {
+      const first = out.reductions.find((x) => x.startsWith('E → E '))!;
+      const op = first.split(' ')[3]!;
+      return {
+        prompt: [`Parse ${shown} with an operator-precedence parser (^ highest and right-associative, then * and /, then + and −).`],
+        ask: 'Which operator is reduced first (E → E op E)?',
+        kind: 'text',
+        answer: op === '−' ? '-' : op,
+        hint: 'Shift while the top terminal ⋖ the input; the first ⋗ that meets an operator with E on both sides reduces it.',
+        working: out.rows.filter((x) => x.action === 'reduce').map((x) => x.note),
+      };
+    }
+    return {
+      prompt: [`Parse ${shown} with an operator-precedence parser, counting every shift, every reduction (including E → id) and the final accept.`],
+      ask: 'How many steps does the parse take?',
+      kind: 'number',
+      value: out.rows.length,
+      tolerance: 0,
+      answer: String(out.rows.length),
+      hint: `Every token is shifted once (${out.shifts} shifts), every id and every operator is reduced once, and accept is one more step.`,
+      working: [out.answer],
     };
   },
   conv(r) {
