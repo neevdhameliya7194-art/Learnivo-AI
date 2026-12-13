@@ -150,6 +150,7 @@ import { solveHydrostatic, showHydro, type HydroShape } from './hydrostatic';
 import { parseBuddy, solveBuddy } from './buddy';
 import { solveSpearman } from './spearman';
 import { solveExtrema } from './extrema';
+import { solveInduction } from './induction';
 import { MDP_ARROW, parseMdp, solveMdp } from './mdp';
 import { solveBelt, type BeltKind } from './belt';
 import { solveTwoPl, TWOPL_NAMES, type TwoPlMode } from './twopl';
@@ -185,7 +186,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -390,6 +391,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'spearman', name: 'Spearman rank correlation', subject: 'Probability and Statistics', href: '/lab/spearman', difficulty: 1 },
   { id: 'mdp', name: 'Value iteration (grid world)', subject: 'Machine Learning', href: '/lab/mdp', difficulty: 2 },
   { id: 'extrema', name: 'Maxima and minima of f(x, y)', subject: 'Engineering Mathematics', href: '/lab/extrema', difficulty: 2 },
+  { id: 'induction', name: 'Induction motor slip and torque', subject: 'Basic Electrical Engineering', href: '/lab/induction', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -5497,6 +5499,37 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
         ? 'Solve f_x = λ, f_y = λ and x + y = k together (here ∇g = (1, 1)), then put the point into f.'
         : 'Solve f_x = 0 and f_y = 0 together, put the point into f, then use r = f_xx, s = f_xy, t = f_yy and rt − s² to classify it.',
       working: [`f_x = ${out.fxText}, f_y = ${out.fyText}; r = ${m(out.r)}, s = ${m(out.s)}, t = ${m(out.t)}, rt − s² = ${m(out.disc)}.`, out.answer],
+    };
+  },
+  induction(r) {
+    const poles = pick(r, [2, 4, 6, 8] as const);
+    const hz = pick(r, [50, 50, 60] as const);
+    const ns = (120 * hz) / poles;
+    const slipPct = int(r, 2, 6);
+    const rpm = (ns * (100 - slipPct)) / 100;
+    const r2 = pick(r, [0.02, 0.03, 0.05, 0.1, 0.2] as const);
+    const x2 = pick(r, [0.4, 0.5, 0.8, 1] as const);
+    const e2 = pick(r, [50, 60, 80, 100, 120] as const);
+    const out = solveInduction({ poles, hz, e2, r2, x2, rpm });
+    const which = pick(r, ['rpmMax', 'torque', 'rotorHz'] as const);
+    const v = which === 'rpmMax' ? out.rpmMax : which === 'torque' ? out.torque : out.rotorHz;
+    return {
+      prompt: [
+        `A 3-phase, ${poles}-pole, ${hz} Hz induction motor runs at ${rpm} rpm.`,
+        `Per phase of the rotor at standstill: E2 = ${e2} V, R2 = ${r2} Ω, X2 = ${x2} Ω. Neglect the stator impedance.`,
+      ],
+      ask: which === 'rpmMax' ? 'Speed at maximum torque, in rpm' : which === 'torque' ? 'Torque at this speed, in N·m' : 'Frequency of the rotor current, in Hz',
+      kind: 'number',
+      value: v,
+      tolerance: which === 'torque' ? Math.max(0.05, Math.abs(v) * 0.005) : 0.05,
+      answer: String(Number(v.toFixed(2))),
+      hint:
+        which === 'rpmMax'
+          ? 'Ns = 120f/P; the torque is largest at slip s_m = R2/X2, so the speed is Ns(1 − s_m).'
+          : which === 'torque'
+            ? 'Find s = (Ns − N)/Ns and ωs = 2πNs/60, then T = 3sE2²R2 / (ωs(R2² + (sX2)²)).'
+            : 'Find the slip s = (Ns − N)/Ns; the rotor current alternates at s × f.',
+      working: [`Ns = 120 × ${hz} / ${poles} = ${ns} rpm, s = (${ns} − ${rpm}) / ${ns} = ${slipPct / 100}.`, out.answer],
     };
   },
   conv(r) {
