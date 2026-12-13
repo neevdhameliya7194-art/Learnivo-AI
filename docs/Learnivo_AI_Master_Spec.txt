@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-13 — New visual labs: four-bar linkage, hierarchical clustering, static hazards, test for a proportion, FIR filter design**
+- New (committed locally, not yet live): a Mechanics lab for four-bar linkages (Grashof class, positions on the open or crossed circuit, transmission angle, link speeds, quick-return ratio); an AI / ML lab for agglomerative clustering with a dendrogram; a Digital logic lab that finds static-1 hazards and fixes them with consensus terms, with a gate-delay timing diagram; a Statistics lab for the z-test for a proportion beside the exact binomial p-value, with an interval and sample size; and a Signals lab that designs FIR filters by the window method and plots the response. 225 labs, 221 practice topics.
+
 **2026-12-13 — New visual labs: the Buckingham π theorem and the Spanning Tree Protocol**
 - New (committed locally, not yet live): a Fluids lab for dimensional analysis that reads each variable's powers of M, L, T and Θ, finds the rank of the dimension matrix, checks or chooses the repeating variables and solves every dimensionless group exactly (drag, pipe flow, pendulum and heat-transfer examples); and a Computer networks lab that runs the 802.1D spanning tree protocol on switches joined in loops, electing the root bridge and marking root, designated and blocked ports on a drawing of the network. Both work offline with practice questions. 220 labs (ADR-230).
 
