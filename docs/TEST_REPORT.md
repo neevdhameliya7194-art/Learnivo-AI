@@ -1688,6 +1688,22 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3gn. Spearman's rank correlation lab (2026-12-13, ADR-226)
+- `npx vitest run test/spearman.test.ts`: 5 passed (two judges Σd² = 200 and ρ = −0.2121 checked by hand; marks with ties, average ranks, CF = 3, ρ = 0.5455; perfect ±1; scale invariance; 200 random permutations against Pearson's r on the ranks; every error message). The first draft of the test used a remembered Σd² of 214 for the judges example; the hand sum is 200 and the test was corrected to the hand-checked value.
+- `npm run check`: typecheck and lint clean (1 known warning), backend 114 passed (4 skipped), app 253 passed; shared 1771 passed and 1 failed: the known Markdown speed guard (`markdownSpeed.test.ts`), which then passed alone (5 passed). App tests were run separately with `npm run test -w mobile`: 253 passed.
+- Search-rule script: every "Showing k of N" assertion checked against the app's matching rule, 0 mismatches. Lab counts 203 → 204, practice 199 → 200.
+- `npm run export:web`, then `npx playwright test` on `spearman`, `practice` and `lab` specs: 7 passed, light and dark audits with no findings, 5 practice questions correct.
+- A phone-width screenshot showed point labels clipped at the top and right edges of the rank plot; margins were added, the screenshot rechecked in dark mode, the spec rerun (1 passed) and typecheck and lint rerun clean.
+- Committed locally only (`cf1e54fb`), not pushed or deployed.
+
+## 3gm. Buddy system allocation lab (2026-12-13, ADR-226)
+- Found written but uncommitted from an interrupted run; finished and verified in this run.
+- `npx vitest run test/buddy.test.ts`: 4 passed (textbook 1024 KB sequence, failed requests with memory free in pieces, 300 random sequences checking the invariants, every error message).
+- `npm run check`: typecheck and lint clean (1 known warning), shared 1767 passed, backend 114 passed (4 skipped), app 253 passed.
+- Search-rule script: every "Showing k of N" assertion checked, 0 mismatches. Lab counts 202 → 203, practice 198 → 199.
+- `npm run export:web`, then `npx playwright test` on `buddy`, `practice`, `lab` and `coa` specs: 9 passed, light and dark audits with no findings, 5 practice questions correct.
+- Committed locally only (`dec11730`), not pushed or deployed.
+
 ## 3gl. Hydrostatic force on a submerged plane lab (2026-12-13, ADR-225)
 - `npx vitest run test/hydrostatic.test.ts`: 7 passed (vertical rectangle 88.29 kN at 2 m, 3 m circle 242.7 kN at 3.661 m, triangles with the apex or base at the surface, an inclined gate in oil, a horizontal plate, 80 random plates of all four shapes against a 20,000-strip numerical integration of p = ρgh, the centre of pressure between the centroid and the bottom edge, every error message). The first run failed one case because the test's own "textbook" values for the triangles were wrong (h_cp = 3d/4 with the apex at the surface, d/2 with the base there); the solver agreed with the integration, so the test was corrected.
 - `npm run check`: typecheck and lint clean (1 known warning), shared 1763 passed, backend 114 passed (4 skipped), app 253 passed.

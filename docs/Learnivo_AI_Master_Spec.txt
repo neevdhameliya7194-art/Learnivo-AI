@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-13 — New visual labs: buddy system allocation and Spearman's rank correlation**
+- New (committed locally, not yet live): an Operating systems lab that splits memory into halves for each request and merges freed blocks with their buddies step by step, showing internal and external fragmentation; and a Probability and statistics lab that ranks two lists (average ranks for ties), shows d and d² for every pair, applies the tie correction and plots rank against rank. 204 labs, 200 practice topics. Both offline and deterministic, with unit, browser and practice tests (ADR-226).
+
 **2026-12-13 — New visual lab: hydrostatic force on a submerged plane**
 - New (committed locally, not yet live): a Thermodynamics and fluids lab that finds the total pressure force on a rectangle, triangle or circle under a liquid, vertical, inclined or horizontal, and where it acts (the centre of pressure), with the plate drawn edge-on and pressure arrows growing with depth. 202 labs, 198 practice topics. Unit tests checked against numerical integration and a browser test in light and dark mode.
 
