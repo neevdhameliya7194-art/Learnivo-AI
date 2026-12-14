@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-14 — New visual labs: product of two DFAs, validity of arguments**
+- New (committed locally, not yet live): an Automata and compilers lab for the cross-product construction of two DFAs (union, intersection, difference and symmetric difference, the reachable pairs, a shortest accepted string and an equivalence test) and a Discrete maths lab that checks an argument by truth table, shows a counterexample and names the rule of inference or fallacy. Both offline, with practice questions. 260 labs. ADR-242, TEST_REPORT §3hq.
+
 **2026-12-14 — New visual labs: risk exposure and leverage, query size estimation**
 - New (committed locally, not yet live): a Software engineering lab for the RMMM risk table (exposure = probability × cost, risks sorted with their shares, a cutoff line for the few to manage first, and risk reduction leverage of a mitigation step) and a DBMS lab for query size estimation (selectivity of A = c, A ≤ c, and, or and not, and the size of a join from distinct-value counts). Both offline, with practice questions. 258 labs. ADR-242, TEST_REPORT §3hq.
 
