@@ -19,7 +19,7 @@ test('Nested quantifiers lab: truth table, witnesses, order, negation, mistakes 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('quantifiers');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 231');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 232');
   await page.getByTestId('lab-nested').click();
   await expect(page).toHaveURL(/\/lab\/quantifier$/);
 
