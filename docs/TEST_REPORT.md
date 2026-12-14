@@ -1688,6 +1688,14 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3hj. Cams and followers and Zener diode regulator labs (2026-12-14, ADR-235)
+- New unit tests: `npx vitest run test/cam.test.ts` 5 passed, `zener.test.ts` 4 passed (first run green for both).
+- `npm run check` after each lab: typecheck and lint clean (1 known warning), backend 114 passed (4 skipped), app 253 passed; shared 1952, then 1955 of 1956 (the shared test that puts every practice subject in one study area rejected the new subject name "Electrical Circuits"; the Zener topic now uses the existing "Basic Electrical Engineering"), then 1956 passed.
+- Search-rule script (lower-cased title + description + tags must contain every search word, plus subject filters): 0 mismatches at 234 and at 235 labs. Practice 229 → 231.
+- `npm run export:web`, then `npx playwright test`: `cam`, `practice`, `lab` 7 passed; `zener`, `practice`, `lab` 7 passed; after moving the Zener current label on the circuit drawing, `zener` 1 passed again.
+- Not checked: a phone screenshot of the two new pages; the full browser suite was not run in this pair.
+- Committed locally only, not pushed or deployed.
+
 ## 3hi. DBSCAN clustering, Peterson's algorithm and Quine–McCluskey labs (2026-12-14, ADR-234)
 - New unit tests: `npx vitest run test/dbscan.test.ts` 7 passed, `peterson.test.ts` 8 passed (the every-order check first ran up to 10 steps and timed out at 5 s inside the parallel suite; the state-space search is now cached and the check goes up to 8 steps, 1.1 s), `qm.test.ts` 6 passed (one parser fix: `Σm(1, 2)` was not accepted).
 - `npm run check` after each lab: typecheck and lint clean (1 known warning), backend 114 passed (4 skipped), app 253 passed; shared 1933, then 1940 of 1941 (the Markdown speed guard failed 3 times under full parallel load, also with the Peterson tests excluded, and passed alone 5/5), then 1947 passed.

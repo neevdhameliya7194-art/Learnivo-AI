@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-14 — New visual labs: cams and followers, Zener diode regulator**
+- New (committed locally, not yet live): a Mechanics lab for cam follower motion (uniform velocity, simple harmonic, uniform acceleration and cycloidal) with the largest speed and acceleration, the displacement diagram and the cam profile turning under the follower; and a Circuits lab for the Zener diode shunt regulator that checks the currents and Zener power at the lowest and highest input, shows when it drops out or overloads, and gives the allowed series resistance. 235 labs, 231 practice topics.
+
 **2026-12-14 — New visual labs: DBSCAN clustering, Peterson's algorithm, Quine–McCluskey method**
 - New (committed locally, not yet live): an AI / ML lab for DBSCAN that finds core, border and noise points and grows clusters from core points step by step on a scatter plot; an Operating systems lab that runs Peterson's algorithm line by line in any order, next to three attempts that deadlock, let both processes in or force strict alternation, with every possible order checked automatically; and a Digital logic lab that minimises a function by the Quine–McCluskey tabulation, prime implicant chart and Petrick's method. 233 labs, 229 practice topics (ADR-234).
 
