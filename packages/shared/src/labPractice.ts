@@ -179,6 +179,7 @@ import { parseToCnf, solveToCnf } from './tocnf';
 import { nhSub, parseNhRec, solveNhRec } from './nhrec';
 import { meshNum, solveMesh } from './mesh';
 import { solvePipes } from './pipes';
+import { solveLeadLag } from './leadlag';
 import { HC_LINKAGE_INFO, hcLabel, solveHclust } from './hclust';
 import { STHAZARD_VARS, solveSthazard, sthazardSop } from './sthazard';
 import { solveProp } from './proptest';
@@ -226,7 +227,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -472,6 +473,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'nhrec', name: 'Non-homogeneous recurrence', subject: 'Discrete Mathematics', href: '/lab/nhrec', difficulty: 2 },
   { id: 'mesh', name: 'Mesh analysis', subject: 'Circuit Theory', href: '/lab/mesh', difficulty: 2 },
   { id: 'pipes', name: 'Pipes in series and parallel', subject: 'Fluid Mechanics', href: '/lab/pipes', difficulty: 2 },
+  { id: 'leadlag', name: 'Lead and lag compensators', subject: 'Control Systems', href: '/lab/leadlag', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -6671,6 +6673,39 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       return { prompt: [`${rec}.`], ask: `Coefficient P of the particular solution P·${s}ⁿ (to 3 decimal places)`, kind: 'number', value: v, tolerance: 0.001, answer: `${v < 0 ? '−' : ''}${String(Number(Math.abs(v).toFixed(3)))}`, hint: 'Put aₙ = P·sⁿ into the recurrence, divide by sⁿ⁻² and solve for P. This works because s is not a characteristic root.', working };
     }
     return { prompt: [`${rec}, with a0 = ${a0} and a1 = ${a1}.`], ask: 'a4', kind: 'number', value: out.terms[4]!, tolerance: 0, answer: showLinRec(out.terms[4]!).replace(/,/g, ''), hint: 'Apply the recurrence three times: a2 from a1 and a0, then a3, then a4, adding f(n) each time.', working };
+  },
+  leadlag(r) {
+    const ask = pick(r, ['phi', 'wm', 'design'] as const);
+    if (ask === 'design') {
+      const phi = pick(r, [20, 30, 35, 40, 45, 50, 55, 60] as const);
+      const wm = pick(r, [1, 2, 4, 5, 10, 20] as const);
+      const out = solveLeadLag({ mode: 'design', first: phi, second: wm });
+      return {
+        prompt: [`Design a lead network Gc(s) = (1 + T·s)/(1 + a·T·s) that gives a phase lead of ${phi}° at ωm = ${wm} rad/s.`],
+        ask: 'a (to 4 decimal places)',
+        kind: 'number',
+        value: out.a,
+        tolerance: 0.0002,
+        answer: String(Math.round(out.a * 10000) / 10000),
+        hint: 'sin φm = (1 − a)/(1 + a), so a = (1 − sin φm)/(1 + sin φm). Then T = 1/(ωm·√a).',
+        working: [`sin ${phi}° = ${sig4(Math.sin((phi * Math.PI) / 180))}, so a = ${sig4(out.a)}.`, `T = 1/(${wm}·√${sig4(out.a)}) = ${sig4(out.T)} s.`, out.answer],
+      };
+    }
+    const lead = pick(r, [true, true, false]);
+    const a = lead ? pick(r, [0.05, 0.1, 0.2, 0.25, 0.4, 0.5] as const) : pick(r, [2, 4, 5, 10, 20] as const);
+    const T = pick(r, [0.1, 0.2, 0.5, 1, 2, 5] as const);
+    const out = solveLeadLag({ mode: 'analyse', first: T, second: a });
+    const value = ask === 'phi' ? Math.abs(out.phiM) : out.wM;
+    return {
+      prompt: [`Gc(s) = (1 + ${T}s)/(1 + ${sig4(a * T)}s), a ${lead ? 'lead' : 'lag'} network with T = ${T} s and a = ${a}.`],
+      ask: ask === 'phi' ? `Largest phase ${lead ? 'lead' : 'lag'} (degrees)` : 'Frequency ωm of the largest phase shift (rad/s)',
+      kind: 'number',
+      value,
+      tolerance: ask === 'phi' ? 0.1 : Math.max(0.002, value * 0.005),
+      answer: String(Math.round(value * 1000) / 1000),
+      hint: ask === 'phi' ? 'φm = asin((1 − a)/(1 + a)); for a lag network a > 1 and the angle is a lag.' : 'ωm = 1/(T·√a), the geometric mean of the two corner frequencies 1/T and 1/(aT).',
+      working: [`Corners at 1/T = ${sig4(1 / T)} and 1/(aT) = ${sig4(1 / (a * T))} rad/s.`, out.answer],
+    };
   },
   pipes(r) {
     const mode = pick(r, ['series', 'parallel'] as const);
