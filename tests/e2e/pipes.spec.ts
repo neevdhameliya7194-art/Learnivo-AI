@@ -19,7 +19,7 @@ test('Pipes lab: series losses, parallel split, equivalent pipe, mistakes and pr
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('dupuit');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 250');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 251');
   await page.getByTestId('lab-pipes').click();
   await expect(page).toHaveURL(/\/lab\/pipes$/);
 
