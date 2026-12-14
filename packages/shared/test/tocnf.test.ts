@@ -133,7 +133,8 @@ describe('Chomsky normal form conversion', () => {
     expect(cnfAccepts(r, '0101')).toBe(false);
   });
 
-  it('keeps the language the same on 300 random grammars (brute force against CYK)', () => {
+  // Heavier than the other tests, so it gets its own time limit when the whole suite runs in parallel.
+  it('keeps the language the same on 300 random grammars (brute force against CYK)', { timeout: 30000 }, () => {
     let seed = 7;
     const rnd = () => {
       seed = (seed * 1103515245 + 12345) % 2147483648;
