@@ -301,3 +301,4 @@ export * from './dfaproduct';
 export * from './argcheck';
 export * from './deflect';
 export * from './viterbi';
+export * from './statemin';

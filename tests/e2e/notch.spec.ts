@@ -19,7 +19,7 @@ test('Notches and weirs lab: rectangular, V-notch, trapezoidal, Francis, mistake
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('weirs');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 262');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 263');
   await page.getByTestId('lab-notches').click();
   await expect(page).toHaveURL(/\/lab\/notch$/);
 
