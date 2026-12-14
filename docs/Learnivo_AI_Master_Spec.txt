@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-14 — New visual labs: mesh analysis and pipes in series and parallel**
+- New (committed locally, not yet live): a Circuits lab that solves a ladder of 2 to 4 meshes by KVL and Cramer's rule, with every determinant, the current in each shared resistor and a power balance, and a Thermodynamics and fluids lab for 2 to 4 pipes in series or parallel: head loss in each, how the flow splits, the falling hydraulic grade line and the equivalent pipe. Both offline, with practice questions. 247 labs. ADR-239, TEST_REPORT §3hn.
+
 **2026-12-14 — New visual labs: Chomsky normal form and non-homogeneous recurrences**
 - New (committed locally, not yet live): an Automata and compilers lab that converts any small context-free grammar to Chomsky normal form stage by stage (new start symbol, ε-rules, unit rules, useless symbols, terminal variables, long bodies), with a chart of the rules after each stage, and a Discrete maths lab that solves aₙ = c1·aₙ₋₁ + c2·aₙ₋₂ + f(n) with the trial form of the particular solution, the constants and every term checked; both with practice questions. 245 labs.
 
