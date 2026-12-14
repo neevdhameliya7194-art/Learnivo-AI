@@ -277,3 +277,4 @@ export * from './zener';
 export * from './radiation';
 export * from './butterworth';
 export * from './ftest';
+export * from './burndown';
