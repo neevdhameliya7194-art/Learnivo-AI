@@ -279,3 +279,4 @@ export * from './butterworth';
 export * from './ftest';
 export * from './burndown';
 export * from './writepol';
+export * from './gramschmidt';
