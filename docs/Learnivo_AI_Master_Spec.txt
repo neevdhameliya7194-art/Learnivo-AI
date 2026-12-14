@@ -263,8 +263,8 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
-**2026-12-14 — New visual labs: Gram–Schmidt orthogonalisation and two-phase commit**
-- New (committed locally, not yet live): a Maths lab that turns up to four vectors into an orthonormal basis step by step (projections, orthogonal and unit vectors, dependent vectors dropped, A = QR) and a DBMS lab that runs two-phase commit with 2 to 5 participants, including a participant or the coordinator crashing and the participants left blocked; both with practice questions. 242 labs.
+**2026-12-14 — New visual labs: Gram–Schmidt orthogonalisation, two-phase commit and link-state routing**
+- New (committed locally, not yet live): a Maths lab that turns up to four vectors into an orthonormal basis step by step (projections, orthogonal and unit vectors, dependent vectors dropped, A = QR) and a DBMS lab that runs two-phase commit with 2 to 5 participants, including a participant or the coordinator crashing and the participants left blocked, and a Computer networks lab that runs Dijkstra's link-state algorithm at one router and builds its forwarding table; all with practice questions. 243 labs.
 
 **2026-12-14 — New visual lab: cache write policies**
 - New (committed locally, not yet live): a Computer organisation lab that runs a direct-mapped cache access by access under write-through or write-back and write-allocate or no-write-allocate, with dirty bits, write-backs, block fetches, the words sent over the bus and all four policy pairs compared; with practice questions. 240 labs.
