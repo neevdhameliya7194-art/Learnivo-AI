@@ -183,6 +183,7 @@ import { solveLeadLag } from './leadlag';
 import { solveMlfq } from './mlfq';
 import { solveScrewJack } from './screwjack';
 import { solveDac } from './dac';
+import { solveApriori, aprioriSetText as aprioriSet } from './apriori';
 import { HC_LINKAGE_INFO, hcLabel, solveHclust } from './hclust';
 import { STHAZARD_VARS, solveSthazard, sthazardSop } from './sthazard';
 import { solveProp } from './proptest';
@@ -230,7 +231,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -480,6 +481,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'mlfq', name: 'Multilevel feedback queue', subject: 'Operating Systems', href: '/lab/mlfq', difficulty: 3 },
   { id: 'screwjack', name: 'Screw jack', subject: 'Engineering Mechanics', href: '/lab/screwjack', difficulty: 2 },
   { id: 'dac', name: 'R-2R and weighted DACs', subject: 'Digital Logic', href: '/lab/dac', difficulty: 1 },
+  { id: 'apriori', name: 'Apriori: support, confidence and lift', subject: 'Machine Learning', href: '/lab/apriori', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -6837,6 +6839,44 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(Math.round(value * 1000) / 1000),
       hint: 'KVL round each mesh: (R1 + S1)·I1 − S1·I2 = V1 and −S1·I1 + (R2 + S1)·I2 = V2. Solve the pair, for example by Cramer’s rule.',
       working: [...out.equations, `Δ = ${meshNum(out.det)}, Δ1 = ${meshNum(out.dets[0]!)}, Δ2 = ${meshNum(out.dets[1]!)}.`, out.answer],
+    };
+  },
+  apriori(r) {
+    const names = ['a', 'b', 'c', 'd', 'e'];
+    const nt = int(r, 5, 7);
+    const transactions = Array.from({ length: nt }, () => {
+      const t = names.filter(() => r() < 0.55);
+      return t.length >= 2 ? t : [names[int(r, 0, 2)]!, names[int(r, 3, 4)]!].sort();
+    });
+    const minSupport = int(r, 2, 3);
+    const out = solveApriori({ transactions, minSupport, minConfidence: 60 });
+    const pairs = out.rules.filter((x) => x.from.length === 1 && x.to.length === 1);
+    const ask = pairs.length ? pick(r, ['count', 'conf', 'lift'] as const) : 'count';
+    const lines = [`Transactions (minimum support count ${minSupport}):`, ...transactions.map((t, i) => `T${i + 1}: ${t.join(', ')}`)];
+    if (ask === 'count')
+      return {
+        prompt: lines,
+        ask: 'How many frequent itemsets are there (of any size)?',
+        kind: 'number',
+        value: out.frequent.length,
+        tolerance: 0,
+        answer: String(out.frequent.length),
+        hint: 'Count each item; keep those in at least the minimum number of transactions. Join the frequent sets into larger candidates, drop any with an infrequent subset, count the rest, and repeat.',
+        working: out.levels.map((l) => `Size ${l.k}: ${l.frequent.length ? l.frequent.map(aprioriSet).join(', ') : 'none'}.`),
+      };
+    const rule = pick(r, pairs);
+    const value = ask === 'conf' ? rule.confidence * 100 : rule.lift;
+    const sx = out.frequent.find((f) => f.items.join() === rule.from.join())!.count;
+    const sy = out.frequent.find((f) => f.items.join() === rule.to.join())!.count;
+    return {
+      prompt: [...lines, `Rule: ${aprioriSet(rule.from)} → ${aprioriSet(rule.to)}.`],
+      ask: ask === 'conf' ? 'Confidence of the rule (%)' : 'Lift of the rule',
+      kind: 'number',
+      value,
+      tolerance: ask === 'conf' ? 0.1 : 0.005,
+      answer: String(Math.round(value * 1000) / 1000),
+      hint: ask === 'conf' ? 'Confidence = support count of X ∪ Y ÷ support count of X, as a percentage.' : 'Lift = confidence ÷ (support count of Y ÷ number of transactions). Above 1 means X and Y occur together more than by chance.',
+      working: [`Support count of ${aprioriSet([...rule.from, ...rule.to].sort())} = ${rule.supportCount}, of ${aprioriSet(rule.from)} = ${sx}, of ${aprioriSet(rule.to)} = ${sy}.`, `Confidence = ${rule.supportCount}/${sx} = ${sig4(rule.confidence * 100)} %; lift = ${sig4(rule.confidence)} ÷ (${sy}/${nt}) = ${sig4(rule.lift)}.`],
     };
   },
   conv(r) {

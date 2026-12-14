@@ -290,3 +290,4 @@ export * from './leadlag';
 export * from './mlfq';
 export * from './screwjack';
 export * from './dac';
+export * from './apriori';
