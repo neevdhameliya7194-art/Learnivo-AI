@@ -167,6 +167,7 @@ import { parseStp, solveStp } from './stp';
 import { solveFourbar } from './fourbar';
 import { CAM_LAW_NAMES, solveCam } from './cam';
 import { solveZener } from './zener';
+import { solveRadiation } from './radiation';
 import { HC_LINKAGE_INFO, hcLabel, solveHclust } from './hclust';
 import { STHAZARD_VARS, solveSthazard, sthazardSop } from './sthazard';
 import { solveProp } from './proptest';
@@ -214,7 +215,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -448,6 +449,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'qm', name: 'Quine–McCluskey method', subject: 'Digital Logic', href: '/lab/qm', difficulty: 3 },
   { id: 'cam', name: 'Cam follower motion', subject: 'Engineering Mechanics', href: '/lab/cam', difficulty: 2 },
   { id: 'zener', name: 'Zener diode regulator', subject: 'Basic Electrical Engineering', href: '/lab/zener', difficulty: 2 },
+  { id: 'radiation', name: 'Radiation between grey surfaces', subject: 'Thermodynamics', href: '/lab/radiation', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -6382,6 +6384,29 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(value),
       hint: 'First check the diode conducts: Vin × RL ÷ (Rs + RL) must reach Vz. Then Is = (Vin − Vz) ÷ Rs, IL = Vz ÷ RL, Iz = Is − IL and Pz = Vz × Iz. For the largest Rs, set Iz = Iz(min) at the lowest input: Rs = (Vin(min) − Vz) ÷ (Iz(min) + IL).',
       working: ask === 'pz' ? [out.lines[2]!] : ask === 'rsmax' ? [out.lines[1]!, `Rs(max) = (${vinMin} − ${vz}) ÷ (${izMinMa} mA + ${Number((vz / rl * 1000).toPrecision(4))} mA) = ${value} Ω`] : [out.lines[1]!],
+    };
+  },
+  radiation(r) {
+    const t1 = pick(r, [500, 600, 700, 800, 1000] as const);
+    const t2 = pick(r, [300, 350, 400] as const);
+    const e1 = pick(r, [0.3, 0.5, 0.6, 0.8, 0.9] as const);
+    const e2 = pick(r, [0.2, 0.4, 0.5, 0.7] as const);
+    const kind = pick(r, ['plates', 'shield', 'enclosure'] as const);
+    const es = pick(r, [0.05, 0.1, 0.2] as const);
+    const out = solveRadiation({ geometry: kind === 'enclosure' ? 'enclosure' : 'plates', t1, t2, e1, e2, r1: 0.05, r2: 0, shields: kind === 'shield' ? 1 : 0, es: kind === 'shield' ? es : 1 });
+    const value = Number(out.q.toPrecision(4));
+    return {
+      prompt:
+        kind === 'enclosure'
+          ? [`A small sphere of radius 5 cm and emissivity ${e1} at ${t1} K hangs in a large room whose walls are at ${t2} K.`]
+          : [`Two large parallel plates are at ${t1} K (ε = ${e1}) and ${t2} K (ε = ${e2}).`, ...(kind === 'shield' ? [`A thin radiation shield with emissivity ${es} on both sides is placed between them.`] : [])],
+      ask: kind === 'enclosure' ? 'Net radiation from the sphere, in W' : 'Net radiation between the plates, in W/m²',
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.01, Math.abs(value) * 0.01),
+      answer: String(value),
+      hint: kind === 'enclosure' ? 'A small body in a large enclosure: Q = εσA(T1⁴ − T2⁴), with A = 4πr² and σ = 5.67×10⁻⁸ W/m²K⁴.' : 'q = σ(T1⁴ − T2⁴) ÷ (1/ε1 + 1/ε2 − 1); each shield adds 2/εs − 1 to the denominator.',
+      working: out.lines.slice(0, 3),
     };
   },
   conv(r) {
