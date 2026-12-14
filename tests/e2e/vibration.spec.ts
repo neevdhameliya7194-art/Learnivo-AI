@@ -19,7 +19,7 @@ test('Free vibration lab: damping cases, logarithmic decrement, mistakes and pra
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('damper');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 244');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 245');
   await page.getByTestId('lab-free').click();
   await expect(page).toHaveURL(/\/lab\/vibration$/);
 
