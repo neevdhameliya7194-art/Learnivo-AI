@@ -178,6 +178,7 @@ import { solveLinkState, type LsLink } from './linkstate';
 import { parseToCnf, solveToCnf } from './tocnf';
 import { nhSub, parseNhRec, solveNhRec } from './nhrec';
 import { meshNum, solveMesh } from './mesh';
+import { solvePipes } from './pipes';
 import { HC_LINKAGE_INFO, hcLabel, solveHclust } from './hclust';
 import { STHAZARD_VARS, solveSthazard, sthazardSop } from './sthazard';
 import { solveProp } from './proptest';
@@ -225,7 +226,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -470,6 +471,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'tocnf', name: 'Chomsky normal form', subject: 'Theory of Computation', href: '/lab/tocnf', difficulty: 2 },
   { id: 'nhrec', name: 'Non-homogeneous recurrence', subject: 'Discrete Mathematics', href: '/lab/nhrec', difficulty: 2 },
   { id: 'mesh', name: 'Mesh analysis', subject: 'Circuit Theory', href: '/lab/mesh', difficulty: 2 },
+  { id: 'pipes', name: 'Pipes in series and parallel', subject: 'Fluid Mechanics', href: '/lab/pipes', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -6669,6 +6671,31 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       return { prompt: [`${rec}.`], ask: `Coefficient P of the particular solution P·${s}ⁿ (to 3 decimal places)`, kind: 'number', value: v, tolerance: 0.001, answer: `${v < 0 ? '−' : ''}${String(Number(Math.abs(v).toFixed(3)))}`, hint: 'Put aₙ = P·sⁿ into the recurrence, divide by sⁿ⁻² and solve for P. This works because s is not a characteristic root.', working };
     }
     return { prompt: [`${rec}, with a0 = ${a0} and a1 = ${a1}.`], ask: 'a4', kind: 'number', value: out.terms[4]!, tolerance: 0, answer: showLinRec(out.terms[4]!).replace(/,/g, ''), hint: 'Apply the recurrence three times: a2 from a1 and a0, then a3, then a4, adding f(n) each time.', working };
+  },
+  pipes(r) {
+    const mode = pick(r, ['series', 'parallel'] as const);
+    const n = pick(r, [2, 3] as const);
+    const lengths = Array.from({ length: n }, () => pick(r, [300, 500, 600, 800, 1000, 1200] as const));
+    const diameters = Array.from({ length: n }, () => pick(r, [0.15, 0.2, 0.25, 0.3, 0.4] as const));
+    const f = pick(r, [0.015, 0.02, 0.025] as const);
+    const q = pick(r, [0.05, 0.08, 0.1, 0.12, 0.15] as const);
+    const out = solvePipes({ mode, q, lengths, diameters, f: lengths.map(() => f) });
+    const list = lengths.map((L, i) => `${L} m of ${diameters[i]} m pipe`).join(', ');
+    const pipe1 = mode === 'parallel' && pick(r, [true, false]);
+    const value = pipe1 ? out.pipes[0]!.q : out.headLoss;
+    return {
+      prompt: [`${n} pipes ${mode === 'series' ? 'in series' : 'in parallel'}: ${list}. Darcy f = ${f} in every pipe; total flow ${q} m³/s; g = 9.81 m/s². Ignore minor losses.`],
+      ask: pipe1 ? 'Flow in the first pipe (m³/s, to 4 decimal places)' : 'Head loss between the two ends (m)',
+      kind: 'number',
+      value,
+      tolerance: Math.max(Math.abs(value) * 0.01, pipe1 ? 0.0002 : 0.01),
+      answer: pipe1 ? String(Math.round(value * 10000) / 10000) : String(Math.round(value * 100) / 100),
+      hint:
+        mode === 'series'
+          ? 'Same Q in every pipe: hi = 8·f·Li·Q² / (π²·g·di⁵). Add the head losses.'
+          : 'Same head loss in every pipe, so Qi ∝ √(di⁵ / (f·Li)). Split Q in that ratio, then h = 8·f·L1·Q1² / (π²·g·d1⁵).',
+      working: [...out.pipes.map((p, i) => `Pipe ${i + 1}: Q = ${sig4(p.q)} m³/s, V = ${sig4(p.v)} m/s, h = ${sig4(p.h)} m.`), out.answer],
+    };
   },
   mesh(r) {
     const v = [pick(r, [6, 10, 12, 20, 24] as const), pick(r, [0, 4, 5, 6, -6, -10] as const)];
