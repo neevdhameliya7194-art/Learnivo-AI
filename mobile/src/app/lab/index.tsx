@@ -264,6 +264,7 @@ const SIMS: { title: string; desc: string; icon: LucideIcon; href: Href; tags: s
   { title: 'Defect removal efficiency', desc: 'Reviews and tests as defect filters: overall DRE from defects found before and after release, the DRE of each step from what the next step catches, the weakest filter, and defect density per KLOC escaped to users', icon: Percent, href: '/lab/dre', tags: 'Software engineering' },
   { title: 'Coverage: statement, branch and path', desc: 'White-box testing of three small programs: run your own test inputs through the control-flow graph and measure statement, branch, condition and path coverage, with short-circuit && and || and the cyclomatic number', icon: GitBranch, href: '/lab/coverage', tags: 'Software engineering' },
   { title: 'Sprint burndown', desc: 'Scrum story points left each day against the ideal line: ahead or behind, the average burn rate, the projected finishing day, the pace needed to finish on time, and days when scope was added', icon: TrendingDown, href: '/lab/burndown', tags: 'Software engineering' },
+  { title: 'Risk exposure and leverage', desc: 'RMMM risk table: exposure = probability × cost for each risk, sorted with each share of the total, a cutoff line for the few risks to manage first, and risk reduction leverage of a mitigation step', icon: ShieldCheck, href: '/lab/riskexp', tags: 'Software engineering' },
 ];
 
 // Subjects in the order they first appear; simulations of one subject are shown together.

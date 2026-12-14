@@ -19,7 +19,7 @@ test('Maxima and minima lab: second-derivative test, Lagrange multiplier, mistak
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('saddle');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 256');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 257');
   await page.getByTestId('lab-maxima').click();
   await expect(page).toHaveURL(/\/lab\/extrema$/);
 

@@ -295,3 +295,4 @@ export * from './rttest';
 export * from './bpred';
 export * from './spc';
 export * from './powermethod';
+export * from './riskexp';
