@@ -293,3 +293,4 @@ export * from './dac';
 export * from './apriori';
 export * from './rttest';
 export * from './bpred';
+export * from './spc';
