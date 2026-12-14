@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-14 — New visual labs: screw jack, digital-to-analog converters**
+- New (committed locally, not yet live): a Mechanics lab for power screws (torque to raise and lower, collar friction, efficiency against helix angle, self-locking) and a Digital logic lab for R-2R ladder and weighted-resistor DACs (every bit's current, output, step, resolution, staircase; bits can be tapped on and off). Both offline, with practice questions. 251 labs. ADR-239, TEST_REPORT §3hn.
+
 **2026-12-14 — New visual labs: lead and lag compensators, multilevel feedback queue**
 - New (committed locally, not yet live): a Signals and control lab for first-order lead and lag networks (largest phase shift, where it happens, gain, Bode plots, and a lead designed for a wanted phase) and an Operating systems lab that schedules processes through multilevel feedback queues with demotion and preemption, drawn as one Gantt lane per queue. Both offline, with practice questions. 249 labs. ADR-239, TEST_REPORT §3hn.
 
