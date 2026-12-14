@@ -174,6 +174,7 @@ import { solveBurndown } from './burndown';
 import { solveWritePolicy, writePolicyName } from './writepol';
 import { showGsVector, solveGramSchmidt } from './gramschmidt';
 import { solveTwoPc, type TpcFailure } from './twopc';
+import { solveLinkState, type LsLink } from './linkstate';
 import { HC_LINKAGE_INFO, hcLabel, solveHclust } from './hclust';
 import { STHAZARD_VARS, solveSthazard, sthazardSop } from './sthazard';
 import { solveProp } from './proptest';
@@ -221,7 +222,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -462,6 +463,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'writepol', name: 'Cache write policies', subject: 'Computer Organisation', href: '/lab/writepol', difficulty: 2 },
   { id: 'gram', name: 'Gram–Schmidt orthogonalisation', subject: 'Linear Algebra', href: '/lab/gramschmidt', difficulty: 2 },
   { id: 'twopc', name: 'Two-phase commit', subject: 'Databases', href: '/lab/twopc', difficulty: 1 },
+  { id: 'linkstate', name: 'Link-state routing', subject: 'Computer Networks', href: '/lab/linkstate', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -6573,6 +6575,34 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       hint,
       working,
     };
+  },
+  linkstate(r) {
+    const names = ['u', 'v', 'w', 'x', 'y', 'z'].slice(0, int(r, 5, 6));
+    const links: LsLink[] = [];
+    // A random tree keeps every router reachable; a few extra links make choices.
+    for (let i = 1; i < names.length; i++) links.push({ a: names[int(r, 0, i - 1)]!, b: names[i]!, cost: int(r, 1, 9) });
+    for (let k = 0; k < 3; k++) {
+      const a = int(r, 0, names.length - 1);
+      const b = int(r, 0, names.length - 1);
+      if (a !== b && !links.some((l) => (l.a === names[a] && l.b === names[b]) || (l.a === names[b] && l.b === names[a]))) links.push({ a: names[a]!, b: names[b]!, cost: int(r, 1, 9) });
+    }
+    const out = solveLinkState({ links, source: 'u' });
+    const dest = pick(r, out.routes);
+    const ask = pick(r, ['cost', 'cost', 'hop'] as const);
+    const prompt = [`Links (cost both ways): ${links.map((l) => `${l.a}-${l.b} ${l.cost}`).join(', ')}.`, 'Router u runs Dijkstra’s link-state algorithm.'];
+    const hint = 'Start with D(v) = link cost for neighbours of u and ∞ otherwise. Repeatedly move the router with the least D into N′ and relax its links: D(v) = min(D(v), D(w) + c(w, v)). The next hop is the first router after u on the path.';
+    const working = out.steps.map((s) => (s.added ? `Step ${s.step}: ${s.note}` : s.note));
+    // Only ask for the next hop when no other neighbour of u gives an equally cheap path.
+    const viaOther = links
+      .filter((l) => l.a === 'u' || l.b === 'u')
+      .some((l) => {
+        const h = l.a === 'u' ? l.b : l.a;
+        if (h === dest.nextHop) return false;
+        const rest = h === dest.dest ? 0 : solveLinkState({ links, source: h }).routes.find((x) => x.dest === dest.dest)?.cost;
+        return rest !== undefined && l.cost + rest === dest.cost;
+      });
+    if (ask === 'hop' && !viaOther) return { prompt, ask: `Next hop in u’s forwarding table for destination ${dest.dest}`, kind: 'text', answer: dest.nextHop, hint, working };
+    return { prompt, ask: `Least cost from u to ${dest.dest}`, kind: 'number', value: dest.cost, tolerance: 0, answer: String(dest.cost), hint, working };
   },
   conv(r) {
     const x = Array.from({ length: pick(r, [3, 4]) }, () => int(r, -2, 4));
