@@ -298,3 +298,4 @@ export * from './powermethod';
 export * from './riskexp';
 export * from './qsize';
 export * from './dfaproduct';
+export * from './argcheck';
