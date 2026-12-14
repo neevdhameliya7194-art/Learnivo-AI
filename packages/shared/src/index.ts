@@ -271,3 +271,4 @@ export * from './coverage';
 export * from './isomorph';
 export * from './dbscan';
 export * from './peterson';
+export * from './qm';
