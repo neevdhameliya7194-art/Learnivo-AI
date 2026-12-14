@@ -1688,11 +1688,14 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
-## 3hm. Chomsky normal form lab (2026-12-14, ADR-238)
+## 3hm. Chomsky normal form and non-homogeneous recurrence labs (2026-12-14, ADR-238)
 - New unit tests: `npx vitest run test/tocnf.test.ts` 11 passed. Exact outputs were first probed with a temporary vitest file, which was then deleted. Two test-side fixes before green: a bounded breadth-first language generator missed a string, so it was replaced by an exact least-fixed-point membership test; and a random grammar whose shortest string is longer than 5 showed that emptiness can only be checked one way up to length 5. One solver fix: chain variables X1, X2, X3 are now listed top to bottom.
 - `npm run check` (after regenerating typed routes with `expo start` on port 8099): typecheck and lint clean (1 known warning about AI_STATUS_LABEL), shared 2016 passed (278 files), backend 114 passed (4 skipped), app 253 passed.
 - Search-rule script (lower-cased title + description + tags must contain every search word, plus subject filters): 0 mismatches at 244 labs. Practice 239 → 240 topics.
 - `npm run export:web`, then `npx playwright test` on `tocnf`, `cyk`, `practice` and `lab`: 8 passed (light and dark accessibility audits included).
+- Second lab, non-homogeneous recurrences: `npx vitest run test/nhrec.test.ts` 7 passed after one real fix found by the error test (a term "11^n" was read as 1·1ⁿ; a coefficient before sⁿ now needs a × sign). The first `npm run check` failed twice for real reasons and both were fixed: a practice answer shown to 4 significant figures (20.57) missed its own 0.001 tolerance (the answer is now written to 3 decimal places), and the 300-grammar Chomsky normal form test went over the 5-second limit when the whole shared suite ran in parallel (it now has its own 30-second limit; alone it takes about 1 second). Then `npm run check`: typecheck and lint clean (1 known warning), shared 2023 passed (279 files), backend 114 passed (4 skipped), app 253 passed.
+- Search-rule script at 245 labs: 1 mismatch fixed (`linrec.spec.ts` searching "homogeneous" now shows 2), then 0. Practice 240 → 241 topics.
+- `npm run export:web`, then `npx playwright test` on `nhrec`, `linrec`, `tocnf`, `practice` and `lab`: 9 passed (light and dark accessibility audits included).
 - Not checked: the full browser suite was not rerun in this run; no physical phone.
 - Committed locally only, not pushed or deployed.
 
