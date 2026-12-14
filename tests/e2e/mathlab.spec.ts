@@ -17,7 +17,7 @@ test('maths lab: linear equations in exact fractions, inverse and determinant', 
   const findings: Finding[] = [];
   await onboard(page);
   await page.goto('/lab');
-  await page.getByTestId('lab-linear').click();
+  await page.getByTestId('lab-linear').filter({ hasText: 'Linear equations' }).click();
   await expect(page).toHaveURL(/\/lab\/linear$/);
 
   await expect(page.getByTestId('lin-kind')).toHaveText('One solution');

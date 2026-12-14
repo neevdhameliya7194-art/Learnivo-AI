@@ -17,7 +17,7 @@ test('memory lab: allocation, paging translation and TLB access time give the te
   const findings: Finding[] = [];
   await onboard(page);
   await page.goto('/lab');
-  await page.getByTestId('lab-memory').click();
+  await page.getByTestId('lab-memory').filter({ hasText: 'Memory management' }).click();
   await expect(page).toHaveURL(/\/lab\/memory$/);
 
   // Silberschatz: holes 100, 500, 200, 300, 600 and processes 212, 417, 112, 426.
