@@ -19,7 +19,7 @@ test('Root locus lab: three poles, complex poles, four poles, mistakes and pract
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('root locus');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 243');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 244');
   await page.getByTestId('lab-root').click();
   await expect(page).toHaveURL(/\/lab\/rlocus$/);
 

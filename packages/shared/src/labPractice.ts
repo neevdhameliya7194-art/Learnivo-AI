@@ -175,6 +175,7 @@ import { solveWritePolicy, writePolicyName } from './writepol';
 import { showGsVector, solveGramSchmidt } from './gramschmidt';
 import { solveTwoPc, type TpcFailure } from './twopc';
 import { solveLinkState, type LsLink } from './linkstate';
+import { parseToCnf, solveToCnf } from './tocnf';
 import { HC_LINKAGE_INFO, hcLabel, solveHclust } from './hclust';
 import { STHAZARD_VARS, solveSthazard, sthazardSop } from './sthazard';
 import { solveProp } from './proptest';
@@ -222,7 +223,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -464,6 +465,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'gram', name: 'Gram–Schmidt orthogonalisation', subject: 'Linear Algebra', href: '/lab/gramschmidt', difficulty: 2 },
   { id: 'twopc', name: 'Two-phase commit', subject: 'Databases', href: '/lab/twopc', difficulty: 1 },
   { id: 'linkstate', name: 'Link-state routing', subject: 'Computer Networks', href: '/lab/linkstate', difficulty: 2 },
+  { id: 'tocnf', name: 'Chomsky normal form', subject: 'Theory of Computation', href: '/lab/tocnf', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -6603,6 +6605,40 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       });
     if (ask === 'hop' && !viaOther) return { prompt, ask: `Next hop in u’s forwarding table for destination ${dest.dest}`, kind: 'text', answer: dest.nextHop, hint, working };
     return { prompt, ask: `Least cost from u to ${dest.dest}`, kind: 'number', value: dest.cost, tolerance: 0, answer: String(dest.cost), hint, working };
+  },
+  tocnf(r) {
+    // A small grammar where A and B may or may not derive ε.
+    const sAlts = pick(r, [['AB', 'aSb'], ['ASB', 'a'], ['aA', 'BS', 'b'], ['AbB', 'SS']] as const);
+    const aAlts = pick(r, [['aA', 'ε'], ['a', 'BB'], ['aB', 'b'], ['B', 'ab'], ['BA', 'ε']] as const);
+    const bAlts = pick(r, [['bB', 'ε'], ['b', 'ε'], ['AA', 'a'], ['Ab', 'ε']] as const);
+    const text = `S -> ${sAlts.join(' | ')}\nA -> ${aAlts.join(' | ')}\nB -> ${bAlts.join(' | ')}`;
+    const out = solveToCnf(parseToCnf(text).values!);
+    const nullable = out.nullable.filter((v) => ['S', 'A', 'B'].includes(v)).sort();
+    const prompt = [`Grammar (start symbol S): ${text.split('\n').join('; ')}.`];
+    const nullHint = 'A variable is nullable when it has a rule A → ε, or a rule whose body is made only of nullable variables. Repeat until no new variable is found.';
+    const nullWork = [`Nullable variables: ${nullable.length ? nullable.join(', ') : 'none'}.`, out.stages.find((x) => x.key === 'eps')!.note];
+    // Count the new bodies one rule gives when its nullable symbols are left out in every way.
+    const longRule = [...sAlts].map((b) => ({ head: 'S', body: b })).find((x) => [...x.body].filter((c) => nullable.includes(c)).length >= 1 && x.body.length >= 2);
+    if (!longRule || pick(r, [true, false])) {
+      return { prompt, ask: 'Which of S, A, B are nullable? Letters in alphabetical order, or none', kind: 'text', answer: nullable.length ? nullable.join(', ') : 'none', hint: nullHint, working: nullWork };
+    }
+    const body = [...longRule.body];
+    const spots = body.map((c, i) => (nullable.includes(c) ? i : -1)).filter((i) => i >= 0);
+    const bodies = new Set<string>();
+    for (let m = 0; m < 1 << spots.length; m++) {
+      const w = body.filter((_, i) => !(spots.includes(i) && m & (1 << spots.indexOf(i)))).join('');
+      if (w) bodies.add(w);
+    }
+    return {
+      prompt: [...prompt, `While removing ε-rules, the rule S → ${longRule.body} is replaced by one rule for each way of leaving out its nullable symbols.`],
+      ask: `How many rules replace S → ${longRule.body}? Count S → ${longRule.body} itself; an empty body is never kept`,
+      kind: 'number',
+      value: bodies.size,
+      tolerance: 0,
+      answer: String(bodies.size),
+      hint: 'Find the nullable variables first. Each nullable symbol in the body can be kept or left out; list the distinct non-empty bodies.',
+      working: [...nullWork.slice(0, 1), `S → ${longRule.body} gives ${[...bodies].join(', ')}: ${bodies.size} rule${bodies.size === 1 ? '' : 's'}.`],
+    };
   },
   conv(r) {
     const x = Array.from({ length: pick(r, [3, 4]) }, () => int(r, -2, 4));
