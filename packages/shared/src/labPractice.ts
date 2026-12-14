@@ -166,6 +166,7 @@ import { buckinghamDimText, buckinghamFracValue, parseBuckingham, solveBuckingha
 import { parseStp, solveStp } from './stp';
 import { solveFourbar } from './fourbar';
 import { CAM_LAW_NAMES, solveCam } from './cam';
+import { solveZener } from './zener';
 import { HC_LINKAGE_INFO, hcLabel, solveHclust } from './hclust';
 import { STHAZARD_VARS, solveSthazard, sthazardSop } from './sthazard';
 import { solveProp } from './proptest';
@@ -213,7 +214,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -446,6 +447,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'peterson', name: "Peterson's algorithm", subject: 'Operating Systems', href: '/lab/peterson', difficulty: 2 },
   { id: 'qm', name: 'Quine–McCluskey method', subject: 'Digital Logic', href: '/lab/qm', difficulty: 3 },
   { id: 'cam', name: 'Cam follower motion', subject: 'Engineering Mechanics', href: '/lab/cam', difficulty: 2 },
+  { id: 'zener', name: 'Zener diode regulator', subject: 'Basic Electrical Engineering', href: '/lab/zener', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -6358,6 +6360,28 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(value),
       hint: ask === 's' ? 'With u = θ ÷ β: uniform s = hu; SHM s = h(1 − cos πu) ÷ 2; uniform acceleration s = 2hu² up to half-way; cycloidal s = h(u − sin 2πu ÷ 2π).' : 'Work in radians with ω = 2πN ÷ 60. Uniform: v = hω/β. SHM: v = πhω/2β, a = π²hω²/2β². Uniform acceleration: v = 2hω/β, a = 4hω²/β². Cycloidal: v = 2hω/β, a = 2πhω²/β². Divide mm by 1000 for m.',
       working: ask === 's' ? [out.lines[4]!] : [out.lines[0]!, out.lines[2]!],
+    };
+  },
+  zener(r) {
+    const vz = pick(r, [5, 6, 9, 10, 12] as const);
+    const vinMin = vz + pick(r, [3, 4, 5, 6] as const);
+    const vinMax = vinMin + pick(r, [2, 4, 5, 6] as const);
+    const rs = pick(r, [100, 150, 200, 220, 250] as const);
+    const rl = pick(r, [500, 680, 1000, 1200, 2000] as const);
+    const izMinMa = pick(r, [1, 2, 5] as const);
+    const out = solveZener({ vinMin, vinMax, vz, rs, rl, izMinMa, pzMax: 1 });
+    const ask = out.low.status === 'off' ? 'vl' : pick(r, ['iz', 'pz', 'rsmax'] as const);
+    const raw = ask === 'vl' ? out.low.vl : ask === 'iz' ? out.low.iz : ask === 'pz' ? out.high.pz : (vinMin - vz) / (izMinMa / 1000 + vz / rl);
+    const value = Number(raw.toPrecision(4));
+    return {
+      prompt: [`A ${vz} V Zener diode (Iz(min) = ${izMinMa} mA, ideal) regulates the voltage across a ${rl} Ω load. It is fed from a supply of ${vinMin} to ${vinMax} V through a series resistor Rs = ${rs} Ω.`],
+      ask: ask === 'vl' ? `Load voltage at ${vinMin} V, in volts` : ask === 'iz' ? `Zener current at ${vinMin} V, in mA` : ask === 'pz' ? `Zener power at ${vinMax} V, in watts` : 'Largest Rs that still gives Iz(min) at the lowest input, in ohms',
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.01, Math.abs(value) * 0.01),
+      answer: String(value),
+      hint: 'First check the diode conducts: Vin × RL ÷ (Rs + RL) must reach Vz. Then Is = (Vin − Vz) ÷ Rs, IL = Vz ÷ RL, Iz = Is − IL and Pz = Vz × Iz. For the largest Rs, set Iz = Iz(min) at the lowest input: Rs = (Vin(min) − Vz) ÷ (Iz(min) + IL).',
+      working: ask === 'pz' ? [out.lines[2]!] : ask === 'rsmax' ? [out.lines[1]!, `Rs(max) = (${vinMin} − ${vz}) ÷ (${izMinMa} mA + ${Number((vz / rl * 1000).toPrecision(4))} mA) = ${value} Ω`] : [out.lines[1]!],
     };
   },
   conv(r) {
