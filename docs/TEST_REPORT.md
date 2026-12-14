@@ -1688,6 +1688,14 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3hl. Gram–Schmidt orthogonalisation and two-phase commit labs (2026-12-14, ADR-237)
+- New unit tests: `npx vitest run test/gramschmidt.test.ts` 8 passed; `npx vitest run test/twopc.test.ts` 8 passed. Exact outputs were first probed with a temporary vitest file, which was then deleted. The probe found one bug before the tests were written: with every vote READY, a coordinator crash before deciding still reported "commit"; the decision is now abort in that case, and the exhaustive test checks it for every vote pattern.
+- `npm run check` (after regenerating typed routes with `expo start` on port 8099), after each lab: typecheck and lint clean (1 known warning about AI_STATUS_LABEL), backend 114 passed (4 skipped), app 253 passed; shared 1991 passed (275 files), then 1999 passed (276 files).
+- Search-rule script (lower-cased title + description + tags must contain every search word, plus subject filters): 195 count assertions, 0 mismatches at 241 and at 242 labs. Practice 236 → 238 topics. The 2PC card is titled "Distributed commit (2PC)" so its test id does not clash with the Two-phase locking card.
+- `npm run export:web`, then `npx playwright test`: `gramschmidt`, `practice`, `lab` 7 passed; `twopc`, `gramschmidt`, `practice`, `lab` 8 passed (light and dark accessibility audits included). After two drawing fixes found on 390-pixel screenshots (the vector picture now fits the vectors instead of centring the origin; "Ready" is indigo so it no longer looks like "Committed" in light mode), `gramschmidt` 1 passed and `twopc` 1 passed again.
+- Not checked: the full browser suite was not rerun in this run; no physical phone.
+- Committed locally only, not pushed or deployed.
+
 ## 3hk. Cache write policies lab (2026-12-14, ADR-236)
 - New unit tests: `npx vitest run test/writepol.test.ts` 7 passed (first run green). Exact outputs were first probed with a temporary vitest file, which was then deleted.
 - `npm run check` (after regenerating typed routes with `expo start` on port 8099): typecheck and lint clean (1 known warning about AI_STATUS_LABEL), shared 1983 passed (274 files), backend 114 passed (4 skipped), app 253 passed.
