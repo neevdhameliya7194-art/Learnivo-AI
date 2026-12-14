@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-14 — New visual lab: cache write policies**
+- New (committed locally, not yet live): a Computer organisation lab that runs a direct-mapped cache access by access under write-through or write-back and write-allocate or no-write-allocate, with dirty bits, write-backs, block fetches, the words sent over the bus and all four policy pairs compared; with practice questions. 240 labs.
+
 **2026-12-14 — New visual labs: cams and followers, Zener diode regulator, radiation between grey surfaces, Butterworth filter design, F-test for two variances, sprint burndown**
 - New (committed locally, not yet live): a Mechanics lab for cam follower motion (uniform velocity, simple harmonic, uniform acceleration and cycloidal) with the largest speed and acceleration, the displacement diagram and the cam profile turning under the follower; and a Circuits lab for the Zener diode shunt regulator that checks the currents and Zener power at the lowest and highest input, shows when it drops out or overloads, and gives the allowed series resistance; a Thermodynamics lab for radiation exchange between plates, cylinders, spheres or a small body in a room, with radiation shields and their temperatures; and a Signals lab that designs a Butterworth low-pass or high-pass filter from its specification (order, cutoff, poles, loss curve); a Statistics lab for the F-test that compares two variances from data or from n and s; and a Software engineering lab that draws a sprint burndown chart and projects the finishing day. 239 labs, 235 practice topics.
 

@@ -1688,6 +1688,14 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3hk. Cache write policies lab (2026-12-14, ADR-236)
+- New unit tests: `npx vitest run test/writepol.test.ts` 7 passed (first run green). Exact outputs were first probed with a temporary vitest file, which was then deleted.
+- `npm run check` (after regenerating typed routes with `expo start` on port 8099): typecheck and lint clean (1 known warning about AI_STATUS_LABEL), shared 1983 passed (274 files), backend 114 passed (4 skipped), app 253 passed.
+- Search-rule script (lower-cased title + description + tags must contain every search word, plus subject filters): 1 mismatch fixed (`coa.spec.ts` with the Computer organisation filter now shows 15), then 0 mismatches at 240 labs. Practice 235 → 236 topics. The card was retitled "Write-through and write-back caches" so its test id does not clash with the Cache mapping card.
+- `npm run export:web`, then `npx playwright test` on `writepol`, `practice`, `lab` and `coa`: 9 passed (light and dark accessibility audits included).
+- Not checked: a phone screenshot of the new page; the full browser suite was not rerun for this one lab.
+- Committed locally only, not pushed or deployed.
+
 ## 3hj. Cams and followers, Zener regulator, radiation exchange, Butterworth filter, F-test and sprint burndown labs (2026-12-14, ADR-235)
 - New unit tests: `npx vitest run test/cam.test.ts` 5 passed, `zener.test.ts` 4 passed (first run green for both).
 - `npm run check` after each lab: typecheck and lint clean (1 known warning), backend 114 passed (4 skipped), app 253 passed; shared 1952, then 1955 of 1956 (the shared test that puts every practice subject in one study area rejected the new subject name "Electrical Circuits"; the Zener topic now uses the existing "Basic Electrical Engineering"), then 1956 passed.
