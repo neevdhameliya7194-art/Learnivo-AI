@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-14 — New visual labs: branch prediction, X̄ and R control charts**
+- New (committed locally, not yet live): a Computer organisation lab that runs one branch through always-taken, never-taken, 1-bit and 2-bit saturating counter predictors (state diagram, every guess, stall cycles, all four compared) and a Probability and statistics lab for Shewhart X̄ and R control charts (limits from A2, D3, D4, out-of-control points, a run of seven, σ from R̄/d2, Cp and Cpk). Both offline, with practice questions. 255 labs. ADR-241, TEST_REPORT §3hp.
+
 **2026-12-14 — New visual labs: Apriori association rules, round-trip time and TCP timeout**
 - New (committed locally, not yet live): an AI / ML lab for market-basket analysis (frequent itemsets level by level with join and prune, rules with support, confidence and lift) and a Computer networks lab for TCP's EstimatedRTT, DevRTT and retransmission timeout (RFC 6298 or textbook order, Karn's rule and backoff). Both offline, with practice questions. 253 labs. ADR-240, TEST_REPORT §3ho.
 
