@@ -275,3 +275,4 @@ export * from './qm';
 export * from './cam';
 export * from './zener';
 export * from './radiation';
+export * from './butterworth';
