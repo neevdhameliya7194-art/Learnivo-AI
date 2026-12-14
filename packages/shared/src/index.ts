@@ -289,3 +289,4 @@ export * from './pipes';
 export * from './leadlag';
 export * from './mlfq';
 export * from './screwjack';
+export * from './dac';
