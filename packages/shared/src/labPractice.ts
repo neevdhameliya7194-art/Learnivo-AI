@@ -236,8 +236,9 @@ import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type P
 import { choose, phi } from './statlab';
 import { showRisk, solveRisk } from './riskexp';
 import { showQsize, solveQsize } from './qsize';
+import { parseProduct, PRODUCT_OPS, showProductWord, solveProduct, type ProductOp } from './dfaproduct';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -494,6 +495,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'power', name: 'Power method', subject: 'Engineering Mathematics', href: '/lab/powermethod', difficulty: 2 },
   { id: 'risk', name: 'Risk exposure and leverage', subject: 'Software Engineering', href: '/lab/riskexp', difficulty: 1 },
   { id: 'qsize', name: 'Query size estimation', subject: 'Database Management Systems', href: '/lab/qsize', difficulty: 2 },
+  { id: 'dfaprod', name: 'Product of two DFAs', subject: 'Theory of Computation', href: '/lab/dfaproduct', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -7033,6 +7035,34 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: showQsize(e.size),
       hint: 'σ A = c ≈ n_r ÷ V(A, r); σ A ≤ c ≈ n_r · (c − min) ÷ (max − min); and: multiply selectivities; or: n_r · (1 − (1 − s1)(1 − s2)); join ≈ n_r · n_s ÷ max(V(A, r), V(A, s)).',
       working: [e.working],
+    };
+  },
+  dfaprod(r) {
+    const pool = [
+      { name: 'an even number of a’s', start: 'E', accept: ['E'], moves: [['E', 'a', 'O'], ['E', 'b', 'E'], ['O', 'a', 'E'], ['O', 'b', 'O']] },
+      { name: 'ends in b', start: 'X', accept: ['Y'], moves: [['X', 'a', 'X'], ['X', 'b', 'Y'], ['Y', 'a', 'X'], ['Y', 'b', 'Y']] },
+      { name: 'an odd number of b’s', start: 'P', accept: ['Q'], moves: [['P', 'a', 'P'], ['P', 'b', 'Q'], ['Q', 'a', 'Q'], ['Q', 'b', 'P']] },
+      { name: 'starts with a', start: 'S', accept: ['T'], moves: [['S', 'a', 'T'], ['S', 'b', 'D'], ['T', 'a', 'T'], ['T', 'b', 'T'], ['D', 'a', 'D'], ['D', 'b', 'D']] },
+      { name: 'contains ab', start: 'p0', accept: ['p2'], moves: [['p0', 'a', 'p1'], ['p0', 'b', 'p0'], ['p1', 'a', 'p1'], ['p1', 'b', 'p2'], ['p2', 'a', 'p2'], ['p2', 'b', 'p2']] },
+    ] as const;
+    const i = int(r, 0, pool.length - 1);
+    const j = (i + int(r, 1, pool.length - 1)) % pool.length;
+    const text = (m: (typeof pool)[number]) => [`start: ${m.start}`, `accept: ${m.accept.join(' ')}`, ...m.moves.map(([f, x, t]) => `${f} ${x} -> ${t}`)].join('\n');
+    const op = pick<ProductOp>(r, ['and', 'or', 'minus', 'xor']);
+    const out = solveProduct(parseProduct(text(pool[i]!), text(pool[j]!), op, '').values!);
+    const label = PRODUCT_OPS.find((o) => o.id === op)!.label;
+    const ask = out.shortest && out.shortest.length > 0 ? pick(r, ['pairs', 'accepting', 'shortest'] as const) : pick(r, ['pairs', 'accepting'] as const);
+    const value = ask === 'pairs' ? out.states.length : ask === 'accepting' ? out.states.filter((s) => s.accept).length : out.shortest!.length;
+    const show = (m: (typeof pool)[number]) => `start ${m.start}, accept ${m.accept.join(', ')}; ${m.moves.map(([f, x, t]) => `δ(${f}, ${x}) = ${t}`).join(', ')}`;
+    return {
+      prompt: [`DFA A accepts strings over {a, b} with ${pool[i]!.name}: ${show(pool[i]!)}.`, `DFA B accepts strings with ${pool[j]!.name}: ${show(pool[j]!)}.`, `Build the product automaton for ${label} from the start pair (${pool[i]!.start}, ${pool[j]!.start}).`],
+      ask: ask === 'pairs' ? 'Number of reachable product states' : ask === 'accepting' ? `Number of reachable accepting states of ${label}` : `Length of the shortest string ${label} accepts`,
+      kind: 'number',
+      value,
+      tolerance: 0,
+      answer: String(value),
+      hint: 'Pair the states: (p, q) on symbol x goes to (δA(p, x), δB(q, x)). Search from the start pair; for ∩ both must accept, for ∪ either, for − only A, for ⊕ exactly one.',
+      working: [...out.lines, `Reachable pairs: ${out.states.map((s) => `${s.name}${s.accept ? ' (accepting)' : ''}`).join(', ')}${out.shortest ? `; shortest accepted string ${showProductWord(out.shortest)}` : ''}.`],
     };
   },
   conv(r) {
