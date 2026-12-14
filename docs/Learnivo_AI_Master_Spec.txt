@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-14 — New visual labs: risk exposure and leverage, query size estimation**
+- New (committed locally, not yet live): a Software engineering lab for the RMMM risk table (exposure = probability × cost, risks sorted with their shares, a cutoff line for the few to manage first, and risk reduction leverage of a mitigation step) and a DBMS lab for query size estimation (selectivity of A = c, A ≤ c, and, or and not, and the size of a join from distinct-value counts). Both offline, with practice questions. 258 labs. ADR-242, TEST_REPORT §3hq.
+
 **2026-12-14 — New visual labs: branch prediction, X̄ and R control charts, power method**
 - New (committed locally, not yet live): a Maths lab for the power method (dominant eigenvalue and eigenvector, iteration by iteration, with the cases where it fails), a Computer organisation lab that runs one branch through always-taken, never-taken, 1-bit and 2-bit saturating counter predictors (state diagram, every guess, stall cycles, all four compared) and a Probability and statistics lab for Shewhart X̄ and R control charts (limits from A2, D3, D4, out-of-control points, a run of seven, σ from R̄/d2, Cp and Cpk). All offline, with practice questions. 256 labs. ADR-241, TEST_REPORT §3hp.
 

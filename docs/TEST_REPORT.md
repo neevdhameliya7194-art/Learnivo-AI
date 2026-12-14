@@ -1688,6 +1688,17 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3hq. Risk exposure and query size estimation labs (2026-12-14, ADR-242)
+- Risk exposure: `npx vitest run test/riskexp.test.ts` 6 passed first time. Exact outputs probed with a temporary vitest file, then deleted.
+- The search-rule script was rewritten for this run (it now also reads titles in double quotes, such as "Peterson's algorithm"); at 257 labs it found the two Software engineering counts (`fpoints`, `swmetrics`: 15 → 16) and fixed them, then 0 mismatches. Practice 252 → 253 topics.
+- `npm run check` (after regenerating typed routes with `expo start` on port 8099): shared 2096 passed, backend 114 (4 skipped), app 253; typecheck and lint clean (1 known warning about AI_STATUS_LABEL).
+- `npm run export:web`, then `npx playwright test` on `riskexp`, `practice`, `lab`, `fpoints`, `swmetrics` and `proplogic`: 10 passed (light and dark accessibility audits included).
+- Query size estimation: `npx vitest run test/qsize.test.ts` 5 passed first time; negative values are now bracketed when subtracted ("−5 − (−10)"). Search-rule script at 258 labs: 0 mismatches (no DBMS filter in any spec). Practice 253 → 254 topics.
+- `npm run check`: the first run failed one real test, `openResources.test.ts` ("puts every lab-practice subject in exactly one area"), because the new practice topic used the subject "DBMS"; changed to "Database Management Systems" and the check then passed: shared 2101, backend 114 (4 skipped), app 253.
+- `npm run export:web`, then `npx playwright test` on `qsize`, `practice`, `lab` and `proplogic`: 8 passed.
+- Not checked: the full browser suite was not rerun for these labs; no physical phone.
+- Committed locally only, not pushed or deployed.
+
 ## 3hp. Branch prediction, X̄ and R control chart and power method labs (2026-12-14, ADR-241)
 - Exact outputs were first probed with a temporary vitest file, which was then deleted. `npx vitest run test/bpred.test.ts` 5 passed after one test-side fix (the note checked for "stays at 11" belonged to branch 6, not branch 5, which moves 10 → 11).
 - `npm run check` (after regenerating typed routes with `expo start` on port 8099): the first run failed only in the Markdown speed guard (2.3 s against a 1.5 s limit while the whole shared suite ran in parallel; 5 passed alone, and the shared suite then passed 2080). Typecheck and lint clean (1 known warning about AI_STATUS_LABEL), backend 114 passed (4 skipped), app 253 passed.
