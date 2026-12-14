@@ -267,3 +267,4 @@ export * from './firwin';
 export * from './linhash';
 export * from './interleave';
 export * from './liveness';
+export * from './coverage';
