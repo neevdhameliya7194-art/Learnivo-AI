@@ -1688,6 +1688,16 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3hh. Linear hashing, memory interleaving, live-variable analysis, test coverage and graph isomorphism labs (2026-12-13/14, ADR-233)
+- The first three labs were committed on 2026-12-13 by a run that stopped before its docs; the 2026-12-14 run documented them and re-ran their tests: `npx vitest run test/linhash.test.ts` 5 passed, `interleave.test.ts` 6 passed, `liveness.test.ts` 6 passed.
+- New unit tests: `npx vitest run test/coverage.test.ts` 6 passed (one hand count in the nested-program test was wrong: the path 1 → 2 → 3 → 4 → 7 reaches 5 of 7 nodes, not 4; corrected), `isomorph.test.ts` 5 passed.
+- `npm run check` after each new lab: typecheck and lint clean (1 known warning), shared 1921 then 1926 passed, backend 114 passed (4 skipped), app 253 passed.
+- Search-rule script: 2 mismatches found and fixed (the "Software engineering" search in `fpoints.spec.ts` and `swmetrics.spec.ts` now shows 14). Then 0 mismatches at 229 and at 230 labs. Practice 224 → 226.
+- `npm run export:web`, then `npx playwright test` on `coverage`, `linhash`, `interleave`, `liveness`, `fpoints`, `swmetrics`, `practice` and `lab`: 11 passed, 1 failed (`practice.spec.ts`, a click timeout while the laptop slept: the run took 9.1 h of wall time); `practice.spec.ts` alone: 3 passed. After the isomorphism lab: `isomorph`, `coverage`, `practice`, `lab` and `graphtheory`: 9 passed. Light and dark audits clean, 5 practice questions correct on each lab.
+- Dark-mode phone screenshots (390 × 844) of the coverage graph and both isomorphism drawings were checked: labels readable, colours distinct.
+- Not run: the full browser suite (last full run 2026-12-13, §3he).
+- Committed locally only, not pushed or deployed.
+
 ## 3hg. Release 0.2.16 (2026-12-13, ADR-232)
 - **Checks** on a clean copy at 448393af: `npm run check` passed (shared 1898, backend 114 + 4 skipped, app 253); full browser suite 313 passed, 5 skipped (39.5 min).
 - **Live:** GitHub release v0.2.16, `Learnivo-AI.apk` 28,204,596 bytes, SHA-256 c9d955ee…7ad0acb; downloaded through the public link and matched (the link answered 404 for about a minute after upload, then worked). Both website addresses serve `app-version.json` 0.2.16; the four-bar linkage lab is in the live practice list.

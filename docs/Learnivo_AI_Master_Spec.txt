@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-14 — New visual labs: linear hashing, memory interleaving, live-variable analysis, test coverage, graph isomorphism**
+- New (committed locally, not yet live): a DBMS lab for linear hashing with round-robin bucket splits; a Computer organisation lab for low- and high-order memory interleaving with a timing chart; a Compilers lab for live-variable analysis with IN and OUT sets, live ranges and dead assignments; a Software engineering lab that runs your own test inputs through small programs and measures statement, branch, condition and path coverage on the control-flow graph; and a Discrete maths lab that decides whether two graphs are isomorphic from their invariants and a search of degree-matching pairings. 230 labs.
+
 **2026-12-13 — Android 0.2.16**
 - Released: Android 0.2.16 with 77 new visual labs (225 in total), on GitHub, the website and as an in-app update.
 
