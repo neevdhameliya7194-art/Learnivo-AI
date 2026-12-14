@@ -273,3 +273,4 @@ export * from './dbscan';
 export * from './peterson';
 export * from './qm';
 export * from './cam';
+export * from './zener';
