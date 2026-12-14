@@ -165,6 +165,7 @@ import { parseVecField, solveVecField } from './vecfield';
 import { buckinghamDimText, buckinghamFracValue, parseBuckingham, solveBuckingham } from './buckingham';
 import { parseStp, solveStp } from './stp';
 import { solveFourbar } from './fourbar';
+import { CAM_LAW_NAMES, solveCam } from './cam';
 import { HC_LINKAGE_INFO, hcLabel, solveHclust } from './hclust';
 import { STHAZARD_VARS, solveSthazard, sthazardSop } from './sthazard';
 import { solveProp } from './proptest';
@@ -212,7 +213,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -444,6 +445,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'dbscan', name: 'DBSCAN clustering', subject: 'Machine Learning', href: '/lab/dbscan', difficulty: 2 },
   { id: 'peterson', name: "Peterson's algorithm", subject: 'Operating Systems', href: '/lab/peterson', difficulty: 2 },
   { id: 'qm', name: 'Quine–McCluskey method', subject: 'Digital Logic', href: '/lab/qm', difficulty: 3 },
+  { id: 'cam', name: 'Cam follower motion', subject: 'Engineering Mechanics', href: '/lab/cam', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -6335,6 +6337,27 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(value),
       hint: "Group the terms by their number of 1s, combine neighbours that differ in one bit, and repeat; unticked terms are prime implicants. A minterm covered by only one prime makes that prime essential. Don't-cares help combine but need not be covered.",
       working: [`Prime implicants: ${out.primes.map((p) => `${p.term} (${p.cells.join(', ')})`).join('; ')}.`, `Essential: ${out.essential.map((e) => out.primes.find((p) => p.name === e.prime)!.term).join(', ') || 'none'}.`, out.answer],
+    };
+  },
+  cam(r) {
+    const law = pick(r, ['shm', 'uaccel', 'cycloidal', 'uniform'] as const);
+    const h = pick(r, [20, 25, 30, 40, 50] as const);
+    const rise = pick(r, [90, 100, 120, 150] as const);
+    const rpm = pick(r, [120, 200, 240, 300, 360] as const);
+    const ask = law === 'uniform' ? pick(r, ['v', 's'] as const) : pick(r, ['v', 'a', 's'] as const);
+    const theta = pick(r, [rise / 4, rise / 3, rise / 2, (2 * rise) / 3] as const);
+    const out = solveCam({ h, rb: 40, rise, dwell: 30, ret: 120, riseLaw: law, returnLaw: 'shm', rpm, theta });
+    const raw = ask === 'v' ? out.risePeak.vMax : ask === 'a' ? out.risePeak.aMax : out.at.s;
+    const value = Number(raw.toPrecision(4));
+    return {
+      prompt: [`A disc cam turning at ${rpm} rpm lifts a radial follower ${h} mm over ${rise}° of cam rotation with ${CAM_LAW_NAMES[law]} motion.`],
+      ask: ask === 'v' ? 'Largest follower speed during the rise, in m/s' : ask === 'a' ? 'Largest follower acceleration during the rise, in m/s²' : `Follower lift after the cam has turned ${Number(theta.toPrecision(4))}°, in mm`,
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.01, Math.abs(value) * 0.01),
+      answer: String(value),
+      hint: ask === 's' ? 'With u = θ ÷ β: uniform s = hu; SHM s = h(1 − cos πu) ÷ 2; uniform acceleration s = 2hu² up to half-way; cycloidal s = h(u − sin 2πu ÷ 2π).' : 'Work in radians with ω = 2πN ÷ 60. Uniform: v = hω/β. SHM: v = πhω/2β, a = π²hω²/2β². Uniform acceleration: v = 2hω/β, a = 4hω²/β². Cycloidal: v = 2hω/β, a = 2πhω²/β². Divide mm by 1000 for m.',
+      working: ask === 's' ? [out.lines[4]!] : [out.lines[0]!, out.lines[2]!],
     };
   },
   conv(r) {
