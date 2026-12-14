@@ -1688,6 +1688,16 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3hr. Viterbi decoding and state reduction labs (2026-12-14, ADR-243)
+- Hidden Markov model (Viterbi): `npx vitest run test/viterbi.test.ts` failed once in the random check (an exact tie between two state paths of equal probability, where brute force picked the other one); the check now compares the decoded path's probability with the best, then 6 passed. Exact outputs probed with a temporary vitest file, then deleted. Practice 257 → 258 topics.
+- The search-rule script (rewritten for this run to read titles in single or double quotes) at 262 labs: 2 real mismatches fixed (`dtree.spec.ts` AI / ML search 16 → 17, `markov.spec.ts` "markov" 2 → 3), then 0 of 218 assertions.
+- `npm run check` (after regenerating typed routes with `expo start` on port 8099): the first and second runs failed only in the known Markdown speed guard under full parallel load (1.56 s against its 1.5 s limit); it passed alone (5 passed) and the shared suite passed alone 2123. Typecheck and lint clean (1 known warning about AI_STATUS_LABEL), backend 114 (4 skipped), app 253.
+- `npm run export:web`, then `npx playwright test` on `viterbi`, `practice`, `lab`, `dtree` and `markov`: 8 passed and `viterbi` failed on a wrong line index in my own test (`nth(9)` instead of `nth(8)`); fixed, then it passed.
+- State reduction: `npx vitest run test/statemin.test.ts` 5 passed; "1 entries" wording fixed to "1 entry". Search-rule script at 263 labs: 1 real mismatch fixed (`seqana.spec.ts` "sequential circuit" 1 → 2), then 0 of 219. Practice 258 → 259 topics. `npm run check` passed in full: shared 2128, backend 114 (4 skipped), app 253; typecheck and lint clean. `npx playwright test` on `statemin`, `practice`, `lab` and `seqana`: 8 passed.
+- Phone-width (390 px) dark screenshots of the trellis (three-state example) and of the partition rows (sequence detector) were looked at: no overlap, text readable.
+- Not checked: no physical phone.
+- Committed locally only, not pushed or deployed.
+
 ## 3hq. Risk exposure, query size estimation, DFA product, argument validity and beam deflection labs (2026-12-14, ADR-242)
 - Risk exposure: `npx vitest run test/riskexp.test.ts` 6 passed first time. Exact outputs probed with a temporary vitest file, then deleted.
 - The search-rule script was rewritten for this run (it now also reads titles in double quotes, such as "Peterson's algorithm"); at 257 labs it found the two Software engineering counts (`fpoints`, `swmetrics`: 15 → 16) and fixed them, then 0 mismatches. Practice 252 → 253 topics.
