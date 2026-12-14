@@ -19,7 +19,7 @@ test('SLR(1) lab: item sets, table, a parse, conflicts, mistakes and practice', 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('lr(0)');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 236');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 237');
   await page.getByTestId('lab-slr(1)').click();
   await expect(page).toHaveURL(/\/lab\/slr$/);
 
