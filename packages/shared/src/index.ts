@@ -299,3 +299,4 @@ export * from './riskexp';
 export * from './qsize';
 export * from './dfaproduct';
 export * from './argcheck';
+export * from './deflect';
