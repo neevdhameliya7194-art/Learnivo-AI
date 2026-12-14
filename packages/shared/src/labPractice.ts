@@ -181,6 +181,7 @@ import { meshNum, solveMesh } from './mesh';
 import { solvePipes } from './pipes';
 import { solveLeadLag } from './leadlag';
 import { solveMlfq } from './mlfq';
+import { solveScrewJack } from './screwjack';
 import { HC_LINKAGE_INFO, hcLabel, solveHclust } from './hclust';
 import { STHAZARD_VARS, solveSthazard, sthazardSop } from './sthazard';
 import { solveProp } from './proptest';
@@ -228,7 +229,7 @@ import { convolve, routh, showPoly } from './signals';
 import { analyseProcess, carnot, diesel, GASES, otto, PROCESS_INFO, sig4, type ProcessInput } from './thermo';
 import { choose, phi } from './statlab';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -476,6 +477,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'pipes', name: 'Pipes in series and parallel', subject: 'Fluid Mechanics', href: '/lab/pipes', difficulty: 2 },
   { id: 'leadlag', name: 'Lead and lag compensators', subject: 'Control Systems', href: '/lab/leadlag', difficulty: 2 },
   { id: 'mlfq', name: 'Multilevel feedback queue', subject: 'Operating Systems', href: '/lab/mlfq', difficulty: 3 },
+  { id: 'screwjack', name: 'Screw jack', subject: 'Engineering Mechanics', href: '/lab/screwjack', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -6675,6 +6677,32 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       return { prompt: [`${rec}.`], ask: `Coefficient P of the particular solution P·${s}ⁿ (to 3 decimal places)`, kind: 'number', value: v, tolerance: 0.001, answer: `${v < 0 ? '−' : ''}${String(Number(Math.abs(v).toFixed(3)))}`, hint: 'Put aₙ = P·sⁿ into the recurrence, divide by sⁿ⁻² and solve for P. This works because s is not a characteristic root.', working };
     }
     return { prompt: [`${rec}, with a0 = ${a0} and a1 = ${a1}.`], ask: 'a4', kind: 'number', value: out.terms[4]!, tolerance: 0, answer: showLinRec(out.terms[4]!).replace(/,/g, ''), hint: 'Apply the recurrence three times: a2 from a1 and a0, then a3, then a4, adding f(n) each time.', working };
+  },
+  screwjack(r) {
+    const d = pick(r, [22, 30, 36, 46, 52] as const);
+    const p = pick(r, [4, 5, 6, 8] as const);
+    const mu = pick(r, [0.08, 0.1, 0.12, 0.15] as const);
+    const w = pick(r, [5000, 8000, 10000, 15000, 20000] as const);
+    const out = solveScrewJack({ form: 'square', w, d, p, starts: 1, mu, rc: 0, muC: 0, handle: 300 });
+    const choice = pick(r, ['torque', 'eff', 'lower'] as const);
+    // Ask for the lowering torque only when the screw is self-locking, so the answer is positive.
+    const ask = choice === 'lower' && !out.selfLocking ? 'torque' : choice;
+    const value = ask === 'torque' ? out.torqueRaise : ask === 'eff' ? out.efficiency * 100 : out.torqueLower;
+    return {
+      prompt: [`A single-start square-thread screw jack has a mean diameter of ${d} mm and a pitch of ${p} mm, with μ = ${mu} at the thread. It lifts ${w} N. Ignore collar friction.`],
+      ask: ask === 'torque' ? 'Torque to raise the load (N·m)' : ask === 'eff' ? 'Efficiency (%)' : 'Torque to lower the load (N·m)',
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.02, Math.abs(value) * 0.005),
+      answer: String(Math.round(value * 100) / 100),
+      hint:
+        ask === 'eff'
+          ? 'tan α = p/(π·d), tan φ = μ; η = tan α / tan(α + φ).'
+          : ask === 'torque'
+            ? 'tan α = p/(π·d), tan φ = μ; T = W·tan(α + φ)·d/2 (d in metres for N·m).'
+            : 'Lowering: T = W·tan(φ − α)·d/2; it is positive because φ > α here (self-locking).',
+      working: [`α = ${sig4(out.alpha)}°, φ = ${sig4(out.phi)}°.`, `Raise: P = W·tan(α + φ) = ${sig4(out.pRaise)} N, T = ${sig4(out.torqueRaise)} N·m; η = ${sig4(out.efficiency * 100)} %.`, `Lower: T = ${sig4(out.torqueLower)} N·m.`],
+    };
   },
   mlfq(r) {
     const n = 3;
