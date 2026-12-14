@@ -19,7 +19,7 @@ test('Pumping lemma lab: every split, the breaking i, regular languages, mistake
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('pumping');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 231');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 232');
   await page.getByTestId('lab-pumping').click();
   await expect(page).toHaveURL(/\/lab\/pumping$/);
 
