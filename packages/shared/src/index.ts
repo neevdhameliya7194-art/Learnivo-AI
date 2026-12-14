@@ -300,3 +300,4 @@ export * from './qsize';
 export * from './dfaproduct';
 export * from './argcheck';
 export * from './deflect';
+export * from './viterbi';
