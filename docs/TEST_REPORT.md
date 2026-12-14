@@ -1688,6 +1688,17 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3ho. Apriori association rules and TCP round-trip time labs (2026-12-14, ADR-240)
+- Exact outputs were first probed with a temporary vitest file, which was then deleted. `npx vitest run test/apriori.test.ts` 6 passed after one test-side fix (the pruned 4-candidate's first infrequent subset is {i2, i3, i5}, as in the textbook, not {i1, i3, i5}); two wording fixes in the answer ("1 transaction", "1 of 8 rules reaches"). Sorting uses plain code-point order instead of `localeCompare`, which can ignore the separator character between items.
+- `npm run check` (after regenerating typed routes with `expo start` on port 8099): the first run failed on a Jest cache-file read error and a test that passed alone; the rerun passed: typecheck and lint clean (1 known warning about AI_STATUS_LABEL), shared 2068 passed, backend 114 passed (4 skipped), app 253 passed.
+- Search-rule script at 252 labs (205 assertions): 1 mismatch fixed (`dtree.spec.ts` searching "AI / ML" now shows 16), then 0. Practice 247 → 248 topics.
+- `npm run export:web`, then `npx playwright test` on `apriori`, `practice`, `lab` and `dtree`: 8 passed (light and dark accessibility audits included).
+- Second lab, round-trip time and TCP timeout: `npx vitest run test/rttest.test.ts` 7 passed first time; the textbook-order values match Kurose and Ross's worked problem. Search-rule script at 253 labs (207 assertions): 1 mismatch fixed (`netflow.spec.ts` Computer networks filter now 16), then 0. Practice 248 → 249.
+- `npm run check` for the second lab: the first run failed once in an app motion test (celebration not found after 32 s; 7 passed when rerun alone), the second once in the Markdown speed guard (known to fail only when the whole shared suite runs in parallel; 5 passed alone). Across the runs: shared 2075 passed, backend 114 (4 skipped), app 253 passed; typecheck and lint clean.
+- `npm run export:web`, then `npx playwright test` on `rttest`, `practice`, `lab`, `netflow` and `tcp`: 9 passed.
+- Not checked: the full browser suite was not rerun in this run; no physical phone.
+- Committed locally only, not pushed or deployed.
+
 ## 3hn. Mesh analysis, pipes, lead–lag compensator, MLFQ, screw jack and DAC labs (2026-12-14, ADR-239)
 - New unit tests: `npx vitest run test/mesh.test.ts` 6 passed (after one test-side fix: a hand-made three-mesh example had wrong expected currents; the example was changed to one with whole-number answers). `npm run check` then failed once on a TypeScript narrowing error in the new test, fixed.
 - `npm run check` (after regenerating typed routes with `expo start` on port 8099): typecheck and lint clean (1 known warning about AI_STATUS_LABEL), shared 2029 passed (280 files), backend 114 passed (4 skipped), app 253 passed.

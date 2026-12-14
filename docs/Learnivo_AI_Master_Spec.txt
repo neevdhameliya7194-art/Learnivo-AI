@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-14 — New visual labs: Apriori association rules, round-trip time and TCP timeout**
+- New (committed locally, not yet live): an AI / ML lab for market-basket analysis (frequent itemsets level by level with join and prune, rules with support, confidence and lift) and a Computer networks lab for TCP's EstimatedRTT, DevRTT and retransmission timeout (RFC 6298 or textbook order, Karn's rule and backoff). Both offline, with practice questions. 253 labs. ADR-240, TEST_REPORT §3ho.
+
 **2026-12-14 — New visual labs: screw jack, digital-to-analog converters**
 - New (committed locally, not yet live): a Mechanics lab for power screws (torque to raise and lower, collar friction, efficiency against helix angle, self-locking) and a Digital logic lab for R-2R ladder and weighted-resistor DACs (every bit's current, output, step, resolution, staircase; bits can be tapped on and off). Both offline, with practice questions. 251 labs. ADR-239, TEST_REPORT §3hn.
 
