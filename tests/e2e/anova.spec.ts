@@ -19,7 +19,7 @@ test('ANOVA lab: three groups, no difference, two groups, unequal sizes, mistake
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('anova');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 280');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 281');
   await page.getByTestId('lab-one-way').click();
   await expect(page).toHaveURL(/\/lab\/anova$/);
 
