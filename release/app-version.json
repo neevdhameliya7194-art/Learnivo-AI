@@ -1,15 +1,15 @@
 {
   "android": {
-    "version": "0.2.16",
-    "versionCode": 18,
-    "url": "https://github.com/neevdhameliya7194-art/Learnivo-AI/releases/download/v0.2.16/Learnivo-AI.apk",
-    "sizeBytes": 28204596,
-    "sha256": "c9d955ee0b0baffefd81835d7efecc08b48a11c8cbd5257cbae7cddfa7ad0acb",
+    "version": "0.2.17",
+    "versionCode": 19,
+    "url": "https://github.com/neevdhameliya7194-art/Learnivo-AI/releases/download/v0.2.17/Learnivo-AI.apk",
+    "sizeBytes": 29642828,
+    "sha256": "ed86e276f64acc5605c2063a57df834fb54cd25e576ad441abc7edfa79b9ad37",
     "notes": [
-      "77 new visual labs (225 in total), including four-bar linkage, Spanning Tree Protocol, FIR filters, divergence and curl, and the superposition theorem",
-      "Each new lab has worked examples, common mistakes and practice questions",
-      "Small fixes to lab labels and the study paths"
+      "Check for updates now always says what it found, and shows an update again even if you closed it",
+      "Phones on older versions can find and download updates again",
+      "66 new visual labs (291 in total), each with worked examples, common mistakes and practice questions"
     ],
-    "publishedAt": "2026-12-13T11:10:09.655Z"
+    "publishedAt": "2026-12-15T17:00:55.793Z"
   }
 }
