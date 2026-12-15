@@ -1688,6 +1688,14 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3ie. Mutation testing and NAT labs (2026-12-16, ADR-256)
+- Scheduled run; no lock file at the start, clean tree, 9 lab commits ahead of origin (waiting for approval).
+- Mutation testing: `npx vitest run test/mutation.test.ts` 9 passed first time (300 seeded suites against a direct comparison). NAT: `test/nat.test.ts` 7 passed first time (300 seeded traffic runs against a separate table model).
+- Exact page outputs and practice answers probed with temporary vitest files, then deleted. Search-rule script at 298 and 299 labs: only real changes (the "Software engineering" search 18 → 19 in `fpoints.spec.ts` and `swmetrics.spec.ts`, the Computer networks filter 18 → 19 in `netflow.spec.ts`), 0 mismatches after the update. Practice 293 → 295 topics.
+- `npm run check` (after regenerating typed routes on port 8099): after lab 1 shared 2333, after lab 2 shared 2340; backend 114 (4 skipped), app 255; lint 1 known warning.
+- `npm run export:web`, then `npx playwright test`: lab 1 with `practice`, `lab`, `fpoints`, `swmetrics`: 9 passed; lab 2 with `nat`, `netflow`, `practice`, `lab`, `mutation`: 9 passed. Phone-width screenshots (380 px) of the kill matrix and the NAT diagram checked by eye: no overlap or clipping.
+- Not checked: no physical phone; the full browser suite was not rerun this run (last full run at 297 labs, §3id). Committed locally only, not pushed or deployed.
+
 ## 3id. Coupled coils, IC engine, ROC, segmentation, priority encoder and signal operations labs (2026-12-16, ADR-255)
 - Scheduled run; no lock file at the start, clean tree, level with origin.
 - Coupled coils: `npx vitest run test/mutual.test.ts` 3 passed and 1 failed at first (my own ordering assumption, series opposing ≥ parallel aiding, is false for unequal coils with high k; the energy check passed); after removing that line, 4 passed, including 400 seeded random pairs × 4 connections. IC engine: `test/engine.test.ts` 3 passed and 1 failed at first (my scaling test gave a three-cylinder engine too little fuel, which the parser rightly refused); after giving it more fuel, 4 passed, including 300 seeded engines.

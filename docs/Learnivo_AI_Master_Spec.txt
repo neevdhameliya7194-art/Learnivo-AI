@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-16 — Two more visual labs (local, waiting for approval)**
+- New: Mutation testing (mutants of three small programs, which tests kill them, live and equivalent mutants, mutation score) and NAT and port translation (PAT and dynamic NAT, packet by packet, with the NAT table). 299 labs in all, each with practice questions, unit tests and a browser test. Committed locally; not yet on the website.
+
 **2026-12-16 — Six new visual labs (local, waiting for approval)**
 - New: Coupled coils (mutual inductance, dot convention, series and parallel aiding or opposing, stored energy), IC engine performance (indicated and brake power, efficiencies, BSFC, energy balance), ROC curve and AUC (threshold sweep, AUC, Youden's threshold), Segmentation (segment-table address translation, traps, holes), Priority encoder (output code, valid bit, compact truth table, equations) and Signal operations (shift, fold and compress x[n], even and odd parts). 297 labs in all, each with practice questions. Not yet on the website or in the app.
 
