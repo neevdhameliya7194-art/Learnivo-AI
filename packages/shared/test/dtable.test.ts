@@ -103,7 +103,7 @@ describe('decision-table testing', () => {
       expect(r.collapsed.reduce((s, x) => s + x.covers.length, 0)).toBe(2 ** n);
       r.collapsed.forEach((x) => expect(x.covers).toHaveLength(2 ** x.values.filter((v) => v === null).length));
     }
-  });
+  }, 20000); // About 1 s alone; slower when the whole check runs in parallel.
 
   it('clear mistakes', () => {
     expect(parseDecisionTable('', 'A: a').error).toBe('Type one condition per line: a letter, a colon and the question, such as "m: member?".');
