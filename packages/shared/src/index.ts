@@ -308,3 +308,4 @@ export * from './cayley';
 export * from './mason';
 export * from './dtable';
 export * from './httptime';
+export * from './moredist';
