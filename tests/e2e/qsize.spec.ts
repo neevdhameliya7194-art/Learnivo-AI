@@ -19,7 +19,7 @@ test('Query size estimation lab: selections, join size, mistakes and practice', 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('selectivity');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 285');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 286');
   await page.getByTestId('lab-query').click();
   await expect(page).toHaveURL(/\/lab\/qsize$/);
 
