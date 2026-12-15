@@ -18,7 +18,7 @@ test('sampling and aliasing lab: Nyquist rate, folding, units, mistakes and prac
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('alias');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 301');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 302');
   await page.getByTestId('lab-sampling').click();
   await expect(page).toHaveURL(/\/lab\/aliasing$/);
 
