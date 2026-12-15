@@ -19,7 +19,7 @@ test('Induction motor lab: slip, torque curve, maximum torque, mistakes and prac
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('induction');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 286');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 287');
   await page.getByTestId('lab-induction').click();
   await expect(page).toHaveURL(/\/lab\/induction$/);
 
