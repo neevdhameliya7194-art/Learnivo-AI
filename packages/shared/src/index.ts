@@ -323,3 +323,4 @@ export * from './diskaccess';
 export * from './reldiv';
 export * from './clipper';
 export * from './stateelim';
+export * from './addrcode';
