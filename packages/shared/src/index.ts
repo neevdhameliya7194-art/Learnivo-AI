@@ -316,5 +316,6 @@ export * from './groupby';
 export * from './memlayout';
 export * from './logicfam';
 export * from './hydjump';
+export * from './helspring';
 export * from './cnnconv';
 export * from './diskaccess';
