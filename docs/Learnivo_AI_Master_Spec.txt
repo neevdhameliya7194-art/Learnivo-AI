@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-15 — New visual labs: memory layout, CNN convolution and pooling, and hard disk access time**
+- New (committed locally, not yet live): a Computer organisation lab showing where each field of a C struct sits with its padding and sizeof, the smallest field order, and a value's bytes in little and big endian; an AI / ML lab that steps a convolution kernel over a padded input with a stride, applies ReLU and 2 × 2 pooling, and gives the output size and a layer's parameters; and an Operating systems lab for a hard disk's capacity, rotational latency, transfer time and the cost of reading a file at random or contiguously. 277 labs, 273 practice topics. Waiting for the owner's approval to go live.
+
 **2026-12-15 — New visual labs: register allocation by graph colouring, and GROUP BY and HAVING**
 - New (committed locally, not yet live): a compilers lab that colours an interference graph with K registers by Chaitin–Briggs (simplify, possible spills, select with the lowest free register, actual spills) step by step and finds the fewest registers that avoid spilling; and a DBMS lab that runs SELECT g, F(c) FROM t GROUP BY g HAVING … on a small typed table with COUNT, SUM, AVG, MIN or MAX, showing each group, how NULL values and NULL keys are treated, and which groups HAVING keeps. 274 labs, 270 practice topics. Waiting for the owner's approval to go live.
 
