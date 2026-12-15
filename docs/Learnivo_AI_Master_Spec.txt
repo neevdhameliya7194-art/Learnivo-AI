@@ -264,6 +264,9 @@ Still blocked or limited, and why:
 ### 14.2 Change log
 
 **2026-12-16 — Two more visual labs (local, waiting for approval)**
+- New: MESI cache coherence (snooping caches on a bus under MESI or MSI, every read and write with its bus transaction, flushes and stale copies) and Kirchhoff's matrix-tree theorem (count spanning trees from the Laplacian, and step through every tree). 301 labs in all, each with practice questions, unit tests and a browser test. Committed locally; not yet on the website.
+
+**2026-12-16 — Two more visual labs (local, waiting for approval)**
 - New: Mutation testing (mutants of three small programs, which tests kill them, live and equivalent mutants, mutation score) and NAT and port translation (PAT and dynamic NAT, packet by packet, with the NAT table). 299 labs in all, each with practice questions, unit tests and a browser test. Committed locally; not yet on the website.
 
 **2026-12-16 — Six new visual labs (local, waiting for approval)**
