@@ -252,9 +252,10 @@ import { solveIncExc } from './incexc';
 import { solveRegAlloc } from './regalloc';
 import { fmtGroupBy, solveGroupBy } from './groupby';
 import { parseMemLayout, solveMemLayout } from './memlayout';
+import { solveCnn } from './cnnconv';
 import { parseProduct, PRODUCT_OPS, showProductWord, solveProduct, type ProductOp } from './dfaproduct';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -528,6 +529,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'regalloc', name: 'Register allocation by graph colouring', subject: 'Theory of Computation', href: '/lab/regalloc', difficulty: 2 },
   { id: 'groupby', name: 'GROUP BY and HAVING', subject: 'Database Management Systems', href: '/lab/groupby', difficulty: 1 },
   { id: 'memlayout', name: 'Struct padding and byte order', subject: 'Computer Organisation', href: '/lab/memlayout', difficulty: 1 },
+  { id: 'cnn', name: 'CNN convolution layer', subject: 'Machine Learning', href: '/lab/cnnconv', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -7545,6 +7547,58 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(value),
       hint: 'Place each field at the next multiple of its alignment, then round the total up to a multiple of the largest alignment. Largest-first ordering gives the smallest size.',
       working: [out.placed.map((p) => `${out.input.fields[p.field]!.name} at ${p.offset}${p.padBefore ? ` after ${p.padBefore} padding` : ''}`).join(', ') + `, then ${out.tail} at the end.`, out.answer.split('; ')[0] + '.'],
+    };
+  },
+  cnn(r) {
+    const kind = pick(r, ['size', 'params', 'cell'] as const);
+    if (kind === 'size') {
+      const n = pick(r, [28, 32, 64, 224, 227] as const);
+      const k = pick(r, [3, 5, 7, 11] as const);
+      const s = pick(r, [1, 2, 4] as const);
+      const p = pick(r, [0, 1, 2, 3] as const);
+      const value = Math.floor((n + 2 * p - k) / s) + 1;
+      return {
+        prompt: [`A ${n} × ${n} input goes through a convolution with a ${k} × ${k} kernel, stride ${s} and zero padding ${p}.`, 'How many rows does the output feature map have?'],
+        ask: 'Output size (rows)',
+        kind: 'number',
+        value,
+        tolerance: 0,
+        answer: String(value),
+        hint: 'Output size = ⌊(n + 2p − k) / s⌋ + 1.',
+        working: [`⌊(${n} + ${2 * p} − ${k}) / ${s}⌋ + 1 = ${value}.`],
+      };
+    }
+    if (kind === 'params') {
+      const k = pick(r, [1, 3, 5] as const);
+      const c = pick(r, [1, 3, 16, 32, 64] as const);
+      const f = pick(r, [8, 16, 32, 64, 128] as const);
+      const value = (k * k * c + 1) * f;
+      return {
+        prompt: [`A convolution layer has ${f} filters of size ${k} × ${k} over an input with ${c} channel${c === 1 ? '' : 's'}, each filter with one bias.`, 'How many trainable parameters does the layer have?'],
+        ask: 'Trainable parameters',
+        kind: 'number',
+        value,
+        tolerance: 0,
+        answer: String(value),
+        hint: 'Each filter has k × k weights for every input channel, plus one bias: (k·k·C + 1) × F.',
+        working: [`(${k}·${k}·${c} + 1) × ${f} = ${value}.`],
+      };
+    }
+    const input = Array.from({ length: 4 }, () => Array.from({ length: 4 }, () => int(r, 0, 5)));
+    const kernel = Array.from({ length: 2 }, () => Array.from({ length: 2 }, () => int(r, -1, 2)));
+    const out = solveCnn({ input, kernel, stride: 1, pad: 0, relu: false, pool: 'none', channels: 1, filters: 1 });
+    const row = int(r, 0, 2);
+    const col = int(r, 0, 2);
+    const cell = out.cells.find((x) => x.row === row && x.col === col)!;
+    return {
+      prompt: [`Input (4 × 4): ${input.map((x) => x.join(' ')).join(' / ')}.`, `Kernel (2 × 2): ${kernel.map((x) => x.join(' ')).join(' / ')}; stride 1, no padding, no flipping.`, `What is the output at row ${row + 1}, column ${col + 1}?`],
+      ask: `Output at (${row + 1}, ${col + 1})`,
+      kind: 'number',
+      value: cell.sum,
+      tolerance: 0,
+      answer: String(cell.sum),
+      hint: 'Place the kernel over the 2 × 2 window starting at that row and column, multiply matching cells and add.',
+      working: [`${cell.products.join(' + ')} = ${cell.sum}.`],
     };
   },
   conv(r) {
