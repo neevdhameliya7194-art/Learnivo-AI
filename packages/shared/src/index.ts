@@ -326,3 +326,4 @@ export * from './stateelim';
 export * from './addrcode';
 export * from './pairwise';
 export * from './ipv6';
+export * from './stable';
