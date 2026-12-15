@@ -314,5 +314,6 @@ export * from './incexc';
 export * from './regalloc';
 export * from './groupby';
 export * from './memlayout';
+export * from './logicfam';
 export * from './cnnconv';
 export * from './diskaccess';
