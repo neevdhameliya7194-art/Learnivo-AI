@@ -19,7 +19,7 @@ test('Logistic regression lab: training steps, boundary, odds, overshooting, mis
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('logistic regression');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 280');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 281');
   await page.getByTestId('lab-logistic').click();
   await expect(page).toHaveURL(/\/lab\/logistic$/);
 
