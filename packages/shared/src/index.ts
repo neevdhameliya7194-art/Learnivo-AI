@@ -327,3 +327,6 @@ export * from './addrcode';
 export * from './pairwise';
 export * from './ipv6';
 export * from './stable';
+export * from './ode2';
+export * from './moments';
+export * from './friction';
