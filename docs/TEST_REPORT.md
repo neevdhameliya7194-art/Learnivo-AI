@@ -1688,6 +1688,14 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3ia. Pairwise testing lab (2026-12-15, ADR-252)
+- Same run as §3hy and §3hz.
+- `npx vitest run test/pairwise.test.ts` 5 passed (one expectation of mine was wrong at first: the grid cell for Bold = 1, Underline = 1 is test 3, not 4; the solver was right and the test was corrected), including 250 seeded random parameter sets checked for full pair coverage, bounds and no repeated test. Practice 281 → 282 topics. Search-rule script at 286 labs: 2 mismatches found before any browser run (searching "Software engineering" really finds 18 now; `fpoints.spec.ts` and `swmetrics.spec.ts` updated), then 239 assertions, 0 mismatches.
+- `npm run check` (after regenerating typed routes on port 8099) passed in full: shared 2271, backend 114 (4 skipped), app 253; typecheck and lint clean (1 known warning about AI_STATUS_LABEL).
+- `npm run export:web`, then `npx playwright test` on `pairwise`, `fpoints`, `swmetrics`, `practice` and `lab`: 9 passed. Phone-width screenshots (light: web app on devices; dark: six switches) readable; the grid lacked the row parameter's name, so it was added, rebuilt, re-shot, lint and typecheck clean, `pairwise` passed again (1 passed).
+- Not checked: no physical phone; the full browser suite was not rerun this run (last full run in §3hv); five labs were added since, so the next run should run it.
+- Committed locally only, not pushed or deployed.
+
 ## 3hz. DFA to regular expression and address-code labs (2026-12-15, ADR-251)
 - Same run as §3hy.
 - DFA to regular expression: `npx vitest run test/stateelim.test.ts` 5 passed, including 120 seeded random automata in two removal orders, each expression checked on every string up to length 6 against the automaton with the lab's matcher and as a JavaScript regular expression. Exact outputs probed with a temporary vitest file, then deleted. Practice 279 → 280 topics. Search-rule script at 284 labs: 237 assertions, 0 mismatches.

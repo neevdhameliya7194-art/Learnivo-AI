@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-15 — New visual lab: pairwise testing**
+- New (committed locally, not yet live): a Software engineering lab for pairwise (all-pairs) test design: type the parameters and their values, and get a small set of test cases that covers every pair of values, with a coverage grid, the steps that built it, and how it compares with testing every combination. Includes practice questions. 286 labs in all.
+
 **2026-12-15 — New visual labs: DFA to regular expression, and zero- to three-address code**
 - New (committed locally, not yet live): an Automata lab that turns a DFA, NFA or ε-NFA into a regular expression by state elimination, stage by stage with a drawing, and checks it on test strings; and a Computer organisation lab that writes one assignment as three-, two-, one- and zero-address programs and for a load/store machine, counting instructions and memory references, with the stack shown step by step. Both include practice questions. 285 labs in all.
 
