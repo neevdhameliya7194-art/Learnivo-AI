@@ -340,3 +340,4 @@ export * from './mutation';
 export * from './nat';
 export * from './mesi';
 export * from './spantree';
+export * from './extsort';
