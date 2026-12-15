@@ -309,3 +309,4 @@ export * from './mason';
 export * from './dtable';
 export * from './httptime';
 export * from './moredist';
+export * from './dcmachine';
