@@ -100,7 +100,17 @@ if (!existsSync(join(release, 'app-version.json'))) {
     mkdirSync(join(ROOT, 'mobile', 'dist', 'download'), { recursive: true });
     copyFileSync(apk, join(ROOT, 'mobile', 'dist', info.url.replace(/^\//, '')));
   }
-  copyFileSync(join(release, 'app-version.json'), join(ROOT, 'mobile', 'dist', 'app-version.json'));
+  const file = JSON.parse(readFileSync(join(release, 'app-version.json'), 'utf8'));
+  const GITHUB = 'https://github.com/neevdhameliya7194-art/Learnivo-AI/releases/download/';
+  if (info.url.startsWith(GITHUB)) {
+    // Apps up to 0.2.13 only accept a download on this website, so the published file points here and this
+    // address redirects to the GitHub release file (newer apps follow the redirect too; the service worker
+    // leaves /download/ alone). Size and SHA-256 are still checked against the file.
+    const local = `/download/v${info.version}/Learnivo-AI.apk`;
+    writeFileSync(join(ROOT, 'mobile', 'dist', '_redirects'), `${local} ${info.url} 302\n`);
+    file.android.url = local;
+  }
+  writeFileSync(join(ROOT, 'mobile', 'dist', 'app-version.json'), JSON.stringify(file, null, 2) + '\n');
   console.log(`▶ Including Android ${info.version} (build ${info.versionCode}) for in-app updates`);
 }
 
