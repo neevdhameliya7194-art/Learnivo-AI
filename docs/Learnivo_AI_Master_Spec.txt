@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-15 — New visual labs: DC motor and generator, and counting multiples by inclusion–exclusion**
+- New (committed locally, not yet live): a Circuits lab for DC machines that applies the EMF equation E = PφZN/60A to lap and wave windings, finds the back EMF and speed of a DC motor or the terminal voltage of a DC generator, and gives the armature torque, copper loss, power converted and armature efficiency with a drawn armature circuit; and a Discrete maths lab that counts how many of 1 to N are multiples of at least one, none or exactly one of two to four divisors, showing every ⌊N / lcm⌋ term with its sign and a Venn diagram of the regions. Both work offline with practice questions. 272 labs.
+
 **2026-12-15 — New visual labs: HTTP response time and more distributions**
 - New (committed locally, not yet live): a Computer networks lab that works out how long a web page with embedded objects takes to load from the round-trip time, the number of objects, the time to send each one, parallel connections and DNS time, under non-persistent HTTP (one object at a time or several in parallel) and persistent HTTP with and without pipelining, with the working and a time line for each, and a Probability and statistics lab for the geometric, hypergeometric and exponential distributions (exact, at most, at least or between, with the working, mean, variance and the memoryless property, drawn as bars or a shaded density). 270 labs; practice 266 topics. Waiting for the owner's approval to go live, with the other labs committed since 2026-12-13.
 

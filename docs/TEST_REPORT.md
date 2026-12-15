@@ -1688,6 +1688,18 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3hu. DC machine and inclusion–exclusion labs (2026-12-15, ADR-246)
+- Start of run: no lock file; working tree clean, 73 commits ahead of origin (labs waiting for approval).
+- DC motor and generator: `npx vitest run test/dcmachine.test.ts` 6 passed, including 300 seeded random machines (T·ω = E·Ia and the power balance). Exact outputs probed with a temporary vitest file, then deleted. Practice 266 → 267 topics. Search-rule script at 271 labs: 225 assertions, 0 mismatches.
+- `npm run check` (after regenerating typed routes with `expo start` on port 8099): the first run had 1 shared failure and a separate re-run overlapped it, so 4 timing-sensitive tests failed under the doubled load (markdown speed, Runge–Kutta, De Moivre, practice 60 seeds); all 5 affected files then passed alone (30 tests), and a clean `npm run check` passed in full: shared 2180, backend 114 (4 skipped), app 253; typecheck and lint clean (1 known warning about AI_STATUS_LABEL).
+- `npm run export:web`, then `npx playwright test` on `dcmachine`, `practice` and `lab`: 7 passed (light and dark accessibility audits included).
+- Inclusion–exclusion counting of multiples: `npx vitest run test/incexc.test.ts` 5 passed, including 150 seeded random cases against brute force (exactly-m counts and every Venn region); one test of mine first expected an lcm beyond N where it was not (999983 × 10⁶ < 10¹²) and was corrected to N = 10¹¹. Practice 267 → 268 topics. Search-rule script at 272 labs: 226 assertions, 0 mismatches.
+- `npm run check` passed in full: shared 2185, backend 114 (4 skipped), app 253; typecheck and lint clean (1 known warning).
+- `npm run export:web`, then `npx playwright test` on `incexc`, `dcmachine`, `practice` and `lab`: 8 passed. Dark phone-width (390 px) screenshots of both labs looked at: the armature circuit, voltage bar, three-set Venn diagram and tables are readable, no overlap.
+- Full browser suite not run in this run (last run at 268 labs in §3hs).
+- Not checked: no physical phone.
+- Committed locally only, not pushed or deployed.
+
 ## 3ht. HTTP response time and more distributions labs (2026-12-15, ADR-245)
 - Start of run: the lock file was 2 h 2 min old, so it was taken over. Working tree clean, 68 commits ahead of origin (labs waiting for approval).
 - `npx vitest run test/httptime.test.ts`: 6 passed, including 300 seeded random inputs checked against an object-by-object clock simulation. Exact outputs probed with a temporary vitest file, then deleted. Practice 264 → 265 topics.
