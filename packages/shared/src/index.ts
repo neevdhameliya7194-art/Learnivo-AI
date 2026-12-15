@@ -306,3 +306,4 @@ export * from './nozzle';
 export * from './readwrite';
 export * from './cayley';
 export * from './mason';
+export * from './dtable';
