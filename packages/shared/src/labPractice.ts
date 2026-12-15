@@ -263,9 +263,10 @@ import { CLIPPER_INFO, fmtClipper, solveClipper, type ClipperKind } from './clip
 import { elimReMatches, parseStateElim, solveStateElim } from './stateelim';
 import { ADDR_INFO, parseAddrCode, solveAddrCode, type AddrKind } from './addrcode';
 import { solvePairwise } from './pairwise';
+import { ipv6Compress, ipv6Full, ipv6ZeroRun } from './ipv6';
 import { parseProduct, PRODUCT_OPS, showProductWord, solveProduct, type ProductOp } from './dfaproduct';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -550,6 +551,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'stateelim', name: 'DFA to regular expression', subject: 'Theory of Computation', href: '/lab/stateelim', difficulty: 3 },
   { id: 'addrcode', name: 'Zero- to three-address code', subject: 'Computer Organisation', href: '/lab/addrcode', difficulty: 2 },
   { id: 'pairwise', name: 'Pairwise testing', subject: 'Software Engineering', href: '/lab/pairwise', difficulty: 2 },
+  { id: 'ipv6', name: 'IPv6 addresses', subject: 'Computer Networks', href: '/lab/ipv6', difficulty: 1 },
 ];
 
 export interface PracticeQuestion {
@@ -7894,6 +7896,49 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(value),
       hint: kind === 'pairs' ? 'For every two parameters multiply their numbers of values, then add over all pairs of parameters.' : kind === 'exhaustive' ? 'Multiply the numbers of values of all the parameters.' : 'The two parameters with the most values must meet in every combination, so multiply the two largest value counts.',
       working: [kind === 'pairs' ? `Sum over parameter pairs of the products = ${out.totalPairs}.` : kind === 'exhaustive' ? `${sizes.join(' × ')} = ${out.exhaustive}.` : `${sorted[0]} × ${sorted[1]} = ${out.lowerBound}.`, `The IPOG strategy finds ${out.tests.length} tests here.`],
+    };
+  },
+  ipv6(r) {
+    const kind = pick(r, ['compress', 'subnets', 'zeros'] as const);
+    if (kind === 'subnets') {
+      const p = int(r, 40, 60);
+      const value = 2 ** (64 - p);
+      return {
+        prompt: [`An ISP gives a company the prefix 2001:db8:${int(r, 1, 15).toString(16)}00::/${p}.`, 'Every LAN uses a /64 subnet.'],
+        ask: 'Number of /64 subnets',
+        kind: 'number',
+        value,
+        tolerance: 0,
+        answer: String(value),
+        hint: 'The bits between the prefix length and 64 number the subnets: 2 to the power (64 − prefix length).',
+        working: [`64 − ${p} = ${64 - p} subnet bits.`, `2^${64 - p} = ${value} subnets.`],
+      };
+    }
+    const groups = Array.from({ length: 8 }, () => (r() < 0.5 ? 0 : r() < 0.4 ? int(r, 1, 255) : int(r, 256, 65535)));
+    groups[0] = pick(r, [0x2001, 0xfe80, 0xfd00, 0x2400]);
+    groups[int(r, 2, 4)] = 0;
+    groups[int(r, 3, 5)] = 0;
+    const comp = ipv6Compress(groups);
+    const run = ipv6ZeroRun(groups);
+    if (kind === 'zeros' && run.length) {
+      return {
+        prompt: [`The compressed IPv6 address is ${comp}.`, 'How many groups of zeros does the :: stand for?'],
+        ask: 'Zero groups',
+        kind: 'number',
+        value: run.length,
+        tolerance: 0,
+        answer: String(run.length),
+        hint: 'An address has 8 groups: subtract the groups written out from 8.',
+        working: [`${comp.split('::').map((x) => (x ? x.split(':').length : 0)).join(' + ')} groups are written, so :: stands for 8 − ${8 - run.length} = ${run.length}.`, `Full form: ${ipv6Full(groups)}.`],
+      };
+    }
+    return {
+      prompt: [`Write this IPv6 address in its shortest standard (RFC 5952) form:`, ipv6Full(groups)],
+      ask: 'Compressed address',
+      kind: 'text',
+      answer: comp,
+      hint: 'Drop the leading zeros of each group, then replace the longest run of two or more zero groups (the first if two are equal) with :: once.',
+      working: [`Without leading zeros: ${groups.map((g) => g.toString(16)).join(':')}.`, run.length ? `Longest zero run: ${run.length} groups from group ${run.start + 1}, giving ${comp}.` : `No run of two zero groups, so ${comp}.`],
     };
   },
   conv(r) {
