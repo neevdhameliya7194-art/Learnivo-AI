@@ -21,6 +21,11 @@ const SITE = 'https://learnivo-ai.pages.dev';
 const good = { android: { version: '0.2.0', versionCode: 2, url: '/download/learnivo-ai-0.2.0.apk', sizeBytes: 20_000_000, sha256: 'a'.repeat(64), notes: ['Faster website', ' ', 'Age setting'] } };
 
 describe('parseRelease', () => {
+  it('accepts the website download address that redirects to the GitHub release file (what apps up to 0.2.13 need)', () => {
+    const r = parseRelease({ android: { ...good.android, url: '/download/v0.2.16/Learnivo-AI.apk' } }, 'https://learnivo-ai.pages.dev');
+    expect(r?.url).toBe('https://learnivo-ai.pages.dev/download/v0.2.16/Learnivo-AI.apk');
+  });
+
   it('accepts a well-formed file and resolves the download on the website', () => {
     const r = parseRelease(good, SITE)!;
     expect(r.url).toBe(`${SITE}/download/learnivo-ai-0.2.0.apk`);
@@ -64,6 +69,15 @@ describe('parseRelease', () => {
 });
 
 describe('checkForUpdate', () => {
+  it('a check the student asks for brings back a banner they closed; the automatic check does not', async () => {
+    useAppUpdate.setState({ status: 'idle', checkedAt: null, dismissed: 999 });
+    expect(await checkForUpdate({ quiet: true, fetcher: respond({ android: { ...good.android, versionCode: 999 } }) })).toBe('available');
+    expect(useAppUpdate.getState().dismissed).toBe(999);
+    useAppUpdate.setState({ status: 'idle' });
+    expect(await checkForUpdate({ fetcher: respond({ android: { ...good.android, versionCode: 999 } }) })).toBe('available');
+    expect(useAppUpdate.getState().dismissed).toBeNull();
+  });
+
   const os = Platform.OS;
   beforeEach(() => {
     Object.defineProperty(Platform, 'OS', { value: 'android', configurable: true });

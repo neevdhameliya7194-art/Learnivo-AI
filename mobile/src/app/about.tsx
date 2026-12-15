@@ -84,7 +84,11 @@ const STATUS_TEXT: Record<string, string> = {
 /** Version and "Check for updates" (Android); the website updates itself (ADR-146). */
 function AppVersion() {
   const status = useAppUpdate((s) => s.status);
+  const latest = useAppUpdate((s) => s.release);
   const v = installedVersion();
+  // Always say what the check found (the banner below has the buttons).
+  const statusText =
+    status === 'available' && latest ? `Learnivo ${latest.version} is ready to install.` : status === 'current' ? `You have the latest version (${latest?.version ?? v.version}).` : STATUS_TEXT[status];
   return (
     <>
       <SectionHeader title="App version" />
@@ -96,9 +100,9 @@ function AppVersion() {
         {Platform.OS === 'android' ? (
           <>
             <Button title="Check for updates" size="sm" variant="secondary" loading={status === 'checking'} onPress={() => void checkForUpdate()} testID="check-updates" style={{ alignSelf: 'flex-start' }} />
-            {STATUS_TEXT[status] ? (
-              <T variant="small" tone="muted" testID="update-status">
-                {STATUS_TEXT[status]}
+            {statusText ? (
+              <T variant="small" tone={status === 'available' ? 'accent' : 'muted'} testID="update-status">
+                {statusText}
               </T>
             ) : null}
           </>

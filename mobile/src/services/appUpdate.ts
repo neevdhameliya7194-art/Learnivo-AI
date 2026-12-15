@@ -114,7 +114,8 @@ export async function checkForUpdate(opts: { quiet?: boolean; fetcher?: typeof f
   const s = useAppUpdate.getState();
   if (s.status === 'checking') return 'checking';
   if (opts.quiet && s.checkedAt && Date.now() - s.checkedAt < AUTO_EVERY_MS) return s.status;
-  useAppUpdate.setState({ status: 'checking' });
+  // A check the student asks for shows the update again even if they closed its banner earlier.
+  useAppUpdate.setState(opts.quiet ? { status: 'checking' } : { status: 'checking', dismissed: null });
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 10_000);
   try {
