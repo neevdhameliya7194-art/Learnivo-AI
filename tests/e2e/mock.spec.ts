@@ -120,6 +120,8 @@ test('mock exam works offline', async ({ page, context }) => {
   await waitForSample(page);
   await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistration())?.active?.state === 'activated');
   await page.reload();
+  // The reloaded page must be under the service worker's control before going offline (as in pwa.spec).
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await context.setOffline(true);
   await page.goto('/mock');
   await page.getByTestId('start-mock').click();
