@@ -320,3 +320,4 @@ export * from './helspring';
 export * from './circconv';
 export * from './cnnconv';
 export * from './diskaccess';
+export * from './reldiv';
