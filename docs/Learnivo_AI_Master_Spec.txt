@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-15 — New visual labs: register allocation by graph colouring, and GROUP BY and HAVING**
+- New (committed locally, not yet live): a compilers lab that colours an interference graph with K registers by Chaitin–Briggs (simplify, possible spills, select with the lowest free register, actual spills) step by step and finds the fewest registers that avoid spilling; and a DBMS lab that runs SELECT g, F(c) FROM t GROUP BY g HAVING … on a small typed table with COUNT, SUM, AVG, MIN or MAX, showing each group, how NULL values and NULL keys are treated, and which groups HAVING keeps. 274 labs, 270 practice topics. Waiting for the owner's approval to go live.
+
 **2026-12-15 — New visual labs: DC motor and generator, and counting multiples by inclusion–exclusion**
 - New (committed locally, not yet live): a Circuits lab for DC machines that applies the EMF equation E = PφZN/60A to lap and wave windings, finds the back EMF and speed of a DC motor or the terminal voltage of a DC generator, and gives the armature torque, copper loss, power converted and armature efficiency with a drawn armature circuit; and a Discrete maths lab that counts how many of 1 to N are multiples of at least one, none or exactly one of two to four divisors, showing every ⌊N / lcm⌋ term with its sign and a Venn diagram of the regions. Both work offline with practice questions. 272 labs.
 

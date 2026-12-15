@@ -1688,6 +1688,19 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3hv. Register allocation and GROUP BY labs (2026-12-15, ADR-247)
+- Start of run: no lock file; working tree clean, 76 commits ahead of origin (labs waiting for approval).
+- Register allocation by graph colouring: `npx vitest run test/regalloc.test.ts` 8 passed, including 120 seeded random graphs (proper colouring, chromatic number against trying every colouring, simplify count against an independent K-core). Exact outputs probed with a temporary vitest file, then deleted. Practice 268 → 269 topics. Search-rule script at 273 labs: 0 mismatches.
+- `npm run check` (after regenerating typed routes with `expo start` on port 8099) passed in full: shared 2193, backend 114 (4 skipped), app 253; typecheck and lint clean (1 known warning about AI_STATUS_LABEL).
+- `npm run export:web`, then `npx playwright test` on `regalloc`, `practice`, `lab` and `proplogic`: 8 passed (light and dark accessibility audits included).
+- GROUP BY and HAVING: `npx vitest run test/groupby.test.ts` 6 passed, including 150 seeded random tables against a direct computation. One expected answer in my browser test was wrong before running (SUM(age) for Pune is 40, not over 40); corrected from a probe. Practice 269 → 270 topics. Search-rule script at 274 labs: 0 mismatches.
+- `npm run check` passed in full: shared 2199, backend 114 (4 skipped), app 253; typecheck and lint clean (1 known warning).
+- `npm run export:web`, then `npx playwright test` on `groupby`, `practice`, `lab` and `proplogic`: 8 passed.
+- Dark phone-width (390 px) screenshots of both labs looked at. Register allocation: graph, legend, stepper and stack readable. GROUP BY: the HAVING label overlapped a bar value and the table box cut off the sixth row; fixed (label moved into the legend, box taller), typecheck and lint clean, `groupby` browser test passed again and a new screenshot looked right.
+- Full browser suite not run yet in this run (last run at 268 labs in §3hs).
+- Not checked: no physical phone.
+- Committed locally only, not pushed or deployed.
+
 ## 3hu. DC machine and inclusion–exclusion labs (2026-12-15, ADR-246)
 - Start of run: no lock file; working tree clean, 73 commits ahead of origin (labs waiting for approval).
 - DC motor and generator: `npx vitest run test/dcmachine.test.ts` 6 passed, including 300 seeded random machines (T·ω = E·Ia and the power balance). Exact outputs probed with a temporary vitest file, then deleted. Practice 266 → 267 topics. Search-rule script at 271 labs: 225 assertions, 0 mismatches.
