@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-15 — New visual labs: DFA to regular expression, and zero- to three-address code**
+- New (committed locally, not yet live): an Automata lab that turns a DFA, NFA or ε-NFA into a regular expression by state elimination, stage by stage with a drawing, and checks it on test strings; and a Computer organisation lab that writes one assignment as three-, two-, one- and zero-address programs and for a load/store machine, counting instructions and memory references, with the stack shown step by step. Both include practice questions. 285 labs in all.
+
 **2026-12-15 — New visual labs: relational division, and diode clippers and clampers**
 - New (committed locally, not yet live): a DBMS lab for relational division (R ÷ S, "students who took every course") with a tick grid, the relational algebra step by step, SQL's double NOT EXISTS, and a warning when the GROUP BY … HAVING COUNT shortcut gives the wrong answer; and a Circuits lab that feeds a sine wave through diode clippers (top, bottom or both) and positive or negative clampers with diode drop and bias battery, showing clipping levels, output swing, average and when the diode conducts. Both include practice questions. 283 labs in all.
 

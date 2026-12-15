@@ -1688,6 +1688,17 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3hz. DFA to regular expression and address-code labs (2026-12-15, ADR-251)
+- Same run as §3hy.
+- DFA to regular expression: `npx vitest run test/stateelim.test.ts` 5 passed, including 120 seeded random automata in two removal orders, each expression checked on every string up to length 6 against the automaton with the lab's matcher and as a JavaScript regular expression. Exact outputs probed with a temporary vitest file, then deleted. Practice 279 → 280 topics. Search-rule script at 284 labs: 237 assertions, 0 mismatches.
+- `npm run check` (after regenerating typed routes on port 8099) passed in full: shared 2261, backend 114 (4 skipped), app 253; typecheck and lint clean (1 known warning about AI_STATUS_LABEL).
+- `npm run export:web`, then `npx playwright test` on `stateelim`, `practice` and `lab`: 7 passed. Phone-width screenshots (light: contains 01; dark: ends with ab) showed a self-loop label clipped at the bottom; the graph was made taller, rebuilt, re-shot, lint and typecheck clean, `stateelim` passed again (1 passed).
+- Address code: `npx vitest run test/addrcode.test.ts` 5 passed, including 300 seeded random expressions executed on all five machines by a simulator. Practice 280 → 281 topics. Search-rule script at 285 labs: 1 mismatch found before any browser run (the Computer organisation filter really goes 17 → 18; `coa.spec.ts` updated), then 238 assertions, 0 mismatches.
+- First `npm run check` failed the shared typecheck: `showAddr` was already exported by `addrmode.ts` (TS2308). Renamed `showAddrExpr`; a script then confirmed every export of the four new solvers is unique. `npm run check` then passed in full: shared 2266, backend 114 (4 skipped), app 253.
+- `npm run export:web` (rebuilt after the rename), then `npx playwright test` on `addrcode`, `coa`, `practice` and `lab`: 9 passed (before the rename), and `addrcode` passed again after it (1 passed). Phone-width screenshots (light: Mano example at the MUL step; dark: longer expression) readable in both modes.
+- Not checked: no physical phone; the full browser suite was not rerun this time (last full run in §3hv).
+- Committed locally only, not pushed or deployed.
+
 ## 3hy. Relational division and diode clipper labs (2026-12-15, ADR-250)
 - Start of run: no lock file; working tree clean, 93 commits ahead of origin (labs waiting for approval).
 - Relational division: `npx vitest run test/reldiv.test.ts` 7 passed, including 200 seeded random tables (for-all definition, (R ÷ S) × S ⊆ R, T1 − T4, counting after filtering). Exact outputs probed with a temporary vitest file, then deleted. Practice 277 → 278 topics. Search-rule script (rewritten this run to read every lab line, after its first version missed 5 of 282 entries and reported false mismatches) at 282 labs: 235 assertions, 0 mismatches.
