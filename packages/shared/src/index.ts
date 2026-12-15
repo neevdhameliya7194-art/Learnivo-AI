@@ -313,3 +313,4 @@ export * from './dcmachine';
 export * from './incexc';
 export * from './regalloc';
 export * from './groupby';
+export * from './memlayout';
