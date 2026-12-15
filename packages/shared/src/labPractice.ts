@@ -243,9 +243,10 @@ import { solveStateMin, type StateMinRow } from './statemin';
 import { solveNozzle } from './nozzle';
 import { RW_POLICIES, solveRw, type RwStep } from './readwrite';
 import { showCayley, showCayleyMatrix, showCharPoly, solveCayley } from './cayley';
+import { parseMason, showMasonNum, solveMason } from './mason';
 import { parseProduct, PRODUCT_OPS, showProductWord, solveProduct, type ProductOp } from './dfaproduct';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -510,6 +511,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'nozzle', name: 'Nozzle flow', subject: 'Thermodynamics', href: '/lab/nozzle', difficulty: 2 },
   { id: 'rw', name: 'Readers–writers problem', subject: 'Operating Systems', href: '/lab/readwrite', difficulty: 2 },
   { id: 'cayley', name: 'Cayley–Hamilton theorem', subject: 'Engineering Mathematics', href: '/lab/cayley', difficulty: 2 },
+  { id: 'mason', name: "Mason's gain formula", subject: 'Control Systems', href: '/lab/mason', difficulty: 3 },
 ];
 
 export interface PracticeQuestion {
@@ -7294,6 +7296,37 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: showCayley(raw).replace('−', '-'),
       hint: k === 2 ? 'λ² − (trace)λ + det = 0, so A² − (trace)A + det·I = 0: A⁻¹ = ((trace)I − A) ÷ det, and Aⁿ reduces to pA + qI.' : 'λ³ − (trace)λ² + (sum of principal minors)λ − det = 0; multiply A³ − … − det·I = 0 by A⁻¹ to get A⁻¹.',
       working: [`Characteristic polynomial ${showCharPoly(out.poly)}.`, ...out.lines],
+    };
+  },
+  mason(r) {
+    // A chain R → x1 → x2 → x3 → C with whole-number gains, two or three feedback loops and
+    // sometimes a feed-forward branch; Δ is kept away from zero.
+    let out = solveMason(parseMason('R x1 1\nx1 C 1', 'R', 'C').values!);
+    let text = '';
+    for (let tries = 0; tries < 50; tries++) {
+      const lines = ['R x1 1', `x1 x2 ${int(r, 1, 4)}`, `x2 x3 ${int(r, 1, 4)}`, `x3 C ${int(r, 1, 3)}`];
+      const fb = [`x2 x1 -${pick(r, ['0.5', '1', '2'])}`, `x3 x2 -${pick(r, ['0.25', '0.5', '1'])}`, `C x3 -${pick(r, ['0.5', '1'])}`, `C x1 -${pick(r, ['0.1', '0.2', '0.5'])}`, 'x1 x1 -0.5'];
+      const keep = fb.filter(() => r() < 0.6);
+      for (const f of fb) if (keep.length < 2 && !keep.includes(f)) keep.push(f);
+      if (r() < 0.4) keep.push(`x1 x3 ${int(r, 1, 3)}`);
+      text = [...lines, ...keep].join('\n');
+      out = solveMason(parseMason(text, 'R', 'C').values!);
+      const d = out.delta.reduce((a, m) => a + m.coef, 0);
+      if (Math.abs(d) > 0.2 && out.loops.length >= 2) break;
+    }
+    const ask = pick(r, ['delta', 'gain', 'loops'] as const);
+    const d = out.delta.reduce((a, m) => a + m.coef, 0);
+    const raw = ask === 'delta' ? d : ask === 'gain' ? out.value! : out.loops.length;
+    const value = Number(raw.toPrecision(6));
+    return {
+      prompt: ['A signal flow graph has these branches (from, to, gain):', ...text.split('\n'), 'R is the input and C the output.'],
+      ask: ask === 'delta' ? 'Δ, the graph determinant' : ask === 'gain' ? 'The overall gain C/R (a decimal is fine)' : 'How many individual loops are there?',
+      kind: 'number',
+      value,
+      tolerance: ask === 'loops' ? 0 : Math.max(0.005, Math.abs(value) * 0.002),
+      answer: showMasonNum(raw).replace('−', '-'),
+      hint: 'Find every forward path and every loop; Δ = 1 − ΣL + Σ(products of non-touching pairs) − …; Δk keeps only the loops that do not touch path k; T = ΣPkΔk / Δ.',
+      working: out.lines,
     };
   },
   conv(r) {

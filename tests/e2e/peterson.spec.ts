@@ -19,7 +19,7 @@ test("Peterson's algorithm lab: stepping, failed attempts, the state-space check
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('peterson');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 266');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 267');
   await page.getByTestId('lab-peterson').click();
   await expect(page).toHaveURL(/\/lab\/peterson$/);
 
