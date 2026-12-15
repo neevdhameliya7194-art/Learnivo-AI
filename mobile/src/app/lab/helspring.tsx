@@ -51,7 +51,7 @@ function SpringPicture({ r, width }: { r: HelSpringResult; width: number }) {
     <Svg width={w} height={h}>
       <Line x1={8} y1={base} x2={w - 8} y2={base} stroke={c.text} strokeWidth={2} />
       <Line x1={8} y1={solid} x2={w - 8} y2={solid} stroke={c.warning} strokeWidth={1.2} strokeDasharray="5 4" />
-      <SvgText x={w - 10} y={solid - 4} fontSize={9} textAnchor="end" fill={c.text}>
+      <SvgText x={10} y={solid - 4} fontSize={9} fill={c.text}>
         {`solid ${f4(r.solidLength)} mm`}
       </SvgText>
       <G>
@@ -66,7 +66,7 @@ function SpringPicture({ r, width }: { r: HelSpringResult; width: number }) {
         {plate(xb, loaded, 'pb')}
         <Line x1={xb} y1={loaded - 34} x2={xb} y2={loaded - 8} stroke={c.danger} strokeWidth={2.5} />
         <Path d={`M ${xb - 6} ${loaded - 15} L ${xb} ${loaded - 7} L ${xb + 6} ${loaded - 15} Z`} fill={c.danger} />
-        <SvgText x={xb + 10} y={loaded - 24} fontSize={10} fontWeight="bold" fill={c.text}>
+        <SvgText x={xb - 10} y={loaded - 24} fontSize={10} fontWeight="bold" textAnchor="end" fill={c.text}>
           {`W = ${f4(r.input.W)} N`}
         </SvgText>
         <SvgText x={xb} y={h - 8} fontSize={10} fontWeight="bold" textAnchor="middle" fill={c.text}>
@@ -75,8 +75,8 @@ function SpringPicture({ r, width }: { r: HelSpringResult; width: number }) {
       </G>
       <Line x1={xa + half + 14} y1={free} x2={xb + half + 14} y2={free} stroke={c.textMuted} strokeWidth={1} strokeDasharray="3 3" />
       <Line x1={xb + half + 20} y1={free} x2={xb + half + 20} y2={loaded} stroke={c.danger} strokeWidth={1.5} />
-      <SvgText x={Math.min(xb + half + 24, w - 40)} y={(free + loaded) / 2 + 4} fontSize={10} fontWeight="bold" fill={c.text}>
-        {`δ ${f4(r.delta)}`}
+      <SvgText x={Math.min(xb + half + 24, w - 58)} y={(free + loaded) / 2 + 4} fontSize={10} fontWeight="bold" fill={c.text}>
+        {`δ ${f4(r.delta)} mm`}
       </SvgText>
     </Svg>
   );
