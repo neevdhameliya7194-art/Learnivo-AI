@@ -332,3 +332,4 @@ export * from './moments';
 export * from './friction';
 export * from './mutual';
 export * from './engine';
+export * from './roc';
