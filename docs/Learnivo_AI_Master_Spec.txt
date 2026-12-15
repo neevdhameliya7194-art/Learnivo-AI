@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-14 — New visual lab: Cayley–Hamilton theorem**
+- New (committed locally, not yet live): a Maths lab that checks a 2×2 or 3×3 matrix satisfies its characteristic equation, then finds the inverse and any power Aⁿ from it, with the characteristic polynomial plotted and the eigenvalues marked. Offline, with practice questions. 266 labs. ADR-243, TEST_REPORT §3hr.
+
 **2026-12-14 — New visual labs: nozzle flow and readers and writers**
 - New (committed locally, not yet live): a Thermodynamics and fluids lab for gas flow through convergent and convergent–divergent nozzles (critical pressure, choking, throat and exit areas, exit Mach number, nozzle efficiency), and an Operating systems lab that runs the readers–writers problem under readers first, writers first and a fair queue, showing who waits and who starves. Offline, with practice questions. 265 labs. ADR-243, TEST_REPORT §3hr.
 
