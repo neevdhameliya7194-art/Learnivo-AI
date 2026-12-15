@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-16 — Two new visual labs (local, waiting for approval)**
+- New: Coupled coils (mutual inductance, dot convention, series and parallel aiding or opposing, stored energy) and IC engine performance (indicated and brake power, efficiencies, BSFC, energy balance). 293 labs in all, each with practice questions. Not yet on the website or in the app.
+
 **2026-12-15 — Android 0.2.17**
 - Fixed: Check for updates always says what it found and brings back a closed update card; older app versions (up to 0.2.13) can find updates again through a website download address that forwards to GitHub.
 - Released: Android 0.2.17 with 66 new visual labs (291 in total).
