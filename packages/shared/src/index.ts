@@ -315,3 +315,4 @@ export * from './regalloc';
 export * from './groupby';
 export * from './memlayout';
 export * from './cnnconv';
+export * from './diskaccess';
