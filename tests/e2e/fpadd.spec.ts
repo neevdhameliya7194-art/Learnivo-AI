@@ -19,7 +19,7 @@ test('Floating-point addition lab: align, add, normalise, round to even, mistake
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('sticky');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 300');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 301');
   await page.getByTestId('lab-floating-point').click();
   await expect(page).toHaveURL(/\/lab\/fpadd$/);
 
