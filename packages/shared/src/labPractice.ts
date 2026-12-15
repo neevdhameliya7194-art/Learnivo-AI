@@ -269,9 +269,10 @@ import { parseOde2, solveOde2 } from './ode2';
 import { solveMoments } from './moments';
 import { solveFriction } from './friction';
 import { solveMutual, MUTUAL_CONNS, type MutualConn } from './mutual';
+import { solveEngine } from './engine';
 import { parseProduct, PRODUCT_OPS, showProductWord, solveProduct, type ProductOp } from './dfaproduct';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6' | 'stable' | 'ode2' | 'moments' | 'friction' | 'mutual';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6' | 'stable' | 'ode2' | 'moments' | 'friction' | 'mutual' | 'engine';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -562,6 +563,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'moments', name: 'Moments, skewness and kurtosis', subject: 'Probability and Statistics', href: '/lab/moments', difficulty: 2 },
   { id: 'friction', name: 'Friction on an incline', subject: 'Engineering Mechanics', href: '/lab/friction', difficulty: 2 },
   { id: 'mutual', name: 'Mutual inductance', subject: 'Basic Electrical Engineering', href: '/lab/mutual', difficulty: 2 },
+  { id: 'engine', name: 'IC engine performance', subject: 'Thermodynamics', href: '/lab/engine', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -8177,6 +8179,40 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: r2(value),
       hint: conn[0] === 's' ? `Series: L = L1 + L2 ${conn === 'sa' ? '+' : '−'} 2M with M = k√(L1 L2).` : `Parallel: L = (L1 L2 − M²)/(L1 + L2 ${conn === 'pa' ? '−' : '+'} 2M) with M = k√(L1 L2).`,
       working: [out.steps[0]!, out.steps[{ sa: 1, so: 2, pa: 3, po: 4 }[conn]]!],
+    };
+  },
+  engine(r) {
+    const D = int(r, 14, 24) * 5;
+    const L = int(r, 16, 28) * 5;
+    const N = int(r, 10, 30) * 100;
+    const cylinders = pick(r, [1, 2, 4, 6]);
+    const strokes = pick(r, [4, 4, 2] as const);
+    const imep = int(r, 50, 100) / 10;
+    const CV = pick(r, [42000, 43000, 44000]);
+    const first = solveEngine({ D, L, N, cylinders, strokes, imep, T: 1, fuel: 1, CV });
+    const T = Math.max(1, Math.round((first.IP * (int(r, 65, 90) / 100) * 60000) / (2 * Math.PI * N)));
+    const bp = (2 * Math.PI * N * T) / 60000;
+    const fuel = Math.max(0.1, Math.round(((bp / (int(r, 25, 38) / 100)) * 3600 * 10) / CV) / 10);
+    const out = solveEngine({ D, L, N, cylinders, strokes, imep, T, fuel, CV });
+    const kind = pick(r, ['IP', 'BP', 'mech', 'brake', 'bsfc'] as const);
+    const desc = `A ${cylinders}-cylinder ${strokes === 4 ? 'four' : 'two'}-stroke engine has a bore of ${D} mm and a stroke of ${L} mm. At ${N} rpm the indicated mean effective pressure is ${imep} bar and the brake torque is ${T} N·m.`;
+    const fuelLine = `It uses ${fuel} kg of fuel per hour, of calorific value ${CV} kJ/kg.`;
+    const q = {
+      IP: { ask: 'Indicated power (kW)', value: out.IP, prompt: [desc], hint: 'IP = pm × Vs × power strokes per second, with Vs = (π/4)D²L and one power stroke every two revolutions in a four-stroke engine.', working: out.steps.slice(0, 3) },
+      BP: { ask: 'Brake power (kW)', value: out.BP, prompt: [desc], hint: 'BP = 2πNT/60.', working: [out.steps[3]!] },
+      mech: { ask: 'Mechanical efficiency (%)', value: out.etaMech * 100, prompt: [desc], hint: 'ηm = BP/IP, with IP from the mean effective pressure and BP from the torque.', working: out.steps.slice(0, 5) },
+      brake: { ask: 'Brake thermal efficiency (%)', value: out.etaBrake * 100, prompt: [desc, fuelLine], hint: 'Brake thermal efficiency = BP/(ṁf × CV), with ṁf in kg/s.', working: [out.steps[3]!, out.steps[5]!] },
+      bsfc: { ask: 'BSFC (kg/kWh)', value: out.bsfc, prompt: [desc, fuelLine], hint: 'BSFC = fuel used per hour ÷ brake power in kW.', working: [out.steps[3]!, out.steps[6]!] },
+    }[kind];
+    return {
+      prompt: q.prompt,
+      ask: q.ask,
+      kind: 'number',
+      value: q.value,
+      tolerance: Math.max(kind === 'bsfc' ? 0.002 : 0.02, q.value * 0.003),
+      answer: kind === 'bsfc' ? String(Math.round(q.value * 1000) / 1000) : r2(q.value),
+      hint: q.hint,
+      working: q.working,
     };
   },
   conv(r) {
