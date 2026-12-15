@@ -263,6 +263,10 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-15 — Android 0.2.17**
+- Fixed: Check for updates always says what it found and brings back a closed update card; older app versions (up to 0.2.13) can find updates again through a website download address that forwards to GitHub.
+- Released: Android 0.2.17 with 66 new visual labs (291 in total).
+
 **2026-12-15 — New visual labs: IPv6, stable matching, ODEs, moments, friction**
 - New (committed locally, not yet live): a Computer networks lab for IPv6 addresses: shorten and expand an address, see what kind of address it is, the network and size of its prefix, and the address a device builds from its MAC address (EUI-64). A Discrete maths lab for stable matching: watch the Gale–Shapley algorithm pair two groups proposal by proposal, see every stable matching, and why the side that proposes does best. A Maths lab for second-order differential equations with constant coefficients, from the auxiliary equation to the curve through given starting values. A Statistics lab for moments, skewness and kurtosis with the full working table. A Mechanics lab for a block on a rough slope with a free-body diagram. All include practice questions. 291 labs in all.
 
