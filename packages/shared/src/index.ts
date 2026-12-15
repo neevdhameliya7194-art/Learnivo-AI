@@ -335,3 +335,4 @@ export * from './engine';
 export * from './roc';
 export * from './segmem';
 export * from './prienc';
+export * from './sigops';
