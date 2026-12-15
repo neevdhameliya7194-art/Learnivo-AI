@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-15 — New visual labs: IPv6, stable matching, ODEs, moments, friction**
+- New (committed locally, not yet live): a Computer networks lab for IPv6 addresses: shorten and expand an address, see what kind of address it is, the network and size of its prefix, and the address a device builds from its MAC address (EUI-64). A Discrete maths lab for stable matching: watch the Gale–Shapley algorithm pair two groups proposal by proposal, see every stable matching, and why the side that proposes does best. A Maths lab for second-order differential equations with constant coefficients, from the auxiliary equation to the curve through given starting values. A Statistics lab for moments, skewness and kurtosis with the full working table. A Mechanics lab for a block on a rough slope with a free-body diagram. All include practice questions. 291 labs in all.
+
 **2026-12-15 — New visual lab: pairwise testing**
 - New (committed locally, not yet live): a Software engineering lab for pairwise (all-pairs) test design: type the parameters and their values, and get a small set of test cases that covers every pair of values, with a coverage grid, the steps that built it, and how it compares with testing every combination. Includes practice questions. 286 labs in all.
 
