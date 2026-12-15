@@ -247,9 +247,10 @@ import { parseMason, showMasonNum, solveMason } from './mason';
 import { parseDecisionTable, showDecTableRule, solveDecisionTable } from './dtable';
 import { solveHttpTime } from './httptime';
 import { showMoreDistP, solveMoreDist } from './moredist';
+import { solveDcMachine } from './dcmachine';
 import { parseProduct, PRODUCT_OPS, showProductWord, solveProduct, type ProductOp } from './dfaproduct';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -518,6 +519,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'dtable', name: 'Decision-table testing', subject: 'Software Engineering', href: '/lab/dtable', difficulty: 2 },
   { id: 'http', name: 'HTTP response time', subject: 'Computer Networks', href: '/lab/http', difficulty: 2 },
   { id: 'moredist', name: 'Geometric, hypergeometric and exponential', subject: 'Probability and Statistics', href: '/lab/moredist', difficulty: 2 },
+  { id: 'dcmachine', name: 'DC motor and generator EMF', subject: 'Basic Electrical Engineering', href: '/lab/dcmachine', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -7410,6 +7412,35 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: showMoreDistP(out.prob).replace('−', '-'),
       hint: kind === 'geometric' ? 'P(X = k) = (1 − p)^(k − 1)p, P(X ≤ k) = 1 − (1 − p)^k and P(X ≥ k) = (1 − p)^(k − 1).' : kind === 'hypergeometric' ? 'P(X = k) = C(K, k) × C(N − K, n − k) ÷ C(N, n); add the terms you need.' : 'P(X ≤ x) = 1 − e^(−λx) and P(X ≥ x) = e^(−λx).',
       working: out.lines,
+    };
+  },
+  dcmachine(r) {
+    const motor = r() < 0.5;
+    const winding = pick(r, ['lap', 'wave'] as const);
+    const poles = pick(r, [2, 4, 6] as const);
+    const z = pick(r, [300, 400, 480, 500, 600, 720] as const);
+    const flux = pick(r, [0.015, 0.02, 0.025, 0.03] as const);
+    const ra = pick(r, [0.1, 0.2, 0.25, 0.4, 0.5] as const);
+    const ia = int(r, 2, 12) * 5;
+    const volts = pick(r, [200, 220, 230, 250] as const);
+    const rpm = int(r, 6, 15) * 100;
+    const out = solveDcMachine({ mode: motor ? 'motor' : 'generator', winding, poles, z, flux, ra, ia, rpm: motor ? 0 : rpm, volts: motor ? volts : 0 });
+    const askTorque = r() < 0.3;
+    const v = askTorque ? out.torque : motor ? out.speed : out.terminal;
+    const machine = `A ${poles}-pole, ${winding}-wound DC ${motor ? 'motor' : 'generator'} has ${z} armature conductors, ${flux} Wb per pole and armature resistance ${ra} Ω.`;
+    return {
+      prompt: [machine, motor ? `It takes an armature current of ${ia} A from a ${volts} V supply.` : `It runs at ${rpm} rpm and delivers an armature current of ${ia} A.`, 'Neglect brush drop and armature reaction.'],
+      ask: askTorque ? 'Electromagnetic torque, in N·m' : motor ? 'Speed, in rpm' : 'Terminal voltage, in V',
+      kind: 'number',
+      value: v,
+      tolerance: Math.max(0.05, Math.abs(v) * 0.005),
+      answer: String(Number(v.toFixed(2))),
+      hint: askTorque
+        ? `T = P·φ·Z·Ia / (2π·A), with A = ${winding === 'lap' ? 'P for a lap winding' : '2 for a wave winding'}.`
+        : motor
+          ? `Back EMF Eb = V − Ia·Ra, then N = 60·A·Eb / (P·φ·Z), with A = ${winding === 'lap' ? 'P (lap)' : '2 (wave)'}.`
+          : `E = P·φ·Z·N / (60·A), with A = ${winding === 'lap' ? 'P (lap)' : '2 (wave)'}; then V = E − Ia·Ra.`,
+      working: [`A = ${out.paths}, Ia·Ra = ${ia} × ${ra} = ${Number(out.drop.toFixed(4))} V.`, out.answer],
     };
   },
   conv(r) {
