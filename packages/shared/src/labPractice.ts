@@ -265,9 +265,12 @@ import { ADDR_INFO, parseAddrCode, solveAddrCode, type AddrKind } from './addrco
 import { solvePairwise } from './pairwise';
 import { ipv6Compress, ipv6Full, ipv6ZeroRun } from './ipv6';
 import { showMatching, solveStable } from './stable';
+import { parseOde2, solveOde2 } from './ode2';
+import { solveMoments } from './moments';
+import { solveFriction } from './friction';
 import { parseProduct, PRODUCT_OPS, showProductWord, solveProduct, type ProductOp } from './dfaproduct';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6' | 'stable';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6' | 'stable' | 'ode2' | 'moments' | 'friction';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -554,6 +557,9 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'pairwise', name: 'Pairwise testing', subject: 'Software Engineering', href: '/lab/pairwise', difficulty: 2 },
   { id: 'ipv6', name: 'IPv6 addresses', subject: 'Computer Networks', href: '/lab/ipv6', difficulty: 1 },
   { id: 'stable', name: 'Stable matching', subject: 'Discrete Mathematics', href: '/lab/stable', difficulty: 2 },
+  { id: 'ode2', name: 'Second-order linear ODEs', subject: 'Engineering Mathematics', href: '/lab/ode2', difficulty: 2 },
+  { id: 'moments', name: 'Moments, skewness and kurtosis', subject: 'Probability and Statistics', href: '/lab/moments', difficulty: 2 },
+  { id: 'friction', name: 'Friction on an incline', subject: 'Engineering Mechanics', href: '/lab/friction', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -7991,6 +7997,138 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: out.matching[who]!,
       hint: 'Each free proposer asks the best receiver not yet asked; a receiver keeps the proposer it likes more and lets the other go.',
       working: [...trace, `Result: ${showMatching(P, out.matching)}.`],
+    };
+  },
+  ode2(r) {
+    const kind = pick(r, ['pi', 'yat', 'beta'] as const);
+    const sgn = (v: number, sym: string) => (v === 0 ? '' : `${v < 0 ? ' − ' : ' + '}${Math.abs(v) === 1 && sym ? '' : Math.abs(v)}${sym}`);
+    if (kind === 'beta') {
+      const al = int(r, -3, 0);
+      const be = int(r, 1, 4);
+      const [b, c] = [-2 * al, al * al + be * be];
+      const out = solveOde2(parseOde2('1', String(b), String(c), '0').values!);
+      return {
+        prompt: [`Solve y″${sgn(b, 'y′')}${sgn(c, 'y')} = 0.`, 'The complementary function is e^(αx)(C₁cos βx + C₂sin βx). What is β?'],
+        ask: 'β',
+        kind: 'number',
+        value: be,
+        tolerance: 0.001,
+        answer: String(be),
+        hint: 'Solve the auxiliary equation m² + bm + c = 0; complex roots α ± βi give e^(αx)(C₁cos βx + C₂sin βx).',
+        working: [out.auxText, out.rootsText, `y = ${out.cfText}.`],
+      };
+    }
+    if (kind === 'pi') {
+      let b = int(r, -4, 5);
+      let c = int(r, -3, 6);
+      const m = pick(r, [-2, -1, 1, 2, 3]);
+      const k = int(r, 1, 9);
+      if (b === 0 && c === 0) b = 1;
+      if (m * m + b * m + c === 0) c += 1;
+      const out = solveOde2(parseOde2('1', String(b), String(c), `${k}e^(${m}x)`).values!);
+      const A = k / (m * m + b * m + c);
+      return {
+        prompt: [`Find the particular integral of y″${sgn(b, 'y′')}${sgn(c, 'y')} = ${k}e^(${m}x).`, `It has the form A·e^(${m}x). What is A?`],
+        ask: 'A',
+        kind: 'number',
+        value: A,
+        tolerance: 0.006,
+        answer: r2(A).replace('-', '−'),
+        hint: '1/f(D) · e^(kx) = e^(kx)/f(k) when f(k) ≠ 0: put D = k into D² + bD + c.',
+        working: out.piSteps,
+      };
+    }
+    const m1 = int(r, -3, 1);
+    const m2 = int(r, -3, 1);
+    const b = -(m1 + m2);
+    const c = m1 * m2;
+    const y0 = int(r, -2, 3);
+    const v0 = int(r, -3, 3);
+    const out = solveOde2(parseOde2('1', String(b), String(c), '0', String(y0), String(v0), '1').values!);
+    return {
+      prompt: [`Solve y″${sgn(b, 'y′')}${sgn(c, 'y')} = 0 with y(0) = ${String(y0).replace('-', '−')} and y′(0) = ${String(v0).replace('-', '−')}.`, 'What is y(1)? (Two decimal places.)'],
+      ask: 'y(1)',
+      kind: 'number',
+      value: out.yEnd!,
+      tolerance: 0.011,
+      answer: r2(out.yEnd!).replace('-', '−'),
+      hint: 'Find the roots of the auxiliary equation, write the complementary function with C₁ and C₂, then use y(0) and y′(0) to find them.',
+      working: [out.auxText, out.rootsText, `General: ${out.general}.`, `C₁ = ${sig4(out.c1!)}, C₂ = ${sig4(out.c2!)}: ${out.solution}.`, `y(1) = ${sig4(out.yEnd!)}.`],
+    };
+  },
+  moments(r) {
+    const A = int(r, 2, 30);
+    const m1 = pick(r, [-3, -2, -1, 1, 2, 3]);
+    const m2 = m1 * m1 + int(r, 2, 20);
+    // Only moments a real distribution can have: β2 ≥ β1 + 1.
+    let m3 = 0;
+    let m4 = 0;
+    let out = solveMoments({ mode: 'moments', rows: [], grouped: false, origin: A, given: [m1, m2, 3 * m2 * m1 - 2 * m1 ** 3, 4 * m2 * m2] });
+    for (let i = 0; i < 30; i++) {
+      const t3 = int(r, -60, 60);
+      const t4 = int(r, 2 * m2 * m2, 4 * m2 * m2 + 200);
+      const o = solveMoments({ mode: 'moments', rows: [], grouped: false, origin: A, given: [m1, m2, t3, t4] });
+      if (o.central[3] > 0 && o.beta2 >= o.beta1 + 1) {
+        [m3, m4, out] = [t3, t4, o];
+        break;
+      }
+    }
+    if (!m4) [m3, m4] = [out.input.given![2]!, out.input.given![3]!];
+    const kind = pick(r, ['mean', 'mu2', 'mu3', 'mu4', 'beta2'] as const);
+    const neg = (v: number) => String(v).replace('-', '−');
+    const value = kind === 'mean' ? out.mean : kind === 'mu2' ? out.central[1] : kind === 'mu3' ? out.central[2] : kind === 'mu4' ? out.central[3] : out.beta2;
+    const name = { mean: 'the mean', mu2: 'the variance μ2', mu3: 'the third central moment μ3', mu4: 'the fourth central moment μ4', beta2: 'β2 = μ4/μ2²' }[kind];
+    return {
+      prompt: [`The first four moments of a distribution about x = ${A} are ${neg(m1)}, ${m2}, ${neg(m3)} and ${m4}.`, `Find ${name}.`],
+      ask: kind === 'mean' ? 'Mean' : kind === 'beta2' ? 'β2' : kind === 'mu2' ? 'μ2' : kind === 'mu3' ? 'μ3' : 'μ4',
+      kind: 'number',
+      value,
+      tolerance: kind === 'beta2' ? 0.006 : 0.001,
+      answer: kind === 'beta2' ? r2(value).replace('-', '−') : neg(value),
+      hint: 'Mean = A + μ′1; μ2 = μ′2 − μ′1²; μ3 = μ′3 − 3μ′2μ′1 + 2μ′1³; μ4 = μ′4 − 4μ′3μ′1 + 6μ′2μ′1² − 3μ′1⁴; β2 = μ4/μ2².',
+      working: out.steps,
+    };
+  },
+  friction(r) {
+    const W = int(r, 5, 60) * 10;
+    const theta = int(r, 20, 45);
+    const mu = int(r, 10, 40) / 100;
+    const alpha = pick(r, [0, 0, 10, 15, 20]);
+    const out = solveFriction({ W, theta, mu, alpha, P: null });
+    const kind = pick(r, ['up', 'up', 'down', 'best', 'repose'] as const);
+    if (kind === 'repose')
+      return {
+        prompt: [`The coefficient of friction between a block and a plank is ${mu}.`, 'To what angle can the plank be tilted before the block starts to slide (the angle of repose)?'],
+        ask: 'Angle of repose (degrees)',
+        kind: 'number',
+        value: out.phi,
+        tolerance: 0.06,
+        answer: r2(out.phi),
+        hint: 'The block slides when tan θ exceeds μ, so the angle of repose is tan⁻¹ μ, the angle of friction.',
+        working: [out.steps[0]!],
+      };
+    if (kind === 'best')
+      return {
+        prompt: [`A block of weight ${W} N rests on a ${theta}° slope with μ = ${mu}.`, 'What is the least pull that can start it up the slope, whatever its direction?'],
+        ask: 'Least pull (N)',
+        kind: 'number',
+        value: out.best.P,
+        tolerance: Math.max(0.06, out.best.P * 0.002),
+        answer: r2(out.best.P),
+        hint: 'The pull is least when it acts at the angle of friction φ above the slope; then P = W sin(θ + φ).',
+        working: [out.steps[0]!, out.steps[4]!],
+      };
+    const down = kind === 'down' && !out.selfLocking && out.down !== null;
+    const value = down ? out.down! : out.up!;
+    return {
+      prompt: [`A block of weight ${W} N lies on a slope at ${theta}° with μ = ${mu}.`, `A pull P acts ${alpha ? `at ${alpha}° above the slope` : 'along the slope'}, up the slope.`, down ? 'What P just stops the block sliding down?' : 'What P just starts the block moving up?'],
+      ask: 'P (N)',
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.06, value * 0.002),
+      answer: r2(value),
+      hint: down ? 'Friction acts up the slope: P cos α + μ(W cos θ − P sin α) = W sin θ.' : 'Friction acts down the slope: P cos α = W sin θ + μ(W cos θ − P sin α).',
+      working: [out.steps[1]!, down ? out.steps[3]! : out.steps[2]!],
     };
   },
   conv(r) {
