@@ -254,9 +254,10 @@ import { fmtGroupBy, solveGroupBy } from './groupby';
 import { parseMemLayout, solveMemLayout } from './memlayout';
 import { solveCnn } from './cnnconv';
 import { fmtDiskAcc, solveDiskAccess } from './diskaccess';
+import { fmtLogicFam, solveLogicFam } from './logicfam';
 import { parseProduct, PRODUCT_OPS, showProductWord, solveProduct, type ProductOp } from './dfaproduct';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -532,6 +533,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'memlayout', name: 'Struct padding and byte order', subject: 'Computer Organisation', href: '/lab/memlayout', difficulty: 1 },
   { id: 'cnn', name: 'CNN convolution layer', subject: 'Machine Learning', href: '/lab/cnnconv', difficulty: 2 },
   { id: 'diskacc', name: 'Disk capacity and access time', subject: 'Operating Systems', href: '/lab/diskaccess', difficulty: 1 },
+  { id: 'logicfam', name: 'Noise margin and fan-out', subject: 'Digital Logic', href: '/lab/logicfam', difficulty: 1 },
 ];
 
 export interface PracticeQuestion {
@@ -7630,6 +7632,47 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
               ? 'Seek + half a rotation + the fraction of a rotation the block takes to pass under the head.'
               : 'A whole track passes under the head every rotation: sectors × bytes × rpm / 60 bytes per second.',
       working: [`Rotation ${fmtDiskAcc(out.rotation)} ms, latency ${fmtDiskAcc(out.latency)} ms, transfer ${fmtDiskAcc(out.transfer)} ms.`, out.answer],
+    };
+  },
+  logicfam(r) {
+    const vcc = 5;
+    const vol = pick(r, [0.2, 0.3, 0.4, 0.5] as const);
+    const voh = pick(r, [2.4, 2.7, 3.4, 3.84, 4.4] as const);
+    const vil = pick(r, [0.8, 1, 1.5] as const);
+    const vih = pick(r, [2, 2.4, 3.15, 3.5] as const);
+    const iih = pick(r, [0.02, 0.04, 0.05] as const);
+    const iil = pick(r, [0.2, 0.4, 1.6] as const);
+    const ioh = pick(r, [0.4, 0.8, 1, 2] as const);
+    const iol = pick(r, [4, 8, 16] as const);
+    const icch = pick(r, [0.2, 0.5, 1] as const);
+    const iccl = pick(r, [0.6, 1, 3] as const);
+    const tplh = int(r, 5, 15);
+    const tphl = int(r, 5, 15);
+    const out = solveLogicFam({ voh, vol, ioh, iol, vih, vil, iih, iil, vcc, icch, iccl, tplh, tphl });
+    const kind = pick(r, ['nmh', 'nml', 'fan', 'pdp'] as const);
+    const value = kind === 'nmh' ? out.nmh : kind === 'nml' ? out.nml : kind === 'fan' ? out.fanOut : out.pdp;
+    const prompt =
+      kind === 'fan'
+        ? [`A gate's output can source IOH = ${ioh} mA when high and sink IOL = ${iol} mA when low.`, `Each input it drives draws IIH = ${iih} mA when high and IIL = ${iil} mA when low.`, 'What is the fan-out (the most inputs it can drive)?']
+        : kind === 'pdp'
+          ? [`A gate on a ${vcc} V supply draws ICCH = ${icch} mA with its output high and ICCL = ${iccl} mA with it low; tPLH = ${tplh} ns and tPHL = ${tphl} ns.`, 'What is its power-delay product in pJ (50% duty cycle)?']
+          : [`A driving gate guarantees VOH(min) = ${voh} V and VOL(max) = ${vol} V. The gate it drives reads at least VIH(min) = ${vih} V as high and at most VIL(max) = ${vil} V as low.`, kind === 'nmh' ? 'What is the high-state noise margin in volts (negative if the levels do not match)?' : 'What is the low-state noise margin in volts (negative if the levels do not match)?'];
+    return {
+      prompt,
+      ask: kind === 'nmh' ? 'NMH (V)' : kind === 'nml' ? 'NML (V)' : kind === 'fan' ? 'Fan-out' : 'Power-delay product (pJ)',
+      kind: 'number',
+      value,
+      tolerance: kind === 'fan' ? 0 : kind === 'pdp' ? Math.max(0.05, value * 0.005) : 0.005,
+      answer: fmtLogicFam(value),
+      hint:
+        kind === 'nmh'
+          ? 'NMH = VOH(min) − VIH(min): how far the worst high output sits above the lowest voltage read as high.'
+          : kind === 'nml'
+            ? 'NML = VIL(max) − VOL(max): how far the worst low output sits below the highest voltage read as low.'
+            : kind === 'fan'
+              ? 'Fan-out is the smaller of ⌊IOH / IIH⌋ and ⌊IOL / IIL⌋.'
+              : 'Average power = VCC × (ICCH + ICCL) / 2 in mW; tpd = (tPLH + tPHL) / 2 in ns; multiply them (mW × ns = pJ).',
+      working: [out.answer],
     };
   },
   conv(r) {
