@@ -21,7 +21,7 @@ test('lab practice: a mixed set is marked, explained and recorded as evidence', 
   await page.goto('/lab');
   await expect(page.getByTestId('lab-practice-entry')).toBeVisible();
   await page.goto('/lab/practice?seed=4242');
-  await expect(page.getByTestId('practice-choice')).toHaveText('All 296 topics, mixed.');
+  await expect(page.getByTestId('practice-choice')).toHaveText('All 297 topics, mixed.');
   await expect(page.getByTestId('practice-start-top')).toHaveText('Start a mixed set of 5');
   await both(page, '/lab/practice setup', findings);
   await page.getByTestId('practice-start').click();
@@ -87,7 +87,7 @@ test('lab practice: a mixed set is marked, explained and recorded as evidence', 
 
   // The answers are now evidence in Knowledge DNA.
   await page.goto('/progress');
-  await expect(page.getByText(new RegExp(set[0]!.name, 'i')).first()).toBeVisible();
+  await expect(page.getByText(new RegExp(set[0]!.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')).first()).toBeVisible();
   expect(findings).toEqual([]);
 });
 
