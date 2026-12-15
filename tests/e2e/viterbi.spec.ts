@@ -19,7 +19,7 @@ test('Viterbi lab: trellis, back pointers, forward probability, mistakes and pra
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('viterbi');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 295');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 296');
   await page.getByTestId('lab-hidden').click();
   await expect(page).toHaveURL(/\/lab\/viterbi$/);
 
