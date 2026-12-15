@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-15 — New visual lab: helical spring**
+- New (committed locally, not yet live): a Mechanics lab for a close-coiled compression spring, with the spring index, the Wahl factor, the shear stress in the wire, deflection, stiffness, energy stored, the largest safe load, solid and free lengths, and a warning when a long spring may buckle. Includes practice questions. 280 labs in all.
+
 **2026-12-15 — New visual labs: TTL and CMOS logic families, and hydraulic jump**
 - New (committed locally, not yet live): a Digital logic lab for one gate driving others, with high and low noise margins, whether two families (such as 74LS and 74HC) can be connected, fan-out from the output and input currents, and the power-delay product; and a Fluids lab for a hydraulic jump in a rectangular channel, with the Froude number, the depth after the jump, the head and power lost, the type of jump and the specific energy curve. 279 labs, 275 practice topics. Waiting for the owner's approval to go live.
 
