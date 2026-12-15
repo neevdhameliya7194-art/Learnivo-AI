@@ -333,3 +333,4 @@ export * from './friction';
 export * from './mutual';
 export * from './engine';
 export * from './roc';
+export * from './segmem';
