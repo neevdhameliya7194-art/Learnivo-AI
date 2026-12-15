@@ -19,7 +19,7 @@ test('Halstead lab: three programs, a mistake that keeps the answer, and practic
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('halstead');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 273');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 274');
   await page.getByTestId('lab-halstead').click();
   await expect(page).toHaveURL(/\/lab\/halstead$/);
 
