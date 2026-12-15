@@ -1688,12 +1688,15 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
-## 3ht. HTTP response time lab (2026-12-15, ADR-245)
+## 3ht. HTTP response time and more distributions labs (2026-12-15, ADR-245)
 - Start of run: the lock file was 2 h 2 min old, so it was taken over. Working tree clean, 68 commits ahead of origin (labs waiting for approval).
 - `npx vitest run test/httptime.test.ts`: 6 passed, including 300 seeded random inputs checked against an object-by-object clock simulation. Exact outputs probed with a temporary vitest file, then deleted. Practice 264 → 265 topics.
 - Search-rule script at 269 labs: 1 real mismatch fixed (`netflow.spec.ts` Computer networks filter 16 → 17), then 0 mismatches.
 - `npm run check` (after regenerating typed routes with `expo start` on port 8099): typecheck and lint clean (1 known warning about AI_STATUS_LABEL), backend 114 (4 skipped), app 253; the shared suite failed only in timing tests under full parallel load on a busy laptop (first run 1 test; reruns: the decision-table random test at 5.4 s against its 5 s limit, the known Markdown speed guard at 1.8–2.1 s against 1.5 s, once the Apriori random test at 5.2 s). These pass alone (25 passed for the four files involved); the decision-table test got a 20 s limit like the practice test; `npx vitest run --maxWorkers=4`: 2168 passed, 0 failed.
 - `npm run export:web`, then `npx playwright test` on `http`, `practice`, `lab` and `netflow`: 8 passed (light and dark accessibility audits included). A dark phone-width (390 px) screenshot of the slow-link example looked at: time lines and legend readable, no overlap.
+- More distributions (geometric, hypergeometric, exponential): `npx vitest run test/moredist.test.ts` 6 passed. Exact outputs probed with a temporary vitest file, then deleted. Practice 265 → 266 topics. Search-rule script at 270 labs: 0 mismatches.
+- `npx vitest run --maxWorkers=4` (shared) 2174 passed; then `npm run check` passed in full: shared 2174, backend 114 (4 skipped), app 253; typecheck and lint clean (1 known warning).
+- `npm run export:web`, then `npx playwright test` on `moredist`, `practice` and `lab`: 7 passed. A dark phone-width screenshot of the exponential example looked at: curve, shaded area and legend readable (the long title is cut with "…" in the header, like other long lab titles).
 - Full browser suite not run in this run (it was run at 268 labs in §3hs).
 - Not checked: no physical phone.
 - Committed locally only, not pushed or deployed.

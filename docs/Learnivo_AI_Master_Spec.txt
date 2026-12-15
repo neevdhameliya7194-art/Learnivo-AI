@@ -263,8 +263,8 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
-**2026-12-15 — New visual lab: HTTP response time**
-- New (committed locally, not yet live): a Computer networks lab that works out how long a web page with embedded objects takes to load from the round-trip time, the number of objects, the time to send each one, parallel connections and DNS time, under non-persistent HTTP (one object at a time or several in parallel) and persistent HTTP with and without pipelining, with the working and a time line for each. 269 labs; practice 265 topics. Waiting for the owner's approval to go live, with the other labs committed since 2026-12-13.
+**2026-12-15 — New visual labs: HTTP response time and more distributions**
+- New (committed locally, not yet live): a Computer networks lab that works out how long a web page with embedded objects takes to load from the round-trip time, the number of objects, the time to send each one, parallel connections and DNS time, under non-persistent HTTP (one object at a time or several in parallel) and persistent HTTP with and without pipelining, with the working and a time line for each, and a Probability and statistics lab for the geometric, hypergeometric and exponential distributions (exact, at most, at least or between, with the working, mean, variance and the memoryless property, drawn as bars or a shaded density). 270 labs; practice 266 topics. Waiting for the owner's approval to go live, with the other labs committed since 2026-12-13.
 
 **2026-12-15 — New visual labs: Mason's gain formula and decision-table testing**
 - New (committed locally, not yet live): a Signals and control lab that finds the overall gain of a signal flow graph with Mason's formula (forward paths, loops, non-touching loops, Δ and each path's Δk, with symbolic gains such as G1 and H1 or plain numbers, drawn path by path), and a Software engineering lab that builds a decision table from yes/no conditions and actions, finds gaps where no action is specified, and merges rules with don't-care entries into the fewest test cases. 268 labs; practice 264 topics (ADR-244).
