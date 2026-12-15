@@ -19,7 +19,7 @@ test('Segment tree lab: query steps, used and skipped nodes, updates, mistakes a
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('segment tree');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 272');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 273');
   await page.getByTestId('lab-segment').click();
   await expect(page).toHaveURL(/\/lab\/segtree$/);
 
