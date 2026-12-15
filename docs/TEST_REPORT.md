@@ -1688,6 +1688,16 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3hw. Logic families and hydraulic jump labs (2026-12-15, ADR-248)
+- Start of run: no lock file; working tree clean, 85 commits ahead of origin (labs waiting for approval).
+- TTL and CMOS logic families: `npx vitest run test/logicfam.test.ts` 7 passed, including 200 seeded random families (fan-out against counting inputs one by one, margins and power against a direct computation). Exact outputs probed with a temporary vitest file, then deleted. Practice 273 → 274 topics. Search-rule script at 278 labs: 231 assertions, 0 mismatches.
+- `npm run check` (after regenerating typed routes with `expo start` on port 8099) passed in full: shared 2223, backend 114 (4 skipped), app 253; typecheck and lint clean (1 known warning about AI_STATUS_LABEL).
+- `npm run export:web`, then `npx playwright test` on `logicfam`, `practice` and `lab`: 7 passed (light and dark accessibility audits included). Phone-width (390 px) screenshots in light (74LS) and dark (74LS driving 74HC, negative margin) looked at: levels, margins and labels readable.
+- Hydraulic jump: `npx vitest run test/hydjump.test.ts` 6 passed, including 300 seeded random jumps (momentum equal on both sides, hL = E1 − E2, Fr2 < 1, least energy at the critical depth). One expected value I typed (y2 to 4 decimals) was rounded wrongly in my test and corrected from the solver's printed value before committing. Practice 274 → 275 topics. Search-rule script at 279 labs: 2 real mismatches fixed (`fluid.spec.ts` and `thermo.spec.ts` Thermodynamics and fluids filter 17 → 18), then 0.
+- `npm run check` passed in full: shared 2229, backend 114 (4 skipped), app 253; typecheck and lint clean (1 known warning). `npm run export:web`, then `npx playwright test` on `hydjump`, `logicfam`, `fluid`, `thermo`, `practice` and `lab`: 10 passed. Phone-width screenshots (light steady jump, dark weak jump) of the channel profile and specific energy curve looked at: readable.
+- Not checked: no physical phone; the full browser suite was not rerun this time (last full run in §3hv).
+- Committed locally only, not pushed or deployed.
+
 ## 3hv. Register allocation, GROUP BY, memory layout, CNN and disk access labs (2026-12-15, ADR-247)
 - Start of run: no lock file; working tree clean, 76 commits ahead of origin (labs waiting for approval).
 - Register allocation by graph colouring: `npx vitest run test/regalloc.test.ts` 8 passed, including 120 seeded random graphs (proper colouring, chromatic number against trying every colouring, simplify count against an independent K-core). Exact outputs probed with a temporary vitest file, then deleted. Practice 268 → 269 topics. Search-rule script at 273 labs: 0 mismatches.
