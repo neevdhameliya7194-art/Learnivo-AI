@@ -62,9 +62,6 @@ function Bars({ r, width }: { r: GroupByResult; width: number }) {
       {t !== undefined ? (
         <G>
           <Line x1={8} y1={y(t)} x2={w - 8} y2={y(t)} stroke={c.secondary} strokeWidth={2} strokeDasharray="6 4" />
-          <SvgText x={w - 10} y={y(t) - 5} fontSize={10} textAnchor="end" fill={c.text}>
-            {`HAVING ${r.input.having!.op} ${fmtGroupBy(t)}`}
-          </SvgText>
         </G>
       ) : null}
     </Svg>
@@ -111,7 +108,7 @@ export default function GroupByLab() {
                 />
               ))}
             </Row>
-            <Input label="Table t: column names, then one row per line (NULL or empty for missing)" value={table} onChangeText={setTable} multiline autoCapitalize="none" autoCorrect={false} style={{ minHeight: 140, fontFamily: 'monospace' }} testID="gb-table" />
+            <Input label="Table t: column names, then one row per line (NULL or empty for missing)" value={table} onChangeText={setTable} multiline autoCapitalize="none" autoCorrect={false} style={{ minHeight: 180, fontFamily: 'monospace' }} testID="gb-table" />
             <Input label="GROUP BY column" value={group} onChangeText={setGroup} autoCapitalize="none" testID="gb-group" />
             <Row wrap gap={space.xs}>
               {GROUPBY_FUNCS.map((f) => (
@@ -148,11 +145,11 @@ export default function GroupByLab() {
             <Row wrap gap={space.md}>
               <LegendItem color={c.accent} mark="■" label="group kept" />
               <LegendItem color={c.danger} mark="┅" label="dropped by HAVING" />
-              {r.input.having ? <LegendItem color={c.secondary} mark="┅" label="HAVING threshold" /> : null}
+              {r.input.having ? <LegendItem color={c.secondary} mark="┅" label={`HAVING ${r.input.having.op} ${fmtGroupBy(r.input.having.value)}`} /> : null}
             </Row>
             <MonoTable
               label="Groups"
-              header={[cols[r.input.group]!, 'Rows', 'Values used', `${r.input.fn}(${r.input.agg < 0 ? '*' : cols[r.input.agg]})`, 'HAVING']}
+              header={[cols[r.input.group]!, 'Rows', 'Used', `${r.input.fn}(${r.input.agg < 0 ? '*' : cols[r.input.agg]})`, 'HAVING']}
               rows={r.groups.map((g) => [fmtGroupBy(g.key), String(g.rows.length), String(g.used), fmtGroupBy(g.value), g.kept ? 'kept' : 'dropped'])}
               testID="gb-groups"
             />
