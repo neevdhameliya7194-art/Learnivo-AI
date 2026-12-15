@@ -337,3 +337,4 @@ export * from './segmem';
 export * from './prienc';
 export * from './sigops';
 export * from './mutation';
+export * from './nat';
