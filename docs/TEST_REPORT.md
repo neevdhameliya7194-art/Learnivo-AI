@@ -1688,6 +1688,16 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3ht. HTTP response time lab (2026-12-15, ADR-245)
+- Start of run: the lock file was 2 h 2 min old, so it was taken over. Working tree clean, 68 commits ahead of origin (labs waiting for approval).
+- `npx vitest run test/httptime.test.ts`: 6 passed, including 300 seeded random inputs checked against an object-by-object clock simulation. Exact outputs probed with a temporary vitest file, then deleted. Practice 264 → 265 topics.
+- Search-rule script at 269 labs: 1 real mismatch fixed (`netflow.spec.ts` Computer networks filter 16 → 17), then 0 mismatches.
+- `npm run check` (after regenerating typed routes with `expo start` on port 8099): typecheck and lint clean (1 known warning about AI_STATUS_LABEL), backend 114 (4 skipped), app 253; the shared suite failed only in timing tests under full parallel load on a busy laptop (first run 1 test; reruns: the decision-table random test at 5.4 s against its 5 s limit, the known Markdown speed guard at 1.8–2.1 s against 1.5 s, once the Apriori random test at 5.2 s). These pass alone (25 passed for the four files involved); the decision-table test got a 20 s limit like the practice test; `npx vitest run --maxWorkers=4`: 2168 passed, 0 failed.
+- `npm run export:web`, then `npx playwright test` on `http`, `practice`, `lab` and `netflow`: 8 passed (light and dark accessibility audits included). A dark phone-width (390 px) screenshot of the slow-link example looked at: time lines and legend readable, no overlap.
+- Full browser suite not run in this run (it was run at 268 labs in §3hs).
+- Not checked: no physical phone.
+- Committed locally only, not pushed or deployed.
+
 ## 3hs. Mason's gain formula and decision-table testing labs (2026-12-15, ADR-244)
 - Start of run: the lock file was 10 hours old (a finished or crashed run), so it was taken over. The Cayley–Hamilton lab (commit 51f3202a) had its documentation uncommitted; `npx vitest run test/cayley.test.ts` 5 passed and its browser test passed (below), then the documentation was committed.
 - Mason's gain formula: `npx vitest run test/mason.test.ts` failed once on my own test's expected message (a node name like "a-b" is reported as a bad node name, which is the clearer message), then 10 passed, including 300 seeded random graphs checked against solving the node equations by Gaussian elimination. Exact outputs probed with a temporary vitest file, then deleted. Search-rule script at 267 labs: 1 real mismatch fixed (`signals.spec.ts` Signals and control filter 16 → 17), then 0 of 221. Practice 262 → 263 topics.
