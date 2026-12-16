@@ -1688,6 +1688,14 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3in. Full browser suite, red–black tree and balancing labs (2026-12-16, ADR-265)
+- Scheduled run. The lock file was 3.5 hours old (an interrupted run), so this run took it over. Uncommitted work from that run: the red–black tree and balancing labs, written in full with the counts in older specs already raised to 322, but never checked.
+- `test/rbtree.test.ts`, `test/balancing.test.ts`, `test/labPractice.test.ts`: 16 passed. A temporary vitest probe ran both practice builders for 3000 seeds each: no non-finite or non-positive answers (then deleted). Practice topics: 318.
+- Search-rule script (re-created in the session scratchpad; it now also reads titles in double quotes such as "Peterson's algorithm"): 276 assertions at 322 labs, 0 mismatches.
+- `npm run check` (typed routes regenerated on port 8099): shared 2470 passed, backend 114 passed (4 skipped), app 255 passed, lint 1 known warning. `npm run export:web`, then `rbtree`, `balancing`, `practice`, `lab`, `dslab`, `fluid`, `thermo`, `coa`: 15 passed; `resources` (study paths): 1 passed. Committed locally as one commit (both labs share the same edited files).
+- Full browser suite at 322 labs (`npx playwright test`, 51.0 minutes): 414 passed, 1 skipped.
+- Not checked: no physical phone. Committed locally only, not pushed or deployed.
+
 ## 3im. Equivalent FD sets, Havel–Hakimi, ambiguity and bit-pair recoding labs (2026-12-16, ADR-264)
 - Scheduled run. No lock file; tree clean, 38 commits ahead of origin (labs and docs waiting for approval).
 - Equivalent FD sets: `test/fdequiv.test.ts` 5 passed first time (150 random pairs against the two-row relation test). Havel–Hakimi: `test/havel.test.ts` 3 passed, 1 failed at first: my own test case (5 1 1 1 1 has an odd total) and then a real wording bug ("vertexes"), both fixed; then 4 passed (300 random lists against every graph on up to 6 vertices). Expected page strings probed with a temporary vitest file, then deleted.
