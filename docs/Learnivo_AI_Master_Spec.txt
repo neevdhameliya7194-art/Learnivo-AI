@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-16 — Nyquist plot and centrifugal pump labs (local, waiting for approval)**
+- New: Nyquist plot (draw the polar plot of a control loop, read the gain and phase margins and decide stability from how often it circles −1) and centrifugal pump (the velocity triangle at the impeller outlet, the head and efficiencies, the power, the speed needed to start pumping and the specific speed). 312 labs in all, each with practice questions, unit tests and a browser test. Committed locally; not yet on the website or in the app (ADR-261).
+
 **2026-12-16 — Flip-flop timing and nodal analysis labs (local, waiting for approval)**
 - New: flip-flop timing (the fastest safe clock for a path, setup and hold slack and the effect of clock skew, on a timing diagram) and nodal analysis (type a small circuit; the lab writes KCL at every node, the conductance matrix, node voltages, branch currents and a power check). 310 labs in all, each with practice questions, unit tests and a browser test. Committed locally; not yet on the website or in the app (ADR-260).
 

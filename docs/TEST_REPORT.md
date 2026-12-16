@@ -1688,6 +1688,12 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3ij. Nyquist plot and centrifugal pump labs (2026-12-16, ADR-261)
+- Same scheduled run as §3ii.
+- Nyquist: `test/nyquist.test.ts` 6 passed, 1 failed at first (the encirclement count was −0, a real if harmless bug, fixed in the solver); then 7 passed. Search-rule script at 311 labs: 1 mismatch, real: the Signals and control filter in `signals.spec.ts` 19 → 20 (updated). `npm run check`: shared 2409, backend 114 (4 skipped), app 255, lint 1 known warning. `npm run export:web`, then `nyquist`, `signals`, `practice`, `lab`, `proplogic`: 10 passed. Screenshots at 400 px wide; view and caption fixed before the run.
+- Centrifugal pump: `test/cpump.test.ts` 5 passed, 1 failed at first (my own expected number in an error message: Vf2 is 119.4 m/s for 3000 L/s, so Vw2 = −176.4 m/s); then 6 passed. Search-rule script at 312 labs: 2 mismatches, both real: the Thermodynamics and fluids filter in `fluid.spec.ts` and `thermo.spec.ts` 19 → 20 (updated). `npm run check`: shared 2415, backend 114 (4 skipped), app 255, lint 1 known warning. After `npm run export:web`: `cpump`, `fluid`, `thermo`, `practice`, `lab`, `proplogic`: 10 passed.
+- Not checked: no physical phone. Committed locally only, not pushed or deployed.
+
 ## 3ii. Flip-flop timing and nodal analysis labs (2026-12-16, ADR-260)
 - Scheduled run. No lock file; tree clean, 25 commits ahead of origin (labs and docs waiting for approval).
 - Flip-flop timing: `test/fftiming.test.ts` 7 passed first time (300 random paths against a 0.001 ns grid search). Search-rule script at 309 labs: 263 assertions, 0 mismatches. `npm run check` (typed routes regenerated on port 8099): shared 2396, backend 114 (4 skipped), app 255, lint 1 known warning. `npm run export:web`, then `npx playwright test` on `fftiming`, `practice`, `lab`, `proplogic`: 8 passed.
