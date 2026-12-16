@@ -345,3 +345,4 @@ export * from './mreg';
 export * from './mealymoore';
 export * from './quadform';
 export * from './forktree';
+export * from './clutch';
