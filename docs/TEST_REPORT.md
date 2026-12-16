@@ -1688,6 +1688,13 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3il. Mean value theorem and switching delay labs (2026-12-16, ADR-263)
+- Scheduled run. No lock file; tree clean, 35 commits ahead of origin (labs and docs waiting for approval).
+- Mean value theorems: `test/mvt.test.ts` 9 passed, 1 failed at first (my own test case: x³ − 3x² + 3x on [0, 2] has two points, 1 ± 1/√3, not a repeated root); replaced by x⁴ on [−1, 1], which then showed a real bug (c = −0 from the linear root formula, fixed); then 10 passed. Expected page strings probed with a temporary vitest file, then deleted.
+- Search-rule script (now also reading titles in double quotes): 270 assertions at 315 labs, 0 mismatches after changing the new lab's search word from "rolle" (which also matched "controller" and "rolled"). `npm run check` (typed routes regenerated on port 8099): shared 2438, backend 114 (4 skipped), app 255, lint 1 known warning. `npm run export:web`, then `mvt`, `practice`, `lab`: 7 passed.
+- Switching: `test/switching.test.ts` 6 passed first time (400 random cases against the closed formulas). Search-rule script at 316 labs: 2 mismatches, both real: "setup" in the new description also matched `fftiming.spec.ts` (description reworded), and the Computer networks filter in `netflow.spec.ts` 19 → 20 (updated); then 0 mismatches. `npm run check`: shared 2444, backend 114 (4 skipped), app 255, lint 1 known warning. `npm run export:web`, then `switching`, `netflow`, `fftiming`, `practice`, `lab`: 9 passed.
+- Not checked: no physical phone; the full browser suite was not rerun this run (last full run at 312 labs, §3ik). Committed locally only, not pushed or deployed.
+
 ## 3ik. Full browser suite, three-way merge and continuous random variable labs (2026-12-16, ADR-262)
 - Same scheduled run as §3ii and §3ij.
 - Full browser suite at 312 labs (`npx playwright test` after `npm run export:web`): 404 passed, 1 skipped, 0 failed, in 1.1 hours (1 worker). The last full run was at 305 labs (§3ig). While it ran, a 5-minute background loop kept the lock file fresh.
