@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-16 — Equivalent FD sets and Havel–Hakimi labs (local, waiting for approval)**
+- New: equivalent FD sets (do two sets of functional dependencies imply each other, tested with attribute closures both ways) and graphic sequences (can a simple graph have exactly these degrees, by the Havel–Hakimi reduction with the graph drawn and the Erdős–Gallai check). 318 labs in all, each with practice questions, unit tests and a browser test. Committed locally; not yet on the website or in the app (ADR-264).
+
 **2026-12-16 — Mean value theorem and switching delay labs (local, waiting for approval)**
 - New: mean value theorems (for a polynomial on an interval, find every point where the tangent is parallel to the chord, by Rolle’s or Lagrange’s theorem) and circuit, message and packet switching (how long a message takes across several links each way, with the packet pipeline drawn). 316 labs in all, each with practice questions, unit tests and a browser test. Committed locally; not yet on the website or in the app (ADR-263).
 
