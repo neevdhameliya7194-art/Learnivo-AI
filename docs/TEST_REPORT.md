@@ -1688,6 +1688,14 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3ik. Full browser suite, three-way merge and continuous random variable labs (2026-12-16, ADR-262)
+- Same scheduled run as §3ii and §3ij.
+- Full browser suite at 312 labs (`npx playwright test` after `npm run export:web`): 404 passed, 1 skipped, 0 failed, in 1.1 hours (1 worker). The last full run was at 305 labs (§3ig). While it ran, a 5-minute background loop kept the lock file fresh.
+- Three-way merge: `test/merge3.test.ts` 7 passed first time (300 random edit cases). Continuous random variables: `test/contrv.test.ts` 6 passed first time (150 random polynomials against Simpson's rule). Expected page strings probed with a temporary vitest file, then deleted.
+- A full `vitest run` of the shared package during the browser suite had 1 failure: the 1.5 s limit in `markdownSpeed.test.ts` (1.59 s, the machine busy with the browser suite); alone it passed 5/5, and it passed in `npm run check` afterwards.
+- Search-rule script at 314 labs: 2 mismatches, both real: the Software engineering filter in `fpoints.spec.ts` and `swmetrics.spec.ts` 19 → 20 (updated); then 268 assertions, 0 mismatches. `npm run check`: shared 2428, backend 114 (4 skipped), app 255, lint 1 known warning. `npm run export:web`, then `merge3`, `contrv`, `fpoints`, `swmetrics`, `practice`, `lab`, `proplogic`: 11 passed; after the colour fix `merge3` again: 1 passed.
+- Not checked: no physical phone. Committed locally only, not pushed or deployed.
+
 ## 3ij. Nyquist plot and centrifugal pump labs (2026-12-16, ADR-261)
 - Same scheduled run as §3ii.
 - Nyquist: `test/nyquist.test.ts` 6 passed, 1 failed at first (the encirclement count was −0, a real if harmless bug, fixed in the solver); then 7 passed. Search-rule script at 311 labs: 1 mismatch, real: the Signals and control filter in `signals.spec.ts` 19 → 20 (updated). `npm run check`: shared 2409, backend 114 (4 skipped), app 255, lint 1 known warning. `npm run export:web`, then `nyquist`, `signals`, `practice`, `lab`, `proplogic`: 10 passed. Screenshots at 400 px wide; view and caption fixed before the run.

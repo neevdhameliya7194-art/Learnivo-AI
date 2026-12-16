@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-16 — Three-way merge and continuous random variable labs (local, waiting for approval)**
+- New: three-way merge (merge two edited copies of a file against their common ancestor as Git does, with conflicts marked) and continuous random variables (turn a curve into a probability density and find its constant, mean, variance, median, mode and the probability of an interval). 314 labs in all, each with practice questions, unit tests and a browser test. The full browser suite passed at 312 labs (404 passed, 1 skipped). Committed locally; not yet on the website or in the app (ADR-262).
+
 **2026-12-16 — Nyquist plot and centrifugal pump labs (local, waiting for approval)**
 - New: Nyquist plot (draw the polar plot of a control loop, read the gain and phase margins and decide stability from how often it circles −1) and centrifugal pump (the velocity triangle at the impeller outlet, the head and efficiencies, the power, the speed needed to start pumping and the specific speed). 312 labs in all, each with practice questions, unit tests and a browser test. Committed locally; not yet on the website or in the app (ADR-261).
 
