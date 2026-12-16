@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-16 — Flip-flop timing and nodal analysis labs (local, waiting for approval)**
+- New: flip-flop timing (the fastest safe clock for a path, setup and hold slack and the effect of clock skew, on a timing diagram) and nodal analysis (type a small circuit; the lab writes KCL at every node, the conductance matrix, node voltages, branch currents and a power check). 310 labs in all, each with practice questions, unit tests and a browser test. Committed locally; not yet on the website or in the app (ADR-260).
+
 **2026-12-16 — Two more visual labs (local, waiting for approval)**
 - New: clutches, plate and cone (friction torque and power of single plate, multi-plate and cone clutches under uniform pressure and uniform wear, with the pressure on the lining drawn) and PageRank (rank the pages of a small web by power iteration with a damping factor and dangling pages, iteration by iteration). 308 labs in all, each with practice questions, unit tests and a browser test. Committed locally; not yet on the website or in the app (ADR-259).
 
