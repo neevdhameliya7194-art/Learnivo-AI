@@ -88,14 +88,14 @@ function Timing({ r, width }: { r: FfTimingResult; width: number }) {
       <SvgText x={X(0)} y={h - 4} fontSize={10} textAnchor="middle" fill={c.text}>
         0
       </SvgText>
-      <SvgText x={X(period + skew)} y={h - 4} fontSize={10} textAnchor="middle" fill={c.text}>
+      <SvgText x={Math.min(X(period + skew), x1)} y={h - 4} fontSize={10} textAnchor={X(period + skew) > x1 - 60 ? 'end' : 'middle'} fill={c.text}>
         {`T + skew = ${showFfTiming(period + skew)} ns`}
       </SvgText>
-      <SvgText x={x1} y={rows.setup - 20} fontSize={10} fontWeight="700" textAnchor="end" fill={c.text}>
-        {`slack ${showFfTiming(r.setupSlack)} ns ${setupOk ? '✓' : '✗'}`}
+      <SvgText x={x0} y={rows.setup - 20} fontSize={10} fontWeight="700" fill={c.text}>
+        {`setup slack ${showFfTiming(r.setupSlack)} ns ${setupOk ? '✓' : '✗'}`}
       </SvgText>
-      <SvgText x={x1} y={rows.hold - 20} fontSize={10} fontWeight="700" textAnchor="end" fill={c.text}>
-        {`slack ${showFfTiming(r.holdSlack)} ns ${holdOk ? '✓' : '✗'}`}
+      <SvgText x={x0} y={rows.hold - 20} fontSize={10} fontWeight="700" fill={c.text}>
+        {`hold slack ${showFfTiming(r.holdSlack)} ns ${holdOk ? '✓' : '✗'}`}
       </SvgText>
     </Svg>
   );
