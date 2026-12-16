@@ -148,7 +148,7 @@ export default function HavelLab() {
           <Stack gap={space.xs}>
             <T variant="smallStrong">What to remember</T>
             <T variant="small">{'The degrees of any graph add up to twice the number of edges, so an odd total is never graphic. In a simple graph no degree can exceed n − 1.'}</T>
-            <T variant="small">{'Havel–Hakimi: d₁, d₂, …, dₙ is graphic exactly when d₂ − 1, …, d_{d₁+1} − 1, d_{d₁+2}, …, dₙ is graphic. Repeat until all zeros (graphic) or a step is impossible (not graphic).'}</T>
+            <T variant="small">{'Havel–Hakimi: sorted largest first, remove d₁ and subtract 1 from each of the next d₁ degrees. The old list is graphic exactly when the new one is, so repeat until all zeros (graphic) or a step is impossible (not graphic).'}</T>
             <T variant="small">{'Erdős–Gallai gives the same verdict without building anything: an even total and, for every k, d₁ + … + dₖ ≤ k(k − 1) + Σᵢ₌ₖ₊₁ⁿ min(dᵢ, k).'}</T>
             <T variant="caption" tone="faint">
               {'Simple graphs only: no loops and no repeated edges. Ties go to the earlier vertex, so the graph drawn is one of possibly many with these degrees. Up to 10 vertices.'}
