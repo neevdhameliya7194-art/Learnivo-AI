@@ -350,3 +350,4 @@ export * from './pagerank';
 export * from './fftiming';
 export * from './nodal';
 export * from './nyquist';
+export * from './cpump';
