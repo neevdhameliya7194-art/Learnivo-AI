@@ -347,3 +347,4 @@ export * from './quadform';
 export * from './forktree';
 export * from './clutch';
 export * from './pagerank';
+export * from './fftiming';
