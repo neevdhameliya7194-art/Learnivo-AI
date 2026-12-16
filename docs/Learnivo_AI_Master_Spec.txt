@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-16 — Red–black tree and balancing of rotating masses labs (local, waiting for approval)**
+- New: red–black trees (keys inserted one by one with recolouring and single or double rotations, black height and the height bound) and balancing of rotating masses (balancing masses in one or two planes with the force and couple polygons, and the unbalanced force at a speed). 322 labs in all, each with practice questions, unit tests and a browser test. Committed locally; not yet on the website or in the app (ADR-265).
+
 **2026-12-16 — Derivations and ambiguity, and bit-pair recoding labs (local, waiting for approval)**
 - New: derivations and ambiguity (how many parse trees a string has under a grammar, with two different trees and their leftmost and rightmost derivations) and bit-pair recoding (radix-4 Booth multiplication digit by digit). 320 labs in all, each with practice questions, unit tests and a browser test. Committed locally; not yet on the website or in the app (ADR-264).
 
