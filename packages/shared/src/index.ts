@@ -363,3 +363,4 @@ export * from './rbtree';
 export * from './balancing';
 export * from './magcircuit';
 export * from './sevenseg';
+export * from './softmax';
