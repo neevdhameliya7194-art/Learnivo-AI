@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-16 — Two more visual labs (local, waiting for approval)**
+- New: clutches, plate and cone (friction torque and power of single plate, multi-plate and cone clutches under uniform pressure and uniform wear, with the pressure on the lining drawn) and PageRank (rank the pages of a small web by power iteration with a damping factor and dangling pages, iteration by iteration). 308 labs in all, each with practice questions, unit tests and a browser test. Committed locally; not yet on the website or in the app (ADR-259).
+
 **2026-12-16 — Five more visual labs (local, waiting for approval)**
 - New: fork() process trees (how many processes and how many times a line is printed, with the process tree drawn), external merge sort (runs and passes with B buffer pages, and the page I/O cost), regression with two predictors (least squares with the normal equations, R² and a coefficient whose sign flips), Mealy and Moore conversion (split states one way, move outputs onto transitions the other, and run both machines on the same input) and quadratic forms (eigenvalues, canonical form, rank, index, signature and the nature of the form, with the level curves drawn). 306 labs in all, each with practice questions, unit tests and a browser test. Committed locally; not yet on the website.
 
