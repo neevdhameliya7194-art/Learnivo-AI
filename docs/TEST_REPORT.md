@@ -1688,6 +1688,13 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3im. Equivalent FD sets and Havel–Hakimi labs (2026-12-16, ADR-264)
+- Scheduled run. No lock file; tree clean, 38 commits ahead of origin (labs and docs waiting for approval).
+- Equivalent FD sets: `test/fdequiv.test.ts` 5 passed first time (150 random pairs against the two-row relation test). Havel–Hakimi: `test/havel.test.ts` 3 passed, 1 failed at first: my own test case (5 1 1 1 1 has an odd total) and then a real wording bug ("vertexes"), both fixed; then 4 passed (300 random lists against every graph on up to 6 vertices). Expected page strings probed with a temporary vitest file, then deleted.
+- Search-rule script (re-created in `.git/lab-counts.mjs`, untracked, after the temp folder copy vanished): 270 assertions at 317 and at 318 labs, 0 mismatches after the count updates.
+- `npm run check` (typed routes regenerated on port 8099) after each lab: shared 2449 then 2453, backend 114 (4 skipped), app 255, lint 1 known warning. `npm run export:web`, then `fdequiv`, `practice`, `lab`, `lossless`: 8 passed; then `havel`, `fdequiv`, `practice`, `lab`, `spantree`, `graphtheory`: 10 passed.
+- Not checked: no physical phone; the full browser suite was not rerun yet this run (last full run at 312 labs, §3ik). Committed locally only, not pushed or deployed.
+
 ## 3il. Mean value theorem and switching delay labs (2026-12-16, ADR-263)
 - Scheduled run. No lock file; tree clean, 35 commits ahead of origin (labs and docs waiting for approval).
 - Mean value theorems: `test/mvt.test.ts` 9 passed, 1 failed at first (my own test case: x³ − 3x² + 3x on [0, 2] has two points, 1 ± 1/√3, not a repeated root); replaced by x⁴ on [−1, 1], which then showed a real bug (c = −0 from the linear root formula, fixed); then 10 passed. Expected page strings probed with a temporary vitest file, then deleted.
