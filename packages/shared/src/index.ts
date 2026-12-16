@@ -355,3 +355,4 @@ export * from './merge3';
 export * from './contrv';
 export * from './mvt';
 export * from './switching';
+export * from './fdequiv';
