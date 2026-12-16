@@ -19,7 +19,7 @@ test('Deadlock detection lab: wait-for graph, reduction, cycle, mistakes and pra
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('single-instance');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 323');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 324');
   await page.getByTestId('lab-wait-for').click();
   await expect(page).toHaveURL(/\/lab\/waitfor$/);
 

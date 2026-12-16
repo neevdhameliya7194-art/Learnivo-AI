@@ -19,7 +19,7 @@ test('Centrifugal pump lab: velocity triangle, heads, starting speed, mistakes a
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('impeller');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 323');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 324');
   await page.getByTestId('lab-centrifugal').click();
   await expect(page).toHaveURL(/\/lab\/cpump$/);
 
