@@ -361,3 +361,4 @@ export * from './ambiguity';
 export * from './bitpair';
 export * from './rbtree';
 export * from './balancing';
+export * from './magcircuit';
