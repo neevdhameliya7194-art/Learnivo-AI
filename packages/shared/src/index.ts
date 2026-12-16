@@ -343,3 +343,4 @@ export * from './spantree';
 export * from './extsort';
 export * from './mreg';
 export * from './mealymoore';
+export * from './quadform';
