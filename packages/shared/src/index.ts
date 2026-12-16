@@ -344,3 +344,4 @@ export * from './extsort';
 export * from './mreg';
 export * from './mealymoore';
 export * from './quadform';
+export * from './forktree';
