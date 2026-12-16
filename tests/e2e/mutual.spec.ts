@@ -19,7 +19,7 @@ test('Coupled coils lab: M, series and parallel, aiding and opposing, energy, mi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('inductance');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 318');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 319');
   await page.getByTestId('lab-coupled').click();
   await expect(page).toHaveURL(/\/lab\/mutual$/);
 
