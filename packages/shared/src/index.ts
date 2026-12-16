@@ -348,3 +348,4 @@ export * from './forktree';
 export * from './clutch';
 export * from './pagerank';
 export * from './fftiming';
+export * from './nodal';
