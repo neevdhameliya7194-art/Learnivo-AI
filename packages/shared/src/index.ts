@@ -358,3 +358,4 @@ export * from './switching';
 export * from './fdequiv';
 export * from './havel';
 export * from './ambiguity';
+export * from './bitpair';
