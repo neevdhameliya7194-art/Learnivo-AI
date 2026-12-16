@@ -342,3 +342,4 @@ export * from './mesi';
 export * from './spantree';
 export * from './extsort';
 export * from './mreg';
+export * from './mealymoore';
