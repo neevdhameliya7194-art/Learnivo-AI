@@ -263,8 +263,8 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
-**2026-12-16 — Four more visual labs (local, waiting for approval)**
-- New: external merge sort (runs and passes with B buffer pages, and the page I/O cost), regression with two predictors (least squares with the normal equations, R² and a coefficient whose sign flips), Mealy and Moore conversion (split states one way, move outputs onto transitions the other, and run both machines on the same input) and quadratic forms (eigenvalues, canonical form, rank, index, signature and the nature of the form, with the level curves drawn). 305 labs in all, each with practice questions, unit tests and a browser test. Committed locally; not yet on the website.
+**2026-12-16 — Five more visual labs (local, waiting for approval)**
+- New: fork() process trees (how many processes and how many times a line is printed, with the process tree drawn), external merge sort (runs and passes with B buffer pages, and the page I/O cost), regression with two predictors (least squares with the normal equations, R² and a coefficient whose sign flips), Mealy and Moore conversion (split states one way, move outputs onto transitions the other, and run both machines on the same input) and quadratic forms (eigenvalues, canonical form, rank, index, signature and the nature of the form, with the level curves drawn). 306 labs in all, each with practice questions, unit tests and a browser test. Committed locally; not yet on the website.
 
 **2026-12-16 — Two more visual labs (local, waiting for approval)**
 - New: MESI cache coherence (snooping caches on a bus under MESI or MSI, every read and write with its bus transaction, flushes and stale copies) and Kirchhoff's matrix-tree theorem (count spanning trees from the Laplacian, and step through every tree). 301 labs in all, each with practice questions, unit tests and a browser test. Committed locally; not yet on the website.
