@@ -19,7 +19,7 @@ test('Sequential circuit analysis lab: state table, Mealy and Moore, unreachable
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('sequential circuit');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 320');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 322');
   await page.getByTestId('lab-sequential').click();
   await expect(page).toHaveURL(/\/lab\/seqana$/);
 
