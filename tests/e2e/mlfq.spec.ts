@@ -19,7 +19,7 @@ test('MLFQ lab: demotion, preemption, idle-free Gantt chart, mistakes and practi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('feedback queue');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 337');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 338');
   await page.getByTestId('lab-multilevel').click();
   await expect(page).toHaveURL(/\/lab\/mlfq$/);
 
