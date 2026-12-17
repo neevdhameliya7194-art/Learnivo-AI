@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-17 — APFD test case prioritisation and reaching definitions labs (local, waiting for approval)**
+- New: APFD test case prioritisation (which regression tests to run first so bugs are caught early, scored by APFD and compared with greedy and the best possible order) and reaching definitions (which assignments can still be the value of a variable at each line of code, the data-flow analysis compilers use for use–def chains and constant propagation). 335 labs in all, each with practice questions, unit tests and a browser test. Committed on this laptop only; not on GitHub or the website until the owner says yes.
+
 **2026-12-17 — Catalan number and Wallace tree multiplier labs (local, waiting for approval)**
 - New: Catalan numbers (how many balanced bracket strings, binary trees and polygon triangulations there are, worked out three ways, and any bracket string drawn as a mountain path) and Wallace tree multiplier (how fast hardware multiplies: rows of partial products squeezed three into two, stage by stage, before one final addition). 333 labs in all, each with practice questions, unit tests and a browser test. Committed on this laptop only; not on GitHub or the website until the owner says yes.
 
