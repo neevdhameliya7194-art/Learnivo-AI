@@ -10,6 +10,9 @@
 | Imported documents and their text | On the device. **Only if the student switches on "Keep on my other devices" for a document:** its extracted text (not the file) in the student's private Supabase rows, up to 5 MB per student | A PDF is sent **once** to the Learnivo API to read its text; the server does not store it. Switching sync off or deleting the document removes the text from the cloud (deleted rows keep no text; Supabase backups may hold it until they expire) |
 | Assignment briefs, drafts and written answers | On the device; synced like notes when signed in | Sent to **one** AI provider only when the student taps "Make a plan", "Get feedback" or "Mark my answer" |
 | Student type and class (school, JEE, NEET, college; Class 8–12) | In the profile on the device; synced with the profile when signed in | A short level description (e.g. "School student, Class 9") goes with AI requests so answers fit the level; no name or school |
+| AI answer language (English, Hindi, Hinglish) | In the profile on the device | Sent with AI requests only when not English, so the answer comes in that language |
+| Progress report | Built on the device when asked | Only if the student shares, copies or downloads it |
+| Starting guide progress, hidden suggestions, time per mock question | On the device (time per question is saved with the mock) | No |
 | Which tools a student opens (for Home shortcuts) | Counts on the device only (wiped on sign-out) | No |
 | Visualizer topics | Recent results on the device (wiped on sign-out) | The topic text only (no notes or documents) is sent to Wikipedia, Wikimedia Commons and Sketchfab searches and to **one** AI provider. Sketchfab's viewer loads only when the student taps "Load 3D model" (with do-not-track). |
 | AI questions | — | Sent to **one** AI provider per request, together with recent chat, selected passages and memory entries (only if Memory is on) |

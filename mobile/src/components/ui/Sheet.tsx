@@ -25,7 +25,10 @@ export function Sheet({ visible, title, onClose, children }: { visible: boolean;
   return (
     <Modal visible={visible} animationType={reducedMotion ? 'none' : 'fade'} transparent onRequestClose={onClose}>
       <KeyboardAvoider style={[styles.backdrop, { backgroundColor: c.overlay }, Platform.OS === 'web' && ({ backdropFilter: 'blur(6px)' } as object)]}>
-        <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel="Close" />
+        {/* Tapping the dimmed area closes the sheet. Kept out of the tab order and the accessibility tree:
+            the Close button below does the same for keyboards and screen readers (a label on a role-less
+            element is an ARIA error). */}
+        <Pressable style={{ flex: 1 }} onPress={onClose} focusable={false} accessible={false} />
         <Animated.View style={[styles.sheet, { backgroundColor: Platform.OS === 'web' ? c.dock : c.bgElevated, borderColor: c.glassBorder, transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [0, 420] }) }] }, Platform.OS === 'web' && (GLASS_BLUR as object)]} accessibilityViewIsModal>
           <View aria-hidden style={[styles.grabber, { backgroundColor: c.textFaint }]} />
           <Row style={{ justifyContent: 'space-between' }}>

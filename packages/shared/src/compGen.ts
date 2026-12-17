@@ -2010,11 +2010,19 @@ function chapterSalt(chapter: string): number {
   return h;
 }
 
+export interface CompGenOptions {
+  /** 'numeric': a numerical-value question (type the answer) instead of a four-option MCQ. */
+  kind?: 'mcq' | 'numeric';
+}
+
 /**
  * One generated question for a chapter, or null when the chapter has no generator.
  * Options are four distinct strings; the right one is at answerIndex.
+ * With `{ kind: 'numeric' }`: a numerical-value question, or null when the chapter has no template
+ * whose answer is a clean number (see `numericGenerated`).
  */
-export function compGenerated(chapter: string, seed: number): CompQuestion | null {
+export function compGenerated(chapter: string, seed: number, opts?: CompGenOptions): CompQuestion | null {
+  if (opts?.kind === 'numeric') return numericGenerated(chapter, seed);
   const templates = GENERATORS[chapter];
   if (!templates?.length) return null;
   const r = aptitudeRng((Math.imul(seed, 7919) + chapterSalt(chapter)) >>> 0);
@@ -2043,4 +2051,80 @@ export function compGenerated(chapter: string, seed: number): CompQuestion | nul
     explanation: d.explanation,
     difficulty: d.difficulty,
   };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Numerical-value variants (JEE Main "Section B" style)
+
+/**
+ * Units a typed answer may be given in. Everything here is a plain scale, so "within 1%" is a fair
+ * tolerance; °C is left out because a 1% band around 100.2 °C would be a whole degree wide.
+ */
+const NUMERIC_UNITS = new Set(['', 'm', 'cm', 'm/s', 'm/s²', 'km/s', 'N', 'mN', 'J', 'mJ', 'W', 'rad', 'kg m²', '%', 'Hz', 'μF', 'A', 'Ω', 'μT', 'D', 'pm', 'eV', 'V', 'K', 'g', 'min', 'mol/L', 'mol/kg', 'kJ/mol', 'sq. units']);
+const NUMBER_WITH_UNIT = /^([+−-]?\d+(?:\.\d+)?)(?:\s+(.+))?$/;
+const FRACTION = /^([+−-]?)(\d+)\/(\d+)$/;
+
+/**
+ * Reads an MCQ answer as a clean number: an integer or a decimal with an allowed unit, or a fraction
+ * that is exact to three decimals (3/5 → 0.6, 3/8 → 0.375). Surds, π, ratios, scientific notation,
+ * complex numbers, points and words return null.
+ */
+export function cleanNumericAnswer(answer: string): { value: number; unit: string } | null {
+  const a = answer.trim();
+  const m = a.match(NUMBER_WITH_UNIT);
+  if (m) {
+    const unit = (m[2] ?? '').trim();
+    if (!NUMERIC_UNITS.has(unit)) return null;
+    const value = Number(m[1]!.replace('−', '-'));
+    return Number.isFinite(value) ? { value: Object.is(value, -0) ? 0 : value, unit } : null;
+  }
+  const f = a.match(FRACTION);
+  if (f) {
+    const n = Number(f[2]);
+    const d = Number(f[3]);
+    if (!d || (n * 1000) % d !== 0) return null;
+    return { value: ((f[1] ? -1 : 1) * n) / d, unit: '' };
+  }
+  return null;
+}
+
+/** Draws tried before a chapter is treated as having no numerical template for this seed. */
+const NUMERIC_TRIES = 30;
+
+/**
+ * A numerical-value question: the same worked templates as the MCQs, keeping only drafts whose answer
+ * is a clean number. Seeded on its own stream, so MCQ outputs for existing seeds never change.
+ * Integer answers must be typed exactly; decimal answers accept 1% or 0.005 either side (quiz.ts).
+ */
+function numericGenerated(chapter: string, seed: number): CompQuestion | null {
+  const templates = GENERATORS[chapter];
+  if (!templates?.length) return null;
+  const r = aptitudeRng((Math.imul(seed, 7919) + chapterSalt(chapter) + 0x9e3779b9) >>> 0);
+  for (let i = 0; i < NUMERIC_TRIES; i++) {
+    const d = pick(r, templates)(r);
+    if (BROKEN.test(d.prompt) || BROKEN.test(d.explanation)) continue;
+    const clean = cleanNumericAnswer(d.answer);
+    if (!clean) continue;
+    return {
+      id: `gen-${chapter}-${seed}-num`,
+      chapter,
+      source: 'generated',
+      kind: 'numeric',
+      prompt: d.prompt,
+      options: [],
+      answerIndex: -1,
+      answerValue: clean.value,
+      ...(clean.unit ? { unit: clean.unit } : {}),
+      explanation: d.explanation,
+      difficulty: d.difficulty,
+    };
+  }
+  return null;
+}
+
+let numericChapters: readonly string[] | null = null;
+/** Chapter ids that can give numerical-value questions (worked out once, then cached). */
+export function compNumericChapters(): readonly string[] {
+  numericChapters ??= COMP_GEN_CHAPTERS.filter((ch) => [0, 1, 2, 3, 4].some((s) => numericGenerated(ch, s) !== null));
+  return numericChapters;
 }

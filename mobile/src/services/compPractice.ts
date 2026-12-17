@@ -2,7 +2,7 @@
  * JEE Main and NEET practice (ADR-273): chapter sets saved as ordinary quizzes and timed mocks run in
  * the mock-exam player, so scoring, explanations, Knowledge DNA and XP work as for every other quiz.
  */
-import { COMP_MOCK_PRESETS, COMP_NEGATIVE, compChapter, compMockQuestions, compSet, COMP_EXAMS, type CompExam, type CompMockPreset } from '@learnivo/shared';
+import { COMP_MARK_SCALE, COMP_MOCK_PRESETS, COMP_NEGATIVE, compChapter, compMockQuestions, compSet, COMP_EXAMS, type CompExam, type CompMockPreset } from '@learnivo/shared';
 import { getState, live } from '@/stores/db';
 import type { MockExam } from '@/types/models';
 
@@ -11,12 +11,22 @@ export const examName = (exam: CompExam) => COMP_EXAMS.find((e) => e.id === exam
 /** Topic name all practice quizzes share, so the practice page can list them. */
 export const practiceTopic = (exam: CompExam) => `${examName(exam)} practice`;
 
-export function startCompPractice(opts: { exam: CompExam; chapters: string[]; count: number; seed?: number }): string {
+/**
+ * Question type of a practice set. JEE Main also has numerical-value questions (type the number);
+ * NEET is multiple-choice only, so anything but 'mcq' is ignored for NEET.
+ */
+export type CompQuestionType = 'mcq' | 'numeric' | 'mixed';
+
+export function startCompPractice(opts: { exam: CompExam; chapters: string[]; count: number; seed?: number; type?: CompQuestionType }): string {
   const seed = opts.seed ?? Math.floor(Math.random() * 2 ** 31);
-  const questions = compSet({ chapters: opts.chapters, count: opts.count, seed }).map(({ chapter: _c, source: _s, ...q }) => q);
-  if (!questions.length) throw new Error('No questions for those chapters yet. Pick another chapter.');
+  const type = opts.exam === 'jee' ? (opts.type ?? 'mcq') : 'mcq';
+  const numeric = type === 'numeric' ? 'only' : type === 'mixed';
+  const questions = compSet({ chapters: opts.chapters, count: opts.count, seed, numeric }).map(({ chapter: _c, source: _s, ...q }) => q);
+  if (!questions.length) {
+    throw new Error(type === 'numeric' ? 'Those chapters have no numerical-value questions yet. Pick another chapter or choose Multiple choice.' : 'No questions for those chapters yet. Pick another chapter.');
+  }
   const names = opts.chapters.map((id) => compChapter(id)?.name ?? id);
-  const title = `${examName(opts.exam)} · ${names.length > 2 ? `${names.slice(0, 2).join(', ')} +${names.length - 2}` : names.join(', ')}`;
+  const title = `${examName(opts.exam)} · ${names.length > 2 ? `${names.slice(0, 2).join(', ')} +${names.length - 2}` : names.join(', ')}${type === 'numeric' ? ' · numerical' : type === 'mixed' ? ' · mixed' : ''}`;
   return getState().create('quizzes', { title, subjectId: null, topicName: practiceTopic(opts.exam), questions, origin: 'offline', sourceDocId: null }).id;
 }
 
@@ -35,6 +45,7 @@ export function startCompMock(opts: { exam: CompExam; preset: CompMockPreset; se
     questions,
     minutes: p.minutes,
     negative: COMP_NEGATIVE,
+    markScale: COMP_MARK_SCALE,
     startedAt: now.toISOString(),
     endsAt: new Date(now.getTime() + p.minutes * 60_000).toISOString(),
     answers: questions.map(() => null),

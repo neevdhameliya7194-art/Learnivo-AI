@@ -45,10 +45,10 @@ describe('aiContext', () => {
 describe('pickShortcuts', () => {
   it('uses the stage defaults until something is used twice', () => {
     expect(pickShortcuts('jee', {})).toEqual(['practice', 'mock', 'visualize']);
-    expect(pickShortcuts('school', { scan: 1 })).toEqual(['visualize', 'scan', 'quiz']);
+    expect(pickShortcuts('school', { scan: 1 })).toEqual(['board', 'visualize', 'scan']);
   });
   it('moves the most-used tools to the front without repeats', () => {
-    expect(pickShortcuts('school', { flashcards: 5, focus: 3 })).toEqual(['flashcards', 'focus', 'visualize']);
+    expect(pickShortcuts('school', { flashcards: 5, focus: 3 })).toEqual(['flashcards', 'focus', 'board']);
     expect(pickShortcuts('college', { code: 9, import: 2 })).toEqual(['code', 'import', 'visualize']);
   });
   it('ignores tools that the stage does not offer', () => {

@@ -39,6 +39,8 @@ import { StepsPlayer } from '@/components/visualizer/StepsPlayer';
 import { VideoFrame } from '@/components/visualizer/VideoFrame';
 import { VisualChart } from '@/components/visualizer/VisualChart';
 import { ApiError } from '@/services/api';
+import { TryNext } from '@/components/TryNext';
+import { markTried } from '@/services/toolUsage';
 import { forgetVisual, loadRecentVisuals, SAMPLE_VISUALS, saveVisualAsNote, saveVisualMindMap, visualize, type SavedVisual } from '@/services/visualize';
 import { useTheme } from '@/theme/ThemeProvider';
 import { GLASS_BLUR, radius, space, type } from '@/theme/tokens';
@@ -92,6 +94,7 @@ export default function Visualizer() {
     try {
       const v = await visualize(q, level, abort.current.signal);
       setResult(v);
+      markTried('visualize');
       setRecent(await loadRecentVisuals());
     } catch (e) {
       if (abort.current?.signal.aborted) return;
@@ -218,6 +221,7 @@ export default function Visualizer() {
       ) : null}
 
       {result && !busy ? <Result v={result} onClose={() => setResult(null)} /> : null}
+      {result && !busy ? <TryNext feature="visualized" topic={result.data.title} /> : null}
     </Screen>
   );
 }

@@ -1,4 +1,4 @@
-import { mistakeBook, mistakeCards, newSrsState } from '@learnivo/shared';
+import { answerText, correctAnswerText, mistakeBook, mistakeCards, newSrsState } from '@learnivo/shared';
 import { router } from 'expo-router';
 import { BookX, CheckCircle2, Layers, Play, XCircle } from 'lucide-react-native';
 import { useMemo } from 'react';
@@ -92,14 +92,14 @@ export default function MistakesScreen() {
                 <XCircle size={18} color={c.danger} />
                 <View style={{ flex: 1 }}>
                   <T variant="small" tone="muted">
-                    Your answer: {m.question.options[m.chosen] ?? '—'}
+                    Your answer: {answerText(m.question, m.chosen) || '—'}
                   </T>
                 </View>
               </Row>
               <Row style={{ alignItems: 'flex-start' }}>
                 <CheckCircle2 size={18} color={c.success} />
                 <View style={{ flex: 1 }}>
-                  <T variant="smallStrong">Right answer: {m.question.options[m.question.answerIndex]}</T>
+                  <T variant="smallStrong">Right answer: {correctAnswerText(m.question)}</T>
                 </View>
               </Row>
               {m.question.explanation ? <Markdown source={m.question.explanation} /> : null}

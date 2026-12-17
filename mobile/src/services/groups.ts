@@ -10,6 +10,7 @@ import {
   checkGroupName,
   checkPostBody,
   isInviteCode,
+  isNumeric,
   newSrsState,
   normaliseInviteCode,
   parseGroupItem,
@@ -192,6 +193,22 @@ export async function loadGroup(id: string): Promise<GroupDetail | null> {
   return { group, me, members: members as MemberRow[], items: items as ItemRow[], posts: posts as PostRow[], blocked: new Set((blocks as { blocked_id: string }[]).map((b) => b.blocked_id)), reports: reports as ReportRow[], bans: bans as BanRow[] };
 }
 
+/**
+ * Numerical-value questions (typed answers) in a quiz. Group quizzes are four-option MCQs only, so
+ * these are left out when the quiz is shared; the share list says so ("2 numerical questions aren't
+ * shared yet").
+ */
+export function numericQuestionCount(quizId: string): number {
+  const q = getState().data.quizzes[quizId];
+  return q && !q.deletedAt ? q.questions.filter((x) => isNumeric(x)).length : 0;
+}
+
+/** "2 numerical questions aren't shared yet", or null when the quiz has none. */
+export function numericShareNote(quizId: string): string | null {
+  const n = numericQuestionCount(quizId);
+  return n ? `${n} numerical question${n === 1 ? ' isn’t' : 's aren’t'} shared yet` : null;
+}
+
 /** Builds what is shared from a record in the student's own library (a copy, not a live link). */
 export function payloadFromLocal(kind: GroupItemKind, localId: string): { title: string; payload: unknown } {
   const d = getState().data;
@@ -203,7 +220,9 @@ export function payloadFromLocal(kind: GroupItemKind, localId: string): { title:
   if (kind === 'quiz') {
     const q = d.quizzes[localId];
     if (!q || q.deletedAt) throw new GroupError('Quiz not found');
-    return { title: q.title, payload: { questions: q.questions.map(({ id, prompt, options, answerIndex, explanation, difficulty }) => ({ id, prompt, options, answerIndex, explanation, ...(difficulty ? { difficulty } : {}) })), topicName: q.topicName ?? null } };
+    const mcqs = q.questions.filter((x) => !isNumeric(x));
+    if (!mcqs.length && q.questions.length) throw new GroupError('This quiz has only numerical questions, and those can’t be shared to groups yet.');
+    return { title: q.title, payload: { questions: mcqs.map(({ id, prompt, options, answerIndex, explanation, difficulty }) => ({ id, prompt, options, answerIndex, explanation, ...(difficulty ? { difficulty } : {}) })), topicName: q.topicName ?? null } };
   }
   const deck = d.decks[localId];
   if (!deck || deck.deletedAt) throw new GroupError('Deck not found');

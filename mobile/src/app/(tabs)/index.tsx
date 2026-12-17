@@ -27,6 +27,8 @@ import {
   ChevronRight,
   type LucideIcon,
   UserCheck,
+  GraduationCap,
+  Library,
 } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
@@ -37,7 +39,7 @@ import { useHeroSkin } from '@/components/ui/PageHero';
 import { IconBubble } from '@/components/ui/IconBubble';
 import { pickShortcuts, stageOf, type ShortcutId } from '@learnivo/shared';
 import { recordTool, useToolUsage } from '@/services/toolUsage';
-import { addDaysToKey, attendanceStatus, computeAllMastery, describeNext, levelProgress, nextClass, recommendNext, SLOT_KIND_LABEL, totalXp } from '@learnivo/shared';
+import { addDaysToKey, attendanceStatus, computeAllMastery, describeNext, disclosure, levelProgress, nextClass, recommendNext, SLOT_KIND_LABEL, totalXp } from '@learnivo/shared';
 import { LogoMark } from '@/components/Logo';
 import { Badge, Button, Card, EmptyState, ProgressBar, Row, Screen, T, SrOnly } from '@/components/ui/core';
 import { AI_STATUS_SHORT, useAiStatus } from '@/hooks/useAiStatus';
@@ -53,6 +55,9 @@ import { live, useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
 import { GLASS_BLUR, radius, space, type } from '@/theme/tokens';
 import { trustTutorQuestion } from '@/services/tutorAsk';
+import { FirstStepCard, StartGuide } from '@/components/StartGuide';
+import { StagePrompt } from '@/components/StagePrompt';
+import { decideStagePrompt, loadGuide, showEverything, useExperience, useGuide } from '@/services/guide';
 
 /** Home shortcuts; which three show depends on the student type and on what they open most (ADR-273). */
 const SHORTCUTS: Record<ShortcutId, { label: string; a11y: string; icon: LucideIcon; tint: 'accent' | 'secondary' | 'warning' | 'success'; href: string }> = {
@@ -66,6 +71,8 @@ const SHORTCUTS: Record<ShortcutId, { label: string; a11y: string; icon: LucideI
   formulas: { label: 'Formulas', a11y: 'Formulas: formula sheet', icon: Sigma, tint: 'secondary', href: '/formulas' },
   placement: { label: 'Placements', a11y: 'Placements: interview and aptitude preparation', icon: Briefcase, tint: 'secondary', href: '/placement' },
   code: { label: 'Code', a11y: 'Code: coding mentor', icon: Code2, tint: 'accent', href: '/code' },
+  board: { label: 'Board prep', a11y: 'Board prep: CBSE chapter practice and papers', icon: GraduationCap, tint: 'accent', href: '/board' },
+  decks: { label: 'Decks', a11y: 'Decks: ready-made flashcards', icon: Library, tint: 'secondary', href: '/deck-library' },
   scan: { label: 'Scan doubt', a11y: 'Scan doubt: photo of a question explained', icon: Camera, tint: 'success', href: '/scan' },
 };
 
@@ -96,6 +103,7 @@ export default function Home() {
   const { width } = useWindowDimensions();
   const name = useDb((s) => s.profile.name);
   const stage = useDb((s) => stageOf(s.profile));
+  const hasStage = useDb((s) => !!s.profile.stage);
   const usage = useToolUsage();
   const shortcuts = useMemo(() => pickShortcuts(stage, usage), [stage, usage]);
   const data = useDb((s) => s.data);
@@ -122,6 +130,27 @@ export default function Home() {
         .sort((p, q) => p.s.percent - p.a.target - (q.s.percent - q.a.target)),
     [attendance],
   );
+
+  // Calm first days (packages/shared/src/experience.ts): how much of Home to show depends on what the student has done here.
+  const guide = useGuide();
+  useEffect(() => {
+    void loadGuide();
+  }, []);
+  const { activities, level } = useExperience();
+  const show = disclosure(level, { showAll: guide.showAll, toolsExpanded: guide.toolsExpanded });
+  // Decided once: students who studied here before student types existed are asked which describes them.
+  useEffect(() => {
+    if (guide.loaded && guide.stagePrompt === null) decideStagePrompt(!hasStage && activities > 0);
+  }, [guide.loaded, guide.stagePrompt, hasStage, activities]);
+  const intro = !guide.loaded
+    ? null
+    : guide.stagePrompt === 'eligible'
+      ? 'stage'
+      : !guide.done && (show.guide || guide.replayed)
+        ? 'guide'
+        : level === 'new' && !guide.showAll
+          ? 'first'
+          : null;
 
   const today = useToday();
   const timeZone = useDb((s) => s.profile.timeZone);
@@ -219,7 +248,10 @@ export default function Home() {
 
       <UpdateBanner />
 
-      {/* At a glance: streak, level and due cards. */}
+      {intro === 'stage' ? <StagePrompt /> : intro === 'guide' ? <StartGuide stage={stage} /> : intro === 'first' ? <FirstStepCard stage={stage} /> : null}
+
+      {/* At a glance: streak, level and due cards (from the student's first few activities on). */}
+      {show.stats ? (
       <FadeIn delay={60} style={styles.stats}>
         <LevelTile level={lvl.level} title={lvl.title} fraction={lvl.fraction} current={lvl.current} needed={lvl.needed} onPress={() => router.push('/progress')} />
         <View style={{ flex: 1, gap: space.sm }}>
@@ -227,6 +259,7 @@ export default function Home() {
           <StatTile icon={Layers} tint={c.secondary} value={String(derived.due)} label={derived.due === 1 ? 'card due' : 'cards due'} hint={derived.due ? 'Review now' : 'All caught up'} onPress={() => router.push('/review')} a11y="Opens flashcard review" testID="due-card" />
         </View>
       </FadeIn>
+      ) : null}
 
       {classNext ? (
         <FadeIn delay={100}>
@@ -250,6 +283,7 @@ export default function Home() {
         </FadeIn>
       ) : null}
 
+      {show.mission ? (
       <FadeIn delay={120} style={[styles.grid, twoCol && { flexDirection: 'row' }]}>
         {/* Daily mission: progress and the next step; all three steps on request. */}
         <Card style={cell} testID="home-mission">
@@ -338,6 +372,7 @@ export default function Home() {
           )}
         </Card>
       </FadeIn>
+      ) : null}
 
       {waiting ? (
         <Card onPress={() => router.push('/moderation')} label={`Moderator: ${waiting}. Open the moderator console`} testID="home-moderation">
@@ -414,7 +449,16 @@ export default function Home() {
         ))}
       </View>
 
-      {!notes.length && !docs.length ? (
+      {show.calmNote ? (
+        <Row wrap style={[styles.calm, { borderColor: c.glassBorder }]} testID="home-calm">
+          <T variant="small" tone="muted" style={{ flex: 1, minWidth: 200 }}>
+            More appears here as you study: your streak, level and daily missions.
+          </T>
+          <Button title="Show everything" size="sm" variant="ghost" onPress={showEverything} testID="home-show-all" />
+        </Row>
+      ) : null}
+
+      {!notes.length && !docs.length && intro !== 'first' && !show.calmNote ? (
         <EmptyState icon={FileUp} title="Start with your own material" body="Import a chapter PDF or paste your notes. Learnivo turns one upload into notes, quizzes and flashcards — linked to your subject." action="Import material" onAction={() => router.push('/import')} />
       ) : null}
     </Screen>
@@ -440,6 +484,7 @@ const styles = StyleSheet.create({
   textButton: { minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: space.xs },
   continueRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderRadius: radius.md, padding: space.md, minHeight: 48 },
   toolIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  calm: { alignItems: 'center', justifyContent: 'space-between', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: space.sm },
 });
 
 

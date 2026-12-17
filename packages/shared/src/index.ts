@@ -384,3 +384,7 @@ export * from './visualize';
 export * from './audience';
 export * from './competitive';
 export * from './compPractice';
+export * from './experience';
+export * from './nextSteps';
+export * from './progressReport';
+export * from './deckLibrary';

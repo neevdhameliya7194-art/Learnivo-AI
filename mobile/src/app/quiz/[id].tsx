@@ -2,20 +2,32 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { BookX, Check, CheckCircle2, Flag, ListChecks, Play, RotateCcw, Trash2, X, XCircle } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, View } from 'react-native';
-import { gainSentence, optionOrder, quizGains, type QuizScore } from '@learnivo/shared';
+import { answerText, checkNumeric, correctAnswerText, formatNumericValue, gainSentence, isAnswerCorrect, isNumeric, numericTolerance, optionOrder, quizGains, type QuizQuestion, type QuizScore } from '@learnivo/shared';
 import { Badge, Button, Card, EmptyState, ProgressBar, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
 import { confirm, xpToast } from '@/components/ui/feedback';
 import { Markdown } from '@/components/ui/Markdown';
 import { Celebrate, FadeIn, haptic, usePop, useShake } from '@/components/ui/motion';
+import { NumericAnswerInput } from '@/components/NumericAnswerInput';
 import { OriginBadge } from '@/components/OriginBadge';
+import { TryNext } from '@/components/TryNext';
 import { useCollection, useRecord } from '@/hooks/useCollection';
 import { completeQuiz } from '@/services/learning';
+import { markTried } from '@/services/toolUsage';
 import { getState } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 import { relativeTime } from '@/utils/format';
 
 type Phase = 'intro' | 'play' | 'result';
+
+/** "Accepted: 11.88 to 12.12 m/s" for a decimal answer; '' when it must be exact. */
+function acceptedRange(q: QuizQuestion): string {
+  const tol = numericTolerance(q);
+  const v = q.answerValue;
+  if (!tol || typeof v !== 'number') return '';
+  const unit = q.unit ? ` ${q.unit}` : '';
+  return `Accepted: ${formatNumericValue(v - tol)} to ${formatNumericValue(v + tol)}${unit}.`;
+}
 
 export default function QuizScreen() {
   const { c } = useTheme();
@@ -26,6 +38,9 @@ export default function QuizScreen() {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<(number | null)[]>([]);
   const [checked, setChecked] = useState(false);
+  // Typed answers of numerical-value questions, and the message when one isn't a number.
+  const [typed, setTyped] = useState<string[]>([]);
+  const [inputError, setInputError] = useState<string | null>(null);
   // Checking an answer: a right one gives a small pop, a wrong one a quick shake (both still when motion is reduced).
   const shaker = useShake();
   const popper = usePop(1.03);
@@ -77,6 +92,8 @@ export default function QuizScreen() {
 
   const start = () => {
     setAnswers(qs.map(() => null));
+    setTyped(qs.map(() => ''));
+    setInputError(null);
     setIndex(0);
     setChecked(false);
     setResult(null);
@@ -90,6 +107,7 @@ export default function QuizScreen() {
     setResult({ score: res.score, xp: res.xp, at: Date.now() });
     xpToast(res.xp, 'quiz');
     setPhase('result');
+    markTried('quiz');
   };
 
   if (phase === 'intro') {
@@ -184,6 +202,8 @@ export default function QuizScreen() {
           <Button title="Done" variant="secondary" onPress={() => setPhase('intro')} />
           {score.answered > score.correct ? <Button title="Mistake book" icon={BookX} variant="ghost" onPress={() => router.push('/mistakes')} testID="open-mistakes" /> : null}
         </Row>
+        {/* The Mistake book button is already here when there were misses, so it isn't suggested twice. */}
+        <TryNext feature="quiz_done" topic={quiz.topicName ?? quiz.title} exclude={score.answered > score.correct ? ['mistakes'] : []} />
         <SectionHeader title="Review answers" />
         {qs.map((q, i) => {
           const pq = score.perQuestion[i]!;
@@ -195,13 +215,14 @@ export default function QuizScreen() {
                   <Markdown source={`**${i + 1}.** ${q.prompt}`} compact />
                 </View>
               </Row>
+              {isNumeric(q) ? <Badge label="Numerical answer" tone="secondary" /> : null}
               {!pq.correct ? (
                 <T variant="small" tone="danger">
-                  Your answer: {pq.chosen === null ? 'skipped' : q.options[pq.chosen]}
+                  Your answer: {pq.chosen === null ? 'skipped' : answerText(q, pq.chosen)}
                 </T>
               ) : null}
               <T variant="small" tone="success">
-                Correct: {q.options[q.answerIndex]}
+                Correct: {correctAnswerText(q)}
               </T>
               {q.explanation ? <Markdown source={q.explanation} compact /> : null}
               <Row>
@@ -225,22 +246,65 @@ export default function QuizScreen() {
   const q = qs[index]!;
   const chosen = answers[index] ?? null;
   const last = index === qs.length - 1;
+  const numeric = isNumeric(q);
+  const right = isAnswerCorrect(q, chosen);
   // Each question gets its own order from the attempt's seed; answers keep the original option index.
   const order = seed === null ? q.options.map((_, i) => i) : optionOrder(q.options, seed + index * 7919);
+
+  const check = () => {
+    let ok = chosen === q.answerIndex;
+    if (numeric) {
+      const r = checkNumeric(q, typed[index] ?? '');
+      if (!r.valid) {
+        setInputError(r.error);
+        return;
+      }
+      setInputError(null);
+      setAnswers((a) => a.map((x, i) => (i === index ? r.value : x)));
+      ok = r.correct;
+    }
+    setChecked(true);
+    if (ok) {
+      popper.pop();
+      haptic('success');
+    } else {
+      shaker.shake();
+      haptic('warning');
+    }
+  };
 
   return (
     <Screen title={quiz.title} subtitle={`Question ${index + 1} of ${qs.length}`} back>
       <ProgressBar value={index / qs.length} label="Quiz progress" />
-      {Platform.OS === 'web' ? (
+      {Platform.OS === 'web' && !numeric ? (
         <T variant="caption" tone="faint">
           Keys: 1–4 or A–D to choose, Enter to check and continue.
         </T>
       ) : null}
       <Card>
         <Markdown source={q.prompt} />
-        {q.difficulty ? <Badge label={q.difficulty} tone="muted" /> : null}
+        <Row wrap>
+          {numeric ? <Badge label="Numerical answer" tone="secondary" /> : null}
+          {q.difficulty ? <Badge label={q.difficulty} tone="muted" /> : null}
+        </Row>
       </Card>
       <Animated.View style={shaker.style}>
+        {numeric ? (
+          <NumericAnswerInput
+            value={typed[index] ?? ''}
+            onChangeText={(t) => {
+              setTyped((a) => a.map((x, i) => (i === index ? t : x)));
+              if (inputError) setInputError(null);
+            }}
+            onSubmit={() => {
+              if (!checked) check();
+            }}
+            unit={q.unit}
+            error={inputError}
+            disabled={checked}
+            testID="numeric-answer"
+          />
+        ) : (
         <Stack gap={space.sm}>
         {order.map((oi, pi) => {
           const opt = q.options[oi]!;
@@ -271,14 +335,20 @@ export default function QuizScreen() {
           );
         })}
         </Stack>
+        )}
       </Animated.View>
       {checked ? (
         <Animated.View style={popper.style}>
           <FadeIn offset={6} duration={220}>
-            <Card style={{ borderColor: chosen === q.answerIndex ? c.success : c.danger }}>
-              <T variant="bodyStrong" tone={chosen === q.answerIndex ? 'success' : 'danger'}>
-                {chosen === q.answerIndex ? 'Correct' : chosen === null ? 'Skipped' : 'Not quite'}
+            <Card style={{ borderColor: right ? c.success : c.danger }}>
+              <T variant="bodyStrong" tone={right ? 'success' : 'danger'}>
+                {right ? 'Correct' : chosen === null ? 'Skipped' : 'Not quite'}
               </T>
+              {numeric ? (
+                <T variant="small" tone="muted" testID="numeric-correct-value">
+                  {`Answer: ${correctAnswerText(q)}${chosen !== null && !right ? ` (you typed ${answerText(q, chosen)})` : ''}. ${acceptedRange(q) || 'This answer must be exact.'}`}
+                </T>
+              ) : null}
               {q.explanation ? <Markdown source={q.explanation} compact /> : null}
             </Card>
           </FadeIn>
@@ -287,21 +357,12 @@ export default function QuizScreen() {
       <Row>
         {!checked ? (
           <>
-            <Button title="Check" icon={Check} onPress={() => {
-                setChecked(true);
-                if (chosen === q.answerIndex) {
-                  popper.pop();
-                  haptic('success');
-                } else {
-                  shaker.shake();
-                  haptic('warning');
-                }
-              }}
-              disabled={chosen === null} style={{ flex: 1 }} testID="check-answer" />
+            <Button title="Check" icon={Check} onPress={check} disabled={numeric ? !(typed[index] ?? '').trim() : chosen === null} style={{ flex: 1 }} testID="check-answer" />
             <Button
               title="Skip"
               variant="ghost"
               onPress={() => {
+                setInputError(null);
                 if (last) finish(answers);
                 else setIndex(index + 1);
               }}
@@ -317,6 +378,7 @@ export default function QuizScreen() {
               else {
                 setIndex(index + 1);
                 setChecked(false);
+                setInputError(null);
               }
             }}
           />

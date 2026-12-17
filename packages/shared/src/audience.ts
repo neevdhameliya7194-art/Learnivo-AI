@@ -95,10 +95,10 @@ export function aiContext(p: { stage?: string | null; grade?: string | null; bra
 }
 
 /** Tools Home can show as shortcuts, in the stage's default order. */
-export type ShortcutId = 'practice' | 'visualize' | 'import' | 'focus' | 'flashcards' | 'quiz' | 'formulas' | 'mock' | 'placement' | 'code' | 'scan';
+export type ShortcutId = 'board' | 'decks' | 'practice' | 'visualize' | 'import' | 'focus' | 'flashcards' | 'quiz' | 'formulas' | 'mock' | 'placement' | 'code' | 'scan';
 
 const ORDER: Record<Stage, ShortcutId[]> = {
-  school: ['visualize', 'scan', 'quiz', 'flashcards', 'focus', 'formulas', 'import'],
+  school: ['board', 'visualize', 'scan', 'quiz', 'flashcards', 'decks', 'focus', 'formulas', 'import'],
   jee: ['practice', 'mock', 'visualize', 'formulas', 'flashcards', 'focus', 'scan'],
   neet: ['practice', 'mock', 'visualize', 'flashcards', 'formulas', 'focus', 'scan'],
   college: ['import', 'visualize', 'focus', 'code', 'placement', 'quiz', 'flashcards'],

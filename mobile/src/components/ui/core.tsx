@@ -323,6 +323,9 @@ export function Chip({ label, selected, onPress, icon: Icon, testID }: { label: 
       testID={testID}
       accessibilityRole={onPress ? 'button' : 'text'}
       accessibilityState={{ selected: !!selected }}
+      // React Native Web does not turn accessibilityState.selected into an attribute on a button, so
+      // screen readers could not tell a chosen chip from the others: say it as a toggle button.
+      aria-pressed={onPress ? !!selected : undefined}
       accessibilityLabel={label}
       onPress={onPress}
       style={[styles.chip, { backgroundColor: selected ? c.accentSoft : c.card, borderColor: selected ? c.accent : c.border }]}>

@@ -74,6 +74,7 @@ import { eligibleCandidates, loadProviders, type Candidate, type TaskKind } from
 import { completeWithFallback, NoProviderError, streamWithFallback } from './ai/router';
 import type { LlmMessage } from './ai/client';
 import { buildAssignmentMessages, buildChatMessages, buildCodeMessages, buildDoubtMessages, buildMockInterviewMessages, buildPageScanMessages, buildPaperExtractMessages, buildGenerateMessages, buildPresentationMessages, buildResearchMessages, buildResumeReviewMessages, buildVisualizeMessages, buildWrittenMarkMessages } from './prompts';
+import { applyAnswerLanguage, tokensForLanguage, withAnswerLanguage } from './prompts/language';
 import { limitsFor, nextResetIso, quotaDay, quotaStore } from './quota';
 import { extractPdfPages } from './documents';
 import { audioLimits, audioQuota, SttError, sttProvider, transcribe } from './audio';
@@ -294,21 +295,21 @@ function sseStream(c: Ctx, requestId: string, candidates: Candidate[], messages:
 }
 
 app.post('/api/ai/chat', requireAuth, jsonLimit, async (c) => {
-  const body = await parseBody(c, ChatRequestSchema);
+  const body = await parseBody(c, withAnswerLanguage(ChatRequestSchema));
   if (!body.ok) return body.res;
   const req = body.data;
   const g = await gate(c, req.requestId, req.mode === 'deep' ? 'reasoning' : 'chat', req.mode, req.privateSource || !!req.passages?.length);
   if (!g.ok) return g.res;
-  return sseStream(c, req.requestId, g.candidates, buildChatMessages(req), g.remaining, req.mode === 'quick' ? 900 : 2200);
+  return sseStream(c, req.requestId, g.candidates, applyAnswerLanguage(buildChatMessages(req), req.answerLanguage), g.remaining, tokensForLanguage(req.mode === 'quick' ? 900 : 2200, req.answerLanguage));
 });
 
 app.post('/api/ai/code', requireAuth, jsonLimit, async (c) => {
-  const body = await parseBody(c, CodeRequestSchema);
+  const body = await parseBody(c, withAnswerLanguage(CodeRequestSchema));
   if (!body.ok) return body.res;
   const req = body.data;
   const g = await gate(c, req.requestId, 'reasoning', 'coding', false);
   if (!g.ok) return g.res;
-  return sseStream(c, req.requestId, g.candidates, buildCodeMessages(req), g.remaining, 2200);
+  return sseStream(c, req.requestId, g.candidates, applyAnswerLanguage(buildCodeMessages(req), req.answerLanguage), g.remaining, tokensForLanguage(2200, req.answerLanguage));
 });
 
 const VALIDATORS: Record<string, ZodType> = { notes: AiNotesSchema, quiz: AiQuizSchema, flashcards: AiFlashcardsSchema, mindmap: AiMindMapSchema };
@@ -321,7 +322,7 @@ async function handleGenerate(c: Ctx, forcedKind?: 'notes' | 'quiz' | 'flashcard
     return apiError(c, 400, 'invalid_json', 'Request body must be JSON.');
   }
   const input = forcedKind && raw && typeof raw === 'object' ? { ...(raw as Record<string, unknown>), kind: forcedKind } : raw;
-  const parsed = GenerateRequestSchema.safeParse(input);
+  const parsed = withAnswerLanguage(GenerateRequestSchema).safeParse(input);
   if (!parsed.success) {
     const first = parsed.error.issues[0];
     return apiError(c, 400, 'invalid_request', `Invalid request${first ? `: ${first.path.join('.')} ${first.message}` : ''}`);
@@ -340,8 +341,9 @@ async function handleGenerate(c: Ctx, forcedKind?: 'notes' | 'quiz' | 'flashcard
   const validate = (text: string) => schema.safeParse(extractJson(text)).success;
   const started = Date.now();
   try {
-    const { result, candidate, attempts } = await completeWithFallback(g.candidates, buildGenerateMessages(req), {
-      maxTokens: long ? 12_000 : 3000,
+    const messages = applyAnswerLanguage(buildGenerateMessages(req), req.answerLanguage, { json: true, keepEnglish: req.kind === 'mindmap' ? 'Node "id" values (such as "root") stay short English ids.' : undefined });
+    const { result, candidate, attempts } = await completeWithFallback(g.candidates, messages, {
+      maxTokens: tokensForLanguage(long ? 12_000 : 3000, req.answerLanguage),
       json: true,
       timeoutMs: intVar(c.env.PROVIDER_TIMEOUT_MS, 30_000) + (long ? 90_000 : 15_000),
       signal: c.req.raw.signal,
@@ -414,11 +416,13 @@ const assignmentLimit = bodyLimit({ maxSize: 128 * 1024, onError: (c) => apiErro
 
 /** Assignment guide: a plan (outline + research plan) or marking-scheme feedback on a draft. Never writes the assignment. */
 app.post('/api/ai/assignment', requireAuth, assignmentLimit, async (c) => {
-  const body = await parseBody(c, AssignmentRequestSchema);
+  const body = await parseBody(c, withAnswerLanguage(AssignmentRequestSchema));
   if (!body.ok) return body.res;
   const req = body.data;
+  const language = (messages: LlmMessage[]) =>
+    applyAnswerLanguage(messages, req.answerLanguage, { json: true, keepEnglish: 'Criterion "id" values stay exactly as given, and any "evidence" quote is copied exactly from the draft in its own language.' });
   if (req.action === 'plan') {
-    return structured(c, { requestId: req.requestId, route: 'assignment_plan', schema: AiAssignmentPlanSchema, messages: buildAssignmentMessages(req), maxTokens: 2500 });
+    return structured(c, { requestId: req.requestId, route: 'assignment_plan', schema: AiAssignmentPlanSchema, messages: language(buildAssignmentMessages(req)), maxTokens: tokensForLanguage(2500, req.answerLanguage) });
   }
   const ids = new Set(req.rubric.map((r) => r.id));
   const max = new Map(req.rubric.map((r) => [r.id, r.maxMarks]));
@@ -428,8 +432,8 @@ app.post('/api/ai/assignment', requireAuth, assignmentLimit, async (c) => {
     schema: AiRubricFeedbackSchema,
     // Every criterion must be marked, with no unknown ids and no marks above the maximum.
     accept: (d) => d.criteria.every((x) => ids.has(x.id) && x.marks <= (max.get(x.id) ?? 0)) && ids.size === new Set(d.criteria.map((x) => x.id)).size,
-    messages: buildAssignmentMessages(req),
-    maxTokens: 3000,
+    messages: language(buildAssignmentMessages(req)),
+    maxTokens: tokensForLanguage(3000, req.answerLanguage),
   });
 });
 
@@ -627,7 +631,7 @@ const doubtLimit = bodyLimit({ maxSize: Math.ceil((DOUBT_LIMITS.imageBytes * 4) 
 
 /** Image doubt: a photo of a question → the question as text and a worked solution or one hint. The photo is not stored. */
 app.post('/api/ai/doubt', requireAuth, doubtLimit, async (c) => {
-  const body = await parseBody(c, DoubtRequestSchema);
+  const body = await parseBody(c, withAnswerLanguage(DoubtRequestSchema));
   if (!body.ok) return body.res;
   const req = body.data;
   if (req.image !== undefined) {
@@ -642,7 +646,7 @@ app.post('/api/ai/doubt', requireAuth, doubtLimit, async (c) => {
     route: 'doubt',
     schema: AiDoubtSchema,
     accept: (d) => acceptDoubt(d, req.mode),
-    messages: buildDoubtMessages(req),
+    messages: applyAnswerLanguage(buildDoubtMessages(req), req.answerLanguage, { json: true, keepEnglish: '"question" is copied exactly as written in the photo, never translated.' }),
     // Groq counts max_tokens against the vision model's 8,000 tokens a minute; replies use 300-700,
     // so a hint followed by a full solution fits in one minute.
     maxTokens: req.mode === 'hint' ? 1000 : 2000,
@@ -772,7 +776,7 @@ app.post(
  * words. Every link in the response comes from those searches, never from the AI.
  */
 app.post('/api/ai/visualize', requireAuth, jsonLimit, async (c) => {
-  const body = await parseBody(c, VisualizeRequestSchema);
+  const body = await parseBody(c, withAnswerLanguage(VisualizeRequestSchema));
   if (!body.ok) return body.res;
   const req = body.data;
   const sources = await wikipediaSources(req.topic, c.req.raw.signal);
@@ -781,8 +785,8 @@ app.post('/api/ai/visualize', requireAuth, jsonLimit, async (c) => {
     route: 'visualize',
     cost: VISUALIZE_COST,
     schema: AiVisualSchema,
-    messages: buildVisualizeMessages(req, sources),
-    maxTokens: 3500,
+    messages: applyAnswerLanguage(buildVisualizeMessages(req, sources), req.answerLanguage, { json: true, keepEnglish: '"modelQuery" and "videoQuery" stay in English: they are search words.' }),
+    maxTokens: tokensForLanguage(3500, req.answerLanguage),
     privateSource: false, // a topic the student typed, not their documents
     after: async (data) => ({ research: { sources, ...(await visualExtras(req.topic, data.videoQuery, data.modelQuery, c.req.raw.signal)) } }),
   });

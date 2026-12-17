@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { BarChart3, Brain, ChevronRight, CircleHelp, Cloud, GraduationCap, Inbox, MessageSquareWarning, Moon, Shield, Sparkles, Trash2, type LucideIcon } from 'lucide-react-native';
+import { BarChart3, Brain, ChevronRight, CircleHelp, Cloud, GraduationCap, Inbox, Languages, MessageSquareWarning, Moon, Shield, Sparkles, Trash2, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { gradeLabel, gradesFor, levelProgress, STAGES, stageOf, totalXp } from '@learnivo/shared';
@@ -18,6 +18,14 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { GLASS_BLUR, space } from '@/theme/tokens';
 import { minutesLabel } from '@/utils/format';
 import { Stagger } from '@/components/ui/motion';
+import type { Profile as ProfileData } from '@/types/models';
+
+/** AI answer language: what the tutor and AI tools write in. Offline tools and the app itself stay in English. */
+const AI_LANGUAGES: { value: NonNullable<ProfileData['aiLanguage']>; label: string; hint: string }[] = [
+  { value: 'en', label: 'English', hint: 'AI answers are in English.' },
+  { value: 'hi', label: 'Hindi · हिन्दी', hint: 'AI answers in simple Hindi (Devanagari). Technical terms and formulas stay in English.' },
+  { value: 'hinglish', label: 'Hinglish', hint: 'AI answers in Hindi written in English letters, mixed with English terms.' },
+];
 
 export default function Profile() {
   const { c } = useTheme();
@@ -92,6 +100,20 @@ export default function Profile() {
             <Chip key={m} label={minutesLabel(m)} selected={profile.dailyMinutes === m} onPress={() => getState().setProfile({ dailyMinutes: m })} />
           ))}
         </Row>
+        <View style={{ gap: space.xs }} testID="ai-language">
+          <Row>
+            <Languages size={18} color={c.textMuted} />
+            <T variant="bodyStrong">AI answer language</T>
+          </Row>
+          <Row wrap>
+            {AI_LANGUAGES.map((l) => (
+              <Chip key={l.value} label={l.label} selected={(profile.aiLanguage ?? 'en') === l.value} onPress={() => getState().setProfile({ aiLanguage: l.value })} testID={`ai-language-${l.value}`} />
+            ))}
+          </Row>
+          <T variant="caption" tone="faint">
+            {AI_LANGUAGES.find((l) => l.value === (profile.aiLanguage ?? 'en'))?.hint}
+          </T>
+        </View>
         <ToggleRow
           label="Study reminders"
           hint={remindersSupported ? 'Allows reminders you set on tasks. Off by default.' : 'Available in the Android/iOS app.'}

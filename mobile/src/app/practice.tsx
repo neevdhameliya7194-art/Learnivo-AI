@@ -2,7 +2,7 @@
  * JEE Main and NEET practice (ADR-273): chapter-wise sets from the offline bank, timed mocks with
  * +4 / −1 marking, and links to the official NTA papers. Works with no AI and no internet.
  */
-import { compChapterStock, compChapters, COMP_EXAMS, COMP_MOCK_PRESETS, COMP_SUBJECT_NAMES, oftenAsked, stageOf, type CompExam, type CompMockPreset, type CompSubject } from '@learnivo/shared';
+import { compChapter, compChapterStock, compChapters, COMP_EXAMS, COMP_MOCK_PRESETS, COMP_SUBJECT_NAMES, compNumericChapters, oftenAsked, stageOf, type CompExam, type CompMockPreset, type CompSubject } from '@learnivo/shared';
 import * as WebBrowser from 'expo-web-browser';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ExternalLink, Flame, ListChecks, Play, Timer } from 'lucide-react-native';
@@ -10,25 +10,38 @@ import { useState } from 'react';
 import { Badge, Button, Card, Chip, Row, Screen, SectionHeader, Segmented, Stack, T } from '@/components/ui/core';
 import { toast } from '@/components/ui/feedback';
 import { byUpdatedDesc, useCollection } from '@/hooks/useCollection';
-import { practiceTopic, startCompMock, startCompPractice } from '@/services/compPractice';
-import { recordTool } from '@/services/toolUsage';
+import { practiceTopic, startCompMock, startCompPractice, type CompQuestionType } from '@/services/compPractice';
+import { markTried, recordTool } from '@/services/toolUsage';
 import { useDb } from '@/stores/db';
 import { space } from '@/theme/tokens';
 import { relativeTime } from '@/utils/format';
 
 const COUNTS = [10, 20, 30];
+const QUESTION_TYPES: { value: CompQuestionType; label: string }[] = [
+  { value: 'mcq', label: 'Multiple choice' },
+  { value: 'numeric', label: 'Numerical' },
+  { value: 'mixed', label: 'Mixed' },
+];
 const OFFICIAL: Record<CompExam, { label: string; url: string }[]> = {
   jee: [{ label: 'JEE Main question papers and answer keys (NTA)', url: 'https://jeemain.nta.nic.in/question-papers/' }],
   neet: [{ label: 'NEET (UG) archive: papers and answer keys (NTA)', url: 'https://neet.nta.nic.in/archive/' }],
 };
 
 export default function PracticeScreen() {
-  const params = useLocalSearchParams<{ mock?: string; exam?: string }>();
+  const params = useLocalSearchParams<{ mock?: string; exam?: string; chapter?: string }>();
   const stage = useDb((s) => stageOf(s.profile));
-  const [exam, setExam] = useState<CompExam>(params.exam === 'neet' || params.exam === 'jee' ? params.exam : stage === 'neet' ? 'neet' : 'jee');
+  // `chapter` (from a mock's "Practise this chapter") preselects that chapter in its exam and subject.
+  const linked = typeof params.chapter === 'string' ? compChapter(params.chapter) : undefined;
+  const [exam, setExam] = useState<CompExam>(() => {
+    const wanted: CompExam | null = params.exam === 'neet' || params.exam === 'jee' ? params.exam : null;
+    const preferred: CompExam = wanted ?? (stage === 'neet' ? 'neet' : 'jee');
+    if (linked && !linked.exams.includes(preferred)) return linked.exams[0] ?? preferred;
+    return preferred;
+  });
   const subjects = COMP_EXAMS.find((e) => e.id === exam)!.subjects;
-  const [subject, setSubject] = useState<CompSubject>('physics');
-  const [chosen, setChosen] = useState<string[]>([]);
+  const [subject, setSubject] = useState<CompSubject>(linked?.subject ?? 'physics');
+  const [chosen, setChosen] = useState<string[]>(linked ? [linked.id] : []);
+  const [qtype, setQtype] = useState<CompQuestionType>('mcq');
   const [count, setCount] = useState(10);
   const [preset, setPreset] = useState<CompMockPreset>('quick');
   const quizzes = useCollection('quizzes', { sort: byUpdatedDesc }).filter((q) => q.topicName === practiceTopic(exam));
@@ -37,25 +50,41 @@ export default function PracticeScreen() {
   const attempts = useCollection('attempts');
 
   const subj: CompSubject = subjects.includes(subject) ? subject : 'physics';
-  const chapters = compChapters(exam, subj);
+  // Numerical-value questions are a JEE Main format; NEET is multiple-choice only.
+  const type: CompQuestionType = exam === 'jee' ? qtype : 'mcq';
+  const numericIds = compNumericChapters();
+  const chapters = compChapters(exam, subj).filter((c) => type !== 'numeric' || numericIds.includes(c.id));
   const toggle = (id: string) => setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
   const switchExam = (e: CompExam) => {
     setExam(e);
     setChosen([]);
     if (!COMP_EXAMS.find((x) => x.id === e)!.subjects.includes(subject)) setSubject('physics');
   };
+  const switchType = (t: CompQuestionType) => {
+    setQtype(t);
+    if (t === 'numeric') setChosen((c) => c.filter((id) => numericIds.includes(id)));
+  };
+  /** Often-asked chapters of the subject (those with numerical questions, in Numerical mode). */
+  const defaults = () => {
+    const often = oftenAsked(exam, subj);
+    if (type !== 'numeric') return often;
+    const withNumeric = often.filter((id) => numericIds.includes(id));
+    return withNumeric.length ? withNumeric : chapters.map((c) => c.id);
+  };
 
   const start = () => {
     try {
-      const picked = chosen.length ? chosen : oftenAsked(exam, subj);
+      const picked = chosen.length ? chosen : defaults();
       recordTool('practice');
-      router.push(`/quiz/${startCompPractice({ exam, chapters: picked, count })}`);
+      markTried('practice');
+      router.push(`/quiz/${startCompPractice({ exam, chapters: picked, count, type })}`);
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Could not start', 'error');
     }
   };
   const startMock = () => {
     recordTool('mock');
+    markTried('mock');
     router.push(`/mock/${startCompMock({ exam, preset }).id}`);
   };
   const p = COMP_MOCK_PRESETS.find((x) => x.id === preset)!;
@@ -78,7 +107,11 @@ export default function PracticeScreen() {
               ))}
             </Row>
             <T variant="caption" tone="muted">
-              {`${mockCount} questions in exam order (${subjects.map((s) => `${COMP_SUBJECT_NAMES[s]} ${p.perSubject[s]}`).join(', ')}). Marking +4 for right, −1 for wrong, 0 if left, as in ${exam === 'jee' ? 'JEE Main' : 'NEET'}. All single-answer MCQs.`}
+              {`${mockCount} questions in exam order (${subjects.map((s) => `${COMP_SUBJECT_NAMES[s]} ${p.perSubject[s]}`).join(', ')}). Marking +4 for right, −1 for wrong, 0 if left, as in ${exam === 'jee' ? 'JEE Main' : 'NEET'}. ${
+                exam === 'jee'
+                  ? `Each subject has ${p.perSubject.physics - p.jeeNumeric} single-answer MCQs, then ${p.jeeNumeric} numerical-value questions where you type the number (like Sections A and B).`
+                  : 'All single-answer MCQs.'
+              } After you submit, you get a mistake analysis.`}
             </T>
             <Button title={`Start ${p.label.toLowerCase()}`} icon={Timer} onPress={startMock} testID="practice-mock-start" />
           </>
@@ -95,7 +128,29 @@ export default function PracticeScreen() {
 
       <Card testID="practice-chapters">
         <Stack gap={space.md}>
+          {linked && chosen.includes(linked.id) ? (
+            <T variant="small" testID="practice-linked-chapter">
+              {`From your mock analysis: ${linked.name} is selected. Choose how many questions, then tap Practise.`}
+            </T>
+          ) : null}
           <Segmented options={subjects.map((s) => ({ value: s, label: COMP_SUBJECT_NAMES[s] }))} value={subj} onChange={(s) => setSubject(s)} />
+          {exam === 'jee' ? (
+            <Stack gap={space.xs} testID="practice-question-type">
+              <T variant="smallStrong">Question type</T>
+              <Row wrap gap={space.xs}>
+                {QUESTION_TYPES.map((t) => (
+                  <Chip key={t.value} label={t.label} selected={qtype === t.value} onPress={() => switchType(t.value)} testID={`practice-type-${t.value}`} />
+                ))}
+              </Row>
+              {qtype !== 'mcq' ? (
+                <T variant="caption" tone="muted">
+                  {qtype === 'numeric'
+                    ? 'You type the answer as a number. Whole-number answers must be exact; decimals count when correct to two decimal places or within 1%. Only chapters with numerical questions are listed.'
+                    : 'About one question in five is numerical (type the number), as in JEE Main; the rest are single-answer MCQs.'}
+                </T>
+              ) : null}
+            </Stack>
+          ) : null}
           <Row wrap gap={space.xs}>
             {chapters.map((c) => {
               const stock = compChapterStock(c.id);

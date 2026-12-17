@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { COMP_GEN_CHAPTERS, compGenerated, compGenTemplates } from '../src/compGen';
+import { cleanNumericAnswer, COMP_GEN_CHAPTERS, compGenerated, compGenTemplates, compNumericChapters } from '../src/compGen';
 import { COMP_CHAPTERS } from '../src/competitive';
-import { isValidQuestion } from '../src/quiz';
+import { checkNumeric, correctAnswerText, isValidQuestion } from '../src/quiz';
 
 /** Plain numbers from text, reading the typographic minus sign as '-'. */
 const nums = (s: string) => (s.replace(/−/g, '-').match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
@@ -154,6 +154,123 @@ describe('answers recomputed independently from the question text', () => {
       const ans = answerOf(q);
       const shown = ans.includes('/') ? Number(ans.split('/')[0]) / Number(ans.split('/')[1]) : value(ans);
       expect(shown).toBeCloseTo(d, 9);
+    }
+  });
+});
+
+describe('numerical-value variants', () => {
+  /** Numeric questions whose prompt matches a pattern. */
+  function numericMatching(chapter: string, re: RegExp, max = 400) {
+    const out = [];
+    for (let seed = 0; seed < max; seed++) {
+      const q = compGenerated(chapter, seed, { kind: 'numeric' });
+      const m = q?.prompt.match(re);
+      if (q && m) out.push({ q, m });
+    }
+    return out;
+  }
+
+  it('leave the multiple-choice output of every existing seed unchanged', () => {
+    for (const ch of COMP_GEN_CHAPTERS) {
+      for (const seed of [0, 1, 42, 299]) {
+        const plain = compGenerated(ch, seed);
+        expect(compGenerated(ch, seed, { kind: 'mcq' })).toEqual(plain);
+        expect(compGenerated(ch, seed, {})).toEqual(plain);
+        expect(plain!.kind).toBeUndefined();
+      }
+    }
+  });
+
+  it('give a well-formed typed-answer question for every chapter with a numeric template', { timeout: 60_000 }, () => {
+    expect(compNumericChapters().length).toBeGreaterThanOrEqual(25);
+    for (const ch of compNumericChapters()) {
+      let made = 0;
+      for (let seed = 0; seed < 150; seed++) {
+        const q = compGenerated(ch, seed, { kind: 'numeric' });
+        if (!q) continue;
+        made++;
+        expect(q.id).toBe(`gen-${ch}-${seed}-num`);
+        expect(q.kind).toBe('numeric');
+        expect(q.options).toEqual([]);
+        expect(q.answerIndex).toBe(-1);
+        expect(Number.isFinite(q.answerValue)).toBe(true);
+        expect(isValidQuestion(q)).toBe(true);
+        for (const text of [q.prompt, q.explanation]) expect(text).not.toMatch(/NaN|Infinity|undefined/);
+        // The worked answer, typed back in, is accepted.
+        expect(checkNumeric(q, correctAnswerText(q))).toMatchObject({ valid: true, correct: true });
+        expect(q.unit ?? '').not.toMatch(/°C|×|√|π|:/);
+      }
+      expect(made, ch).toBeGreaterThan(120);
+      expect(compGenerated(ch, 5, { kind: 'numeric' })).toEqual(compGenerated(ch, 5, { kind: 'numeric' }));
+    }
+  });
+
+  it('return null when the chapter has no generator', () => {
+    expect(compGenerated('bio-ecology', 1, { kind: 'numeric' })).toBeNull();
+    expect(compGenerated('no-such-chapter', 1, { kind: 'numeric' })).toBeNull();
+    expect(compNumericChapters()).not.toContain('bio-ecology');
+  });
+
+  it('only keep answers that are clean numbers', () => {
+    expect(cleanNumericAnswer('180 m')).toEqual({ value: 180, unit: 'm' });
+    expect(cleanNumericAnswer('−2')).toEqual({ value: -2, unit: '' });
+    expect(cleanNumericAnswer('+6')).toEqual({ value: 6, unit: '' });
+    expect(cleanNumericAnswer('3/5')).toEqual({ value: 0.6, unit: '' });
+    expect(cleanNumericAnswer('1/4')).toEqual({ value: 0.25, unit: '' });
+    for (const bad of ['2/7', '−10/3', '80√3 m', 'g/3', '2π/5 s', '9 : 1', '2.4 × 10²³', '8i', '1 + i', '(1, 5)', '−0.186 °C', 'Real and equal roots', '80μ₀ T']) {
+      expect(cleanNumericAnswer(bad), bad).toBeNull();
+    }
+  });
+
+  it('maths answers recomputed from the question text: AP sum, determinant, binomial coefficient, nCr counts', () => {
+    const ap = numericMatching('math-sequences', /first (\d+) terms of the AP (.+), …/);
+    expect(ap.length).toBeGreaterThan(5);
+    for (const { q, m } of ap) {
+      const n = Number(m[1]);
+      const [t1, t2] = nums(m[2]!);
+      let sum = 0;
+      for (let i = 0; i < n; i++) sum += t1! + i * (t2! - t1!);
+      expect(q.answerValue).toBe(sum);
+    }
+    const det = numericMatching('math-matrices', /2 × 2 matrix with rows \((\S+), (\S+)\), \((\S+), (\S+)\)/);
+    expect(det.length).toBeGreaterThan(5);
+    for (const { q, m } of det) {
+      const [a, b, c, d] = [m[1]!, m[2]!, m[3]!, m[4]!].map(value);
+      expect(q.answerValue).toBe(a! * d! - b! * c!);
+    }
+    const choose = (n: number, k: number) => {
+      let x = 1;
+      for (let i = 1; i <= k; i++) x = (x * (n - k + i)) / i;
+      return Math.round(x);
+    };
+    const bin = numericMatching('math-binomial', /coefficient of x(\S*) in the expansion of \(x \+ (\d+)\)(\S+)\./);
+    expect(bin.length).toBeGreaterThan(3);
+    const SUPS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+    const fromSup = (t: string) => (t ? Number([...t].map((ch) => SUPS.indexOf(ch)).join('')) : 1);
+    for (const { q, m } of bin) {
+      const k = fromSup(m[1]!);
+      const a = Number(m[2]);
+      const n = fromSup(m[3]!);
+      expect(q.answerValue).toBe(choose(n, k) * a ** (n - k));
+    }
+    for (const { q, m } of numericMatching('math-pnc', /In how many ways can (\d+) people be seated around a round table\? \(Only relative/)) {
+      let f = 1;
+      for (let i = 2; i < Number(m[1]); i++) f *= i;
+      expect(q.answerValue).toBe(f);
+    }
+  });
+
+  it('physics and chemistry answers keep their unit', () => {
+    for (const { q, m } of numericMatching('phy-kinematics', /moving at (\d+) m\/s accelerates uniformly at (\d+) m\/s² for (\d+) s/)) {
+      const [u, a, t] = [Number(m[1]), Number(m[2]), Number(m[3])];
+      expect(q.unit).toBe('m');
+      expect(q.answerValue).toBeCloseTo(u * t + (a * t * t) / 2, 6);
+    }
+    const molarity = numericMatching('chem-mole', /^(\S+) g of .+\(molar mass (\S+) g\/mol\) is dissolved in water to make (\d+) mL of solution/);
+    expect(molarity.length).toBeGreaterThan(3);
+    for (const { q, m } of molarity) {
+      expect(q.unit).toBe('mol/L');
+      expect(q.answerValue).toBeCloseTo(value(m[1]!) / value(m[2]!) / (Number(m[3]) / 1000), 2);
     }
   });
 });

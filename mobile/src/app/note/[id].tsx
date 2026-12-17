@@ -1,18 +1,20 @@
 import * as Clipboard from 'expo-clipboard';
-import { router, useLocalSearchParams } from 'expo-router';
-import { BookOpen, Copy, Download, Eye, GitFork, Layers, ListChecks, Pencil, Pin, PinOff, Save, Share2, TextCursorInput, Trash2 } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { BookOpen, Copy, Download, Eye, GitFork, Headphones, Layers, ListChecks, Pencil, Pin, PinOff, Save, Share2, Square, TextCursorInput, Trash2 } from 'lucide-react-native';
+import { useCallback, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { toggleChecklistItem, wikiLinks, wordCount } from '@learnivo/shared';
 import { Badge, Button, Card, Chip, EmptyState, IconButton, Input, Row, Screen, Stack, T } from '@/components/ui/core';
 import { confirm, toast } from '@/components/ui/feedback';
 import { Markdown } from '@/components/ui/Markdown';
 import { OriginBadge } from '@/components/OriginBadge';
-import { ReadAloudButton } from '@/components/VoiceInput';
+import { TryNext } from '@/components/TryNext';
 import { NOTE_TEMPLATES } from '@/data/noteTemplates';
 import { useCollection, useRecord } from '@/hooks/useCollection';
 import { makeClozeDeck } from '@/services/cloze';
 import { mindMapFromNote } from '@/services/mindmap';
+import { speak, stopSpeaking, useSpeaking } from '@/services/speech';
+import { markTried } from '@/services/toolUsage';
 import { getState } from '@/stores/db';
 import { space } from '@/theme/tokens';
 import { exportTextFile, safeFileName, shareText } from '@/utils/exportFile';
@@ -25,7 +27,7 @@ function noteStats(body: string): string {
 }
 
 export default function NoteScreen() {
-  const { id, title: titleParam } = useLocalSearchParams<{ id: string; title?: string }>();
+  const { id, title: titleParam, saved } = useLocalSearchParams<{ id: string; title?: string; saved?: string }>();
   const isNew = id === 'new';
   const note = useRecord('notes', isNew ? null : id);
   const doc = useRecord('documents', note?.source?.documentId);
@@ -47,6 +49,20 @@ export default function NoteScreen() {
   const [body, setBody] = useState(note?.body ?? '');
   const [subjectId, setSubjectId] = useState<string | null>(note?.subjectId ?? null);
   const [error, setError] = useState<string | null>(null);
+  // "Try next" appears once the student has saved (a new note arrives here with saved=1).
+  const [justSaved, setJustSaved] = useState(saved === '1');
+  // Listen: the device reads the note aloud (nothing is sent anywhere); leaving the note stops it,
+  // including opening another screen on top (the note stays mounted underneath, so this runs on blur).
+  const speechId = `note:${note?.id ?? id}`;
+  const listening = useSpeaking((s) => s.id === speechId);
+  useFocusEffect(
+    useCallback(
+      () => () => {
+        if (useSpeaking.getState().id === speechId) stopSpeaking();
+      },
+      [speechId],
+    ),
+  );
 
   if (!isNew && !note) {
     return (
@@ -67,12 +83,14 @@ export default function NoteScreen() {
     if (title.trim().length < 1) return setError('Add a title.');
     if (!body.trim()) return setError('The note is empty.');
     setError(null);
+    markTried('notes');
     if (note) {
       getState().update('notes', note.id, { title: title.trim(), body, subjectId });
       setEditing(false);
+      setJustSaved(true);
     } else {
       const n = getState().create('notes', { title: title.trim(), body, subjectId, origin: 'manual', topicName: null, provider: null, source: null });
-      router.replace(`/note/${n.id}`);
+      router.replace({ pathname: '/note/[id]', params: { id: n.id, saved: '1' } });
     }
     toast('Note saved', 'success');
   };
@@ -84,7 +102,6 @@ export default function NoteScreen() {
       right={
         !editing && note ? (
           <Row gap={0}>
-            <ReadAloudButton id={`note:${note.id}`} text={`${note.title}. ${note.body}`} />
             <IconButton icon={note.pinned ? PinOff : Pin} label={note.pinned ? 'Unpin note' : 'Pin note'} onPress={() => { getState().update('notes', note.id, { pinned: !note.pinned }); toast(note.pinned ? 'Unpinned' : 'Pinned to the top of your notes', 'success'); }} testID="note-pin" />
             <IconButton icon={Pencil} label="Edit note" onPress={startEdit} />
           </Row>
@@ -132,6 +149,13 @@ export default function NoteScreen() {
               {noteStats(note.body)}
             </T>
           </Row>
+          <Row wrap>
+            {listening ? (
+              <Button title="Stop listening" icon={Square} size="sm" variant="secondary" onPress={stopSpeaking} testID="note-listen-stop" />
+            ) : (
+              <Button title="Listen" icon={Headphones} size="sm" variant="secondary" accessibilityHint="Reads the note aloud with your device’s voice" onPress={() => speak(speechId, `${note.title}. ${note.body}`)} testID="note-listen" />
+            )}
+          </Row>
           {note.origin === 'ai' || note.origin === 'tutor' ? (
             <T variant="caption" tone="faint">
               AI can make mistakes. Check formulas and facts against your textbook or lecturer.
@@ -157,6 +181,7 @@ export default function NoteScreen() {
               onWikiPress={openWiki}
             />
           </Card>
+          {justSaved ? <TryNext feature="note_saved" noteId={note.id} topic={note.title} /> : null}
           {linkedFrom.length ? (
             <View style={{ gap: space.xs }} testID="linked-from">
               <T variant="smallStrong">Linked from</T>

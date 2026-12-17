@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-18 — Board prep, numerical questions, mock analysis, deck library, reports, Hindi answers, calm first days (local, waiting for approval)**
+- CBSE board prep for Class 8–12; JEE numerical-value questions; mistake analysis after mocks; 13 ready-made flashcard decks; a shareable progress report for parents; AI answers in Hindi or Hinglish; a calmer Home for new students with a starting guide and "Try next" suggestions. ADR-274.
+
 **2026-12-17 — School, JEE and NEET students, PYQ practice, AI credits (local, waiting for approval)**
 - Learnivo now also serves school students (Class 8–12) and JEE / NEET aspirants: sign-up asks which describes you and your class; subjects, goals, the AI's level and Home shortcuts follow, and Home learns your most-used tools. New JEE & NEET practice: most-asked chapters marked, original past-paper-pattern questions and numericals, timed mocks with +4/−1 marking, links to official NTA papers. The daily AI allowance is counted in credits (Visualizer costs 3). ADR-273.
 
