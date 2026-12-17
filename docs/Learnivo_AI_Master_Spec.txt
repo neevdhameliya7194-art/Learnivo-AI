@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-17 — Softmax, cross-correlation and page-table levels labs (local, waiting for approval)**
+- New: softmax and cross-entropy (logits to probabilities, temperature, the loss of the true class and its gradient), cross-correlation and autocorrelation (slide one signal past another, every product at every lag, and the delay where they match best), and page-table levels (how many levels of page tables an address needs, which bits index each level, how much memory the tables take, and what a TLB miss costs). 327 labs in all, each with practice questions, unit tests and a browser test. Committed on this laptop only; not on GitHub or the website until the owner says yes.
+
 **2026-12-16 — Magnetic circuit and seven-segment decoder labs (local, waiting for approval)**
 - New: magnetic circuits (an iron core with an air gap: reluctance of each part, the current for a wanted flux or the flux from a current, and the inductance) and a seven-segment decoder (BCD to segments a–g, the minimal equation for each segment with or without don't-cares, common anode or cathode, and what invalid codes light). 324 labs in all, each with practice questions, unit tests and a browser test. Committed locally; not yet on the website or in the app (ADR-265).
 
