@@ -40,7 +40,7 @@ describe('Bit-pair recoding (radix-4 Booth)', () => {
         }
       }
     }
-  });
+  }, 20_000); // Exhaustive: about 1 s alone, but over 5 s when the whole suite runs in parallel.
 
   it('extremes and patterns', () => {
     expect(bitPairPattern(-1, 4)).toBe('1111');
