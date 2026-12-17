@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
 import { BarChart3, Brain, ChevronRight, CircleHelp, Cloud, GraduationCap, Inbox, MessageSquareWarning, Moon, Shield, Sparkles, Trash2, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { levelProgress, totalXp } from '@learnivo/shared';
-import { Badge, Button, Card, Chip, Input, ProgressBar, Row, Screen, SectionHeader, Segmented, Stack, T, Toggle } from '@/components/ui/core';
+import { Badge, Button, Card, Chip, Input, ProgressBar, Row, Screen, SectionHeader, Segmented, T, Toggle } from '@/components/ui/core';
 import { confirm, toast } from '@/components/ui/feedback';
 import { GradientFill } from '@/components/ui/Gradient';
 import { PageHero } from '@/components/ui/PageHero';
@@ -15,7 +15,7 @@ import { useModAlerts } from '@/services/moderation';
 import { cancelReminder, remindersSupported, requestReminderPermission, scheduleDailyReminder } from '@/services/notifications';
 import { getState, useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
-import { space } from '@/theme/tokens';
+import { GLASS_BLUR, space } from '@/theme/tokens';
 import { minutesLabel } from '@/utils/format';
 import { Stagger } from '@/components/ui/motion';
 
@@ -61,7 +61,8 @@ export default function Profile() {
         </Row>
       </PageHero>
 
-      <Stack gap={space.sm}>
+      {/* One grouped glass list instead of eight separate cards. */}
+      <View style={[{ borderRadius: 26, borderWidth: 1, borderColor: c.glassBorder, backgroundColor: c.glass, overflow: 'hidden' }, Platform.OS === 'web' && (GLASS_BLUR as object)]}>
         <LinkRow icon={BarChart3} label="Progress & Knowledge DNA" hint="Mastery by topic, quiz history, study time" onPress={() => router.push('/progress')} />
         <LinkRow icon={Brain} label="Learnivo Brain (AI memory)" hint={settings.memoryEnabled ? 'On — you control every entry' : 'Off — opt-in'} onPress={() => router.push('/memory')} />
         <LinkRow icon={Cloud} label="Account & sync" hint={session ? `Signed in · ${session.user.email ?? ''}` : 'Local mode — sign in to sync'} onPress={() => router.push('/account')} />
@@ -69,8 +70,8 @@ export default function Profile() {
         <LinkRow icon={MessageSquareWarning} label="Send feedback" hint="Report a wrong answer or a bug, or send an idea" onPress={() => router.push('/feedback')} testID="profile-feedback" />
         {teamAlerts ? <LinkRow icon={Inbox} label="Team inbox" hint={teamAlerts.open_feedback ? `${teamAlerts.open_feedback} feedback message${teamAlerts.open_feedback === 1 ? '' : 's'} waiting · product numbers` : 'Feedback from students · product numbers'} onPress={() => router.push('/team')} testID="profile-team" /> : null}
         <LinkRow icon={Sparkles} label="Why Learnivo?" hint="What it does that a chatbot doesn’t" onPress={() => router.push('/why')} />
-        <LinkRow icon={CircleHelp} label="Help & about" hint="How Learnivo works and fair use" onPress={() => router.push('/about')} />
-      </Stack>
+        <LinkRow icon={CircleHelp} label="Help & about" hint="How Learnivo works and fair use" onPress={() => router.push('/about')} last />
+      </View>
 
       <SectionHeader title="Appearance" />
       <Card>
@@ -202,10 +203,10 @@ export default function Profile() {
   );
 }
 
-function LinkRow({ icon: Icon, label, hint, onPress, testID }: { icon: LucideIcon; label: string; hint?: string; onPress: () => void; testID?: string }) {
+function LinkRow({ icon: Icon, label, hint, onPress, testID, last }: { icon: LucideIcon; label: string; hint?: string; onPress: () => void; testID?: string; last?: boolean }) {
   const { c } = useTheme();
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} testID={testID} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, minHeight: 60, borderRadius: 14, borderWidth: 1, borderColor: c.border, backgroundColor: pressed ? c.cardAlt : c.card }]}>
+    <Pressable accessibilityRole="button" onPress={onPress} testID={testID} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md, minHeight: 60, borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth, borderColor: c.glassBorder, backgroundColor: pressed ? c.cardAlt : 'transparent' }]}>
       <Icon size={20} color={c.accent} />
       <View style={{ flex: 1 }}>
         <T variant="bodyStrong">{label}</T>

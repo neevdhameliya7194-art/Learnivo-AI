@@ -571,12 +571,13 @@ export function Stack({ children, gap = space.md, style, testID }: { children: R
   );
 }
 
-/** Soft brand glows at the top of every screen, so no page is a flat colour. */
+/** Aurora Glass: soft teal and indigo light behind every screen, seen through the glass cards. */
 export function Ambient({ dark }: { dark: boolean }) {
   return (
     <View pointerEvents="none" aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}>
-      <SoftGlow color="#25E8C0" size={460} opacity={dark ? 0.2 : 0.13} style={{ top: -250, right: -190 }} />
-      <SoftGlow color="#818CF8" size={420} opacity={dark ? 0.16 : 0.1} style={{ top: -230, left: -220 }} />
+      <SoftGlow color="#25E8C0" size={520} opacity={dark ? 0.38 : 0.22} style={{ top: -200, left: -200 }} />
+      <SoftGlow color="#818CF8" size={560} opacity={dark ? 0.34 : 0.18} style={{ top: 120, right: -280 }} />
+      <SoftGlow color="#25E8C0" size={480} opacity={dark ? 0.16 : 0.12} style={{ bottom: -240, left: -140 }} />
     </View>
   );
 }
