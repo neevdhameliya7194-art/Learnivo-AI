@@ -369,3 +369,4 @@ export * from './ptlevels';
 export * from './bplustree';
 export * from './codedist';
 export * from './metacentre';
+export * from './betagamma';
