@@ -1,24 +1,25 @@
 import { router } from 'expo-router';
-import { Apple, CheckCircle2, Cloud, CloudOff, KeyRound, LogIn, LogOut, Mail, RefreshCw } from 'lucide-react-native';
+import { Apple, ArrowRight, Cloud, CloudOff, KeyRound, Lock, LogIn, LogOut, Mail, MailCheck, RefreshCw, ShieldCheck, Sparkles, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { Platform, View } from 'react-native';
-import { Badge, Button, Card, Input, Row, Screen, SectionHeader, Stack, T, Toggle } from '@/components/ui/core';
+import { Animated, Platform, Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { Badge, Button, Card, Row, Screen, SectionHeader, Stack, T, Toggle } from '@/components/ui/core';
 import { confirm, toast } from '@/components/ui/feedback';
-import { GradientFill } from '@/components/ui/Gradient';
-import { useHeroSkin } from '@/components/ui/PageHero';
-import { FadeIn } from '@/components/ui/motion';
+import { GoogleMark } from '@/components/GoogleMark';
+import { SoftGlow } from '@/components/ui/Gradient';
+import { FadeIn, useShake } from '@/components/ui/motion';
 import { LogoMark } from '@/components/Logo';
 import { EMAIL_CODE_LENGTH, sendEmailCode, sendPasswordReset, signInWithApple, signInWithEmail, signInWithGoogle, signOut, useAuth, verifyEmailCode } from '@/services/auth';
 import { cloudConfigured } from '@/services/config';
 import { resetSyncState, syncNow } from '@/services/sync';
 import { getState, useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
+import { GLASS_BLUR, radius, space, type } from '@/theme/tokens';
 import { relativeTime } from '@/utils/format';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function Account() {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const session = useAuth((s) => s.session);
   const lastSyncAt = useDb((s) => s.settings.lastSyncAt);
   const pending = useDb((s) => s.outbox.length);
@@ -30,7 +31,6 @@ export default function Account() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
-  const hero = useHeroSkin();
   const [error, setError] = useState<string | null>(null);
   const [clearOnSignOut, setClearOnSignOut] = useState(true);
 
@@ -175,122 +175,242 @@ export default function Account() {
       toast('Signed in', 'success');
     });
 
+  const title = step === 'code' ? 'Check your email' : step === 'password' ? 'Welcome back' : 'Welcome to Learnivo';
+  const sub =
+    step === 'code' ? null : step === 'password' ? 'Sign in with the password you set before.' : 'Sign in or create your free account. It takes a few seconds.';
+
   return (
-    <Screen title="Sign in" subtitle="Free, and optional: sync your study library across devices" back>
-      <FadeIn offset={12}>
-        <View style={{ borderRadius: 24, padding: 20, gap: 12, overflow: 'hidden', backgroundColor: hero.base, borderWidth: 1, borderColor: hero.border }}>
-          <GradientFill colors={[...hero.colors]} glows={hero.glows} />
-          <Row>
-            <LogoMark size={32} />
-            <T variant="h2" style={{ color: hero.text, flex: 1 }}>
-              One account, every device
+    <Screen title="Sign in" back>
+      <FadeIn offset={14}>
+        <View style={styles.hero}>
+          <View style={styles.markWrap}>
+            <SoftGlow color={c.accent} size={180} opacity={0.32} style={{ left: -54, top: -54 }} />
+            <View style={[styles.markWell, { backgroundColor: c.glass, borderColor: c.glassBorder }, Platform.OS === 'web' && (GLASS_BLUR as object)]}>
+              {step === 'code' ? <MailCheck size={34} color={c.accent} /> : <LogoMark size={40} />}
+            </View>
+          </View>
+          <T variant="h1" style={{ textAlign: 'center' }} accessibilityRole="header">
+            {title}
+          </T>
+          {sub ? (
+            <T variant="body" tone="muted" style={{ textAlign: 'center', maxWidth: 340 }}>
+              {sub}
             </T>
-          </Row>
-          {['Your notes, cards and progress on phone and web', 'The AI tutor, free with fair daily limits', 'No password needed, and no payment details ever'].map((line) => (
-            <Row key={line} gap={10}>
-              <CheckCircle2 size={18} color={hero.accent} />
-              <T variant="small" style={{ color: hero.muted, flex: 1 }}>
-                {line}
-              </T>
-            </Row>
-          ))}
+          ) : (
+            <T variant="body" tone="muted" style={{ textAlign: 'center', maxWidth: 340 }}>
+              We sent a {EMAIL_CODE_LENGTH}-digit code to <T variant="bodyStrong">{email.trim()}</T>
+            </T>
+          )}
         </View>
       </FadeIn>
-      <Stack>
-        <Button title="Continue with Google" icon={LogIn} loading={busy === 'google'} disabled={!!busy} onPress={() => void wrap('google', signInWithGoogle)} testID="signin-google" />
-        {Platform.OS === 'ios' ? <Button title="Continue with Apple" icon={Apple} variant="secondary" loading={busy === 'apple'} disabled={!!busy} onPress={() => void wrap('apple', signInWithApple)} /> : null}
-      </Stack>
-      <SectionHeader title="Or with your email" />
+
       {step === 'code' ? (
-        <Stack>
-          <T variant="body">
-            We sent a {EMAIL_CODE_LENGTH}-digit code to <T variant="bodyStrong">{email.trim()}</T>. Type it here, or tap the button in the email.
-          </T>
-          <Input
-            label="Code"
-            value={code}
-            onChangeText={(v) => {
-              const digits = v.replace(/\D/g, '').slice(0, EMAIL_CODE_LENGTH);
-              setCode(digits);
-              if (digits.length === EMAIL_CODE_LENGTH && !busy) void checkCode(digits);
-            }}
-            keyboardType="number-pad"
-            autoComplete="one-time-code"
-            textContentType="oneTimeCode"
-            autoFocus
-            testID="email-code"
-          />
-          {error ? (
-            <T variant="small" tone="danger">
-              {error}
+        <FadeIn key="code" offset={10}>
+          <Stack gap={space.lg}>
+            <CodeCells
+              value={code}
+              error={!!error}
+              onChange={(digits) => {
+                setCode(digits);
+                if (error) setError(null);
+                if (digits.length === EMAIL_CODE_LENGTH && !busy) void checkCode(digits);
+              }}
+            />
+            {error ? (
+              <T variant="small" tone="danger" style={{ textAlign: 'center' }}>
+                {error}
+              </T>
+            ) : (
+              <T variant="small" tone="faint" style={{ textAlign: 'center' }}>
+                Type it here, or tap the button in the email.
+              </T>
+            )}
+            <Button title="Verify and sign in" icon={ShieldCheck} size="lg" loading={busy === 'verify'} disabled={!!busy || code.length !== EMAIL_CODE_LENGTH} onPress={() => void checkCode(code)} testID="email-code-submit" />
+            <Row gap={8} wrap style={{ justifyContent: 'center' }}>
+              <Button title={cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code'} variant="ghost" size="sm" disabled={!!busy || cooldown > 0} onPress={() => void sendCode()} />
+              <Button title="Change email" variant="ghost" size="sm" disabled={!!busy} onPress={() => (setStep('email'), setError(null))} />
+            </Row>
+            <T variant="caption" tone="faint" style={{ textAlign: 'center' }}>
+              No email? Check your spam folder, or resend in a minute.
             </T>
-          ) : null}
-          <Button title="Sign in" icon={Mail} loading={busy === 'verify'} disabled={!!busy || code.length !== EMAIL_CODE_LENGTH} onPress={() => void checkCode(code)} testID="email-code-submit" />
-          <Row gap={8} wrap>
-            <Button title={cooldown > 0 ? `Send a new code (${cooldown}s)` : 'Send a new code'} variant="ghost" size="sm" disabled={!!busy || cooldown > 0} onPress={() => void sendCode()} />
-            <Button title="Use a different email" variant="ghost" size="sm" disabled={!!busy} onPress={() => (setStep('email'), setError(null))} />
-          </Row>
-          <T variant="caption" tone="faint">
-            No email? Check spam, or wait a minute and send a new code.
-          </T>
-        </Stack>
+          </Stack>
+        </FadeIn>
       ) : (
-        <Stack>
-          <Input label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" textContentType="emailAddress" testID="email" />
-          {step === 'password' ? (
-            <Input label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="current-password" textContentType="password" testID="password" />
-          ) : null}
-          {error ? (
-            <T variant="small" tone="danger">
-              {error}
-            </T>
-          ) : null}
-          {step === 'password' ? (
-            <>
-              <Button
-                title="Sign in"
-                icon={KeyRound}
-                loading={busy === 'email'}
-                disabled={!!busy || !validEmail || !password}
-                onPress={() =>
-                  void wrap('email', async () => {
-                    await signInWithEmail(email.trim(), password);
-                    setPassword('');
-                    toast('Signed in', 'success');
-                  })
-                }
-                testID="password-signin"
-              />
-              <Row gap={8} wrap>
+        <FadeIn key="email" offset={10}>
+          <Stack gap={space.md}>
+            {step === 'email' ? (
+              <>
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={!!busy}
+                  onPress={() => void wrap('google', signInWithGoogle)}
+                  testID="signin-google"
+                  style={({ pressed }) => [styles.google, { borderColor: scheme === 'light' ? c.border : 'transparent' }, pressed && { transform: [{ scale: 0.98 }], opacity: 0.92 }, busy && busy !== 'google' && { opacity: 0.6 }]}
+                >
+                  <GoogleMark />
+                  <T variant="bodyStrong" style={{ color: '#0B1325' }}>
+                    {busy === 'google' ? 'Opening Google…' : 'Continue with Google'}
+                  </T>
+                </Pressable>
+                {Platform.OS === 'ios' ? <Button title="Continue with Apple" icon={Apple} variant="secondary" size="lg" loading={busy === 'apple'} disabled={!!busy} onPress={() => void wrap('apple', signInWithApple)} /> : null}
+                <Row gap={12} style={{ marginVertical: 4 }}>
+                  <View style={[styles.rule, { backgroundColor: c.border }]} />
+                  <T variant="caption" tone="faint">
+                    or use your email
+                  </T>
+                  <View style={[styles.rule, { backgroundColor: c.border }]} />
+                </Row>
+              </>
+            ) : null}
+            <Field icon={Mail} label="Email" value={email} onChangeText={setEmail} placeholder="you@college.edu" autoCapitalize="none" autoComplete="email" keyboardType="email-address" textContentType="emailAddress" returnKeyType={step === 'password' ? 'next' : 'go'} onSubmitEditing={() => step === 'email' && validEmail && !busy && void sendCode()} testID="email" />
+            {step === 'password' ? <Field icon={KeyRound} label="Password" value={password} onChangeText={setPassword} placeholder="Your password" secureTextEntry autoComplete="current-password" textContentType="password" testID="password" /> : null}
+            {error ? (
+              <T variant="small" tone="danger">
+                {error}
+              </T>
+            ) : null}
+            {step === 'password' ? (
+              <>
                 <Button
-                  title="Forgot password?"
-                  variant="ghost"
-                  size="sm"
-                  disabled={!validEmail || !!busy}
+                  title="Sign in"
+                  icon={LogIn}
+                  size="lg"
+                  loading={busy === 'email'}
+                  disabled={!!busy || !validEmail || !password}
                   onPress={() =>
-                    void wrap('reset', async () => {
-                      await sendPasswordReset(email.trim());
-                      toast('If that email has an account, a reset link is on its way.');
+                    void wrap('email', async () => {
+                      await signInWithEmail(email.trim(), password);
+                      setPassword('');
+                      toast('Signed in', 'success');
                     })
                   }
+                  testID="password-signin"
                 />
-                <Button title="Use a code instead" variant="ghost" size="sm" disabled={!!busy} onPress={() => (setStep('email'), setError(null))} />
-              </Row>
-            </>
-          ) : (
-            <>
-              <Button title="Continue with email" icon={Mail} variant="secondary" loading={busy === 'send'} disabled={!!busy || !validEmail} onPress={() => void sendCode()} testID="email-send-code" />
-              <T variant="caption" tone="faint">
-                We email you a code. New here? This creates your free account. No password needed.
-              </T>
-              <Button title="Sign in with a password" variant="ghost" size="sm" disabled={!!busy} onPress={() => (setStep('password'), setError(null))} testID="use-password" />
-            </>
-          )}
-        </Stack>
+                <Row gap={8} wrap style={{ justifyContent: 'center' }}>
+                  <Button
+                    title="Forgot password?"
+                    variant="ghost"
+                    size="sm"
+                    disabled={!validEmail || !!busy}
+                    onPress={() =>
+                      void wrap('reset', async () => {
+                        await sendPasswordReset(email.trim());
+                        toast('If that email has an account, a reset link is on its way.');
+                      })
+                    }
+                  />
+                  <Button title="Email me a code instead" variant="ghost" size="sm" disabled={!!busy} onPress={() => (setStep('email'), setError(null))} />
+                </Row>
+              </>
+            ) : (
+              <>
+                <Button title="Email me a code" icon={ArrowRight} size="lg" loading={busy === 'send'} disabled={!!busy || !validEmail} onPress={() => void sendCode()} testID="email-send-code" />
+                <Button title="I have a password" variant="ghost" size="sm" disabled={!!busy} onPress={() => (setStep('password'), setError(null))} testID="use-password" />
+              </>
+            )}
+          </Stack>
+        </FadeIn>
       )}
-      <T variant="caption" tone="faint">
-        Your work on this device is added to your account when you sign in. Learnivo stays free, with no payment details, ever.
+
+      <View style={[styles.trust, { backgroundColor: c.glass, borderColor: c.glassBorder }]}>
+        {[
+          { icon: Lock, text: 'No password needed' },
+          { icon: Cloud, text: 'Syncs every device' },
+          { icon: Sparkles, text: 'Free, no payments' },
+        ].map(({ icon: Icon, text }) => (
+          <View key={text} style={styles.trustItem}>
+            <Icon size={18} color={c.accent} />
+            <T variant="caption" tone="muted" style={{ textAlign: 'center' }}>
+              {text}
+            </T>
+          </View>
+        ))}
+      </View>
+      <T variant="caption" tone="faint" style={{ textAlign: 'center' }}>
+        New here? Signing in creates your account. Anything you made on this device is added to it.
       </T>
     </Screen>
   );
 }
+
+/** A text box with an icon on the left, in the glass style. */
+function Field({ icon: Icon, label, style, ...rest }: TextInputProps & { icon: LucideIcon; label: string }) {
+  const { c } = useTheme();
+  const [focused, setFocused] = useState(false);
+  return (
+    <View style={{ gap: 6 }}>
+      <T variant="smallStrong">{label}</T>
+      <View style={[styles.field, { backgroundColor: c.bgElevated, borderColor: focused ? c.accent : c.border }, focused && { boxShadow: `0 0 0 3px ${c.accentSoft}` }]}>
+        <Icon size={18} color={focused ? c.accent : c.textFaint} />
+        <TextInput
+          placeholderTextColor={c.textFaint}
+          accessibilityLabel={label}
+          maxFontSizeMultiplier={1.6}
+          {...rest}
+          onFocus={(e) => (setFocused(true), rest.onFocus?.(e))}
+          onBlur={(e) => (setFocused(false), rest.onBlur?.(e))}
+          style={[styles.fieldInput, type.body, { color: c.text }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object), style]}
+        />
+      </View>
+    </View>
+  );
+}
+
+/**
+ * The email code as separate boxes, one per digit. One real (invisible) text box sits on top, so
+ * typing, pasting and the phone's "fill code from SMS/email" all work as usual.
+ */
+function CodeCells({ value, error, onChange }: { value: string; error: boolean; onChange: (digits: string) => void }) {
+  const { c } = useTheme();
+  const [focused, setFocused] = useState(true);
+  const { shake, style: shakeStyle } = useShake();
+  useEffect(() => {
+    if (error) shake();
+  }, [error, shake]);
+  const cells = Array.from({ length: EMAIL_CODE_LENGTH }, (_, i) => value[i] ?? '');
+  const active = Math.min(value.length, EMAIL_CODE_LENGTH - 1);
+  return (
+    <Animated.View style={[styles.cells, shakeStyle]}>
+      {cells.map((d, i) => {
+        const on = focused && i === active && value.length < EMAIL_CODE_LENGTH;
+        return (
+          <View key={i} style={[styles.cell, { backgroundColor: c.bgElevated, borderColor: error ? c.danger : on ? c.accent : d ? c.glassBorder : c.border }, on && { boxShadow: `0 0 0 3px ${c.accentSoft}` }]}>
+            <T variant="h2" style={{ color: c.text }}>
+              {d}
+            </T>
+          </View>
+        );
+      })}
+      <TextInput
+        value={value}
+        onChangeText={(v) => onChange(v.replace(/\D/g, '').slice(0, EMAIL_CODE_LENGTH))}
+        keyboardType="number-pad"
+        autoComplete="one-time-code"
+        textContentType="oneTimeCode"
+        maxLength={EMAIL_CODE_LENGTH}
+        autoFocus
+        caretHidden
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        accessibilityLabel={`${EMAIL_CODE_LENGTH}-digit code`}
+        testID="email-code"
+        style={[StyleSheet.absoluteFill, styles.cellInput, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
+      />
+    </Animated.View>
+  );
+}
+
+const styles = StyleSheet.create({
+  hero: { alignItems: 'center', gap: 10, paddingTop: 8, paddingBottom: 4 },
+  markWrap: { width: 72, height: 72, marginBottom: 8 },
+  markWell: { width: 72, height: 72, borderRadius: 24, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  google: { minHeight: 54, borderRadius: 999, backgroundColor: '#FFFFFF', borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12 },
+  rule: { flex: 1, height: StyleSheet.hairlineWidth },
+  field: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, borderRadius: radius.lg, borderWidth: 1, paddingHorizontal: 14 },
+  fieldInput: { flex: 1, minHeight: 50, paddingVertical: 0 },
+  cells: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
+  cell: { width: 48, height: 58, borderRadius: 14, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  cellInput: { opacity: 0.011, color: 'transparent', fontSize: 1, borderWidth: 0 },
+  trust: { flexDirection: 'row', borderRadius: 20, borderWidth: 1, paddingVertical: 14, paddingHorizontal: 8 },
+  trustItem: { flex: 1, alignItems: 'center', gap: 6, paddingHorizontal: 4 },
+});

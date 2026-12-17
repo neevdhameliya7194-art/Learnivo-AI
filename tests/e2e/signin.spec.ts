@@ -28,7 +28,7 @@ test('email sign-in: one step with a code, no separate sign-up', async ({ page }
 
   await onboard(page);
   await page.goto('/account');
-  await expect(page.getByText('Or with your email')).toBeVisible();
+  await expect(page.getByText('or use your email')).toBeVisible();
   await expect(page.getByText('Create account')).toHaveCount(0);
   await expect(page.getByTestId('password')).toHaveCount(0);
   await audit(page, '/account (signed out)', 'light', findings);
