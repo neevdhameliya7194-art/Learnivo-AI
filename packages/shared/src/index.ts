@@ -380,3 +380,4 @@ export * from './thickcyl';
 export * from './jury';
 export * from './blayer';
 export * from './genetic';
+export * from './priinv';
