@@ -385,3 +385,4 @@ export * from './timer555';
 export * from './chebyshev';
 export * from './magcomp';
 export * from './genfunc';
+export * from './countinf';
