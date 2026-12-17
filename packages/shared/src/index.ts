@@ -372,3 +372,4 @@ export * from './metacentre';
 export * from './betagamma';
 export * from './catalan';
 export * from './wallace';
+export * from './apfd';
