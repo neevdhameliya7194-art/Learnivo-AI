@@ -1688,6 +1688,13 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3iw. Visualizer (2026-12-17, ADR-272)
+
+- `npm run check` in a clean copy: passed (2,600 shared + 121 backend (4 skipped) + 258 app tests), including 13 new shared tests (tolerant schema, mind map, chart scale, lab matching), 5 backend Visualizer tests (grounding, injection text kept in untrusted tags, AI-written links retried, research sites down, 3D matching) and 2 new router tests (Groq JSON failure moves on; plain 400 stops).
+- Browser (`tests/e2e/visualizer.spec.ts`, preview build): 3 passed, with axe audits on the start page, a sample, a result and the recent list. AI and Sketchfab are mocked.
+- Live (local backend with Groq): human heart, four-stroke engine, TCP handshake, backpropagation, transistor as a switch and binary search all answered. Heart and engine returned matching Sketchfab models; the engine returned 3 Commons videos; abstract topics returned no 3D model. One Groq JSON failure was seen and is now retried on the next model.
+- Looked at in dark and light mode (screenshots). Not tested on a phone.
+
 ## 3iv. Jury stability test, flat-plate boundary layer and genetic algorithm labs (2026-12-17, ADR-271)
 - Scheduled run; no lock file at the start.
 - Jury: `test/jury.test.ts` 8 passed, 1 failed at the first run: the random-polynomial check failed because my test drew the scale factor once per coefficient instead of once per polynomial (a test bug, the polynomial no longer had the intended roots); fixed; 9 passed. Search-rule script at 339 labs: 2 mismatches, the Signals and control filter in `signals.spec.ts` (21 → 22, fixed) and the "z-plane" search in `ztrans.spec.ts` (my description also said z-plane; the description was reworded); then 0. `npm run check`: shared 2574, backend 114 (4 skipped), app 255, lint 1 known warning. `npm run export:web`, then `jury`, `practice`, `lab`, `signals`, `ztrans`, `proplogic`: 11 passed.

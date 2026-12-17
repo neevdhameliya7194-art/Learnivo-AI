@@ -29,6 +29,14 @@ export function isRetryableStatus(status: number): boolean {
   return status === 408 || status === 429 || status >= 500;
 }
 
+/**
+ * Groq's JSON mode answers 400 "Failed to generate JSON" (json_validate_failed) when the model's own output
+ * was not valid JSON. That is a failed generation, not a bad request, so the next model is tried.
+ */
+export function isFailedGeneration(status: number, detail: string): boolean {
+  return status === 400 && /json_validate_failed|failed to generate json/i.test(detail);
+}
+
 /** Providers retire models often; a missing/retired model should move on to the next model, not fail the request. */
 export function isModelUnavailable(status: number, detail: string): boolean {
   return status === 404 || ((status === 400 || status === 410) && /model_not_found|model_decommissioned|decommissioned|does not exist|no longer (?:supported|available)/i.test(detail));
@@ -71,7 +79,7 @@ async function doFetch(c: Candidate, init: RequestInit & { url: string }, timeou
         detail = '';
       }
       const retryAfter = Number(res.headers.get('retry-after'));
-      throw new ProviderError(`${c.provider.id} HTTP ${res.status}${detail ? `: ${detail}` : ''}`, res.status, isRetryableStatus(res.status) || isModelUnavailable(res.status, detail), c.provider.id, Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : undefined);
+      throw new ProviderError(`${c.provider.id} HTTP ${res.status}${detail ? `: ${detail}` : ''}`, res.status, isRetryableStatus(res.status) || isModelUnavailable(res.status, detail) || isFailedGeneration(res.status, detail), c.provider.id, Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : undefined);
     }
     return res;
   } catch (e) {

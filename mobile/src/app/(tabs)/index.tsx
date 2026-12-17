@@ -8,6 +8,7 @@ import {
   FileUp,
   Flame,
   Hourglass,
+  Wand2,
   Inbox,
   Layers,
   LayoutGrid,
@@ -373,7 +374,7 @@ export default function Home() {
       <View style={styles.tools}>
         {[
           { label: 'Import', a11y: 'Import PDF or notes', icon: FileUp, tint: c.accent, go: () => router.push('/import') },
-          { label: 'Study pack', a11y: 'Create study pack', icon: Sparkles, tint: c.secondary, go: () => router.push('/create') },
+          { label: 'Visualize', a11y: 'Visualizer: see a topic explained', icon: Wand2, tint: c.secondary, go: () => router.push('/visualize') },
           { label: 'Focus', a11y: 'Focus timer', icon: Hourglass, tint: c.warning, go: () => router.push('/focus') },
           { label: 'All tools', a11y: 'All tools', icon: LayoutGrid, tint: c.textMuted, go: () => router.push('/tools') },
         ].map((t) => (

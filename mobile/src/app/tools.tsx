@@ -1,6 +1,7 @@
 import { router, type Href } from 'expo-router';
 import {
   AudioLines,
+  Wand2,
   Ruler,
   Calculator,
   BookX,
@@ -62,6 +63,7 @@ const AVAILABLE: Tool[] = [
   { name: 'Keyboard shortcuts', desc: 'Every shortcut on the website: search, review, quiz and tutor. Press ? to open it', icon: Keyboard, href: '/shortcuts', keywords: 'keys hotkeys keyboard shortcut ctrl help' },
   { name: 'Formula sheet', desc: 'Every formula from a subject’s notes on one page; save, copy or export', icon: Sigma, href: '/formulas', keywords: 'formulas equations exam revision cheat sheet' },
   { name: 'Search everything', desc: 'One search across notes, cards, quizzes, document pages, tutor chats and tasks', icon: Search, href: '/search', keywords: 'find look up where locate' },
+  { name: 'Visualizer', desc: 'Any topic explained with steps, charts, a mind map, videos and 3D models, with real sources', icon: Wand2, href: '/visualize', keywords: 'visual visualise visualize explain diagram chart animation 3d model video research' },
   { name: 'AI Tutor', desc: 'Ask anything; quick, deep, exam, viva, Feynman and revision modes', icon: MessageSquare, href: '/tutor', keywords: 'chat ask doubt' },
   { name: 'Guided tutor', desc: 'One hint at a time — you do the thinking', icon: Sparkles, href: { pathname: '/tutor', params: { mode: 'guided' } }, keywords: 'hint socratic' },
   { name: 'Chat with a PDF', desc: 'Import a textbook chapter, get answers with page citations', icon: FileText, href: '/import', keywords: 'pdf textbook document upload' },
