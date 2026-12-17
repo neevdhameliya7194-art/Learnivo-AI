@@ -322,11 +322,13 @@ import { sigAt, solveSigOps } from './sigops';
 import { solveMagComp } from './magcomp';
 import { genPow, solveGenFunc, type GenFactor } from './genfunc';
 import { showCountInf, solveCountInf } from './countinf';
+import { occTest, solveOcc, type OccTxn } from './occ';
+import { fmtHeatEq } from './heateq';
 import { showFreq555, showTime555, solveTimer555 } from './timer555';
 import { PRIINV_PROTOCOLS, solvePriInv, type PriInvProtocol } from './priinv';
 import { parseProduct, PRODUCT_OPS, showProductWord, solveProduct, type ProductOp } from './dfaproduct';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6' | 'stable' | 'ode2' | 'moments' | 'friction' | 'mutual' | 'engine' | 'roc' | 'segmem' | 'prienc' | 'sigops' | 'mutation' | 'nat' | 'mesi' | 'spantree' | 'extsort' | 'mreg' | 'mealymoore' | 'quadform' | 'forktree' | 'clutch' | 'pagerank' | 'fftiming' | 'nodal' | 'nyquist' | 'cpump' | 'merge3' | 'contrv' | 'mvt' | 'switching' | 'fdequiv' | 'havel' | 'ambiguity' | 'bitpair' | 'rbtree' | 'balancing' | 'magcircuit' | 'sevenseg' | 'softmax' | 'xcorr' | 'ptlevels' | 'bplus' | 'codedist' | 'metacentre' | 'betagamma' | 'catalan' | 'wallace' | 'apfd' | 'reachdef' | 'contab' | 'skiplist' | 'thickcyl' | 'jury' | 'blayer' | 'genetic' | 'priinv' | 'timer555' | 'chebyshev' | 'magcomp' | 'genfunc' | 'countinf';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6' | 'stable' | 'ode2' | 'moments' | 'friction' | 'mutual' | 'engine' | 'roc' | 'segmem' | 'prienc' | 'sigops' | 'mutation' | 'nat' | 'mesi' | 'spantree' | 'extsort' | 'mreg' | 'mealymoore' | 'quadform' | 'forktree' | 'clutch' | 'pagerank' | 'fftiming' | 'nodal' | 'nyquist' | 'cpump' | 'merge3' | 'contrv' | 'mvt' | 'switching' | 'fdequiv' | 'havel' | 'ambiguity' | 'bitpair' | 'rbtree' | 'balancing' | 'magcircuit' | 'sevenseg' | 'softmax' | 'xcorr' | 'ptlevels' | 'bplus' | 'codedist' | 'metacentre' | 'betagamma' | 'catalan' | 'wallace' | 'apfd' | 'reachdef' | 'contab' | 'skiplist' | 'thickcyl' | 'jury' | 'blayer' | 'genetic' | 'priinv' | 'timer555' | 'chebyshev' | 'magcomp' | 'genfunc' | 'countinf' | 'occ' | 'heateq';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -672,6 +674,8 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'magcomp', name: 'Magnitude comparator', subject: 'Digital Logic', href: '/lab/magcomp', difficulty: 1 },
   { id: 'genfunc', name: 'Generating functions', subject: 'Discrete Mathematics', href: '/lab/genfunc', difficulty: 2 },
   { id: 'countinf', name: 'Count to infinity', subject: 'Computer Networks', href: '/lab/countinf', difficulty: 2 },
+  { id: 'occ', name: 'Optimistic concurrency control', subject: 'Database Management Systems', href: '/lab/occ', difficulty: 2 },
+  { id: 'heateq', name: 'Heat equation (finite differences)', subject: 'Engineering Mathematics', href: '/lab/heateq', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -10163,6 +10167,127 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: showCountInf(v, 100),
       hint: 'Distance vector ends on the true shortest paths of the new network, however slowly it gets there.',
       working: [`C direct: ${z}. C via B: ${y} + ${nc} = ${y + nc}.`, out.answer],
+    };
+  },
+  occ(r) {
+    const kind = pick(r, ['test', 'test3', 'count'] as const);
+    const items = ['A', 'B', 'C'];
+    const sub = (min: number) => {
+      const xs = items.filter(() => r() < 0.4);
+      return xs.length >= min ? xs : [pick(r, items)];
+    };
+    const show = (t: OccTxn) => `${t.name}: start ${t.start}, validation ${t.validation}, finish ${t.finish}, reads {${t.reads.join(', ')}}, writes {${t.writes.join(', ')}}`;
+    if (kind !== 'count') {
+      const rules = kind === 'test3' ? 'three' : 'two';
+      // Aim for each outcome in turn; occTest decides the real answer.
+      const target = pick(r, rules === 'three' ? ([0, 1, 2, 3] as const) : ([0, 1, 2] as const));
+      const w1 = items.filter(() => r() < 0.4).slice(0, 2);
+      if (!w1.length) w1.push(pick(r, items));
+      const rest = items.filter((x) => !w1.includes(x));
+      const from = (pool: string[]) => {
+        const xs = pool.filter(() => r() < 0.6);
+        return xs.length ? xs : [pick(r, pool)];
+      };
+      const v1 = int(r, 3, 6);
+      const s1 = int(r, 0, 2);
+      let f1 = v1 + int(r, 0, 2);
+      let s2: number;
+      let v2: number;
+      let r2: string[];
+      let w2: string[];
+      if (target === 1) {
+        s2 = f1 + int(r, 0, 2);
+        v2 = s2 + int(r, 1, 3);
+        r2 = from(items);
+        w2 = from(items);
+      } else if (target === 3) {
+        f1 = v1 + int(r, 3, 6);
+        v2 = v1 + int(r, 1, f1 - v1);
+        s2 = int(r, 1, v2 - 1);
+        r2 = from(rest);
+        w2 = from(rest);
+      } else {
+        s2 = int(r, 1, f1 - 1);
+        v2 = f1 + int(r, 1, 3);
+        r2 = target === 2 ? from(rest) : [...new Set([pick(r, w1), ...from(items)])];
+        w2 = from(items);
+      }
+      const t1: OccTxn = { name: 'T1', start: s1, validation: v1, finish: f1, reads: from(items), writes: w1 };
+      const t2: OccTxn = { name: 'T2', start: s2, validation: v2, finish: v2 + int(r, 0, 3), reads: r2, writes: w2 };
+      const c = occTest(t2, t1, rules);
+      return {
+        prompt: [`Validation-based (optimistic) concurrency control${rules === 'three' ? ' with all three tests (Kung–Robinson)' : ' as in Silberschatz (tests 1 and 2 only)'}. ${show(t1)}. ${show(t2)}. T1 has committed.`, 'Which test lets T2 validate against T1? Answer 1, 2' + (rules === 'three' ? ' or 3' : '') + ', or 0 if T2 must be rolled back.'],
+        ask: 'Test number (0 if none)',
+        kind: 'number',
+        value: c.test,
+        tolerance: 0,
+        answer: String(c.test),
+        hint: 'Test 1: T1 finished before T2 started. Test 2: T1 finished before T2 validated and T1 wrote nothing T2 read.' + (rules === 'three' ? ' Test 3: T1 is still writing, but writes nothing T2 reads or writes.' : ''),
+        working: [c.text],
+      };
+    }
+    const txns: OccTxn[] = [1, 2, 3].map((i) => {
+      const v = 2 + 3 * i + int(r, 0, 1);
+      return { name: `T${i}`, start: int(r, Math.max(0, v - 6), v - 1), validation: v, finish: v + int(r, 0, 4), reads: sub(1), writes: sub(1) };
+    });
+    const out = solveOcc({ txns, rules: 'two' });
+    return {
+      prompt: [`Validation-based (optimistic) concurrency control, Silberschatz rules (tests 1 and 2). ${txns.map(show).join('. ')}.`, 'How many of the three transactions commit? (A rolled-back transaction is ignored when later ones validate.)'],
+      ask: 'Number that commit',
+      kind: 'number',
+      value: out.committed.length,
+      tolerance: 0,
+      answer: String(out.committed.length),
+      hint: 'Validate in order of validation time. Check each transaction against the earlier ones that committed.',
+      working: out.verdicts.map((v) => v.text),
+    };
+  },
+  heateq(r) {
+    const kind = pick(r, ['r', 'explicit', 'cn'] as const);
+    if (kind === 'r') {
+      const alpha = pick(r, [1, 2, 4, 0.5] as const);
+      const h = pick(r, [0.1, 0.2, 0.25, 0.5] as const);
+      const k = pick(r, [0.001, 0.005, 0.01, 0.02] as const);
+      const v = (alpha * k) / (h * h);
+      return {
+        prompt: [`The heat equation u_t = ${alpha === 1 ? '' : alpha}u_xx is solved with step h = ${h} in x and k = ${k} in t.`, 'What is r = αk/h²? (The explicit scheme is stable only if r ≤ ½.)'],
+        ask: 'r',
+        kind: 'number',
+        value: v,
+        tolerance: 0.0005 * Math.max(1, v),
+        answer: fmtHeatEq(v).replace(/−/g, '-'),
+        hint: 'r = α × k / h².',
+        working: [`r = ${alpha} × ${k} / ${h}² = ${fmtHeatEq(v)}.`, v <= 0.5 ? 'r ≤ ½: the explicit scheme is stable.' : 'r > ½: the explicit scheme is unstable; use a smaller k or Crank–Nicolson.'],
+      };
+    }
+    const a = int(r, 0, 5) * 10;
+    const b = int(r, 0, 5) * 10;
+    const u = int(r, 1, 9) * 10;
+    const rr = pick(r, kind === 'cn' ? ([0.5, 1, 2] as const) : ([0.5, 0.25, 0.4] as const));
+    if (kind === 'explicit') {
+      const v = rr * a + (1 - 2 * rr) * u + rr * b;
+      return {
+        prompt: [`Explicit (Schmidt) scheme with r = ${rr}. At one time level, three neighbouring nodes have u = ${a}, ${u}, ${b}.`, 'What is the middle node’s value one time step later?'],
+        ask: 'u at the middle node, next step',
+        kind: 'number',
+        value: v,
+        tolerance: 0.01,
+        answer: fmtHeatEq(v).replace(/−/g, '-'),
+        hint: rr === 0.5 ? 'With r = ½ (Bender–Schmidt) the new value is the average of the two neighbours.' : 'uᵢⁿ⁺¹ = r uᵢ₋₁ⁿ + (1 − 2r) uᵢⁿ + r uᵢ₊₁ⁿ.',
+        working: [`${rr} × ${a} + ${fmtHeatEq(1 - 2 * rr)} × ${u} + ${rr} × ${b} = ${fmtHeatEq(v)}.`],
+      };
+    }
+    // Crank–Nicolson with one inside node: (1 + r)u′ = (r/2)(a + b) + (1 − r)u + (r/2)(a + b).
+    const v = (rr * (a + b) + (1 - rr) * u) / (1 + rr);
+    return {
+      prompt: [`Crank–Nicolson with r = ${rr} on a rod split into 2 intervals: the ends are held at ${a} and ${b}, and the middle node is ${u} now.`, 'What is the middle node’s value after one time step?'],
+      ask: 'Middle value after one step',
+      kind: 'number',
+      value: v,
+      tolerance: 0.01,
+      answer: fmtHeatEq(v).replace(/−/g, '-'),
+      hint: '−(r/2)uᵢ₋₁ⁿ⁺¹ + (1 + r)uᵢⁿ⁺¹ − (r/2)uᵢ₊₁ⁿ⁺¹ = (r/2)uᵢ₋₁ⁿ + (1 − r)uᵢⁿ + (r/2)uᵢ₊₁ⁿ, with the end values known at both levels.',
+      working: [`(1 + ${rr})u′ = (${rr}/2)(${a} + ${b}) + (1 − ${rr}) × ${u} + (${rr}/2)(${a} + ${b}).`, `u′ = (${fmtHeatEq(rr * (a + b) + (1 - rr) * u)}) / ${1 + rr} = ${fmtHeatEq(v)}.`],
     };
   },
   conv(r) {
