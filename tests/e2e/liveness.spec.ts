@@ -19,7 +19,7 @@ test('Live-variable analysis lab: passes, final sets, dead code, mistakes and pr
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('backward data flow');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 349');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 350');
   await page.getByTestId('lab-live-variable').click();
   await expect(page).toHaveURL(/\/lab\/liveness$/);
 
