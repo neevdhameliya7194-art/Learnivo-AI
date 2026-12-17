@@ -30,16 +30,17 @@ export interface Palette {
   overlay: string;
   codeBg: string;
   tabBar: string;
-  glass: string; // see-through surfaces (dock, cards): blurred on the web, translucent on phones
+  glass: string; // see-through cards over the aurora background: blurred on the web, translucent on phones
   glassBorder: string;
+  dock: string; // floating bars and sheets over content (more opaque than cards, so text behind never shows through)
 }
 
 export const palettes: Record<SchemeName, Palette> = {
   dark: {
-    bg: '#0B1325',
-    bgElevated: '#0F1A30',
-    card: '#15243B',
-    cardAlt: '#1B2D49',
+    bg: '#070D1B',
+    bgElevated: '#0D1628',
+    card: '#111C31',
+    cardAlt: '#1A2842',
     border: '#24385A',
     text: '#EAF1FB',
     textMuted: '#A7B4C8',
@@ -57,12 +58,13 @@ export const palettes: Record<SchemeName, Palette> = {
     warningSoft: 'rgba(251, 191, 36, 0.12)',
     overlay: 'rgba(3, 8, 20, 0.6)',
     codeBg: '#0A1120',
-    tabBar: '#0F1A30',
-    glass: 'rgba(17,29,52,0.86)',
-    glassBorder: 'rgba(255,255,255,0.10)',
+    tabBar: '#0D1628',
+    glass: 'rgba(255,255,255,0.055)',
+    glassBorder: 'rgba(255,255,255,0.12)',
+    dock: 'rgba(16,25,44,0.78)',
   },
   light: {
-    bg: '#F6F8FC',
+    bg: '#F3F6FC',
     bgElevated: '#FFFFFF',
     card: '#FFFFFF',
     cardAlt: '#EEF2F9',
@@ -84,8 +86,9 @@ export const palettes: Record<SchemeName, Palette> = {
     overlay: 'rgba(11, 19, 37, 0.4)',
     codeBg: '#0B1325',
     tabBar: '#FFFFFF',
-    glass: 'rgba(255,255,255,0.9)',
-    glassBorder: 'rgba(15,23,42,0.07)',
+    glass: 'rgba(255,255,255,0.7)',
+    glassBorder: 'rgba(255,255,255,0.95)',
+    dock: 'rgba(255,255,255,0.86)',
   },
 };
 
