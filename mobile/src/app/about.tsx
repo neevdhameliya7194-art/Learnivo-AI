@@ -47,7 +47,7 @@ export default function About() {
         <T variant="small">• AI can be wrong. Check important facts, formulas and code — answers are labelled with the service that produced them.</T>
         <T variant="small">• Anything marked “Offline extract (not AI)” was built by simple on-device rules from your own text.</T>
         <T variant="small">• Use Learnivo to learn, not to cheat: don’t use it during live or proctored exams, and write your assignments yourself.</T>
-        <T variant="small">• Free fair-use limits apply to AI requests. Everything else is unlimited and works offline.</T>
+        <T variant="small">• Free fair-use limits apply to AI: each student gets a daily number of AI credits (most answers cost 1; a Visualizer explanation costs 3). Everything else is unlimited and works offline.</T>
       </Card>
       <Card onPress={() => router.push('/privacy')} label="Open privacy and data">
         <Row>

@@ -114,7 +114,7 @@ export default function Visualizer() {
             <View style={{ flex: 1 }}>
               <T variant="h3">See any topic explained</T>
               <T variant="small" tone="muted">
-                Steps, charts, a mind map, videos and 3D models, with real sources.
+                Steps, charts, a mind map, videos and 3D models, with real sources. Uses 3 AI credits.
               </T>
             </View>
           </Row>

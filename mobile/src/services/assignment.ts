@@ -7,6 +7,7 @@
  * outline template from the marking scheme, draft checks, and a key-word check for
  * written answers, each labelled "not AI". Nothing here writes assignment text.
  */
+import { aiContext } from '@learnivo/shared';
 import {
   DEFAULT_ASSIGNMENT_RUBRIC,
   keyPointCoverage,
@@ -79,7 +80,8 @@ export function createAssignment(input: NewAssignment): AssignmentRec {
 
 function academic() {
   const p = getState().profile;
-  return p.branch || p.year ? { branch: p.branch || undefined, year: p.year || undefined } : undefined;
+  const a = aiContext(p);
+  return a.branch || a.year ? a : undefined;
 }
 
 export interface StepResult {

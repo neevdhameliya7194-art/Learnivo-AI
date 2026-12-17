@@ -9,6 +9,12 @@ import {
   Flame,
   Hourglass,
   Wand2,
+  Briefcase,
+  Camera,
+  Code2,
+  ListChecks,
+  Sigma,
+  Timer,
   Inbox,
   Layers,
   LayoutGrid,
@@ -29,6 +35,8 @@ import { CountUpText, FadeIn, usePressScale, usePulse } from '@/components/ui/mo
 import { GradientFill } from '@/components/ui/Gradient';
 import { useHeroSkin } from '@/components/ui/PageHero';
 import { IconBubble } from '@/components/ui/IconBubble';
+import { pickShortcuts, stageOf, type ShortcutId } from '@learnivo/shared';
+import { recordTool, useToolUsage } from '@/services/toolUsage';
 import { addDaysToKey, attendanceStatus, computeAllMastery, describeNext, levelProgress, nextClass, recommendNext, SLOT_KIND_LABEL, totalXp } from '@learnivo/shared';
 import { LogoMark } from '@/components/Logo';
 import { Badge, Button, Card, EmptyState, ProgressBar, Row, Screen, T, SrOnly } from '@/components/ui/core';
@@ -45,6 +53,21 @@ import { live, useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
 import { GLASS_BLUR, radius, space, type } from '@/theme/tokens';
 import { trustTutorQuestion } from '@/services/tutorAsk';
+
+/** Home shortcuts; which three show depends on the student type and on what they open most (ADR-273). */
+const SHORTCUTS: Record<ShortcutId, { label: string; a11y: string; icon: LucideIcon; tint: 'accent' | 'secondary' | 'warning' | 'success'; href: string }> = {
+  practice: { label: 'PYQ practice', a11y: 'PYQ practice: JEE and NEET questions by chapter', icon: ListChecks, tint: 'accent', href: '/practice' },
+  mock: { label: 'Mock test', a11y: 'Mock test: timed JEE or NEET paper', icon: Timer, tint: 'warning', href: '/practice?mock=1' },
+  visualize: { label: 'Visualize', a11y: 'Visualize: see a topic explained', icon: Wand2, tint: 'secondary', href: '/visualize' },
+  import: { label: 'Import', a11y: 'Import PDF or notes', icon: FileUp, tint: 'accent', href: '/import' },
+  focus: { label: 'Focus', a11y: 'Focus timer', icon: Hourglass, tint: 'warning', href: '/focus' },
+  flashcards: { label: 'Revise', a11y: 'Revise: flashcards due today', icon: Layers, tint: 'success', href: '/review' },
+  quiz: { label: 'Quiz me', a11y: 'Quiz me: make a quiz on a topic', icon: Sparkles, tint: 'accent', href: '/create?kinds=quiz' },
+  formulas: { label: 'Formulas', a11y: 'Formulas: formula sheet', icon: Sigma, tint: 'secondary', href: '/formulas' },
+  placement: { label: 'Placements', a11y: 'Placements: interview and aptitude preparation', icon: Briefcase, tint: 'secondary', href: '/placement' },
+  code: { label: 'Code', a11y: 'Code: coding mentor', icon: Code2, tint: 'accent', href: '/code' },
+  scan: { label: 'Scan doubt', a11y: 'Scan doubt: photo of a question explained', icon: Camera, tint: 'success', href: '/scan' },
+};
 
 function greeting(): string {
   const h = new Date().getHours();
@@ -72,6 +95,9 @@ export default function Home() {
   );
   const { width } = useWindowDimensions();
   const name = useDb((s) => s.profile.name);
+  const stage = useDb((s) => stageOf(s.profile));
+  const usage = useToolUsage();
+  const shortcuts = useMemo(() => pickShortcuts(stage, usage), [stage, usage]);
   const data = useDb((s) => s.data);
   const status = useAiStatus();
   const [q, setQ] = useState('');
@@ -373,9 +399,10 @@ export default function Home() {
 
       <View style={styles.tools}>
         {[
-          { label: 'Import', a11y: 'Import PDF or notes', icon: FileUp, tint: c.accent, go: () => router.push('/import') },
-          { label: 'Visualize', a11y: 'Visualizer: see a topic explained', icon: Wand2, tint: c.secondary, go: () => router.push('/visualize') },
-          { label: 'Focus', a11y: 'Focus timer', icon: Hourglass, tint: c.warning, go: () => router.push('/focus') },
+          ...shortcuts.map((id) => {
+            const t = SHORTCUTS[id];
+            return { label: t.label, a11y: t.a11y, icon: t.icon, tint: c[t.tint], go: () => (recordTool(id), router.push(t.href as never)) };
+          }),
           { label: 'All tools', a11y: 'All tools', icon: LayoutGrid, tint: c.textMuted, go: () => router.push('/tools') },
         ].map((t) => (
           <Pressable key={t.label} accessibilityRole="button" accessibilityLabel={t.a11y} onPress={t.go} style={({ pressed }) => [styles.tool, { backgroundColor: c.glass, borderColor: c.glassBorder }, Platform.OS === 'web' && (GLASS_BLUR as object), pressed && { transform: [{ scale: 0.96 }] }]}>

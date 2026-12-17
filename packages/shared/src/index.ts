@@ -381,3 +381,6 @@ export * from './jury';
 export * from './blayer';
 export * from './genetic';
 export * from './visualize';
+export * from './audience';
+export * from './competitive';
+export * from './compPractice';

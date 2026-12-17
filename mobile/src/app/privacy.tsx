@@ -127,12 +127,12 @@ export default function Privacy() {
         <Stack>
           <Card>
             <Row style={{ justifyContent: 'space-between' }}>
-              <T variant="bodyStrong">Free AI requests today</T>
+              <T variant="bodyStrong">Free AI credits today</T>
               <T variant="smallStrong" tone="accent">
                 {usage.remainingToday} of {usage.dailyLimit} left
               </T>
             </Row>
-            <ProgressBar value={usage.dailyLimit ? usage.usedToday / usage.dailyLimit : 0} label="AI requests used today" color={usage.remainingToday ? c.accent : c.danger} />
+            <ProgressBar value={usage.dailyLimit ? usage.usedToday / usage.dailyLimit : 0} label="AI credits used today" color={usage.remainingToday ? c.accent : c.danger} />
             <T variant="caption" tone="faint">
               Resets {new Date(usage.resetsAt).toLocaleString('en-IN', { hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'short' })}. Fair-use limits keep Learnivo free for everyone; flashcards, quizzes, planner and offline tools are unlimited.
             </T>

@@ -121,4 +121,20 @@ describe('POST /api/ai/visualize', () => {
     expect((await post({ requestId: rid(), topic: 'heat engines', level: 'expert' }, env({ GROQ_API_KEY: 'g' }))).status).toBe(400);
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it('costs 3 AI credits, and a request that cannot afford them is refused without using any', async () => {
+    const guest = '7d1c2b3a-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
+    const e = env({ GROQ_API_KEY: 'g', DAILY_GUEST_LIMIT: '4' });
+    const send = (body: unknown) => app.request('/api/ai/visualize', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Guest-Id': guest }, body: JSON.stringify(body) }, e);
+    const usage = async () => ((await (await app.request('/api/usage', { headers: { 'X-Guest-Id': guest } }, e)).json()) as { usedToday: number; remainingToday: number });
+
+    aiAnswers.push(JSON.stringify(visual()));
+    expect((await send({ requestId: rid(), topic: 'binary search' })).status).toBe(200);
+    expect(await usage()).toMatchObject({ usedToday: 3, remainingToday: 1 });
+
+    const refused = await send({ requestId: rid(), topic: 'heap sort' });
+    expect(refused.status).toBe(429);
+    expect(((await refused.json()) as { error: { message: string } }).error.message).toMatch(/needs 3 AI credits and you have 1 left/);
+    expect(await usage()).toMatchObject({ usedToday: 3, remainingToday: 1 });
+  });
 });
