@@ -19,7 +19,7 @@ test('RTT lab: textbook and RFC order, Karn backoff, mistakes and practice', asy
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('jacobson');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 338');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 339');
   await page.getByTestId('lab-round-trip').click();
   await expect(page).toHaveURL(/\/lab\/rttest$/);
 
