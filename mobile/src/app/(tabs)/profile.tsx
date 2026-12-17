@@ -166,7 +166,7 @@ export default function Profile() {
         <Row>
           <Sparkles size={18} color={c.warning} />
           <T variant="small" tone="muted" style={{ flex: 1 }}>
-            {demo ? 'Labelled sample CSE material is in your library.' : 'Add labelled sample material to explore features.'}
+            {demo ? 'Labelled sample material is in your library.' : 'Add labelled sample material to explore features.'}
           </T>
           {demo ? <Badge label="Sample on" tone="warning" /> : null}
         </Row>

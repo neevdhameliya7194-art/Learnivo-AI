@@ -42,7 +42,7 @@ import {
 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
-import { disclosure, essentialTools, STAGES, stageOf } from '@learnivo/shared';
+import { disclosure, essentialTools, stageOf } from '@learnivo/shared';
 import { Badge, Button, Card, Input, Row, Screen, SectionHeader, T } from '@/components/ui/core';
 import { IconBubble, tintFor } from '@/components/ui/IconBubble';
 import { groupsEnabled } from '@/services/config';
@@ -148,7 +148,7 @@ export default function Tools() {
   const start = startIds.map((id) => lists.available.find((t) => t.id === id)!);
   const rest = lists.available.filter((t) => !t.id || !startIds.includes(t.id));
   const searching = q.trim().length > 0;
-  const who = stage === 'college' ? 'college students' : `${STAGES.find((s) => s.id === stage)?.label ?? ''} students`.trim();
+  const who = ({ school: 'school students', jee: 'JEE students', neet: 'NEET students', college: 'college students' } as const)[stage];
 
   const grid = (list: Tool[]) => (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>

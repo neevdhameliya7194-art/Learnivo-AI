@@ -1,7 +1,8 @@
 import { getState } from '@/stores/db';
 import { boardPaperScore, boardTopic, clearBoardPaper, officialPapers, paperOf, sendToWritten, startBoardMock, startBoardPaper, startBoardPractice, updateBoardPaper, videoSearchUrl } from '@/services/boardPractice';
 import { saveMockProgress, submitMock } from '@/services/mock';
-import { startCompMock } from '@/services/compPractice';
+import { startCompMock, startCompPractice } from '@/services/compPractice';
+import { completeQuiz } from '@/services/learning';
 import { freshStore } from './helpers';
 
 beforeEach(async () => {
@@ -18,6 +19,22 @@ describe('CBSE board practice', () => {
     expect(quiz.questions).toHaveLength(12);
     expect(quiz.title).toContain('Class 10 Mathematics');
     expect(new Set(quiz.questions.map((q) => q.prompt)).size).toBe(12);
+  });
+
+  it('counts each answer for its own chapter in Knowledge DNA, not one class-wide topic', () => {
+    const id = startBoardPractice({ cls: 10, subject: 'maths', chapters: ['m10-quadratic', 'm10-ap'], count: 12, seed: 4 });
+    const quiz = getState().data.quizzes[id]!;
+    expect(new Set(quiz.questions.map((q) => q.topicKey))).toEqual(new Set(['mathematics/quadratic equations', 'mathematics/arithmetic progressions']));
+    completeQuiz(quiz, quiz.questions.map(() => 0), 60);
+    const keys = new Set(Object.values(getState().data.evidence).map((e) => e.topicKey));
+    expect(keys.has('mathematics/quadratic equations')).toBe(true);
+    expect([...keys].some((k) => k.includes('board practice'))).toBe(false);
+  });
+
+  it('JEE practice sets tag each question with its chapter too', () => {
+    const id = startCompPractice({ exam: 'jee', chapters: ['math-sequences'], count: 5, seed: 3, type: 'numeric' });
+    const quiz = getState().data.quizzes[id]!;
+    expect(quiz.questions.every((q) => q.topicKey === 'mathematics/sequences and series')).toBe(true);
   });
 
   it('Class 11–12 chapters draw from the JEE/NEET bank', () => {

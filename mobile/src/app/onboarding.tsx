@@ -195,17 +195,17 @@ function Flow() {
                 <Tile icon={Layers} tint="#A5B4FC" />
                 <View style={{ flex: 1 }}>
                   <T variant="bodyStrong" style={{ color: INK.text }}>
-                    Include sample CSE material
+                    Include sample study material
                   </T>
                   <T variant="small" style={{ color: INK.muted }}>
-                    A labelled demo to explore: OS notes, a document, flashcards and a quiz. Remove it anytime.
+                    A labelled demo to explore: computer-science notes, a document, flashcards and a quiz. Remove it anytime.
                   </T>
                 </View>
                 <Tick on={withSample} />
               </Row>
             </Pressable>
             <T variant="caption" style={{ color: INK.faint }} testID="age-rule">
-              Learnivo is for students aged 18 and over. By continuing, you confirm you are 18 or older.
+              Under 18? Use Learnivo with a parent’s or guardian’s permission. Without an account, your work stays on this device.
             </T>
             <Primary title={session ? 'Continue' : 'Continue without account'} onPress={next} testID="onboarding-next" />
           </Stack>
@@ -643,7 +643,7 @@ function Welcome({ onStart }: { onStart: () => void }) {
           Learn beyond{'\n'}
           <T style={[type.hero, { color: INK.teal, fontSize: 40, lineHeight: 46 }]}>limits.</T>
         </T>
-        <T style={{ color: INK.muted, fontSize: 17, lineHeight: 25 }}>Your personal AI professor for engineering: tutoring, notes, quizzes, flashcards and plans built around your syllabus. Free for students.</T>
+        <T style={{ color: INK.muted, fontSize: 17, lineHeight: 25 }}>Your personal AI tutor for school, JEE, NEET and college: tutoring, notes, quizzes, flashcards and plans built around your syllabus. Free for students.</T>
       </Stack>
 
       <FadeIn delay={250} offset={16}>

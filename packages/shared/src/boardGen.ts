@@ -769,7 +769,7 @@ const stats10: ((r: Rng) => Draft)[] = [
       prompt: `Find the median of ${xs.join(', ')}.`,
       answer: sn(median),
       distractors: [sn(unsortedMid), sn(mean), sn(sorted[Math.floor(n / 2)]! + 1)],
-      explanation: `Arrange in order: ${sorted.join(', ')}. ${n % 2 ? `The middle (${(n + 1) / 2}th) value is ${sn(median)}.` : `The two middle values are ${sorted[n / 2 - 1]} and ${sorted[n / 2]}, so the median = ${sn(median)}.`} (Taking the middle of the unsorted list is the common mistake.)`,
+      explanation: `Arrange in order: ${sorted.join(', ')}. ${n % 2 ? `The middle (${ordinal((n + 1) / 2)}) value is ${sn(median)}.` : `The two middle values are ${sorted[n / 2 - 1]} and ${sorted[n / 2]}, so the median = ${sn(median)}.`} (Taking the middle of the unsorted list is the common mistake.)`,
       difficulty: 'medium',
       fill: near(median, 1, sn),
     };

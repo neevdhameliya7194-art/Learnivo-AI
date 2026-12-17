@@ -97,7 +97,7 @@ test('new school student: All tools starts with "Start here", folds the rest, an
   await onboardAs(page, 'school', '9');
   await page.goto('/tools');
   await expect(page.getByRole('heading', { name: 'Start here' })).toBeVisible();
-  await expect(page.getByText('The tools School students usually begin with.')).toBeVisible();
+  await expect(page.getByText('The tools school students usually begin with.')).toBeVisible();
   await expect(page.getByRole('button', { name: /^Board exam prep/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^AI Tutor/ })).toBeVisible();
   // Unit converter is not a "Start here" tool, so it is folded away.

@@ -13,6 +13,12 @@ export interface QuizQuestion {
    * loads and scores exactly as before.
    */
   kind?: 'mcq' | 'numeric';
+  /**
+   * Knowledge DNA topic of this one question (e.g. "mathematics/quadratic equations"). Set by
+   * chapter-wise practice sets that mix chapters, so each answer counts for its own chapter.
+   * Missing means the quiz's own topic is used, as before.
+   */
+  topicKey?: string;
   /** The right value of a numerical-value question. */
   answerValue?: number;
   /**

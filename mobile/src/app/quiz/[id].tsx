@@ -203,7 +203,7 @@ export default function QuizScreen() {
           {score.answered > score.correct ? <Button title="Mistake book" icon={BookX} variant="ghost" onPress={() => router.push('/mistakes')} testID="open-mistakes" /> : null}
         </Row>
         {/* The Mistake book button is already here when there were misses, so it isn't suggested twice. */}
-        <TryNext feature="quiz_done" topic={quiz.topicName ?? quiz.title} exclude={score.answered > score.correct ? ['mistakes'] : []} />
+        <TryNext feature="quiz_done" topic={quiz.questions.some((q) => q.topicKey) ? quiz.title : (quiz.topicName ?? quiz.title)} exclude={score.answered > score.correct ? ['mistakes'] : []} />
         <SectionHeader title="Review answers" />
         {qs.map((q, i) => {
           const pq = score.perQuestion[i]!;
