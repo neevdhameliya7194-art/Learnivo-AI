@@ -383,3 +383,4 @@ export * from './genetic';
 export * from './priinv';
 export * from './timer555';
 export * from './chebyshev';
+export * from './magcomp';
