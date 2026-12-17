@@ -62,7 +62,7 @@ export default function TabsLayout() {
       // draw a native blur layer of the same shape just underneath (below). The tab list must stay
       // a direct child of <Tabs>, which only finds its tabs there.
       onLayout={wide ? undefined : (e) => setDockWidth(e.nativeEvent.layout.width)}
-      style={wide ? styles.sideTabs : [styles.dock, { backgroundColor: web ? c.glass : 'transparent', borderColor: c.glassBorder, bottom: dockBottom(insets.bottom) }, web ? (GLASS_BLUR as object) : { boxShadow: 'none' }, typing && { display: 'none' }]}>
+      style={wide ? styles.sideTabs : [styles.dock, { backgroundColor: web ? c.dock : 'transparent', borderColor: c.glassBorder, bottom: dockBottom(insets.bottom) }, web ? (GLASS_BLUR as object) : { boxShadow: 'none' }, typing && { display: 'none' }]}>
       {!wide && slot > 0 ? (
         // Not a tab trigger, so <Tabs> ignores it; it sits under the buttons.
         <DockGlide active={active} slot={slot} />
@@ -165,11 +165,12 @@ function DockGlide({ active, slot }: { active: number; slot: number }) {
     a.start();
     return () => a.stop();
   }, [target, reducedMotion, glide, stretch]);
-  const box = [styles.glide, { width: slot - 8, backgroundColor: c.accentSoft, borderColor: c.accent + '33' }];
+  // Aurora Glass: the active tab sits on a solid teal pill.
+  const box = [styles.glide, { width: slot - 2, backgroundColor: c.accent, borderColor: c.accent, boxShadow: `0 6px 18px ${c.accent}55` }];
   if (WEB) {
     const move = { transform: [{ translateX: target * slot }], transitionProperty: 'transform', transitionDuration: reducedMotion ? '0ms' : '420ms', transitionTimingFunction: 'cubic-bezier(0.3, 1.25, 0.5, 1)' } as unknown as ViewStyle;
     return (
-      <View pointerEvents="none" testID="tab-glide" style={[styles.glideTrack, { width: slot - 8 }, move]}>
+      <View pointerEvents="none" testID="tab-glide" style={[styles.glideTrack, { width: slot - 2 }, move]}>
         {/* Re-keyed on each move, so the stretch plays again. */}
         <View key={target} style={[...box, { left: 0, top: 0, bottom: 0 }, reducedMotion ? null : ({ animationName: 'lv-stretch', animationDuration: '420ms', animationTimingFunction: CSS_EASE_OUT } as unknown as ViewStyle)]} />
       </View>
@@ -186,7 +187,7 @@ function DockGlide({ active, slot }: { active: number; slot: number }) {
 
 function TabButton({ icon: Icon, label, wide, isFocused, index, ...props }: TabTriggerSlotProps & { icon: LucideIcon; label: string; wide: boolean; index: number }) {
   const { c, reducedMotion } = useTheme();
-  const color = isFocused ? c.accent : c.textMuted;
+  const color = isFocused ? (wide ? c.accent : c.accentText) : c.textMuted;
   // The highlight behind the active icon grows into place; the icon gives a small lift.
   const [on] = useState(() => new Animated.Value(isFocused ? 1 : 0));
   useEffect(() => {
@@ -232,8 +233,8 @@ function TabButton({ icon: Icon, label, wide, isFocused, index, ...props }: TabT
 const styles = StyleSheet.create({
   dock: { position: 'absolute', left: 12, right: 12, height: DOCK_HEIGHT, flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', borderRadius: 32, borderWidth: 1, paddingHorizontal: 4, boxShadow: '0 10px 30px rgba(11,19,37,0.22)' },
   tabItem: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 56 },
-  glide: { position: 'absolute', left: 8, top: 6, bottom: 6, borderRadius: 26, borderWidth: 1 },
-  glideTrack: { position: 'absolute', left: 8, top: 6, bottom: 6 },
+  glide: { position: 'absolute', left: 5, top: 6, bottom: 6, borderRadius: 22, borderWidth: 1 },
+  glideTrack: { position: 'absolute', left: 5, top: 6, bottom: 6 },
   iconPill: { paddingHorizontal: 16, paddingVertical: 4, borderRadius: radius.pill },
   sidebar: { flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'stretch', width: 248, borderRightWidth: StyleSheet.hairlineWidth, paddingHorizontal: space.md, gap: 4 },
   sideTabs: { flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'stretch', gap: 4 },
