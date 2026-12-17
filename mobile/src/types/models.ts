@@ -479,6 +479,10 @@ export const APPEND_ONLY: CollectionName[] = ['reviews', 'xp', 'evidence', 'sess
 
 export interface Profile {
   name: string;
+  /** School (Class 8–12), JEE or NEET aspirant, or college; unset = college (profiles from before 2026-12-17). */
+  stage?: 'school' | 'jee' | 'neet' | 'college';
+  /** School class '8'…'12', or 'Dropper' for entrance aspirants after Class 12. */
+  grade?: string;
   country: string;
   university: string;
   branch: string;

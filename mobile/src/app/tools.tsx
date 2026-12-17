@@ -1,4 +1,5 @@
 import { router, type Href } from 'expo-router';
+import { recordTool } from '@/services/toolUsage';
 import {
   AudioLines,
   Wand2,
@@ -63,6 +64,7 @@ const AVAILABLE: Tool[] = [
   { name: 'Keyboard shortcuts', desc: 'Every shortcut on the website: search, review, quiz and tutor. Press ? to open it', icon: Keyboard, href: '/shortcuts', keywords: 'keys hotkeys keyboard shortcut ctrl help' },
   { name: 'Formula sheet', desc: 'Every formula from a subject’s notes on one page; save, copy or export', icon: Sigma, href: '/formulas', keywords: 'formulas equations exam revision cheat sheet' },
   { name: 'Search everything', desc: 'One search across notes, cards, quizzes, document pages, tutor chats and tasks', icon: Search, href: '/search', keywords: 'find look up where locate' },
+  { name: 'JEE & NEET practice', desc: 'PYQ-pattern questions by chapter, most-asked chapters marked, timed mocks with +4/−1 marking', icon: ListChecks, href: '/practice', keywords: 'jee neet pyq previous year questions mock test entrance physics chemistry maths biology' },
   { name: 'Visualizer', desc: 'Any topic explained with steps, charts, a mind map, videos and 3D models, with real sources', icon: Wand2, href: '/visualize', keywords: 'visual visualise visualize explain diagram chart animation 3d model video research' },
   { name: 'AI Tutor', desc: 'Ask anything; quick, deep, exam, viva, Feynman and revision modes', icon: MessageSquare, href: '/tutor', keywords: 'chat ask doubt' },
   { name: 'Guided tutor', desc: 'One hint at a time — you do the thinking', icon: Sparkles, href: { pathname: '/tutor', params: { mode: 'guided' } }, keywords: 'hint socratic' },
@@ -116,6 +118,9 @@ function matches(t: Tool, q: string) {
     .every((w) => s.includes(w));
 }
 
+/** Tools that can become Home shortcuts: opening them here counts towards the student's favourites. */
+const USAGE_ID: Record<string, string> = { '/practice': 'practice', '/visualize': 'visualize', '/import': 'import', '/focus': 'focus', '/review': 'flashcards', '/formulas': 'formulas', '/placement': 'placement', '/code': 'code', '/scan': 'scan' };
+
 export default function Tools() {
   const { c } = useTheme();
   const { width } = useWindowDimensions();
@@ -129,7 +134,7 @@ export default function Tools() {
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
       {list.map((t) => (
         <View key={t.name} style={{ width: cols === 1 ? '100%' : `${100 / cols - 2}%`, flexGrow: 1 }}>
-          <Card onPress={t.href ? () => router.push(t.href!) : undefined} label={t.href ? `Open ${t.name}` : `${t.name}, planned for ${t.release}`} // Planned tools keep full-contrast text (no fading); a dashed border and the badge mark them.
+          <Card onPress={t.href ? () => (typeof t.href === 'string' && USAGE_ID[t.href] ? recordTool(USAGE_ID[t.href]!) : undefined, router.push(t.href!)) : undefined} label={t.href ? `Open ${t.name}` : `${t.name}, planned for ${t.release}`} // Planned tools keep full-contrast text (no fading); a dashed border and the badge mark them.
             style={[{ flex: 1 }, !t.href && { borderStyle: 'dashed' }]}>
             <Row style={{ alignItems: 'flex-start' }}>
               <IconBubble icon={t.icon} tint={t.href ? tintFor(t.name, [c.accent, c.secondary, '#0EA5E9', c.warning, '#DB2777']) : c.textFaint} size={40} square />

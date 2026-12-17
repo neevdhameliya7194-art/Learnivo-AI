@@ -1688,6 +1688,14 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3ix. School, JEE and NEET students; PYQ practice; weighted AI credits (2026-12-17, ADR-273)
+
+- Shared tests: audience (9), practice bank and mock builder (7), biology bank (6), concept bank (6), generators (8: 31 chapters × 300 seeds, hand-checked answers per subject), Visualizer (13).
+- Backend: weighted credits test (Visualizer costs 3; a request that can't afford 3 credits is refused and gives back the ones taken; usage unchanged).
+- Browser (preview build): `audience.spec.ts` 3 passed (NEET Class 12 sign-up → Home practice shortcuts → NEET biology chapters with 🔥 → 10-question set → 30-question timed mock → Profile shows "NEET prep · Class 12", axe audit clean; Class 9 school sign-up → school subjects and shortcuts; a tool opened twice from All tools becomes a Home shortcut).
+- Independent answer-key review of the written bank: 250 of 250 keys correct; 2 wording fixes. The 12 maths questions added afterwards (functions, differential equations) were checked by hand only.
+- Not tested on a phone.
+
 ## 3iw. Visualizer (2026-12-17, ADR-272)
 
 - `npm run check` in a clean copy: passed (2,600 shared + 121 backend (4 skipped) + 258 app tests), including 13 new shared tests (tolerant schema, mind map, chart scale, lab matching), 5 backend Visualizer tests (grounding, injection text kept in untrusted tags, AI-written links retried, research sites down, 3D matching) and 2 new router tests (Groq JSON failure moves on; plain 400 stops).

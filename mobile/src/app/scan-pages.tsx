@@ -236,11 +236,11 @@ export default function ScanPagesScreen() {
             ) : null}
             {left !== null && unread.length > left ? (
               <T variant="small" tone="danger" testID="pages-allowance">
-                {left === 0 ? 'You have no AI requests left today, so pages can’t be read until the daily reset (05:30 IST).' : `You have ${left} AI request${left === 1 ? '' : 's'} left today, so only ${left} of these ${unread.length} pages can be read now. Read the rest after the daily reset (05:30 IST).`}
+                {left === 0 ? 'You have no AI credits left today, so pages can’t be read until the daily reset (05:30 IST).' : `You have ${left} AI request${left === 1 ? '' : 's'} left today, so only ${left} of these ${unread.length} pages can be read now. Read the rest after the daily reset (05:30 IST).`}
               </T>
             ) : left !== null ? (
               <T variant="caption" tone="faint" testID="pages-allowance">
-                {left} AI requests left today.
+                {left} AI credits left today.
               </T>
             ) : null}
             <T variant="caption" tone="faint">

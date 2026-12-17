@@ -4,7 +4,7 @@
  * back to clearly-labelled OFFLINE search when AI is unavailable. Offline
  * replies are never presented as AI.
  */
-import { buildIndex, extractiveAnswer, hasSufficientEvidence, search, type ChatRequest, type TutorMode } from '@learnivo/shared';
+import { aiContext, buildIndex, extractiveAnswer, hasSufficientEvidence, search, type ChatRequest, type TutorMode } from '@learnivo/shared';
 import { getState, live } from '@/stores/db';
 import type { Citation, Message } from '@/types/models';
 import { ApiError, streamPost } from './api';
@@ -178,7 +178,7 @@ async function runCompletion(messageId: string, conversationId: string, messages
     messages: messages.map((m) => ({ role: m.role, content: m.content.slice(0, 8000) })),
     passages: passages.length ? passages : undefined,
     memory: memory?.length ? memory : undefined,
-    academic: { branch: s.profile.branch || undefined, year: s.profile.year || undefined },
+    academic: aiContext(s.profile),
     privateSource: passages.length > 0,
   };
   let content = '';

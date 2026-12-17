@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-17 — School, JEE and NEET students, PYQ practice, AI credits (local, waiting for approval)**
+- Learnivo now also serves school students (Class 8–12) and JEE / NEET aspirants: sign-up asks which describes you and your class; subjects, goals, the AI's level and Home shortcuts follow, and Home learns your most-used tools. New JEE & NEET practice: most-asked chapters marked, original past-paper-pattern questions and numericals, timed mocks with +4/−1 marking, links to official NTA papers. The daily AI allowance is counted in credits (Visualizer costs 3). ADR-273.
+
 **2026-12-17 — Visualizer (local, waiting for approval)**
 - New page: type any topic and get it explained with steps, charts, comparison tables, formulas, a mind map, real Wikipedia sources, freely licensed videos, YouTube searches and, for physical things, a ready-made 3D model from Sketchfab. Works with built-in samples without AI. ADR-272.
 

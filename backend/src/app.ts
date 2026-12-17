@@ -164,12 +164,13 @@ async function parseBody<T>(c: Ctx, schema: ZodType<T>): Promise<{ ok: true; dat
 }
 
 /** Shared gate: pick candidates and reserve quota. */
-async function gate(c: Ctx, requestId: string, task: TaskKind, mode: string | undefined, privateSource: boolean | undefined, extra: { allowGemini?: boolean; longContext?: boolean } = {}): Promise<{ ok: true; candidates: Candidate[]; remaining: number } | { ok: false; res: Response }> {
+async function gate(c: Ctx, requestId: string, task: TaskKind, mode: string | undefined, privateSource: boolean | undefined, extra: { allowGemini?: boolean; longContext?: boolean; cost?: number } = {}): Promise<{ ok: true; candidates: Candidate[]; remaining: number } | { ok: false; res: Response }> {
   const providers = loadProviders(c.env);
   if (!providers.some((p) => p.enabled)) {
     return { ok: false, res: apiError(c, 503, 'ai_not_configured', 'AI is not configured on this server yet. Offline tools still work.') };
   }
-  const candidates = eligibleCandidates(providers, { task, mode, privateSource, ...extra });
+  const { cost: rawCost, ...pick } = extra;
+  const candidates = eligibleCandidates(providers, { task, mode, privateSource, ...pick });
   if (!candidates.length && extra.longContext) {
     return { ok: false, res: apiError(c, 503, 'no_long_reader', 'The long-document reader (Google Gemini) isn’t available right now. Pick fewer pages (up to about 8) and try again.') };
   }
@@ -181,19 +182,38 @@ async function gate(c: Ctx, requestId: string, task: TaskKind, mode: string | un
   }
   const user = c.get('user');
   const limits = limitsFor(c.env, user.isGuest);
-  const decision = await quotaStore(c.env).consume(user.key, requestId, quotaDay(), limits.user, limits.global);
+  // Heavy requests cost more than one credit (ADR-273): each extra credit is one more id in the same daily
+  // counter, so no database change is needed, and a refused extra credit gives back the ones already taken.
+  const cost = Math.max(1, Math.min(CREDIT_MAX, Math.floor(rawCost ?? 1)));
+  const store = quotaStore(c.env);
+  let decision = await store.consume(user.key, requestId, quotaDay(), limits.user, limits.global);
+  for (let i = 2; decision.allowed && i <= cost; i++) {
+    const more = await store.consume(user.key, `${requestId}#${i}`, quotaDay(), limits.user, limits.global);
+    if (!more.allowed) {
+      await refund(c, requestId, i - 1);
+      decision = { ...more, reason: more.reason === 'duplicate' ? 'duplicate' : more.reason ?? 'user_limit' };
+      if (decision.reason === 'user_limit') return { ok: false, res: apiError(c, 429, 'user_limit', `This needs ${cost} AI credits and you have ${Math.max(0, limits.user - (more.usedToday - (i - 1)))} left today. They reset at 05:30 IST. Offline tools still work.`, { retryAfterSeconds: Math.ceil((new Date(nextResetIso()).getTime() - Date.now()) / 1000) }) };
+    }
+    else decision = more;
+  }
   if (decision.reason === 'duplicate') return { ok: false, res: apiError(c, 409, 'duplicate_request', 'This request was already sent. Please try again.') };
   if (!decision.allowed) {
     const retry = Math.ceil((new Date(nextResetIso()).getTime() - Date.now()) / 1000);
-    const msg = decision.reason === 'global_limit' ? 'Learnivo has reached today’s shared free AI capacity. Offline tools still work; AI resets at 05:30 IST.' : `You’ve used your ${limits.user} free AI requests for today. They reset at 05:30 IST. Offline tools still work.`;
+    const msg = decision.reason === 'global_limit' ? 'Learnivo has reached today’s shared free AI capacity. Offline tools still work; AI resets at 05:30 IST.' : `You’ve used your ${limits.user} free AI credits for today. They reset at 05:30 IST. Offline tools still work.`;
     return { ok: false, res: apiError(c, 429, decision.reason ?? 'quota_exceeded', msg, { retryAfterSeconds: retry }) };
   }
   return { ok: true, candidates, remaining: Math.max(0, limits.user - decision.usedToday) };
 }
 
-async function refund(c: Ctx, requestId: string) {
+/** Most AI credits one request can cost. */
+const CREDIT_MAX = 5;
+/** A Visualizer answer is a long structured answer plus web research: it costs 3 credits. */
+export const VISUALIZE_COST = 3;
+
+async function refund(c: Ctx, requestId: string, cost = 1) {
   try {
-    await quotaStore(c.env).refund(c.get('user').key, requestId, quotaDay());
+    const store = quotaStore(c.env);
+    for (let i = 1; i <= cost; i++) await store.refund(c.get('user').key, i === 1 ? requestId : `${requestId}#${i}`, quotaDay());
   } catch (e) {
     logEvent({ level: 'warn', msg: 'quota refund failed', error: String(e).slice(0, 120) });
   }
@@ -354,8 +374,8 @@ for (const kind of ['notes', 'quiz', 'flashcards', 'mindmap'] as const) {
  * One validated JSON answer from the AI (same pipeline as /generate): gate and quota,
  * fallback only on transient errors or output that fails `accept`, refund on failure.
  */
-async function structured<T>(c: Ctx, o: { requestId: string; route: string; schema: ZodType<T>; accept?: (data: T) => boolean; messages: LlmMessage[]; maxTokens: number; privateSource?: boolean; task?: TaskKind; after?: (data: T) => Promise<Record<string, unknown>> }) {
-  const g = await gate(c, o.requestId, o.task ?? 'json', 'general', o.privateSource ?? true); // student drafts and answers are private
+async function structured<T>(c: Ctx, o: { requestId: string; route: string; schema: ZodType<T>; accept?: (data: T) => boolean; messages: LlmMessage[]; maxTokens: number; privateSource?: boolean; task?: TaskKind; cost?: number; after?: (data: T) => Promise<Record<string, unknown>> }) {
+  const g = await gate(c, o.requestId, o.task ?? 'json', 'general', o.privateSource ?? true, { cost: o.cost }); // student drafts and answers are private
   if (!g.ok) return g.res;
   const check = (text: string) => {
     const r = o.schema.safeParse(extractJson(text));
@@ -381,7 +401,7 @@ async function structured<T>(c: Ctx, o: { requestId: string; route: string; sche
     const extra = o.after ? await o.after(data).catch(() => ({})) : {};
     return c.json({ data, ...extra, meta: { provider: candidate.provider.name, model: candidate.model, requestId: o.requestId, remainingToday: g.remaining } });
   } catch (e) {
-    if (refundable(e, c.req.raw.signal.aborted)) await refund(c, o.requestId);
+    if (refundable(e, c.req.raw.signal.aborted)) await refund(c, o.requestId, o.cost ?? 1);
     record(c, { requestId: o.requestId, route: o.route, status: failureStatus(e, c.req.raw.signal.aborted), latencyMs: Date.now() - started });
     if (e instanceof NoProviderError && e.attempts.some((a) => a.status === 422)) {
       return apiError(c, 502, 'invalid_ai_output', 'The AI returned content that failed our quality checks, so we discarded it. This counted as one request. Please try again.');
@@ -759,6 +779,7 @@ app.post('/api/ai/visualize', requireAuth, jsonLimit, async (c) => {
   return structured(c, {
     requestId: req.requestId,
     route: 'visualize',
+    cost: VISUALIZE_COST,
     schema: AiVisualSchema,
     messages: buildVisualizeMessages(req, sources),
     maxTokens: 3500,
