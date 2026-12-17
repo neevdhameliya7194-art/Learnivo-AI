@@ -379,3 +379,4 @@ export * from './skiplist';
 export * from './thickcyl';
 export * from './jury';
 export * from './blayer';
+export * from './genetic';
