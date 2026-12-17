@@ -367,3 +367,4 @@ export * from './softmax';
 export * from './xcorr';
 export * from './ptlevels';
 export * from './bplustree';
+export * from './codedist';
