@@ -276,6 +276,7 @@ import { solveContab } from './contab';
 import { solveSkipList } from './skiplist';
 import { showThick, solveThickCyl } from './thickcyl';
 import { juryPoly, showJury, solveJury } from './jury';
+import { showBlayer, solveBlayer } from './blayer';
 import { closure, showFd, type Fd } from './dblab';
 import { solveNat, type NatEvent } from './nat';
 import { showQsize, solveQsize } from './qsize';
@@ -319,7 +320,7 @@ import { solvePriorityEncoder } from './prienc';
 import { sigAt, solveSigOps } from './sigops';
 import { parseProduct, PRODUCT_OPS, showProductWord, solveProduct, type ProductOp } from './dfaproduct';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6' | 'stable' | 'ode2' | 'moments' | 'friction' | 'mutual' | 'engine' | 'roc' | 'segmem' | 'prienc' | 'sigops' | 'mutation' | 'nat' | 'mesi' | 'spantree' | 'extsort' | 'mreg' | 'mealymoore' | 'quadform' | 'forktree' | 'clutch' | 'pagerank' | 'fftiming' | 'nodal' | 'nyquist' | 'cpump' | 'merge3' | 'contrv' | 'mvt' | 'switching' | 'fdequiv' | 'havel' | 'ambiguity' | 'bitpair' | 'rbtree' | 'balancing' | 'magcircuit' | 'sevenseg' | 'softmax' | 'xcorr' | 'ptlevels' | 'bplus' | 'codedist' | 'metacentre' | 'betagamma' | 'catalan' | 'wallace' | 'apfd' | 'reachdef' | 'contab' | 'skiplist' | 'thickcyl' | 'jury';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6' | 'stable' | 'ode2' | 'moments' | 'friction' | 'mutual' | 'engine' | 'roc' | 'segmem' | 'prienc' | 'sigops' | 'mutation' | 'nat' | 'mesi' | 'spantree' | 'extsort' | 'mreg' | 'mealymoore' | 'quadform' | 'forktree' | 'clutch' | 'pagerank' | 'fftiming' | 'nodal' | 'nyquist' | 'cpump' | 'merge3' | 'contrv' | 'mvt' | 'switching' | 'fdequiv' | 'havel' | 'ambiguity' | 'bitpair' | 'rbtree' | 'balancing' | 'magcircuit' | 'sevenseg' | 'softmax' | 'xcorr' | 'ptlevels' | 'bplus' | 'codedist' | 'metacentre' | 'betagamma' | 'catalan' | 'wallace' | 'apfd' | 'reachdef' | 'contab' | 'skiplist' | 'thickcyl' | 'jury' | 'blayer';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -653,6 +654,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'skiplist', name: 'Skip list search', subject: 'Data Structures', href: '/lab/skiplist', difficulty: 2 },
   { id: 'thickcyl', name: 'Thick cylinders (Lamé)', subject: 'Mechanics of Solids', href: '/lab/thickcyl', difficulty: 2 },
   { id: 'jury', name: 'Jury stability test', subject: 'Control Systems', href: '/lab/jury', difficulty: 3 },
+  { id: 'blayer', name: 'Flat-plate boundary layer', subject: 'Fluid Mechanics', href: '/lab/blayer', difficulty: 2 },
   { id: 'cpump', name: 'Centrifugal pumps', subject: 'Fluid Mechanics', href: '/lab/cpump', difficulty: 2 },
   { id: 'nyquist', name: 'Nyquist stability', subject: 'Control Systems', href: '/lab/nyquist', difficulty: 3 },
   { id: 'nodal', name: 'Nodal analysis', subject: 'Circuit Theory', href: '/lab/nodal', difficulty: 2 },
@@ -9852,6 +9854,60 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: showJury(v),
       hint: kind === 'b0' ? 'b₀ is the 2 × 2 determinant of a₀, a₃ over a₃, a₀: b₀ = a₀² − a₃².' : 'b₂ = a₀·a₂ − a₃·a₁: the determinant of the column a₀ over a₃ and the column a₂ over a₁.',
       working: [`a₀ = ${showJury(a0)}, a₁ = ${showJury(a1)}, a₂ = ${showJury(a2)}, a₃ = 1.`, kind === 'b0' ? `b₀ = ${showJury(a0)}² − 1² = ${showJury(row[0]!)}, so |b₀| = ${showJury(v)}.` : `b₂ = ${showJury(a0)} × ${showJury(a2)} − 1 × ${showJury(a1)} = ${showJury(row[2]!)}, so |b₂| = ${showJury(v)}.`, `The test needs |b₀| > |b₂|: ${res.conditions[3]!.ok ? 'it holds' : 'it fails'} here.`],
+    };
+  },
+  blayer(r) {
+    const kind = pick(r, ['delta', 'drag', 'xcrit'] as const);
+    const fluids = [
+      { name: 'air', nu: 15, rho: 1.2 },
+      { name: 'water', nu: 1, rho: 1000 },
+      { name: 'oil', nu: 50, rho: 900 },
+    ] as const;
+    // Oil would need unrealistic speeds to turn turbulent.
+    const fluid = pick(r, kind === 'xcrit' ? fluids.slice(0, 2) : fluids);
+    const length = pick(r, [0.5, 1, 1.5, 2]);
+    const width = pick(r, [0.5, 1, 2]);
+    // Laminar questions keep Re_L at or below 5 × 10⁵; the transition question goes above it.
+    const reTarget = kind === 'xcrit' ? pick(r, [1e6, 2e6, 3e6, 4e6]) : pick(r, [5e4, 1e5, 2e5, 3e5, 4e5]);
+    const u = Number(((reTarget * fluid.nu * 1e-6) / length).toPrecision(2));
+    const res = solveBlayer({ u, length, width, nu: fluid.nu, rho: fluid.rho });
+    const setup = `${fluid.name[0]!.toUpperCase()}${fluid.name.slice(1)} (ν = ${fluid.nu} × 10⁻⁶ m²/s, ρ = ${fluid.rho} kg/m³) flows at ${u} m/s along a smooth flat plate ${length} m long and ${width} m wide.`;
+    if (kind === 'xcrit') {
+      const v = res.xCrit!;
+      return {
+        prompt: [setup, 'Taking transition at Re = 5 × 10⁵, how far from the leading edge does the boundary layer turn turbulent?'],
+        ask: 'Distance x_cr (m)',
+        kind: 'number',
+        value: v,
+        tolerance: Math.max(0.0005, v * 0.005),
+        answer: showBlayer(v),
+        hint: 'Set Re_x = U·x/ν equal to 5 × 10⁵ and solve for x.',
+        working: [`x_cr = 5 × 10⁵ × ν/U = 5 × 10⁵ × ${fluid.nu} × 10⁻⁶ / ${u} = ${showBlayer(v)} m.`],
+      };
+    }
+    if (kind === 'delta') {
+      const v = res.end.delta;
+      return {
+        prompt: [setup, 'The boundary layer stays laminar. How thick is it at the trailing edge (Blasius)?'],
+        ask: 'Thickness δ (mm)',
+        kind: 'number',
+        value: v,
+        tolerance: Math.max(0.01, v * 0.005),
+        answer: showBlayer(v),
+        hint: 'Find Re_L = U·L/ν, then δ = 5L/√Re_L. Give the answer in millimetres.',
+        working: [`Re_L = ${u} × ${length} / (${fluid.nu} × 10⁻⁶) = ${showBlayer(res.reL)}.`, `δ = 5 × ${length} / √${showBlayer(res.reL)} = ${showBlayer(v)} mm.`],
+      };
+    }
+    const v = res.drag;
+    return {
+      prompt: [setup, 'The boundary layer stays laminar. What is the skin-friction drag on one side of the plate?'],
+      ask: 'Drag force (N)',
+      kind: 'number',
+      value: v,
+      tolerance: Math.max(1e-5, v * 0.005),
+      answer: showBlayer(v),
+      hint: 'C_D = 1.328/√Re_L with Re_L = U·L/ν, then F = C_D × ½ρU² × (width × length).',
+      working: [`Re_L = ${showBlayer(res.reL)}, C_D = 1.328/√Re_L = ${showBlayer(res.cd)}.`, `F = ${showBlayer(res.cd)} × ${showBlayer(res.q)} × ${showBlayer(width * length)} = ${showBlayer(v)} N.`],
     };
   },
   conv(r) {
