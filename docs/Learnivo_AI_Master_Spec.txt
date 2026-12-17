@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-17 — Skip list and thick cylinder labs (local, waiting for approval)**
+- New: skip list (a sorted list with express lanes: watch a search move right or drop a level, and see where a new key is linked in) and thick cylinders (Lamé's equations: how the hoop and radial stress change across a thick pipe wall, compared with the thin-wall formula, and how thick the wall must be). 338 labs in all, each with practice questions. Tested locally (unit and browser tests); committed locally, not yet live.
+
 **2026-12-17 — APFD test case prioritisation, reaching definitions and contingency table labs (local, waiting for approval)**
 - New: APFD test case prioritisation (which regression tests to run first so bugs are caught early, scored by APFD and compared with greedy and the best possible order) and reaching definitions (which assignments can still be the value of a variable at each line of code, the data-flow analysis compilers use for use–def chains and constant propagation) and contingency tables (are two ways of sorting the same students related, by a chi-square test of independence). 336 labs in all, each with practice questions, unit tests and a browser test. Committed on this laptop only; not on GitHub or the website until the owner says yes.
 
