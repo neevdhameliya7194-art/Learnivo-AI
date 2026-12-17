@@ -19,7 +19,7 @@ test('Functions lab: bijection and inverse, one-one, onto, not a function, mista
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('injective');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 338');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 339');
   await page.getByTestId('lab-functions').click();
   await expect(page).toHaveURL(/\/lab\/funcmap$/);
 
