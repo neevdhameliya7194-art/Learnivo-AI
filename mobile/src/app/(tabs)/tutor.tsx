@@ -1,6 +1,6 @@
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowUpRight, Copy, FileText, Flag, History, Layers, MessageCircle, MessageSquarePlus, NotebookPen, RotateCcw, Send, Sparkles, Square, Trash2, X } from 'lucide-react-native';
+import { ArrowUpRight, Copy, FileText, Flag, History, Layers, MessageCircle, MessageSquarePlus, NotebookPen, RotateCcw, Send, SlidersHorizontal, Sparkles, Square, Trash2, X } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -40,6 +40,7 @@ export default function Tutor() {
   const [text, setText] = useState('');
   const [showHistory, setShowHistory] = useState(false);
   const [showDocs, setShowDocs] = useState(false);
+  const [showModes, setShowModes] = useState(false);
   const [pendingDoc, setPendingDoc] = useState<string | null>(params.doc ?? null);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const handledQ = useRef<string | null>(null);
@@ -196,23 +197,11 @@ export default function Tutor() {
                   { value: 'guided', label: 'Guided tutor' },
                 ]}
               />
-              {tab === 'chat' ? (
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
-                  {CHAT_MODES.map((m) => (
-                    <Chip key={m} label={MODE_INFO[m].label} selected={chatMode === m} onPress={() => setChatMode(m)} />
-                  ))}
-                </ScrollView>
-              ) : (
-                <T variant="small" tone="muted">
-                  One hint or question at a time — you do the thinking. Ask for the final answer whenever you want it.
-                </T>
-              )}
+              {/* One row: answer style (Chat only) and an optional document. The styles live in a sheet. */}
               <Row wrap>
-                <Chip icon={FileText} label={attachedDoc ? `Source: ${attachedDoc.title}` : 'Ask about a document'} selected={!!attachedDoc} onPress={() => setShowDocs(true)} testID="attach-doc" />
+                {tab === 'chat' ? <Chip icon={SlidersHorizontal} label={`Style: ${MODE_INFO[chatMode].label}`} onPress={() => setShowModes(true)} testID="tutor-mode" /> : null}
+                <Chip icon={FileText} label={attachedDoc ? `Source: ${attachedDoc.title}` : 'Document'} selected={!!attachedDoc} onPress={() => setShowDocs(true)} testID="attach-doc" />
                 {attachedDoc ? <IconButton icon={X} label="Remove document" size={18} onPress={() => attach(null)} /> : null}
-                <T variant="caption" tone="faint">
-                  {MODE_INFO[mode].hint}
-                </T>
               </Row>
             </View>
           </View>
@@ -265,6 +254,25 @@ export default function Tutor() {
         </KeyboardAvoider>
       </View>
 
+      <Sheet visible={showModes} title="Answer style" onClose={() => setShowModes(false)}>
+        <Stack gap={space.sm}>
+          {CHAT_MODES.map((m) => (
+            <Card
+              key={m}
+              checked={chatMode === m}
+              onPress={() => {
+                setChatMode(m);
+                setShowModes(false);
+              }}
+              testID={`mode-${m}`}>
+              <T variant="bodyStrong">{MODE_INFO[m].label}</T>
+              <T variant="small" tone="muted">
+                {MODE_INFO[m].hint}
+              </T>
+            </Card>
+          ))}
+        </Stack>
+      </Sheet>
       <Sheet visible={showHistory} title="Conversations" onClose={() => setShowHistory(false)}>
         {history}
       </Sheet>

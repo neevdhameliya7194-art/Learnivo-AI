@@ -1,20 +1,16 @@
 import { router, useFocusEffect } from 'expo-router';
 import { UpdateBanner } from '@/components/UpdateBanner';
 import { ExamCountdown } from '@/components/ExamCountdown';
-import { StudyPathCard } from '@/components/StudyPathCard';
 import {
   ArrowUpRight,
-  BrainCircuit,
   CalendarClock,
   Check,
-  Code2,
   FileUp,
   Flame,
   Hourglass,
   Inbox,
   Layers,
   LayoutGrid,
-  LifeBuoy,
   Search,
   Send,
   ShieldAlert,
@@ -34,8 +30,8 @@ import { useHeroSkin } from '@/components/ui/PageHero';
 import { IconBubble } from '@/components/ui/IconBubble';
 import { addDaysToKey, attendanceStatus, computeAllMastery, describeNext, levelProgress, nextClass, recommendNext, SLOT_KIND_LABEL, totalXp } from '@learnivo/shared';
 import { LogoMark } from '@/components/Logo';
-import { Badge, Card, EmptyState, ProgressBar, Row, Screen, SectionHeader, Stack, T, SrOnly } from '@/components/ui/core';
-import { AI_STATUS_LABEL, AI_STATUS_SHORT, useAiStatus } from '@/hooks/useAiStatus';
+import { Badge, Button, Card, EmptyState, ProgressBar, Row, Screen, T, SrOnly } from '@/components/ui/core';
+import { AI_STATUS_SHORT, useAiStatus } from '@/hooks/useAiStatus';
 import { useClock } from '@/hooks/useClock';
 import { byUpdatedDesc, useCollection } from '@/hooks/useCollection';
 import { useToday } from '@/hooks/useToday';
@@ -48,7 +44,6 @@ import { live, useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
 import { GLASS_BLUR, radius, space, type } from '@/theme/tokens';
 import { trustTutorQuestion } from '@/services/tutorAsk';
-import { prettyTopic } from '@/utils/format';
 
 function greeting(): string {
   const h = new Date().getHours();
@@ -79,6 +74,7 @@ export default function Home() {
   const data = useDb((s) => s.data);
   const status = useAiStatus();
   const [q, setQ] = useState('');
+  const [showSteps, setShowSteps] = useState(false);
   const sendPress = usePressScale(0.88);
   // A focus session that ran out while the app was closed is logged as soon as Home opens.
   useEffect(() => {
@@ -130,6 +126,7 @@ export default function Home() {
     router.push({ pathname: '/tutor', params: { q: trustTutorQuestion(text) } });
   };
   const missionsDone = derived.missions.filter((m) => m.done).length;
+  const nextMission = derived.missions.find((m) => !m.done);
   const twoCol = width >= 720;
   // Equal-width columns on wide screens only; stacked cards keep their natural height.
   const cell = twoCol ? { flex: 1 } : undefined;
@@ -156,16 +153,6 @@ export default function Home() {
               <Search size={20} color={HERO.text} />
             </Pressable>
           </Row>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityHint={status === 'sign_in' ? 'Opens account to sign in' : 'Opens AI details'}
-            onPress={() => router.push(status === 'sign_in' ? '/account' : '/privacy')}
-            style={[styles.statusPill, { backgroundColor: c.glass, borderColor: c.glassBorder }, Platform.OS === 'web' && (GLASS_BLUR as object)]}>
-            <PulseDot color={status === 'online' ? HERO.accent : status === 'checking' ? HERO.muted : HERO.dark ? '#FBBF24' : '#B45309'} />
-            <T variant="caption" style={{ color: HERO.text }}>
-              {status === 'online' ? 'AI tutor online' : status === 'checking' ? 'Checking AI…' : status === 'sign_in' ? 'Sign in to use AI · offline tools work now' : `${AI_STATUS_SHORT[status]} · offline tools work now`}
-            </T>
-          </Pressable>
           <View style={styles.askRing}>
           <GradientFill colors={[c.accent, c.secondary]} angle="horizontal" />
           <View style={[styles.ask, { backgroundColor: c.bgElevated }]}>
@@ -188,6 +175,18 @@ export default function Home() {
             </Animated.View>
           </View>
           </View>
+          {status !== 'online' && status !== 'checking' ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityHint={status === 'sign_in' ? 'Opens account to sign in' : 'Opens AI details'}
+            onPress={() => router.push(status === 'sign_in' ? '/account' : '/privacy')}
+            style={[styles.statusPill, { backgroundColor: c.glass, borderColor: c.glassBorder }, Platform.OS === 'web' && (GLASS_BLUR as object)]}>
+            <PulseDot color={HERO.dark ? '#FBBF24' : '#B45309'} />
+            <T variant="caption" style={{ color: HERO.text }}>
+              {status === 'sign_in' ? 'Sign in to use AI · offline tools work now' : `${AI_STATUS_SHORT[status]} · offline tools work now`}
+            </T>
+          </Pressable>
+          ) : null}
         </View>
       </FadeIn>
 
@@ -225,49 +224,72 @@ export default function Home() {
       ) : null}
 
       <FadeIn delay={120} style={[styles.grid, twoCol && { flexDirection: 'row' }]}>
-        {/* Daily mission */}
-        <Card style={cell}>
+        {/* Daily mission: progress and the next step; all three steps on request. */}
+        <Card style={cell} testID="home-mission">
           <Row style={{ justifyContent: 'space-between' }}>
-            <Row>
+            <Row style={{ flex: 1 }}>
               <IconBubble icon={Target} tint={c.secondary} />
-              <View>
+              <View style={{ flex: 1, minWidth: 0 }}>
                 <T variant="h3">Daily mission</T>
-                <T variant="caption" tone="muted">
-                  {missionsDone === derived.missions.length ? 'Complete · +50 XP earned' : 'Finish all three for +50 XP'}
+                <T variant="caption" tone="muted" numberOfLines={1}>
+                  {nextMission ? `Next: ${nextMission.title}` : 'Complete · +50 XP earned'}
                 </T>
               </View>
             </Row>
-            <Badge label={`${missionsDone}/${derived.missions.length}`} tone={missionsDone === derived.missions.length ? 'accent' : 'secondary'} />
+            <Badge label={`${missionsDone}/${derived.missions.length}`} tone={nextMission ? 'secondary' : 'accent'} />
           </Row>
           <ProgressBar value={derived.missions.length ? missionsDone / derived.missions.length : 0} label="Daily mission progress" height={6} />
-          {derived.missions.map((m) => (
-            <Pressable key={m.id} accessibilityRole="button" onPress={() => router.push(m.route as never)} style={({ pressed }) => [styles.mission, { borderColor: c.border }, pressed && { backgroundColor: c.cardAlt }]}>
-              <View style={[styles.check, { borderColor: m.done ? c.accent : c.border, backgroundColor: m.done ? c.accent : 'transparent' }]}>{m.done ? <Check size={14} color={c.accentText} /> : null}</View>
-              <T variant="small" tone={m.done ? 'faint' : 'default'} style={[{ flex: 1 }, m.done && { textDecorationLine: 'line-through' }]}>
-                {m.title}
+          {showSteps
+            ? derived.missions.map((m) => (
+                <Pressable key={m.id} accessibilityRole="button" onPress={() => router.push(m.route as never)} style={({ pressed }) => [styles.mission, { borderColor: c.border }, pressed && { backgroundColor: c.cardAlt }]}>
+                  <View style={[styles.check, { borderColor: m.done ? c.accent : c.border, backgroundColor: m.done ? c.accent : 'transparent' }]}>{m.done ? <Check size={14} color={c.accentText} /> : null}</View>
+                  <T variant="small" tone={m.done ? 'faint' : 'default'} style={[{ flex: 1 }, m.done && { textDecorationLine: 'line-through' }]}>
+                    {m.title}
+                  </T>
+                  {m.target > 1 ? (
+                    <T variant="caption" tone="faint">
+                      {m.progress}/{m.target}
+                    </T>
+                  ) : null}
+                  {m.done ? <SrOnly>, done</SrOnly> : <ChevronRight size={16} color={c.textFaint} />}
+                </Pressable>
+              ))
+            : null}
+          <Row style={{ justifyContent: 'space-between' }}>
+            {nextMission && !showSteps ? <Button title="Start" size="sm" onPress={() => router.push(nextMission.route as never)} testID="home-mission-start" /> : <View />}
+            <Pressable accessibilityRole="button" accessibilityState={{ expanded: showSteps }} onPress={() => setShowSteps((v) => !v)} testID="home-mission-toggle" style={styles.textButton}>
+              <T variant="smallStrong" tone="accent">
+                {showSteps ? 'Hide steps' : 'All 3 steps'}
               </T>
-              {m.target > 1 ? (
-                <T variant="caption" tone="faint">
-                  {m.progress}/{m.target}
-                </T>
-              ) : null}
-              {m.done ? <SrOnly>, done</SrOnly> : <ChevronRight size={16} color={c.textFaint} />}
             </Pressable>
-          ))}
+          </Row>
         </Card>
 
         <Card style={cell}>
           <Row style={{ justifyContent: 'space-between' }}>
             <Row>
               <IconBubble icon={CalendarClock} tint={c.warning} />
-              <T variant="h3">Upcoming deadlines</T>
+              <T variant="h3">Up next</T>
             </Row>
             <Pressable accessibilityRole="button" accessibilityLabel="Open planner" onPress={() => router.push('/planner')} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginVertical: -8, marginRight: -10 }}>
               <ArrowUpRight size={18} color={c.textFaint} />
             </Pressable>
           </Row>
+          {latest ? (
+            <Pressable accessibilityRole="button" accessibilityLabel={`Continue ${latest.title}`} onPress={latest.go} testID="home-continue" style={({ pressed }) => [styles.continueRow, { backgroundColor: c.accentSoft }, pressed && { opacity: 0.8 }]}>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <T variant="caption" tone="accent">
+                  Continue · {latest.kind}
+                </T>
+                <T variant="bodyStrong" numberOfLines={1}>
+                  {latest.title}
+                </T>
+              </View>
+              <ChevronRight size={18} color={c.accent} />
+            </Pressable>
+          ) : null}
           {upcoming.length ? (
-            upcoming.map((t) => (
+            upcoming.slice(0, 2).map((t) => (
               <Pressable key={t.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/task', params: { id: t.id } })} style={({ pressed }) => [{ minHeight: 44, justifyContent: 'center', borderRadius: radius.md, paddingHorizontal: space.xs }, pressed && { backgroundColor: c.cardAlt }]}>
                 <Row style={{ justifyContent: 'space-between' }}>
                   <View style={[styles.dueDot, { backgroundColor: t.due! < today ? c.danger : t.due === today ? c.warning : c.accent }]} />
@@ -281,9 +303,11 @@ export default function Home() {
               </Pressable>
             ))
           ) : (
-            <T variant="small" tone="muted">
-              Nothing due this week. Add a task from the Planner.
-            </T>
+            !latest ? (
+              <T variant="small" tone="muted">
+                Nothing due this week. Add a task from the Planner.
+              </T>
+            ) : null
           )}
         </Card>
       </FadeIn>
@@ -345,61 +369,20 @@ export default function Home() {
 
       <ExamCountdown today={today} />
 
-      {latest ? (
-        <>
-          <SectionHeader title="Continue learning" />
-          <Card onPress={latest.go} accent label={`Continue ${latest.title}`}>
-            <T variant="label" tone="accent">
-              {latest.kind}
-            </T>
-            <T variant="h3" numberOfLines={2}>
-              {latest.title}
-            </T>
-          </Card>
-        </>
-      ) : null}
 
-      {derived.rec.length ? (
-        <>
-          <SectionHeader title="Recommended next" action="Knowledge DNA" onAction={() => router.push('/progress')} />
-          <Stack gap={space.sm}>
-            {derived.rec.map((r) => (
-              <Card key={r.topicKey} onPress={() => router.push({ pathname: '/create', params: { topic: r.topicKey.split('/').pop() ?? r.topicKey } })} label={`Practise ${r.topicKey}`}>
-                <Row>
-                  <BrainCircuit size={18} color={c.secondary} />
-                  <View style={{ flex: 1 }}>
-                    <T variant="bodyStrong">{prettyTopic(r.topicKey)}</T>
-                    <T variant="small" tone="muted">
-                      {r.reason}
-                    </T>
-                  </View>
-                </Row>
-              </Card>
-            ))}
-          </Stack>
-        </>
-      ) : null}
-
-      <StudyPathCard />
-
-      <SectionHeader title="Quick tools" action="All tools" onAction={() => router.push('/tools')} />
       <View style={styles.tools}>
         {[
-          { label: 'Import PDF / notes', icon: FileUp, tint: c.accent, go: () => router.push('/import') },
-          { label: 'Create study pack', icon: Sparkles, tint: c.secondary, go: () => router.push('/create') },
-          { label: 'Exam Rescue', icon: LifeBuoy, tint: c.danger, go: () => router.push('/exam') },
-          { label: 'Code mentor', icon: Code2, tint: '#0EA5E9', go: () => router.push('/code') },
-          { label: 'Focus timer', icon: Hourglass, tint: c.warning, go: () => router.push('/focus') },
-          { label: 'All tools', icon: LayoutGrid, tint: c.textMuted, go: () => router.push('/tools') },
-        ].map((t, i) => (
-          <FadeIn key={t.label} delay={40 * i} style={styles.toolCell}>
-          <Pressable accessibilityRole="button" accessibilityLabel={t.label} onPress={t.go} style={({ pressed }) => [styles.tool, { backgroundColor: c.card, borderColor: c.border }, pressed && { backgroundColor: c.cardAlt, transform: [{ scale: 0.97 }] }]}>
-            <IconBubble icon={t.icon} tint={t.tint} size={44} />
-            <T variant="smallStrong" style={{ textAlign: 'center' }}>
+          { label: 'Import', a11y: 'Import PDF or notes', icon: FileUp, tint: c.accent, go: () => router.push('/import') },
+          { label: 'Study pack', a11y: 'Create study pack', icon: Sparkles, tint: c.secondary, go: () => router.push('/create') },
+          { label: 'Focus', a11y: 'Focus timer', icon: Hourglass, tint: c.warning, go: () => router.push('/focus') },
+          { label: 'All tools', a11y: 'All tools', icon: LayoutGrid, tint: c.textMuted, go: () => router.push('/tools') },
+        ].map((t) => (
+          <Pressable key={t.label} accessibilityRole="button" accessibilityLabel={t.a11y} onPress={t.go} style={({ pressed }) => [styles.tool, { backgroundColor: c.glass, borderColor: c.glassBorder }, Platform.OS === 'web' && (GLASS_BLUR as object), pressed && { transform: [{ scale: 0.96 }] }]}>
+            <IconBubble icon={t.icon} tint={t.tint} size={38} />
+            <T variant="caption" numberOfLines={1}>
               {t.label}
             </T>
           </Pressable>
-          </FadeIn>
         ))}
       </View>
 
@@ -424,9 +407,10 @@ const styles = StyleSheet.create({
   statTile: { flex: 1, borderWidth: 1, borderRadius: radius.xl, padding: space.md, gap: 2 },
   mission: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48, borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: space.xs },
   check: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  tools: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  toolCell: { flexGrow: 1, flexBasis: 140 },
-  tool: { flexGrow: 1, minHeight: 104, borderWidth: 1, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', gap: space.sm, padding: space.md },
+  tools: { flexDirection: 'row', gap: space.sm },
+  tool: { flex: 1, minHeight: 84, borderWidth: 1, borderRadius: radius.xl, alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: space.md, paddingHorizontal: 4 },
+  textButton: { minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: space.xs },
+  continueRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderRadius: radius.md, padding: space.md, minHeight: 48 },
   toolIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
 });
 

@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { BookMarked, CloudOff, Route, FileQuestion, FileText, FolderPlus, GitFork, Layers, ListChecks, NotebookPen, Plus, Search, Sparkles, Timer, Trash2 } from 'lucide-react-native';
+import { BookMarked, Route, FileQuestion, FileText, FolderPlus, GitFork, Layers, ListChecks, NotebookPen, Plus, Search, Sparkles, Timer, Trash2 } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { computeMastery, isDueOn, notePreview } from '@learnivo/shared';
@@ -80,23 +80,19 @@ export default function Study() {
     <Screen>
       {/* Sections build up one after another. */}
       <Stagger>
-      <PageHero eyebrow="Your library" title="Study" subtitle="Everything you save works offline" icon={BookMarked}>
+      <PageHero
+        eyebrow="Your library"
+        title="Study"
+        subtitle={session ? `Works offline · synced${lastSyncAt ? ` ${relativeTime(lastSyncAt)}` : ''}${outboxCount ? ` · ${outboxCount} waiting` : ''}` : 'Works offline · sign in to sync'}
+        icon={BookMarked}>
         <Row gap={space.sm}>
           <HeroStat value={subjects.length} label={subjects.length === 1 ? 'subject' : 'subjects'} />
           <HeroStat value={notes.length} label={notes.length === 1 ? 'note' : 'notes'} />
           <HeroStat value={totalDue} label="cards due" />
         </Row>
-        <Row style={styles.syncLine}>
-          <CloudOff size={16} color="#A5B4C8" />
-          <T variant="small" tone="muted" style={{ flex: 1 }}>
-            {session
-              ? `Saved on this device and synced${lastSyncAt ? ` · last sync ${relativeTime(lastSyncAt)}` : ''}${outboxCount ? ` · ${outboxCount} change${outboxCount === 1 ? '' : 's'} waiting` : ''}`
-              : 'Saved on this device and available offline. Sign in to sync across devices.'}
-          </T>
-        </Row>
       </PageHero>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, borderWidth: 1, borderColor: c.border, borderRadius: radius.md, paddingHorizontal: space.md, backgroundColor: c.bgElevated }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, borderWidth: 1, borderColor: c.glassBorder, borderRadius: radius.xl, paddingHorizontal: space.md, backgroundColor: c.glass }}>
         <Search size={18} color={c.textFaint} />
         <TextInput value={q} onChangeText={setQ} placeholder="Search your library" placeholderTextColor={c.textFaint} accessibilityLabel="Search your library" style={[type.body, { flex: 1, color: c.text, minHeight: 48 }]} />
       </View>
@@ -312,7 +308,3 @@ export default function Study() {
 function plural(n: number, one: string, many = `${one}s`): string {
   return `${n} ${n === 1 ? one : many}`;
 }
-
-const styles = StyleSheet.create({
-  syncLine: { padding: space.sm, paddingHorizontal: space.md, borderRadius: radius.md, backgroundColor: 'rgba(255,255,255,0.05)' },
-});

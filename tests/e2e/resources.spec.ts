@@ -19,9 +19,9 @@ test('Free resources, study paths and why Learnivo', async ({ page }) => {
   const findings: Finding[] = [];
   await onboard(page);
 
-  // Home leads to the study path for the first of the student's subjects (sample: Computer Networks).
-  await expect(page.getByTestId('home-study-path')).toContainText('Study path: Computer networks');
-  await page.getByTestId('home-study-path').click();
+  // The Study tab leads to the study path for each matching subject (sample: Computer Networks).
+  await page.goto('/study');
+  await page.getByTestId('study-path-cn').click();
   await expect(page).toHaveURL(/\/path\/cn$/);
   await expect(page.getByTestId('path-progress')).toContainText('Not measured yet');
   await expect(page.getByTestId('path-progress')).toContainText('0 of 22 topics measured');

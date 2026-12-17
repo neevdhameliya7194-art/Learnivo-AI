@@ -83,6 +83,7 @@ test('lab practice: a mixed set is marked, explained and recorded as evidence', 
   // depends on the seed, the mastery scores and the prerequisite links; counting practice
   // answers towards the practice mission is covered by the unit tests in learning.test.ts.
   await page.goto('/');
+  await page.getByTestId('home-mission-toggle').click();
   await expect(page.getByText(/^Take a quiz on .+/)).toBeVisible();
 
   // The answers are now evidence in Knowledge DNA.
