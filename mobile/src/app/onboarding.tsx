@@ -28,6 +28,7 @@ import {
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle, Defs, Pattern, Rect } from 'react-native-svg';
+import { GoogleMark } from '@/components/GoogleMark';
 import { LogoMark } from '@/components/Logo';
 import { Button, Row, Screen, Stack, T } from '@/components/ui/core';
 import { toast } from '@/components/ui/feedback';
@@ -535,13 +536,6 @@ function Primary({ title, onPress, testID, icon: Icon = ArrowRight, disabled, lo
         <Icon size={20} color="#0B1325" />
       </Pressable>
     </Animated.View>
-  );
-}
-
-/** Google's multicolour "G", drawn as four arcs (used only on the Google sign-in button). */
-function GoogleMark() {
-  return (
-    <View aria-hidden style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 3.5, borderTopColor: '#EA4335', borderRightColor: '#4285F4', borderBottomColor: '#34A853', borderLeftColor: '#FBBC05' }} />
   );
 }
 
