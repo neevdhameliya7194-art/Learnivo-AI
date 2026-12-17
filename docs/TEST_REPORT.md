@@ -1712,7 +1712,8 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
   - A first attempt failed for two reasons, neither an app bug:
     - it was served another folder's build, because port 4173 was taken by another run on this laptop;
     - then 12 tests failed with "worker process exited (0xC0000142)" while the Android build ran. Windows could not start more browsers.
-- **Not covered:** a real phone; the full browser suite was not rerun after these fixes (the 456-test run on the earlier build is in §3iy).
+- **Full browser suite on the final build** (port 4177, 3 workers, 01:00–01:24): 455 passed, 1 skipped, 0 failed.
+- **Not covered:** a real phone.
 
 ## 3iy. Numerical questions, mock analysis, board prep, deck library, report, Hindi answers, calm first days (2026-12-18, ADR-274)
 
