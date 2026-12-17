@@ -366,3 +366,4 @@ export * from './sevenseg';
 export * from './softmax';
 export * from './xcorr';
 export * from './ptlevels';
+export * from './bplustree';
