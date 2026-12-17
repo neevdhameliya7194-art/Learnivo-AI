@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-18 — Available expressions and state transition testing labs (local, waiting for approval)**
+- New: available expressions (which calculations every path through a program has already done, so a compiler can reuse the earlier result instead of computing it again; shown pass by pass, including a loop where the first pass is too hopeful) and state transition testing (test cases from a state diagram: the table of every state against every event, the events that must be rejected, how many transitions and pairs of transitions your own tests cover, and a short set of tests that covers them all). 351 labs. Committed locally; not pushed or deployed until the owner says yes.
+
 **2026-12-18 — Generating functions, count to infinity, optimistic concurrency control and heat equation labs (local, waiting for approval)**
 - New: generating functions (count the ways numbers can add up to a total when each has its own limits, by multiplying one small polynomial per number; works for coins, dice and "at least one each" problems, with a direct-count check) and count to infinity (what happens in distance-vector routing when a link breaks or gets slower: routers keep believing each other's old routes and their distances creep up round by round, and what the poisoned-reverse fix solves and what it cannot), optimistic concurrency control (a database lets transactions run without locks and checks at the end whether any of them read stale data, rolling those back) and the heat equation (how temperature spreads along a rod, worked out step by step on a grid by two standard methods, with the case where the simple method blows up). 349 labs in all. Unit and browser tests pass; committed locally, not yet on the website.
 
