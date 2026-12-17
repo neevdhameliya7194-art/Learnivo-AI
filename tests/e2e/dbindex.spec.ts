@@ -18,7 +18,7 @@ test('file indexing lab: blocks, search costs, sparse and dense indexes, mistake
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('multilevel');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 3 of 343');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 3 of 344');
   await page.getByTestId('lab-file').click();
   await expect(page).toHaveURL(/\/lab\/dbindex$/);
 
