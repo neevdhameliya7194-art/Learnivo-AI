@@ -19,7 +19,7 @@ test('Metacentric height lab: block, unstable cylinder, given G, tilting test, m
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('metacentric');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 339');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 340');
   await page.getByTestId('lab-metacentric').click();
   await expect(page).toHaveURL(/\/lab\/metacentre$/);
 
