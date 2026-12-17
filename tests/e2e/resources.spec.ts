@@ -73,8 +73,8 @@ test('Free resources, study paths and why Learnivo', async ({ page }) => {
   await expect(page).toHaveURL(/\/path\/os$/);
 
   // Why Learnivo: every reason opens the feature it describes.
-  await page.goto('/');
-  await page.getByTestId('home-why').click();
+  await page.goto('/profile');
+  await page.getByRole('button', { name: /^Why Learnivo\?/ }).click();
   await expect(page).toHaveURL(/\/why$/);
   await expect(page.getByTestId('why-2')).toContainText('Over 120 interactive labs');
   await both(page, '/why', findings);

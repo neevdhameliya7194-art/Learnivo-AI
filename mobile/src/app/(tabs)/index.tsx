@@ -276,7 +276,7 @@ export default function Home() {
             </Pressable>
           </Row>
           {latest ? (
-            <Pressable accessibilityRole="button" accessibilityLabel={`Continue ${latest.title}`} onPress={latest.go} testID="home-continue" style={({ pressed }) => [styles.continueRow, { backgroundColor: c.accentSoft }, pressed && { opacity: 0.8 }]}>
+            <Pressable accessibilityRole="button" onPress={latest.go} testID="home-continue" style={({ pressed }) => [styles.continueRow, { backgroundColor: c.accentSoft }, pressed && { opacity: 0.8 }]}>
               <View style={{ flex: 1, minWidth: 0 }}>
                 <T variant="caption" tone="accent">
                   Continue · {latest.kind}
@@ -450,7 +450,6 @@ function LevelTile({ level, title, fraction, current, needed, onPress }: { level
     <Animated.View style={{ flex: 1, transform: [{ scale: press.scale }] }}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Level ${level}, ${title}. ${current} of ${needed} XP to the next level`}
         accessibilityHint="Opens progress"
         onPress={onPress}
         onPressIn={press.pressIn}
