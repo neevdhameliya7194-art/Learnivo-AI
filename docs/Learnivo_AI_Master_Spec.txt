@@ -263,8 +263,8 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
-**2026-12-17 — Jury stability test and boundary layer labs (local, waiting for approval)**
-- New: Jury stability test (is a sampled-data control system stable? quick checks, then the Jury table row by row, with the roots drawn against the unit circle) and flat-plate boundary layer (how thick the slow layer of fluid grows along a plate, where it turns turbulent, and the skin-friction drag). 340 labs in all, each with practice questions. Tested locally (unit and browser tests); committed locally, not yet live.
+**2026-12-17 — Jury stability test, boundary layer and genetic algorithm labs (local, waiting for approval)**
+- New: genetic algorithm (one generation by hand: score binary strings, spin a roulette wheel to choose parents, cross them over and see if the population got fitter), Jury stability test (is a sampled-data control system stable? quick checks, then the Jury table row by row, with the roots drawn against the unit circle) and flat-plate boundary layer (how thick the slow layer of fluid grows along a plate, where it turns turbulent, and the skin-friction drag). 341 labs in all; the full browser test suite passed (432 tests), each with practice questions. Tested locally (unit and browser tests); committed locally, not yet live.
 
 **2026-12-17 — Skip list and thick cylinder labs (local, waiting for approval)**
 - New: skip list (a sorted list with express lanes: watch a search move right or drop a level, and see where a new key is linked in) and thick cylinders (Lamé's equations: how the hoop and radial stress change across a thick pipe wall, compared with the thin-wall formula, and how thick the wall must be). 338 labs in all, each with practice questions. Tested locally (unit and browser tests); committed locally, not yet live.
