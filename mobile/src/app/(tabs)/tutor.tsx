@@ -1,6 +1,6 @@
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowUpRight, Copy, FileText, Flag, History, Layers, MessageCircle, MessageSquarePlus, NotebookPen, RotateCcw, Send, SlidersHorizontal, Sparkles, Square, Trash2, X } from 'lucide-react-native';
+import { ArrowUpRight, Check, Copy, FileText, Flag, History, Layers, MessageCircle, MessageSquarePlus, NotebookPen, RotateCcw, Send, SlidersHorizontal, Sparkles, Square, Trash2, X } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -260,15 +260,21 @@ export default function Tutor() {
             <Card
               key={m}
               checked={chatMode === m}
+              accent={chatMode === m}
               onPress={() => {
                 setChatMode(m);
                 setShowModes(false);
               }}
               testID={`mode-${m}`}>
-              <T variant="bodyStrong">{MODE_INFO[m].label}</T>
-              <T variant="small" tone="muted">
-                {MODE_INFO[m].hint}
-              </T>
+              <Row style={{ justifyContent: 'space-between' }}>
+                <View style={{ flex: 1 }}>
+                  <T variant="bodyStrong">{MODE_INFO[m].label}</T>
+                  <T variant="small" tone="muted">
+                    {MODE_INFO[m].hint}
+                  </T>
+                </View>
+                {chatMode === m ? <Check size={20} color={c.accent} /> : null}
+              </Row>
             </Card>
           ))}
         </Stack>
