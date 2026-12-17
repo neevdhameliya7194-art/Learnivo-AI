@@ -388,3 +388,4 @@ export * from './genfunc';
 export * from './countinf';
 export * from './occ';
 export * from './heateq';
+export * from './availexpr';
