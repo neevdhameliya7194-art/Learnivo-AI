@@ -19,7 +19,7 @@ test("Mason's gain formula lab: paths, loops, Δ, stepping, mistakes and practic
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('mason');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 325');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 326');
   await page.getByTestId('lab-mason').click();
   await expect(page).toHaveURL(/\/lab\/mason$/);
 

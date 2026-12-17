@@ -19,7 +19,7 @@ test('Multiple granularity locking lab: intention locks, SIX, implicit locks, de
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('granularity');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 325');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 326');
   await page.getByTestId('lab-multiple').click();
   await expect(page).toHaveURL(/\/lab\/mgl$/);
 

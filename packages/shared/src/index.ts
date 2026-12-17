@@ -364,3 +364,4 @@ export * from './balancing';
 export * from './magcircuit';
 export * from './sevenseg';
 export * from './softmax';
+export * from './xcorr';

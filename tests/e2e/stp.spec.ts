@@ -19,7 +19,7 @@ test('Spanning Tree Protocol lab: root election, port roles, blocked links, mist
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('802.1d');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 325');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 326');
   await page.getByTestId('lab-spanning').click();
   await expect(page).toHaveURL(/\/lab\/stp$/);
 
