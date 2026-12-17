@@ -7,7 +7,7 @@ import { Card, Chip, Input, Row, Screen, SectionHeader, Stack, T } from '@/compo
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 
-const SIMS: { title: string; desc: string; icon: LucideIcon; href: Href; tags: string }[] = [
+export const SIMS: { title: string; desc: string; icon: LucideIcon; href: Href; tags: string }[] = [
   { title: 'Sorting', desc: 'Bubble, insertion, selection, merge and quick sort, step by step, with comparison counts', icon: ArrowDownUp, href: '/lab/sorting', tags: 'DSA' },
   { title: 'Binary search', desc: 'Watch the range halve until the value is found or ruled out', icon: Binary, href: '/lab/search', tags: 'DSA' },
   { title: 'Graphs and trees', desc: 'Breadth-first and depth-first traversal, Dijkstra shortest paths on your own graph, and binary search tree insertion', icon: Network, href: '/lab/graphs', tags: 'DSA' },

@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-17 — Visualizer (local, waiting for approval)**
+- New page: type any topic and get it explained with steps, charts, comparison tables, formulas, a mind map, real Wikipedia sources, freely licensed videos, YouTube searches and, for physical things, a ready-made 3D model from Sketchfab. Works with built-in samples without AI. ADR-272.
+
 **2026-12-17 — Jury stability test, boundary layer and genetic algorithm labs (local, waiting for approval)**
 - New: genetic algorithm (one generation by hand: score binary strings, spin a roulette wheel to choose parents, cross them over and see if the population got fitter), Jury stability test (is a sampled-data control system stable? quick checks, then the Jury table row by row, with the roots drawn against the unit circle) and flat-plate boundary layer (how thick the slow layer of fluid grows along a plate, where it turns turbulent, and the skin-friction drag). 341 labs in all; the full browser test suite passed (432 tests), each with practice questions. Tested locally (unit and browser tests); committed locally, not yet live.
 

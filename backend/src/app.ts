@@ -40,6 +40,8 @@ import {
   AiMindMapSchema,
   AiNotesSchema,
   AiPresentationSchema,
+  AiVisualSchema,
+  VisualizeRequestSchema,
   AiQuizSchema,
   AiResearchSynthesisSchema,
   AiRubricFeedbackSchema,
@@ -71,11 +73,12 @@ import { requireAuth, type AppVars } from './middleware/auth';
 import { eligibleCandidates, loadProviders, type Candidate, type TaskKind } from './ai/providers';
 import { completeWithFallback, NoProviderError, streamWithFallback } from './ai/router';
 import type { LlmMessage } from './ai/client';
-import { buildAssignmentMessages, buildChatMessages, buildCodeMessages, buildDoubtMessages, buildMockInterviewMessages, buildPageScanMessages, buildPaperExtractMessages, buildGenerateMessages, buildPresentationMessages, buildResearchMessages, buildResumeReviewMessages, buildWrittenMarkMessages } from './prompts';
+import { buildAssignmentMessages, buildChatMessages, buildCodeMessages, buildDoubtMessages, buildMockInterviewMessages, buildPageScanMessages, buildPaperExtractMessages, buildGenerateMessages, buildPresentationMessages, buildResearchMessages, buildResumeReviewMessages, buildVisualizeMessages, buildWrittenMarkMessages } from './prompts';
 import { limitsFor, nextResetIso, quotaDay, quotaStore } from './quota';
 import { extractPdfPages } from './documents';
 import { audioLimits, audioQuota, SttError, sttProvider, transcribe } from './audio';
 import { researchLimit, researchQuota, searchScholarly } from './research';
+import { visualExtras, wikipediaSources } from './visualize';
 
 type AppEnv = { Bindings: Env; Variables: AppVars };
 type Ctx = Context<AppEnv>;
@@ -351,7 +354,7 @@ for (const kind of ['notes', 'quiz', 'flashcards', 'mindmap'] as const) {
  * One validated JSON answer from the AI (same pipeline as /generate): gate and quota,
  * fallback only on transient errors or output that fails `accept`, refund on failure.
  */
-async function structured<T>(c: Ctx, o: { requestId: string; route: string; schema: ZodType<T>; accept?: (data: T) => boolean; messages: LlmMessage[]; maxTokens: number; privateSource?: boolean; task?: TaskKind }) {
+async function structured<T>(c: Ctx, o: { requestId: string; route: string; schema: ZodType<T>; accept?: (data: T) => boolean; messages: LlmMessage[]; maxTokens: number; privateSource?: boolean; task?: TaskKind; after?: (data: T) => Promise<Record<string, unknown>> }) {
   const g = await gate(c, o.requestId, o.task ?? 'json', 'general', o.privateSource ?? true); // student drafts and answers are private
   if (!g.ok) return g.res;
   const check = (text: string) => {
@@ -374,7 +377,9 @@ async function structured<T>(c: Ctx, o: { requestId: string; route: string; sche
     const data = o.schema.parse(extractJson(result.text));
     logEvent({ level: 'info', requestId: o.requestId, route: o.route, provider: candidate.provider.id, model: candidate.model, attempts: attempts.length, promptTokens: result.promptTokens, completionTokens: result.completionTokens });
     record(c, { requestId: o.requestId, route: o.route, provider: candidate.provider.id, model: candidate.model, status: 'ok', latencyMs: Date.now() - started, inputTokens: result.promptTokens, outputTokens: result.completionTokens });
-    return c.json({ data, meta: { provider: candidate.provider.name, model: candidate.model, requestId: o.requestId, remainingToday: g.remaining } });
+    // Extra non-AI lookups (e.g. the Visualizer's videos and 3D models) never fail the request.
+    const extra = o.after ? await o.after(data).catch(() => ({})) : {};
+    return c.json({ data, ...extra, meta: { provider: candidate.provider.name, model: candidate.model, requestId: o.requestId, remainingToday: g.remaining } });
   } catch (e) {
     if (refundable(e, c.req.raw.signal.aborted)) await refund(c, o.requestId);
     record(c, { requestId: o.requestId, route: o.route, status: failureStatus(e, c.req.raw.signal.aborted), latencyMs: Date.now() - started });
@@ -740,6 +745,27 @@ app.post(
     return c.json(res);
   },
 );
+
+/**
+ * Visualizer (ADR-272): a structured visual explanation. Wikipedia extracts are fetched first and given
+ * to the AI as untrusted reference text; videos and 3D models are looked up after, from the AI's search
+ * words. Every link in the response comes from those searches, never from the AI.
+ */
+app.post('/api/ai/visualize', requireAuth, jsonLimit, async (c) => {
+  const body = await parseBody(c, VisualizeRequestSchema);
+  if (!body.ok) return body.res;
+  const req = body.data;
+  const sources = await wikipediaSources(req.topic, c.req.raw.signal);
+  return structured(c, {
+    requestId: req.requestId,
+    route: 'visualize',
+    schema: AiVisualSchema,
+    messages: buildVisualizeMessages(req, sources),
+    maxTokens: 3500,
+    privateSource: false, // a topic the student typed, not their documents
+    after: async (data) => ({ research: { sources, ...(await visualExtras(req.topic, data.videoQuery, data.modelQuery, c.req.raw.signal)) } }),
+  });
+});
 
 /** Presentation draft: titles, bullets and speaker notes the student edits; the .pptx is built on the device. */
 app.post('/api/ai/presentation', requireAuth, jsonLimit, async (c) => {

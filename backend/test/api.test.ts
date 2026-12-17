@@ -251,6 +251,21 @@ describe('routing and fallback', () => {
     expect(JSON.parse(String((fetchMock.mock.calls[0]![1] as RequestInit).body)).model).not.toBe(JSON.parse(String((fetchMock.mock.calls[1]![1] as RequestInit).body)).model);
   });
 
+  it("moves on to another model when Groq's JSON mode fails to generate JSON (400 json_validate_failed)", async () => {
+    fetchMock
+      .mockResolvedValueOnce(json({ error: { message: 'Failed to generate JSON. Please adjust your prompt.', type: 'invalid_request_error', code: 'json_validate_failed' } }, 400))
+      .mockResolvedValueOnce(sse(['answer from backup model']));
+    const ev = await events(await post('/api/ai/chat', chatBody(), both()));
+    expect(ev.some((e) => e.type === 'delta')).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('a plain 400 bad request still stops at once', async () => {
+    fetchMock.mockResolvedValueOnce(json({ error: { message: 'messages: field required', type: 'invalid_request_error' } }, 400));
+    await events(await post('/api/ai/chat', chatBody(), both()));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it('falls back on 5xx and network timeouts', async () => {
     fetchMock.mockRejectedValueOnce(new Error('network down')).mockResolvedValueOnce(sse(['ok']));
     const ev = await events(await post('/api/ai/chat', chatBody(), both()));
