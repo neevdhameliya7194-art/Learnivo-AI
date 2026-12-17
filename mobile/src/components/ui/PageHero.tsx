@@ -1,8 +1,8 @@
 import type { LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { DarkScope, useTheme } from '@/theme/ThemeProvider';
-import { radius, space } from '@/theme/tokens';
+import { GLASS_BLUR, radius, space } from '@/theme/tokens';
 import { T } from './core';
 import { GradientFill } from './Gradient';
 
@@ -17,13 +17,13 @@ export function useHeroSkin() {
   if (scheme === 'dark') {
     return {
       dark: true,
-      colors: ['#0B1325', '#10263F', '#0C3B44'],
+      colors: ['rgba(37,232,192,0.10)', 'rgba(129,140,248,0.08)', 'rgba(255,255,255,0.03)'],
       glows: [
-        { color: '#25E8C0', x: '100%', y: '0%', r: '70%', opacity: 0.3 },
-        { color: '#818CF8', x: '0%', y: '100%', r: '60%', opacity: 0.22 },
+        { color: '#25E8C0', x: '100%', y: '0%', r: '70%', opacity: 0.18 },
+        { color: '#818CF8', x: '0%', y: '100%', r: '60%', opacity: 0.14 },
       ] as HeroGlow[],
-      base: '#0B1325',
-      border: 'rgba(255,255,255,0.08)',
+      base: 'rgba(255,255,255,0.04)',
+      border: 'rgba(255,255,255,0.13)',
       text: '#F1F5F9',
       muted: '#A5B4C8',
       accent: '#25E8C0',
@@ -36,13 +36,13 @@ export function useHeroSkin() {
   }
   return {
     dark: false,
-    colors: ['#E2F7F2', '#EAF0FF', '#F4F7FD'],
+    colors: ['rgba(255,255,255,0.78)', 'rgba(240,244,255,0.7)', 'rgba(232,250,245,0.7)'],
     glows: [
-      { color: '#25E8C0', x: '100%', y: '0%', r: '70%', opacity: 0.22 },
-      { color: '#818CF8', x: '0%', y: '100%', r: '60%', opacity: 0.16 },
+      { color: '#25E8C0', x: '100%', y: '0%', r: '70%', opacity: 0.16 },
+      { color: '#818CF8', x: '0%', y: '100%', r: '60%', opacity: 0.12 },
     ] as HeroGlow[],
-    base: '#EAF4F7',
-    border: 'rgba(7,111,99,0.14)',
+    base: 'rgba(255,255,255,0.6)',
+    border: 'rgba(255,255,255,0.95)',
     text: c.text,
     muted: c.textMuted,
     accent: c.accent,
@@ -60,7 +60,7 @@ export function PageHero({ eyebrow, title, subtitle, icon: Icon, right, children
   const h = useHeroSkin();
   const Scope = h.dark ? DarkScope : Plain;
   return (
-    <View style={[styles.hero, { backgroundColor: h.base, borderColor: h.border }]} testID={testID}>
+    <View style={[styles.hero, { backgroundColor: h.base, borderColor: h.border }, Platform.OS === 'web' && (GLASS_BLUR as object), !h.dark && styles.lift]} testID={testID}>
       <GradientFill colors={[...h.colors]} glows={h.glows} />
       <Scope>
         <View style={{ gap: space.md }}>
@@ -115,7 +115,8 @@ export function HeroStat({ value, label, icon: Icon, testID }: { value: string |
 }
 
 const styles = StyleSheet.create({
-  hero: { borderRadius: 24, overflow: 'hidden', padding: space.lg, borderWidth: 1, marginTop: space.md },
+  hero: { borderRadius: radius.xl, overflow: 'hidden', padding: space.lg, borderWidth: 1, marginTop: space.md },
+  lift: { boxShadow: '0 10px 30px rgba(11,19,37,0.07)' },
   top: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   icon: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(37,232,192,0.12)', borderWidth: 1, borderColor: 'rgba(37,232,192,0.35)' },
   iconLight: { backgroundColor: 'rgba(255,255,255,0.75)', borderColor: 'rgba(7,111,99,0.25)' },
