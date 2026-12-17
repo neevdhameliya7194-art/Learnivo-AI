@@ -1,7 +1,7 @@
 {
   "name": "Learnivo AI",
   "short_name": "Learnivo",
-  "description": "Learn Beyond Limits. Free AI learning companion for engineering & IT students.",
+  "description": "Learn Beyond Limits. Free AI learning companion for school, JEE, NEET and college students.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

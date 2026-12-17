@@ -1688,6 +1688,32 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3iz. Android emulator walkthrough of the school/JEE/NEET work, and fixes (2026-12-18 overnight, ADR-275)
+
+- **Where:** test APK built from lv-viz (`LEARNIVO_BUILD_DIR=C:/lva node scripts/build-apk.mjs`) on the LearnivoTest emulator, data cleared, no account. Driven with adb and uiautomator (window animations set to 0 so the screen can be read).
+- **Worked on Android:**
+  - sign-up as School · Class 10, with subjects picked for Class 10;
+  - calm Home and the four-step starting guide, whose step 3 opens Board prep;
+  - Board prep: class chips, chapter chips with ★, a 10-question set, results with "Try next";
+  - JEE numerical set: number keypad with a minus key, and the answer box stays above the keyboard; "30" was marked correct ("This answer must be exact");
+  - JEE quick test (45 min, 30 questions): timer, submit dialog, analysis with average time per question, "Too quick (possible careless slip)" flags, marks lost per chapter and "Practise this chapter";
+  - ready-made decks ("In your decks" after adding); progress report card with 7/30 days, Share and Copy text;
+  - AI answer language set to Hindi, with Devanagari shown correctly;
+  - a new note saved, then Listen → Stop listening, with no crash (the emulator runs without audio).
+- **Bugs found on the emulator and fixed:**
+  - Practice answers were all recorded under "Class 10 board practice". They are now recorded per chapter: after a two-chapter set, Progress shows "Mathematics › Quadratic Equations" and "Mathematics › Arithmetic Progressions".
+  - Wrong ordinals: "The 3th term … its 21th term" now reads 3rd and 21st.
+  - The sign-up still said "for students aged 18 and over" and the welcome said "for engineering". It now says "Under 18? Use Learnivo with a parent's or guardian's permission…" and names school, JEE, NEET and college.
+  - "The tools School students usually begin with" is now lowercase "school students".
+  - The Gemini reader is hidden for school profiles. Privacy now shows "Not available for Class 8–12…".
+- **Tests:**
+  - `npm run check`: 2,752 / 135 + 4 skipped / 289, all passed. New tests cover per-chapter evidence, JEE chapter tags, ordinals over 200 seeds of every generator, and the Gemini reader refusing for school.
+  - Browser tests on a fresh build (their own server on port 4177): firstdays, board, numeric, practice, longReader, a11y light/dark, report, language and signin, 23/23 passed.
+  - A first attempt failed for two reasons, neither an app bug:
+    - it was served another folder's build, because port 4173 was taken by another run on this laptop;
+    - then 12 tests failed with "worker process exited (0xC0000142)" while the Android build ran. Windows could not start more browsers.
+- **Not covered:** a real phone; the full browser suite was not rerun after these fixes (the 456-test run on the earlier build is in §3iy).
+
 ## 3iy. Numerical questions, mock analysis, board prep, deck library, report, Hindi answers, calm first days (2026-12-18, ADR-274)
 
 - Shared vitest: 391 files, 2,748 tests passed (new: numeric answers, mock analysis, board chapters/banks/generators/papers, deck library, progress report, experience, next steps). Backend: 135 passed, 4 skipped (new language tests). Mobile jest: 46 suites, 285 passed.

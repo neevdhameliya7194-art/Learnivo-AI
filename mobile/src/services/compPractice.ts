@@ -2,7 +2,7 @@
  * JEE Main and NEET practice (ADR-273): chapter sets saved as ordinary quizzes and timed mocks run in
  * the mock-exam player, so scoring, explanations, Knowledge DNA and XP work as for every other quiz.
  */
-import { COMP_MARK_SCALE, COMP_MOCK_PRESETS, COMP_NEGATIVE, compChapter, compMockQuestions, compSet, COMP_EXAMS, type CompExam, type CompMockPreset } from '@learnivo/shared';
+import { COMP_SUBJECT_NAMES, topicKeyOf, COMP_MARK_SCALE, COMP_MOCK_PRESETS, COMP_NEGATIVE, compChapter, compMockQuestions, compSet, COMP_EXAMS, type CompExam, type CompMockPreset } from '@learnivo/shared';
 import { getState, live } from '@/stores/db';
 import type { MockExam } from '@/types/models';
 
@@ -21,7 +21,11 @@ export function startCompPractice(opts: { exam: CompExam; chapters: string[]; co
   const seed = opts.seed ?? Math.floor(Math.random() * 2 ** 31);
   const type = opts.exam === 'jee' ? (opts.type ?? 'mcq') : 'mcq';
   const numeric = type === 'numeric' ? 'only' : type === 'mixed';
-  const questions = compSet({ chapters: opts.chapters, count: opts.count, seed, numeric }).map(({ chapter: _c, source: _s, ...q }) => q);
+  const questions = compSet({ chapters: opts.chapters, count: opts.count, seed, numeric }).map(({ chapter, source: _s, ...q }) => {
+    // Each answer counts for its own chapter in Knowledge DNA, the same topics a mock uses.
+    const ch = compChapter(chapter);
+    return ch ? { ...q, topicKey: topicKeyOf(COMP_SUBJECT_NAMES[ch.subject], ch.name) } : q;
+  });
   if (!questions.length) {
     throw new Error(type === 'numeric' ? 'Those chapters have no numerical-value questions yet. Pick another chapter or choose Multiple choice.' : 'No questions for those chapters yet. Pick another chapter.');
   }

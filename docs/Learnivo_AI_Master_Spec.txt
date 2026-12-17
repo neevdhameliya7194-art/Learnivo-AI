@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-18 — Checked on Android; fixes for school students (local, waiting for approval)**
+- The new features were tried on the Android emulator as a Class 10 student and a JEE student. Fixed: practice answers now count for their own chapter in Progress, generated questions say "3rd" and "21st", sign-up welcomes Class 8–12 students (with a parent or guardian's permission) instead of saying 18+, and the Google Gemini long-document reader is never offered to school students. ADR-275.
+
 **2026-12-18 — Board prep, numerical questions, mock analysis, deck library, reports, Hindi answers, calm first days (local, waiting for approval)**
 - CBSE board prep for Class 8–12; JEE numerical-value questions; mistake analysis after mocks; 13 ready-made flashcard decks; a shareable progress report for parents; AI answers in Hindi or Hinglish; a calmer Home for new students with a starting guide and "Try next" suggestions. ADR-274.
 

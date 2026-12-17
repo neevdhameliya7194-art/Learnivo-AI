@@ -128,6 +128,22 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
 - **Update 2026-12-09:** the list grew from 47 to 87 orderings (more DSA, OOP, OS, DBMS, networks, maths, circuits and ML) with more short forms (BFS, DFS, CNN, ER diagrams, TCP/IP, Big O, Thevenin, hash tables). Still original, still loop-free (tested), still only between the student's own topics in one subject.
+## ADR-275 · Android check of the school/JEE/NEET work: per-chapter progress, wording for under-18s, no Gemini for Class 8–12 (2026-12-18)
+- **Context:** the new features were checked on the Android emulator (LearnivoTest), signed up as a Class 10 school student and then as a JEE student. Four things were wrong:
+  - Board and JEE/NEET practice sets saved every answer under one topic ("Class 10 board practice", "JEE Main practice"), so Progress and Knowledge DNA could not show which chapter was weak.
+  - A generated AP question read "The 3th term … Find its 21th term".
+  - Onboarding still said "Learnivo is for students aged 18 and over" (ADR-145), and the welcome said "AI professor for engineering", although Class 8–12 students can now sign up (owner request, ADR-273).
+  - The Gemini long-document reader could be turned on by a school student. Google's Gemini API terms are for people 18 and over (ADR-145).
+- **Decision:**
+  - A quiz question may carry its own `topicKey`. Board and JEE/NEET practice sets tag each question with its chapter, the same keys their mock papers already used, and `completeQuiz` records each answer under that key. Older quizzes have no `topicKey` and work as before. After a practice set, "Try next" names the set ("Class 10 Mathematics · Quadratic equations") instead of the bucket.
+  - Generated text uses proper ordinals (1st, 2nd, 3rd, 11th, 21st); a test scans 200 seeds of every generator for "3th"-style words.
+  - The age line now reads "Under 18? Use Learnivo with a parent's or guardian's permission. Without an account, your work stays on this device." The welcome, About, app store description and web manifest name school, JEE, NEET and college students. "Sample CSE material" is now "sample study material".
+  - `longReaderAllowed()` is false for a school profile: the offer, the Privacy toggle and `enableLongReader()` are hidden or refuse, and `longReaderOn()` is false even if it was turned on before switching to School.
+- **Consequences:**
+  - This replaces ADR-145's stated 18+ rule with a parental-permission line. It is a statement, not consent. India's DPDP Act asks for verifiable parental consent for under-18s and forbids behavioural monitoring of children; the "shaped by use" Home (ADR-273, on-device counts) and cloud sync for under-18 accounts need a qualified professional's review before a public school-age launch.
+  - JEE/NEET students can be 17. Gemini's terms speak of apps "likely to be accessed" by under-18s, so whether the opt-in Gemini reader can stay at all once school students are welcomed is an owner decision; it stays as it was for college and exam-prep profiles until then.
+  - Groq and OpenRouter accounts must belong to an adult (the owner); their terms for minors as end users were not re-checked tonight.
+
 ## ADR-274 · Closing gaps with popular study apps; calm first days (2026-12-17/18)
 
 **Context.** A comparison with popular apps (Physics Wallah, Allen, MARKS, Embibe, Doubtnut, Khan Academy, Quizlet/Anki, NotebookLM, Photomath, LeetCode/GfG) listed what students get elsewhere and not in Learnivo. The owner asked for all of it, built step by step, without overwhelming first-time users, with a starting guide and suggestions to try related features.

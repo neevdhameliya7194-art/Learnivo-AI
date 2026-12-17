@@ -9,6 +9,7 @@
 import { useSyncExternalStore } from 'react';
 import { BOARD_SUBJECT_NAMES, boardChapter, type BoardClass, type BoardSubject } from '@learnivo/shared/src/board';
 import { boardPaper, boardMockQuestions, boardSet, boardShortScore, type BoardPaper } from '@learnivo/shared/src/boardPractice';
+import { topicKeyOf } from '@learnivo/shared';
 import { storage } from '@/storage/backend';
 import { getState, live } from '@/stores/db';
 import type { MockExam } from '@/types/models';
@@ -20,7 +21,11 @@ export const boardTopic = (cls: BoardClass) => `Class ${cls} board practice`;
 const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 
 export function startBoardPractice(opts: { cls: BoardClass; subject: BoardSubject; chapters: string[]; count: number; seed?: number }): string {
-  const questions = boardSet({ chapters: opts.chapters, count: opts.count, seed: opts.seed ?? newSeed() }).map(({ chapter: _c, source: _s, ...q }) => q);
+  const questions = boardSet({ chapters: opts.chapters, count: opts.count, seed: opts.seed ?? newSeed() }).map(({ chapter, source: _s, ...q }) => {
+    // Each answer counts for its own chapter in Knowledge DNA, the same topics a board paper uses.
+    const ch = boardChapter(chapter);
+    return ch ? { ...q, topicKey: topicKeyOf(BOARD_SUBJECT_NAMES[ch.subject], ch.name) } : q;
+  });
   if (!questions.length) throw new Error('No questions for those chapters yet. Pick another chapter.');
   const names = opts.chapters.map((id) => boardChapter(id)?.name ?? id);
   const list = names.length > 2 ? `${names.slice(0, 2).join(', ')} +${names.length - 2}` : names.join(', ');

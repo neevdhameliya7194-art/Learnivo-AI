@@ -274,3 +274,18 @@ describe('numerical-value variants', () => {
     }
   });
 });
+
+describe('ordinal words in generated text', () => {
+  // "1th", "2th", "3th", "21th"… are wrong; "11th", "12th", "13th" are right.
+  const BAD = /\b(?:\d*[02-9])?[123]th\b/;
+  it('never write "3th" or "21th" (MCQ and numerical variants)', { timeout: 60_000 }, () => {
+    for (const ch of COMP_GEN_CHAPTERS) {
+      for (let seed = 0; seed < 200; seed++) {
+        for (const q of [compGenerated(ch, seed), compGenerated(ch, seed, { kind: 'numeric' })]) {
+          if (!q) continue;
+          expect(`${q.prompt} ${q.explanation}`, `${ch} seed ${seed}`).not.toMatch(BAD);
+        }
+      }
+    }
+  });
+});

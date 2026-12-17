@@ -27,7 +27,7 @@ export default function About() {
     <Screen title="Help & about" back>
       <Logo size={40} />
       <T variant="body" tone="muted">
-        Learnivo AI is a free learning companion for engineering and IT students. Learn beyond limits.
+        Learnivo AI is a free learning companion for school (Class 8–12), JEE, NEET and college students. Learn beyond limits.
       </T>
       <SectionHeader title="How it works" />
       <Stack gap={space.sm}>

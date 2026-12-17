@@ -8,6 +8,13 @@
 import { aptitudeRng, fmtNum } from './aptitude';
 import type { CompQuestion } from './competitive';
 
+/** 1 → "1st", 2 → "2nd", 11 → "11th", 21 → "21st". */
+function ordinal(n: number): string {
+  const t = n % 100;
+  const suffix = t >= 11 && t <= 13 ? 'th' : n % 10 === 1 ? 'st' : n % 10 === 2 ? 'nd' : n % 10 === 3 ? 'rd' : 'th';
+  return `${n}${suffix}`;
+}
+
 type Rng = () => number;
 type Diff = 'easy' | 'medium' | 'hard';
 
@@ -1297,10 +1304,10 @@ const sequences = [
     const t = q + int(r, 3, 15);
     const T = (k: number) => a + (k - 1) * d;
     return {
-      prompt: `The ${p}th term of an AP is ${sn(T(p))} and its ${q}th term is ${sn(T(q))}. Find its ${t}th term.`,
+      prompt: `The ${ordinal(p)} term of an AP is ${sn(T(p))} and its ${ordinal(q)} term is ${sn(T(q))}. Find its ${ordinal(t)} term.`,
       answer: sn(T(t)),
       distractors: [sn(a + t * d), sn(a + (t - 2) * d), sn(T(p) + (t - p + 1) * d), sn(T(q) * 2 - T(p))],
-      explanation: `(${q} − ${p})d = ${sn(T(q))} − (${sn(T(p))}) → d = ${sn(d)}. Then a = ${sn(T(p))} − ${p - 1} × (${sn(d)}) = ${sn(a)}, and the ${t}th term = a + ${t - 1}d = ${sn(T(t))}.`,
+      explanation: `(${q} − ${p})d = ${sn(T(q))} − (${sn(T(p))}) → d = ${sn(d)}. Then a = ${sn(T(p))} − ${p - 1} × (${sn(d)}) = ${sn(a)}, and the ${ordinal(t)} term = a + ${t - 1}d = ${sn(T(t))}.`,
       difficulty: 'medium',
       fill: (k) => sn(T(t) + offset(k) * Math.abs(d)),
     };

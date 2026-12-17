@@ -81,7 +81,9 @@ The app's Privacy screen lists the configured providers with these notes, fetche
 
 **Status 2026-12-08:** OpenRouter is enabled on the live API as the fallback after Groq. A Gemini key is uploaded but Gemini is off.
 
-**Audience: 18 and over (owner decision, 2026-12-09).** Learnivo is for students aged 18 and over. Onboarding says so, and continuing confirms it. This is a stated rule, not age verification. If Learnivo is ever opened to under-18 students, India's DPDP Act needs verifiable parental consent and forbids behavioural monitoring of children; that would need new work and professional advice first (ADR-145).
+**Update 2026-12-18 (ADR-273, ADR-275): Class 8–12 students are now welcomed (owner request, 2026-12-17).** Onboarding no longer says 18+; it says "Under 18? Use Learnivo with a parent’s or guardian’s permission. Without an account, your work stays on this device." That is a statement, not verifiable parental consent. School profiles never reach Gemini (the long-document reader is hidden and refuses). Before a public school-age launch a qualified professional must review DPDP parental consent, cloud accounts for under-18s, the on-device tool-use counts behind the personalised Home, and the AI providers’ terms for minors.
+
+**Superseded: Audience: 18 and over (owner decision, 2026-12-09).** Learnivo is for students aged 18 and over. Onboarding says so, and continuing confirms it. This is a stated rule, not age verification. If Learnivo is ever opened to under-18 students, India's DPDP Act needs verifiable parental consent and forbids behavioural monitoring of children; that would need new work and professional advice first (ADR-145).
 
 **Update 2026-12-11 (ADR-195):** the owner allowed Gemini for long documents. It is used only for students who opt in on the Privacy screen; nobody else's requests can reach it.
 
