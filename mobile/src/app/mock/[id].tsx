@@ -1,14 +1,34 @@
-import { DEFAULT_CUTOFF, formatClock, mockEarnsXp, mockTimeLeft, scoreMock, sectionResults, type MockScore } from '@learnivo/shared';
+import {
+  analyseMock,
+  answerText,
+  compChapterForTopic,
+  correctAnswerText,
+  DEFAULT_CUTOFF,
+  formatClock,
+  isNumeric,
+  MOCK_ANALYSIS_RULES,
+  mockEarnsXp,
+  mockTimeLeft,
+  parseNumericInput,
+  scaledMarks,
+  sectionResults,
+  type MockAnalysis,
+  type MockGroupStats,
+} from '@learnivo/shared';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ChevronLeft, ChevronRight, CheckCircle2, Eraser, Flag, MinusCircle, RotateCcw, Send, Timer, Trash2, XCircle } from 'lucide-react-native';
-import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { ChevronLeft, ChevronRight, CheckCircle2, Eraser, Flag, MinusCircle, RotateCcw, Save, Send, Timer, Trash2, XCircle } from 'lucide-react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, Pressable, StyleSheet, View } from 'react-native';
 import { Badge, Button, Card, Chip, EmptyState, ProgressBar, Row, Screen, SectionHeader, Segmented, Stack, T } from '@/components/ui/core';
 import { confirm, toast, xpToast } from '@/components/ui/feedback';
 import { Celebrate } from '@/components/ui/motion';
 import { Markdown } from '@/components/ui/Markdown';
+import { NumericAnswerInput } from '@/components/NumericAnswerInput';
+import { TryNext } from '@/components/TryNext';
 import { useRecord } from '@/hooks/useCollection';
 import { deleteMock, saveMockProgress, submitMock } from '@/services/mock';
+import { addMockTime } from '@/services/mockTiming';
+import { markTried } from '@/services/toolUsage';
 import { getState } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
@@ -27,6 +47,9 @@ export default function MockExamScreen() {
   return mock.status === 'active' ? <ExamInProgress mock={mock} /> : <Results mock={mock} />;
 }
 
+/** A saved typed answer as editable text (plain minus sign, no floating-point noise). */
+const textOf = (v: number | null | undefined) => (v === null || v === undefined || !Number.isFinite(v) ? '' : String(Number.parseFloat(v.toPrecision(12))));
+
 const WARNINGS = [
   { ms: 5 * 60_000, text: '5 minutes left' },
   { ms: 60_000, text: '1 minute left' },
@@ -42,6 +65,56 @@ function ExamInProgress({ mock }: { mock: MockExam }) {
   const submitted = useRef(false);
   const warned = useRef(new Set<number>());
   const left = mockTimeLeft(mock.endsAt, now);
+  // Numerical-value questions: the text in the answer box, saved when the student taps "Save answer"
+  // or moves to another question (what the box shows is what counts).
+  const [typed, setTyped] = useState(() => textOf(mock.answers[index]));
+  const [inputError, setInputError] = useState<string | null>(null);
+  const draft = useRef({ index, text: '', dirty: false });
+
+  /** Saves the typed answer of the question it belongs to. False when the text isn't a number. */
+  const commitDraft = useCallback((): boolean => {
+    const d = draft.current;
+    if (!d.dirty) return true;
+    const m = getState().data.mocks[mock.id];
+    const question = m?.questions[d.index];
+    if (!m || !question || !isNumeric(question)) return true;
+    const text = d.text.trim();
+    const value = text ? parseNumericInput(text, question.unit) : null;
+    if (text && value === null) return false;
+    d.dirty = false;
+    if ((m.answers[d.index] ?? null) !== value) saveMockProgress(mock.id, { index: d.index, answer: value });
+    return true;
+  }, [mock.id]);
+
+  // Time per question for the analysis afterwards: counted while a question is on screen and the
+  // app is in front, added to the mock when the student leaves the question.
+  const visit = useRef<{ index: number; since: number | null }>({ index, since: null });
+  const flushTime = useCallback(() => {
+    const v = visit.current;
+    if (v.since === null) return;
+    const t = Date.now();
+    const ms = Math.min(t, Date.parse(mock.endsAt)) - v.since;
+    v.since = t;
+    if (ms > 0) addMockTime(mock.id, v.index, ms);
+  }, [mock.id, mock.endsAt]);
+  useEffect(() => {
+    flushTime();
+    visit.current = { index, since: AppState.currentState === 'background' ? null : Date.now() };
+  }, [index, flushTime]);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        if (visit.current.since === null) visit.current.since = Date.now();
+      } else if (state === 'background') {
+        flushTime();
+        visit.current.since = null;
+      }
+    });
+    return () => {
+      sub.remove();
+      flushTime();
+    };
+  }, [flushTime]);
 
   // Every second: update the clock, give gentle warnings (also announced to screen
   // readers), and submit when time is up. The clock always comes from endsAt, so a
@@ -64,6 +137,8 @@ function ExamInProgress({ mock }: { mock: MockExam }) {
       }
       if (remaining === 0 && !submitted.current) {
         submitted.current = true;
+        commitDraft();
+        flushTime();
         const r = submitMock(mock.id, { auto: true });
         toast('Time’s up. Your exam was submitted.', 'info');
         xpToast(r.xp, 'mock exam');
@@ -71,22 +146,47 @@ function ExamInProgress({ mock }: { mock: MockExam }) {
     };
     const t = setInterval(tick, 1000);
     return () => clearInterval(t);
-  }, [mock.id, mock.endsAt, mock.startedAt]);
+  }, [mock.id, mock.endsAt, mock.startedAt, commitDraft, flushTime]);
 
   const q = mock.questions[index]!;
   const chosen = mock.answers[index] ?? null;
+  const numeric = isNumeric(q);
   const flagged = !!mock.flagged[index];
   const answered = mock.answers.filter((a) => a !== null).length;
   const flaggedCount = mock.flagged.filter(Boolean).length;
   const urgent = left <= 60_000;
   const low = left <= 5 * 60_000;
 
+  /** Moves to question i, saving a typed answer first. */
+  const go = (i: number) => {
+    if (!commitDraft()) toast(`Question ${index + 1}: your typed answer wasn’t saved because it isn’t a number.`, 'error');
+    draft.current = { index: i, text: '', dirty: false };
+    setTyped(textOf(getState().data.mocks[mock.id]?.answers[i]));
+    setInputError(null);
+    setIndex(i);
+  };
+
+  const saveTyped = () => {
+    if (!typed.trim()) {
+      setInputError('Type a number first.');
+      return;
+    }
+    draft.current = { index, text: typed, dirty: true };
+    if (!commitDraft()) setInputError('That is not a number. Use digits, one decimal point and an optional minus sign, like −2.5.');
+    else toast('Answer saved', 'info');
+  };
+
   const submit = async () => {
-    const unanswered = total - answered;
+    if (!commitDraft()) {
+      setInputError('That is not a number. Fix it or clear it before submitting.');
+      return;
+    }
+    const unanswered = total - getState().data.mocks[mock.id]!.answers.filter((a) => a !== null).length;
     const parts = [unanswered ? `${unanswered} unanswered` : 'All questions answered', flaggedCount ? `${flaggedCount} marked for review` : null].filter(Boolean).join(', ');
     if (!(await confirm('Submit exam?', `${parts}. You can’t change answers after submitting.`, 'Submit'))) return;
     if (submitted.current) return;
     submitted.current = true;
+    flushTime();
     const r = submitMock(mock.id, { auto: false });
     xpToast(r.xp, 'mock exam');
   };
@@ -111,9 +211,9 @@ function ExamInProgress({ mock }: { mock: MockExam }) {
       right={timer}
       footer={
         <View style={[styles.footer, { backgroundColor: c.bgElevated, borderTopColor: c.border }]}>
-          <Button title="Previous" icon={ChevronLeft} variant="secondary" disabled={index === 0} onPress={() => setIndex(index - 1)} style={{ flex: 1 }} />
+          <Button title="Previous" icon={ChevronLeft} variant="secondary" disabled={index === 0} onPress={() => go(index - 1)} style={{ flex: 1 }} />
           {index < total - 1 ? (
-            <Button title="Next" icon={ChevronRight} onPress={() => setIndex(index + 1)} style={{ flex: 1 }} testID="mock-next" />
+            <Button title="Next" icon={ChevronRight} onPress={() => go(index + 1)} style={{ flex: 1 }} testID="mock-next" />
           ) : (
             <Button title="Submit" icon={Send} onPress={submit} style={{ flex: 1 }} testID="mock-submit-last" />
           )}
@@ -126,7 +226,31 @@ function ExamInProgress({ mock }: { mock: MockExam }) {
       <ProgressBar value={answered / total} label={`${answered} of ${total} answered`} />
       <Card>
         <Markdown source={q.prompt} />
+        {numeric ? <Badge label="Numerical answer" tone="secondary" /> : null}
       </Card>
+      {numeric ? (
+        <Stack gap={space.sm}>
+          <NumericAnswerInput
+            value={typed}
+            onChangeText={(t) => {
+              setTyped(t);
+              draft.current = { index, text: t, dirty: true };
+              if (inputError) setInputError(null);
+            }}
+            onSubmit={saveTyped}
+            unit={q.unit}
+            error={inputError}
+            hint="Decimals and a minus sign are fine. Saved when you tap Save answer or move to another question."
+            testID="mock-numeric-answer"
+          />
+          <Row wrap>
+            <Button title="Save answer" icon={Save} variant="secondary" size="sm" onPress={saveTyped} testID="mock-numeric-save" />
+            <T variant="small" tone="muted">
+              {chosen === null ? 'Not answered yet' : `Saved: ${answerText(q, chosen)}`}
+            </T>
+          </Row>
+        </Stack>
+      ) : (
       <Stack gap={space.sm}>
         {q.options.map((opt, oi) => {
           const isChosen = chosen === oi;
@@ -152,9 +276,21 @@ function ExamInProgress({ mock }: { mock: MockExam }) {
           );
         })}
       </Stack>
+      )}
       <Row wrap>
         <Chip label={flagged ? 'Marked for review' : 'Mark for review'} icon={Flag} selected={flagged} onPress={() => saveMockProgress(mock.id, { index, flagged: !flagged })} testID="mock-flag" />
-        {chosen !== null ? <Chip label="Clear answer" icon={Eraser} onPress={() => saveMockProgress(mock.id, { index, answer: null })} /> : null}
+        {chosen !== null ? (
+          <Chip
+            label="Clear answer"
+            icon={Eraser}
+            onPress={() => {
+              saveMockProgress(mock.id, { index, answer: null });
+              draft.current = { index, text: '', dirty: false };
+              setTyped('');
+              setInputError(null);
+            }}
+          />
+        ) : null}
       </Row>
 
       <Card>
@@ -178,7 +314,7 @@ function ExamInProgress({ mock }: { mock: MockExam }) {
                   accessibilityLabel={`Question ${i + 1}, ${a ? 'answered' : 'not answered'}${f ? ', marked for review' : ''}${current ? ', current question' : ''}`}
                   accessibilityState={{ selected: current }}
                   onPress={() => {
-                    setIndex(i);
+                    go(i);
                     setShowPalette(false);
                   }}
                   style={[styles.cell, { backgroundColor: a ? c.accent : c.card, borderColor: current ? c.text : f ? c.secondary : a ? c.accent : c.border, borderWidth: current ? 2.5 : 1.5 }]}>
@@ -204,11 +340,20 @@ type Filter = 'all' | 'wrong' | 'skipped' | 'flagged';
 
 function Results({ mock }: { mock: MockExam }) {
   const { c } = useTheme();
-  const score: MockScore = scoreMock(mock.questions, mock.answers, mock.negative);
   const [filter, setFilter] = useState<Filter>('all');
+  useEffect(() => markTried('mock'), []);
   const usedMs = Date.parse(mock.submittedAt ?? mock.endsAt) - Date.parse(mock.startedAt);
+  const analysis = analyseMock({ questions: mock.questions, answers: mock.answers, negative: mock.negative, timeSpentMs: mock.timeSpentMs, timeAllowedMs: mock.minutes * 60_000, timeUsedMs: usedMs });
+  const score = analysis.score;
   const quizzes = getState().data.quizzes;
-  const negLabel = mock.negative ? `−${mock.negative === 0.25 ? '¼' : mock.negative > 0.33 && mock.negative < 0.34 ? '⅓' : mock.negative} per wrong answer` : 'no negative marking';
+  // Marks are stored in 1-mark units; JEE / NEET mocks (markScale 4) show them as on the real paper.
+  const scale = mock.markScale;
+  const scaled = !!scale && scale !== 1;
+  const negLabel = !mock.negative
+    ? 'no negative marking'
+    : scaled
+      ? `+${scaledMarks(1, scale)} per right answer, −${scaledMarks(mock.negative, scale)} per wrong answer`
+      : `−${mock.negative === 0.25 ? '¼' : mock.negative > 0.33 && mock.negative < 0.34 ? '⅓' : mock.negative} per wrong answer`;
 
   const shown = mock.questions
     .map((q, i) => ({ q, i, p: score.perQuestion[i]! }))
@@ -219,9 +364,9 @@ function Results({ mock }: { mock: MockExam }) {
       <Celebrate trigger={score.percent >= 80 ? `mock-${mock.id}` : null} />
       <Card accent>
         <Row style={{ alignItems: 'baseline' }}>
-          <T variant="hero">{score.marks}</T>
+          <T variant="hero" testID="mock-marks">{scaledMarks(score.marks, scale)}</T>
           <T variant="h2" tone="muted">
-            / {score.maxMarks} marks
+            / {scaledMarks(score.maxMarks, scale)} marks
           </T>
         </Row>
         <T variant="bodyStrong">{score.percent}%</T>
@@ -246,6 +391,10 @@ function Results({ mock }: { mock: MockExam }) {
       </Card>
 
       {mock.kind === 'aptitude' ? <Sections mock={mock} /> : null}
+
+      <Analysis mock={mock} a={analysis} />
+
+      <TryNext feature="mock_done" topic={mock.title} />
 
       <SectionHeader title={mock.kind === 'aptitude' ? 'By section' : 'By topic'} action="Knowledge DNA" onAction={() => router.push('/progress')} />
       <T variant="small" tone="muted">
@@ -304,17 +453,24 @@ function Results({ mock }: { mock: MockExam }) {
               <Markdown source={`**${i + 1}.** ${q.prompt}`} compact />
             </View>
           </Row>
+          {isNumeric(q) || analysis.perQuestion[i]!.tooQuick || analysis.perQuestion[i]!.timeSink ? (
+            <Row wrap>
+              {isNumeric(q) ? <Badge label="Numerical answer" tone="secondary" /> : null}
+              {analysis.perQuestion[i]!.tooQuick ? <Badge label="Too quick" tone="warning" /> : null}
+              {analysis.perQuestion[i]!.timeSink ? <Badge label="Time sink" tone="warning" /> : null}
+            </Row>
+          ) : null}
           {!p.correct ? (
             <T variant="small" tone={p.chosen === null ? 'muted' : 'danger'}>
-              Your answer: {p.chosen === null ? 'skipped' : q.options[p.chosen]}
+              Your answer: {p.chosen === null ? 'skipped' : answerText(q, p.chosen)}
             </T>
           ) : null}
           <T variant="small" tone="success">
-            Correct: {q.options[q.answerIndex]}
+            Correct: {correctAnswerText(q)}
           </T>
           {q.explanation ? <Markdown source={q.explanation} compact /> : null}
           <T variant="caption" tone="faint">
-            {q.topicLabel}
+            {analysis.perQuestion[i]!.timeMs !== null ? `${q.topicLabel} · time ${formatClock(analysis.perQuestion[i]!.timeMs!)}` : q.topicLabel}
           </T>
         </Card>
       ))}
@@ -335,6 +491,120 @@ function Results({ mock }: { mock: MockExam }) {
   );
 }
 
+const qList = (xs: readonly number[], max = 12) => `${xs.slice(0, max).map((i) => `Q${i + 1}`).join(', ')}${xs.length > max ? ` and ${xs.length - max} more` : ''}`;
+const marksText = (n: number) => `${n} mark${n === 1 ? '' : 's'}`;
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.stat} accessible accessibilityLabel={`${label}: ${value}`}>
+      <T variant="caption" tone="muted">
+        {label}
+      </T>
+      <T variant="bodyStrong">{value}</T>
+    </View>
+  );
+}
+
+/**
+ * Mistake analysis (like the post-test reports of coaching platforms, but only what one paper can
+ * honestly show): attempts, accuracy, pace, marks lost by subject and chapter, and transparent
+ * mistake labels from packages/shared/src/mock.ts (analyseMock). No ranks or percentiles.
+ */
+function Analysis({ mock, a }: { mock: MockExam; a: MockAnalysis }) {
+  const quizzes = getState().data.quizzes;
+  const m = (n: number) => scaledMarks(n, mock.markScale);
+  const exam = mock.questions.some((q) => q.topicLabel.startsWith('Biology · ')) ? 'neet' : 'jee';
+  const R = MOCK_ANALYSIS_RULES;
+  const practise = (g: MockGroupStats): (() => void) | null => {
+    const q = mock.questions.find((x) => x.topicKey === g.key);
+    if (!q) return null;
+    if (!q.sourceQuizId) {
+      // JEE / NEET papers from the practice page: open that chapter there.
+      const chapter = compChapterForTopic(q.topicLabel);
+      return chapter ? () => router.push(`/practice?chapter=${encodeURIComponent(chapter)}&exam=${exam}`) : null;
+    }
+    const quiz = quizzes[q.sourceQuizId];
+    return quiz && !quiz.deletedAt ? () => router.push(`/quiz/${quiz.id}`) : null;
+  };
+  const avg = a.avgMsPerAnswered;
+  const gaps = a.conceptGaps;
+  return (
+    <>
+      <SectionHeader title="Analysis" />
+      <Card testID="mock-analysis">
+        <T variant="caption" tone="faint">
+          Estimates from this one test, not a rank or percentile.
+        </T>
+        <View style={styles.stats}>
+          <Stat label="Attempted" value={`${a.attempted} of ${a.score.total}`} />
+          <Stat label="Accuracy" value={a.score.accuracy === null ? '—' : `${a.score.accuracy}%`} />
+          <Stat label="Time used" value={`${formatClock(a.timeUsedMs)} of ${formatClock(a.timeAllowedMs)}`} />
+          <Stat label="Average per question" value={a.avgMsPerQuestion === null ? '—' : formatClock(a.avgMsPerQuestion)} />
+        </View>
+        {a.negativeLost > 0 ? (
+          <T variant="small" testID="mock-could-save">
+            {`Marks you could have saved: ${m(a.negativeLost)}. Negative marking on ${a.score.wrong} wrong answer${a.score.wrong === 1 ? '' : 's'} cost you that much; leaving a pure guess blank scores 0 instead.`}
+          </T>
+        ) : null}
+        {a.bySubject.length > 1 ? (
+          <Stack gap={space.xs}>
+            <T variant="smallStrong">By subject</T>
+            {a.bySubject.map((g) => (
+              <Row key={g.key} style={{ justifyContent: 'space-between' }}>
+                <T variant="small" style={{ flex: 1 }}>
+                  {g.label}
+                </T>
+                <T variant="small" tone="muted">
+                  {`${g.correct}/${g.total} right · ${marksText(m(g.marksLost))} lost`}
+                </T>
+              </Row>
+            ))}
+          </Stack>
+        ) : null}
+      </Card>
+
+      <Card testID="mock-mistakes">
+        <T variant="bodyStrong">Mistake types</T>
+        {a.timed ? (
+          <>
+            <T variant="small">{a.tooQuick.length ? `Too quick (possible careless slip): ${qList(a.tooQuick)}` : 'Too quick: none'}</T>
+            <T variant="small">{a.timeSink.length ? `Time sink: ${qList(a.timeSink)}` : 'Time sink: none'}</T>
+          </>
+        ) : (
+          <T variant="small" tone="muted">
+            Time per question wasn’t recorded for this test, so the time-based labels are left out.
+          </T>
+        )}
+        <T variant="small">{gaps.length ? `Concept gap: ${gaps.map((g) => `${g.label} (${g.correct} of ${g.correct + g.wrong} right)`).join('; ')}` : 'Concept gap: none'}</T>
+        <T variant="small">{a.skipped.length ? `Skipped: ${qList(a.skipped)}` : 'Skipped: none'}</T>
+        <T variant="caption" tone="faint">
+          {`How the labels are decided: “too quick” is a wrong answer given in under half your average time per answered question${avg !== null ? ` (${formatClock(avg)})` : ''}; “time sink” is a question that took more than ${R.timeSinkFactor}× that average, right, wrong or left; “concept gap” is a chapter below ${R.conceptGapAccuracy}% accuracy with at least ${R.conceptGapMinAttempted} answered. These are hints from one paper, not a diagnosis: a quick wrong answer can also be a concept you thought you knew.`}
+        </T>
+      </Card>
+
+      {a.weakest.length ? (
+        <>
+          <SectionHeader title="Weakest chapters" />
+          <Stack gap={space.sm} testID="mock-weakest">
+            {a.weakest.map((g) => {
+              const go = practise(g);
+              return (
+                <Card key={g.key}>
+                  <T variant="bodyStrong">{g.label}</T>
+                  <T variant="small" tone="muted">
+                    {`${g.correct} right, ${g.wrong} wrong, ${g.skipped} skipped · ${marksText(m(g.marksLost))} lost${g.accuracy === null ? '' : ` · accuracy ${g.accuracy}%`}`}
+                  </T>
+                  {go ? <Button title="Practise this chapter" icon={RotateCcw} variant="secondary" size="sm" onPress={go} accessibilityLabel={`Practise this chapter: ${g.label}`} /> : null}
+                </Card>
+              );
+            })}
+          </Stack>
+        </>
+      ) : null}
+    </>
+  );
+}
+
 /** Section cut-offs for aptitude papers: cleared only when every section reaches the cut-off. */
 function Sections({ mock }: { mock: MockExam }) {
   const r = sectionResults(mock.questions, mock.answers, mock.negative, mock.cutoff ?? DEFAULT_CUTOFF);
@@ -350,7 +620,7 @@ function Sections({ mock }: { mock: MockExam }) {
             {s.section}
           </T>
           <T variant="small" tone="muted" style={{ flex: 1 }}>
-            {`${s.marks}/${s.total} marks`}
+            {`${scaledMarks(s.marks, mock.markScale)}/${scaledMarks(s.total, mock.markScale)} marks`}
           </T>
           <T variant="smallStrong" tone={s.cleared ? 'success' : 'danger'}>
             {`${s.percent}% · ${s.cleared ? 'cleared' : 'below cut-off'}`}
@@ -375,4 +645,6 @@ const styles = StyleSheet.create({
   cell: { width: 48, height: 48, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   cellFlag: { position: 'absolute', top: 4, right: 4 },
   srOnly: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 },
+  stats: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
+  stat: { minWidth: 130, flexGrow: 1, gap: 2 },
 });

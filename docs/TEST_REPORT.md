@@ -1688,6 +1688,14 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3iy. Numerical questions, mock analysis, board prep, deck library, report, Hindi answers, calm first days (2026-12-18, ADR-274)
+
+- Shared vitest: 391 files, 2,748 tests passed (new: numeric answers, mock analysis, board chapters/banks/generators/papers, deck library, progress report, experience, next steps). Backend: 135 passed, 4 skipped (new language tests). Mobile jest: 46 suites, 285 passed.
+- Browser (preview build): new specs firstdays, numeric, board, decklib, report, language: all pass; final full suite (2026-12-18 00:04, fresh build): 454 passed, 1 skipped, 1 failed (a test step opening /favicon.ico was aborted); the step now opens /manifest.webmanifest and that spec passed 35 of 35 in 5 repeats with 3 workers. Full code checks: shared 2,751, backend 135 + 4 skipped, mobile 285, all passed.
+- Bugs found and fixed by the browser tests: selected chips not announced to screen readers on the web (aria-pressed added); bottom-sheet backdrop flagged by axe; the shareable report included sample data.
+- Independent content review: 345 board MCQs + 110 short answers + 411 deck cards; 1 short answer corrected (pollination definitions), 2 cards made more precise.
+- 0.2.18: browser suite first run had 293 lab-page failures from a stale web build ("Showing 1 of 326" vs 341); on a fresh `--clear` build all 299 reruns passed (136 + 299 passed, 5 skipped). Published 2026-12-17 23:15.
+
 ## 3ix. School, JEE and NEET students; PYQ practice; weighted AI credits (2026-12-17, ADR-273)
 
 - Shared tests: audience (9), practice bank and mock builder (7), biology bank (6), concept bank (6), generators (8: 31 chapters × 300 seeds, hand-checked answers per subject), Visualizer (13).

@@ -1,18 +1,21 @@
+import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
-import { ArrowRight, Award, BarChart3, Flame, Info, Minus, Plus, Sparkles, Target, Trophy } from 'lucide-react-native';
+import { ArrowRight, Award, BarChart3, Copy, Download, FileText, Flame, Info, Minus, Plus, Share2, ShieldCheck, Sparkles, Target, Trophy } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { addDaysToKey, clampWeeklyGoal, computeAllMastery, GAIN_LABEL, gainSummary, HALF_LIFE_DAYS, quizGains, levelProgress, MASTERY_MILESTONES, MIN_ATTEMPTS, recommendNext, totalXp, WEEKLY_GOAL_LIMITS, XP_RULES, type MasteryLevel } from '@learnivo/shared';
 import { ReviewForecast } from '@/components/ReviewForecast';
 import { StudyCalendar } from '@/components/StudyCalendar';
-import { Badge, Button, Card, Chip, EmptyState, ProgressBar, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
+import { buildProgressReport, REPORT_PRIVACY_LINE, reportHtml, reportText, type ReportPeriod } from '@learnivo/shared/src/progressReport';
+import { Badge, Button, Card, Chip, EmptyState, ProgressBar, Row, Screen, SectionHeader, Segmented, Stack, T } from '@/components/ui/core';
 import { useCollection } from '@/hooks/useCollection';
-import { xpToast } from '@/components/ui/feedback';
+import { toast, xpToast } from '@/components/ui/feedback';
 import { getState, useDb } from '@/stores/db';
 import { checkWeeklyGoal, streak, todayKey, weekProgress } from '@/services/learning';
 import { addPrereq, knownTopicKeys, possiblePrereqs, prereqLinks, removePrereq } from '@/services/prereqs';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
+import { exportTextFile, safeFileName, shareText } from '@/utils/exportFile';
 import { minutesLabel, prettyTopic } from '@/utils/format';
 
 const LEVEL_LABEL: Record<MasteryLevel, string> = {
@@ -126,6 +129,8 @@ export default function Progress() {
           <Button title="Raise by 30 min" icon={Plus} size="sm" variant="secondary" disabled={goal.goal >= WEEKLY_GOAL_LIMITS.max} onPress={() => setGoal(goal.goal + WEEKLY_GOAL_LIMITS.step)} testID="weekly-goal-more" />
         </Row>
       </Card>
+
+      <ShareReport streak={st} />
 
       <SectionHeader title="Study time · last 7 days" />
       <Card>
@@ -383,5 +388,102 @@ function LearningOrder({ links, keys }: { links: ReturnType<typeof prereqLinks>;
         ) : null}
       </Card>
     </>
+  );
+}
+
+/**
+ * Progress report for a parent or teacher, built on this device from the records above.
+ * Nothing is sent anywhere: the student shares, copies or saves it themselves.
+ */
+function ShareReport({ streak: st }: { streak: { current: number; best: number } }) {
+  const { c } = useTheme();
+  const [days, setDays] = useState<ReportPeriod>(7);
+  const data = useDb((s) => s.data);
+  const profile = useDb((s) => s.profile);
+  const report = useMemo(() => {
+    // Labelled sample content (demo: true) is left out: a parent or teacher would read sample deadlines
+    // and sample study as the student’s own. Sample quiz titles stay, for the student’s own attempts on them.
+    const live = <R extends { deletedAt?: string | null; demo?: boolean }>(m: Record<string, R>) => Object.values(m).filter((r) => !r.deletedAt && !r.demo);
+    const quizTitles: Record<string, string> = {};
+    for (const q of Object.values(data.quizzes)) if (!q.deletedAt) quizTitles[q.id] = q.title;
+    return buildProgressReport({
+      now: new Date(),
+      timeZone: profile.timeZone,
+      days,
+      studentName: profile.name,
+      sessions: live(data.sessions),
+      attempts: live(data.attempts),
+      quizTitles,
+      mocks: live(data.mocks),
+      reviews: live(data.reviews),
+      evidence: live(data.evidence).map((e) => ({ ...e })),
+      streak: st,
+      tasks: live(data.tasks),
+      topicLabel: prettyTopic,
+    });
+  }, [data, profile.timeZone, profile.name, days, st]);
+  const text = useMemo(() => reportText(report), [report]);
+  const fileBase = `learnivo-progress-${report.to}-${days}d`;
+  const web = Platform.OS === 'web';
+  const run = (work: () => Promise<void>) => async () => {
+    try {
+      await work();
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'That didn’t work. Please try again.', 'error');
+    }
+  };
+
+  return (
+    <Card testID="progress-report">
+      <Row>
+        <FileText size={18} color={c.accent} />
+        <T variant="smallStrong" style={{ flex: 1 }}>
+          Share progress report
+        </T>
+      </Row>
+      <T variant="small" tone="muted">
+        A short summary for a parent or teacher: study time, quiz and mock scores, cards reviewed, topics improving or needing work, streak and upcoming deadlines.
+      </T>
+      <Segmented<`${ReportPeriod}`> value={`${days}`} onChange={(v) => setDays(v === '30' ? 30 : 7)} options={[{ value: '7', label: 'Last 7 days' }, { value: '30', label: 'Last 30 days' }]} />
+      <T variant="caption" tone="faint" testID="progress-report-summary">
+        {report.hasActivity
+          ? `${minutesLabel(report.studyMinutes)} studied · ${report.quizzes.count} quiz${report.quizzes.count === 1 ? '' : 'zes'}${report.mocks.count ? ` · ${report.mocks.count} mock${report.mocks.count === 1 ? '' : 's'}` : ''} · ${report.cardsReviewed} card review${report.cardsReviewed === 1 ? '' : 's'}`
+          : 'Nothing recorded in this period yet. The report will say so honestly.'}
+      </T>
+      <Row wrap gap={space.xs}>
+        <Button
+          title={web ? 'Share or copy' : 'Share'}
+          icon={Share2}
+          size="sm"
+          testID="progress-report-share"
+          onPress={run(async () => {
+            if ((await shareText('Learnivo progress report', text)) === 'copied') toast('Report copied. Paste it into a message or email.', 'success');
+          })}
+        />
+        <Button
+          title="Copy text"
+          icon={Copy}
+          size="sm"
+          variant="secondary"
+          testID="progress-report-copy"
+          onPress={run(async () => {
+            await Clipboard.setStringAsync(text);
+            toast('Report copied', 'success');
+          })}
+        />
+        {web ? (
+          <>
+            <Button title="Download .txt" icon={Download} size="sm" variant="secondary" testID="progress-report-txt" onPress={run(() => exportTextFile(safeFileName(fileBase, 'txt'), text))} />
+            <Button title="Printable page" icon={Download} size="sm" variant="secondary" accessibilityLabel="Printable page: download the report as a page to print or save as PDF" testID="progress-report-html" onPress={run(() => exportTextFile(safeFileName(fileBase, 'html'), reportHtml(report), 'text/html'))} />
+          </>
+        ) : null}
+      </Row>
+      <Row>
+        <ShieldCheck size={14} color={c.textMuted} />
+        <T variant="caption" tone="faint" style={{ flex: 1 }}>
+          {REPORT_PRIVACY_LINE}
+        </T>
+      </Row>
+    </Card>
   );
 }

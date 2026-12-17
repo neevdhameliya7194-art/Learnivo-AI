@@ -3,7 +3,7 @@
  * Questions are followed by their id, so answering one correctly in the "My mistakes" practice quiz
  * (which reuses the original question ids) takes it out of the book.
  */
-import type { QuizQuestion } from './quiz';
+import { correctAnswerText, isAnswerCorrect, isNumeric, type QuizQuestion } from './quiz';
 import { isPositional } from './shuffle';
 
 export interface MistakeQuiz {
@@ -25,7 +25,7 @@ export interface Mistake {
   /** The quiz the question first came from (not the practice quiz). */
   quizId: string;
   quizTitle: string;
-  /** The wrong option chosen most recently. */
+  /** The wrong option chosen most recently, or the typed value for a numerical-value question. */
   chosen: number;
   lastAt: string;
   /** How many times this question has been answered wrongly. */
@@ -49,7 +49,7 @@ export function mistakeBook(quizzes: MistakeQuiz[], attempts: MistakeAttempt[], 
       const id = a.questionIds?.[i] ?? quiz.questions[i]?.id;
       const h = id ? home.get(id) : undefined;
       if (chosen === null || chosen === undefined || !h) return; // skipped questions say nothing
-      const correct = chosen === h.question.answerIndex;
+      const correct = isAnswerCorrect(h.question, chosen);
       if (!correct) wrong.set(h.question.id, (wrong.get(h.question.id) ?? 0) + 1);
       latest.set(h.question.id, { at: a.at, chosen, correct });
     });
@@ -72,12 +72,14 @@ export function mistakeCards(mistakes: readonly Mistake[], existingFronts: reado
   const seen = new Set(existingFronts.map((f) => f.trim()));
   const out: { front: string; back: string }[] = [];
   for (const { question: q } of mistakes) {
-    const answer = q.options[q.answerIndex];
+    // A numerical-value question has no options: the back is its value with the unit.
+    const positional = !isNumeric(q) && isPositional(q.options);
+    const answer = isNumeric(q) ? correctAnswerText(q) || undefined : q.options[q.answerIndex];
     if (answer === undefined || !q.prompt.trim()) continue;
-    const front = isPositional(q.options) ? `${q.prompt.trim()}\n\n${q.options.map((o, i) => `${String.fromCharCode(65 + i)}. ${o}`).join('\n')}` : q.prompt.trim();
+    const front = positional ? `${q.prompt.trim()}\n\n${q.options.map((o, i) => `${String.fromCharCode(65 + i)}. ${o}`).join('\n')}` : q.prompt.trim();
     if (seen.has(front)) continue;
     seen.add(front);
-    const letter = isPositional(q.options) ? `${String.fromCharCode(65 + q.answerIndex)}. ` : '';
+    const letter = positional ? `${String.fromCharCode(65 + q.answerIndex)}. ` : '';
     out.push({ front, back: `**${letter}${answer.trim()}**${q.explanation.trim() ? `\n\n${q.explanation.trim()}` : ''}` });
   }
   return out;

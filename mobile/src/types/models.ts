@@ -97,6 +97,7 @@ export interface Quiz extends Base {
 
 export interface QuizAttempt extends Base {
   quizId: string;
+  /** Option index per question, or the typed value for a numerical-value question (kind 'numeric'). */
   answers: (number | null)[];
   correct: number;
   total: number;
@@ -121,12 +122,23 @@ export interface MockExam extends Base {
   negative: number;
   startedAt: string;
   endsAt: string;
+  /** Option index per question, or the typed value for a numerical-value question (kind 'numeric'). */
   answers: (number | null)[];
   flagged: boolean[];
+  /**
+   * Milliseconds each question was on screen, summed over visits (paused while the app is in the
+   * background). Missing on mocks taken before timing existed; the analysis then leaves out time labels.
+   */
+  timeSpentMs?: number[];
   /** 'aptitude': a placement aptitude paper with sections and a cut-off (packages/shared/src/aptitudeMock.ts). */
   kind?: 'quiz' | 'aptitude';
   /** Section cut-off in percent, for aptitude papers. */
   cutoff?: number | null;
+  /**
+   * Marks a right answer is worth on the real paper, for display only (results are stored in 1-mark
+   * units): 4 for JEE Main / NEET mocks from the practice page. Missing means 1.
+   */
+  markScale?: number;
   status: 'active' | 'submitted';
   submittedAt?: string | null;
   /** True when the timer ran out and the app submitted it. */
@@ -493,6 +505,8 @@ export interface Profile {
   /** Study minutes a week for the weekly-goal reward; unset = five days of dailyMinutes. */
   weeklyGoalMinutes?: number | null;
   learningStyle: 'concise' | 'detailed' | 'stepwise' | 'examples';
+  /** Language of AI answers: English (default when unset), Hindi in Devanagari, or Hinglish in Roman script. */
+  aiLanguage?: 'en' | 'hi' | 'hinglish';
   onboarded: boolean;
   timeZone: string;
 }

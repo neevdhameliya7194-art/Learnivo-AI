@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { BookMarked, Route, FileQuestion, FileText, FolderPlus, GitFork, Layers, ListChecks, NotebookPen, Plus, Search, Sparkles, Timer, Trash2 } from 'lucide-react-native';
+import { BookMarked, Route, FileQuestion, FileText, FolderPlus, GitFork, Layers, Library, ListChecks, NotebookPen, Plus, Search, Sparkles, Timer, Trash2 } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { computeMastery, isDueOn, notePreview } from '@learnivo/shared';
@@ -273,6 +273,7 @@ export default function Study() {
             <Button title="Review due" icon={Layers} onPress={() => router.push('/review')} style={{ flex: 1 }} />
             <Button title="New deck" icon={Plus} variant="secondary" onPress={() => router.push('/deck/new')} style={{ flex: 1 }} />
           </Row>
+          <Button title="Browse ready-made decks" icon={Library} variant="secondary" onPress={() => router.push('/deck-library')} testID="open-deck-library" />
           {decks.filter((d) => match(d.title) && bySubject(d.subjectId)).map((d) => {
             const st = deckStats.get(d.id) ?? { total: 0, due: 0 };
             return (
@@ -292,7 +293,7 @@ export default function Study() {
               </Card>
             );
           })}
-          {!decks.length ? <EmptyState icon={Layers} title="No flashcards yet" body="Create a deck by hand, import “term: definition” lines, or generate cards from your notes." /> : null}
+          {!decks.length ? <EmptyState icon={Layers} title="No flashcards yet" body="Create a deck by hand, import “term: definition” lines, generate cards from your notes, or add a ready-made deck." /> : null}
         </Stack>
       )}
 

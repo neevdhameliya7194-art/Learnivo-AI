@@ -128,6 +128,27 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
 - **Update 2026-12-09:** the list grew from 47 to 87 orderings (more DSA, OOP, OS, DBMS, networks, maths, circuits and ML) with more short forms (BFS, DFS, CNN, ER diagrams, TCP/IP, Big O, Thevenin, hash tables). Still original, still loop-free (tested), still only between the student's own topics in one subject.
+## ADR-274 · Closing gaps with popular study apps; calm first days (2026-12-17/18)
+
+**Context.** A comparison with popular apps (Physics Wallah, Allen, MARKS, Embibe, Doubtnut, Khan Academy, Quizlet/Anki, NotebookLM, Photomath, LeetCode/GfG) listed what students get elsewhere and not in Learnivo. The owner asked for all of it, built step by step, without overwhelming first-time users, with a starting guide and suggestions to try related features.
+
+**Decision (built).**
+- **Numerical-value questions** (JEE Section B style): optional `kind: 'numeric'`, `answerValue`, `tolerance`, `unit` on quiz questions; whole numbers exact, decimals within 1% or ±0.005 (whichever is wider); robust input parsing (Indian and international digit grouping, fractions, e-notation; "2,5" refused). JEE mocks have 20 MCQ + 5 numerical per subject (scaled for shorter presets); numerical generators reuse the chapter templates with clean answers only. Answers are stored in the existing `answers` array: no migration. Group sharing leaves numerical questions out (schema unchanged) and says so.
+- **Mock mistake analysis**: time per question (paused when the app is in the background); attempted, accuracy, pace, by subject and chapter, marks lost to negative marking, and transparent labels (too quick, time sink, concept gap, skipped) with the rules shown; weakest chapters link to practice. No ranks or percentiles: Learnivo has no honest data to estimate them.
+- **CBSE board prep (/board)**: 126 chapters for Class 8–12 (11–12 reuse the JEE/NEET chapters), 345 original MCQs and 110 short answers with model answers and marking points (Class 9–10), number generators for 24 chapters, board-style papers (timed MCQ section in the mock player, self-marked short answers), "Watch & read" links, official CBSE sample papers links (checked 2026-12-17). Original NCERT-style questions only; never presented as CBSE's.
+- **Ready-made flashcard decks (/deck-library)**: 13 original decks, 411 cards for school, JEE, NEET and college; added decks are normal decks with spaced repetition; no duplicates.
+- **Progress report to share** (Progress screen): last 7 or 30 days, built on the device, never sent anywhere unless the student shares it; sample data excluded; "not enough data" respected.
+- **AI answer language**: English (default), Hindi (Devanagari) or Hinglish, sent as `answerLanguage` only when not English; JSON keys, formulas and code stay in standard form.
+- **Calm first days**: Home shows only the essentials until a student has done 3 activities (sample content doesn't count), with "Show everything" always available; a skippable 4-step starting guide (replay from About); All tools opens with a 6-tool "Start here" group; "Try next" suggestions at natural finish points (note saved, quiz/mock finished, review done, Visualizer result, focus session), at most 2, never repeating hidden ones; a one-time "Which describes you?" card for students who signed up before student types existed. Listen (device text-to-speech) on notes.
+- **Quality checks**: every written question and card had an independent examiner pass (keys solved before reading them); 452 browser tests and the unit suites pass.
+
+**Not built, and why.**
+- **Official NTA papers imported as practice**: needs downloading NTA's PDFs; waiting for the owner's OK for each download. The practice page links to the official papers.
+- **Ranks / percentiles**: no real comparison data; an invented percentile would mislead.
+- **Running code**: needs a real sandbox (spec §8); not done on a free backend.
+- **Video lectures / live classes, parent accounts, community deck sharing**: need content production or moderation; links and the shareable report cover part of the need.
+- **Full Hindi interface**: AI answers can be in Hindi now; translating every screen is a separate project.
+
 ## ADR-273 · School (Class 8–12), JEE and NEET students; PYQ-pattern practice; app shaped by use; weighted AI credits (2026-12-17)
 
 **Context.** The owner widened the audience: school students in Class 8–12, JEE and NEET aspirants, and college students. JEE/NEET students need practice on the most repeated past-paper (PYQ) topics. Each student's app should follow what they do. The owner also asked for a per-student AI limit so nobody can use up the shared free AI allowance.

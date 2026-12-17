@@ -15,6 +15,7 @@ import {
   leaveGroup,
   loadGroup,
   newInviteCode,
+  numericShareNote,
   removeItem,
   removeMember,
   removePost,
@@ -193,9 +194,16 @@ export default function GroupScreen() {
             {mine.length ? (
               mine.slice(0, 30).map((m) => (
                 <Row key={m.id} gap={space.sm} style={{ justifyContent: 'space-between' }}>
-                  <T variant="small" numberOfLines={1} style={{ flex: 1 }}>
-                    {m.title}
-                  </T>
+                  <Stack gap={2} style={{ flex: 1 }}>
+                    <T variant="small" numberOfLines={1}>
+                      {m.title}
+                    </T>
+                    {shareKind === 'quiz' && numericShareNote(m.id) ? (
+                      <T variant="caption" tone="faint" testID="group-share-numeric-note">
+                        {numericShareNote(m.id)}
+                      </T>
+                    ) : null}
+                  </Stack>
                   <Button
                     title="Share"
                     size="sm"
