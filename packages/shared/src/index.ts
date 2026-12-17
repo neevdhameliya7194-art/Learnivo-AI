@@ -370,3 +370,4 @@ export * from './bplustree';
 export * from './codedist';
 export * from './metacentre';
 export * from './betagamma';
+export * from './catalan';

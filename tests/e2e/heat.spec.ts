@@ -18,7 +18,7 @@ test('heat conduction lab: one layer, a composite wall with convection, directio
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('thermal resistance');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 331');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 332');
   await page.getByTestId('lab-heat').click();
   await expect(page).toHaveURL(/\/lab\/heat$/);
 
