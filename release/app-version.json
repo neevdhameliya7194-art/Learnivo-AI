@@ -1,15 +1,17 @@
 {
   "android": {
-    "version": "0.2.17",
-    "versionCode": 19,
-    "url": "https://github.com/neevdhameliya7194-art/Learnivo-AI/releases/download/v0.2.17/Learnivo-AI.apk",
-    "sizeBytes": 29642828,
-    "sha256": "ed86e276f64acc5605c2063a57df834fb54cd25e576ad441abc7edfa79b9ad37",
+    "version": "0.2.18",
+    "versionCode": 20,
+    "url": "https://github.com/neevdhameliya7194-art/Learnivo-AI/releases/download/v0.2.18/Learnivo-AI.apk",
+    "sizeBytes": 30726984,
+    "sha256": "9e1337dfe9b9ab1dd77b2d8ac2720cecd273571dbd329d0bd7a8bd4936d6b425",
     "notes": [
-      "Check for updates now always says what it found, and shows an update again even if you closed it",
-      "Phones on older versions can find and download updates again",
-      "66 new visual labs (291 in total), each with worked examples, common mistakes and practice questions"
+      "New Aurora Glass design with glowing background and glass cards",
+      "Simpler Home, Tutor, Study and Profile screens",
+      "A new, cleaner sign-in page with code boxes",
+      "Header cards now look right on Android phones",
+      "New labs, including genetic algorithms and boundary layers"
     ],
-    "publishedAt": "2026-12-15T17:00:55.793Z"
+    "publishedAt": "2026-12-17T14:42:09.450Z"
   }
 }
