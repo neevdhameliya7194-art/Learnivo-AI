@@ -386,3 +386,5 @@ export * from './chebyshev';
 export * from './magcomp';
 export * from './genfunc';
 export * from './countinf';
+export * from './occ';
+export * from './heateq';
