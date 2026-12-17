@@ -107,7 +107,7 @@ export default function BoundaryLayerLab() {
               {field('width', 'Plate width b (m)')}
             </Row>
             <Row wrap gap={space.sm}>
-              {field('nu', 'Kinematic viscosity ν (× 10⁻⁶ m²/s)')}
+              {field('nu', 'Viscosity ν (10⁻⁶ m²/s)')}
               {field('rho', 'Density ρ (kg/m³)')}
             </Row>
             {parsed.error ? (
