@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-17 — Catalan number and Wallace tree multiplier labs (local, waiting for approval)**
+- New: Catalan numbers (how many balanced bracket strings, binary trees and polygon triangulations there are, worked out three ways, and any bracket string drawn as a mountain path) and Wallace tree multiplier (how fast hardware multiplies: rows of partial products squeezed three into two, stage by stage, before one final addition). 333 labs in all, each with practice questions, unit tests and a browser test. Committed on this laptop only; not on GitHub or the website until the owner says yes.
+
 **2026-12-17 — Metacentric height and beta and gamma function labs (local, waiting for approval)**
 - New: metacentric height (will a floating block, cylinder or ship stay upright: where the centre of buoyancy, the metacentre and the centre of gravity sit, and GM from a tilting test) and beta and gamma functions (Γ(x) stepped down to √π, B(m, n), and Wallis' formula for powers of sin and cos, with exact answers). 331 labs in all, each with practice questions, unit tests and a browser test. Committed on this laptop only; not on GitHub or the website until the owner says yes.
 
