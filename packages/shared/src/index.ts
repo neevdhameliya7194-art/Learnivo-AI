@@ -412,3 +412,4 @@ export * from './mosfet';
 export * from './philosophers';
 export * from './adaboost';
 export * from './momentdist';
+export * from './ammod';
