@@ -263,6 +263,10 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-18 — Pigeonhole principle and bitmap index labs (local, waiting for approval)**
+- New Discrete maths lab: the pigeonhole principle. Put n items into k boxes and see the most that must end up together, why (the proof with your numbers), the even spread that shows you cannot promise more, and how many items you need to force r into one box.
+- New DBMS lab: bitmap index. Type a small table and a query such as branch = CSE AND year = 2: see the bitmap for each value, how AND, OR and NOT combine them bit by bit, the matching rows, and how small the index is. 382 labs, both with practice questions.
+
 **2026-12-18 — Byte stuffing and decoder implementation labs (local, waiting for approval)**
 - New Computer networks lab: byte stuffing. See how a link marks where a frame starts and ends with the flag byte 7E, and how PPP (or the textbook rule) disguises any 7E or 7D inside the data so it is not mistaken for the end. Byte by byte, with the overhead and what the receiver gets back.
 - New Digital logic lab: decoder implementation. Build any function of 2 to 4 inputs from a decoder: each output is one minterm, so OR the ones the function needs, or NOR the ones it leaves out when that is cheaper. See which output goes high for a test input. 380 labs, both with practice questions.
