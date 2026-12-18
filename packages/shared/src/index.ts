@@ -435,3 +435,4 @@ export * from './josephus';
 export * from './fixedpoint';
 export * from './pathvector';
 export * from './blockopt';
+export * from './barrel';
