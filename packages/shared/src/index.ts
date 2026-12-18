@@ -416,3 +416,4 @@ export * from './ammod';
 export * from './mcdc';
 export * from './shock';
 export * from './mle';
+export * from './gaussquad';
