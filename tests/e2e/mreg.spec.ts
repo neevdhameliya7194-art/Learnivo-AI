@@ -19,7 +19,7 @@ test('Regression lab: coefficients, R², residuals, a sign flip, an exact plane,
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('multiple regression');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 367');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 369');
   await page.getByTestId('lab-regression').click();
   await expect(page).toHaveURL(/\/lab\/mreg$/);
 
