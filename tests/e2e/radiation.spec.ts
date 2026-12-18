@@ -19,7 +19,7 @@ test('Radiation lab: plates, shields, cylinders, a small body, mistakes and prac
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('stefan');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 383');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 384');
   await page.getByTestId('lab-radiation').click();
   await expect(page).toHaveURL(/\/lab\/radiation$/);
 
