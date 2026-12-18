@@ -400,3 +400,4 @@ export * from './tankdrain';
 export * from './fisherlda';
 export * from './lcom';
 export * from './bully';
+export * from './romberg';
