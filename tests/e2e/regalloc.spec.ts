@@ -19,7 +19,7 @@ test('Register allocation lab: simplify, spills, optimistic colouring, mistakes 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('interference');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 360');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 361');
   await page.getByTestId('lab-register').click();
   await expect(page).toHaveURL(/\/lab\/regalloc$/);
 

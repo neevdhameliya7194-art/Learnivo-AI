@@ -19,7 +19,7 @@ test('join cost lab: five algorithms, memory sizes, mistakes and practice', asyn
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('sort-merge');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 360');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 361');
   await page.getByTestId('lab-join').click();
   await expect(page).toHaveURL(/\/lab\/joincost$/);
 
