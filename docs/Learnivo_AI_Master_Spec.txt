@@ -263,6 +263,10 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-18 — Kadane's maximum subarray and falling sphere labs (local, waiting for approval)**
+- New DSA lab: Kadane's maximum subarray. Type a list of numbers and watch one pass find the run with the largest sum: at each number, keep going or start again, with the best so far and the same answer read off a prefix-sum chart.
+- New fluids lab: a falling sphere and Stokes' law. Pick a ball and a fluid and see how fast it sinks (or rises), whether Stokes' law can be trusted at that speed, and the speed the full drag curve gives when it cannot.
+
 **2026-12-18 — Flywheel and frequency modulation labs (local, waiting for approval)**
 - New Mechanics lab: flywheel and turning moment. Type the energies gained and lost round an engine cycle and see the energy at each point, the biggest swing ΔE, and how heavy a flywheel must be to keep the speed within a chosen band.
 - New Signals lab: frequency modulation. Choose the deviation and the message tone and see the modulation index, every side frequency from the Bessel functions with its share of the power, and the bandwidth by Carson's rule and by the 1% rule.
