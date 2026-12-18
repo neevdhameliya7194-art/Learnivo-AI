@@ -410,3 +410,5 @@ export * from './sethiullman';
 export * from './nulls';
 export * from './mosfet';
 export * from './philosophers';
+export * from './adaboost';
+export * from './momentdist';

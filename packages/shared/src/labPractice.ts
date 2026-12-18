@@ -292,6 +292,8 @@ import { parseSethi, solveSethi } from './sethiullman';
 import { nullShow, parseNulls, solveNulls } from './nulls';
 import { mosSig, solveMosfet } from './mosfet';
 import { PHIL_STRATEGY_LABEL, philOrder, solvePhilosophers } from './philosophers';
+import { adaSig, adaStumpText, bestStump, solveAdaboost } from './adaboost';
+import { mdSig, solveMomentDist } from './momentdist';
 import { parseSimpleGraph } from './graphprops';
 import { fmtGovernor, solveGovernor } from './governor';
 import { solveCyclicCode } from './cycliccode';
@@ -351,7 +353,7 @@ import { showFreq555, showTime555, solveTimer555 } from './timer555';
 import { PRIINV_PROTOCOLS, solvePriInv, type PriInvProtocol } from './priinv';
 import { parseProduct, PRODUCT_OPS, showProductWord, solveProduct, type ProductOp } from './dfaproduct';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6' | 'stable' | 'ode2' | 'moments' | 'friction' | 'mutual' | 'engine' | 'roc' | 'segmem' | 'prienc' | 'sigops' | 'mutation' | 'nat' | 'mesi' | 'spantree' | 'extsort' | 'mreg' | 'mealymoore' | 'quadform' | 'forktree' | 'clutch' | 'pagerank' | 'fftiming' | 'nodal' | 'nyquist' | 'cpump' | 'merge3' | 'contrv' | 'mvt' | 'switching' | 'fdequiv' | 'havel' | 'ambiguity' | 'bitpair' | 'rbtree' | 'balancing' | 'magcircuit' | 'sevenseg' | 'softmax' | 'xcorr' | 'ptlevels' | 'bplus' | 'codedist' | 'metacentre' | 'betagamma' | 'catalan' | 'wallace' | 'apfd' | 'reachdef' | 'contab' | 'skiplist' | 'thickcyl' | 'jury' | 'blayer' | 'genetic' | 'priinv' | 'timer555' | 'chebyshev' | 'magcomp' | 'genfunc' | 'countinf' | 'occ' | 'heateq' | 'availexpr' | 'sttest' | 'restable' | 'rabinkarp' | 'governor' | 'cyclic' | 'boyermoore' | 'poleplace' | 'tankdrain' | 'fisherlda' | 'lcom' | 'bully' | 'romberg' | 'birthday' | 'chrompoly' | 'schmitt' | 'pla' | 'renaming' | 'sethi' | 'nulls' | 'mosfet' | 'philosophers';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6' | 'stable' | 'ode2' | 'moments' | 'friction' | 'mutual' | 'engine' | 'roc' | 'segmem' | 'prienc' | 'sigops' | 'mutation' | 'nat' | 'mesi' | 'spantree' | 'extsort' | 'mreg' | 'mealymoore' | 'quadform' | 'forktree' | 'clutch' | 'pagerank' | 'fftiming' | 'nodal' | 'nyquist' | 'cpump' | 'merge3' | 'contrv' | 'mvt' | 'switching' | 'fdequiv' | 'havel' | 'ambiguity' | 'bitpair' | 'rbtree' | 'balancing' | 'magcircuit' | 'sevenseg' | 'softmax' | 'xcorr' | 'ptlevels' | 'bplus' | 'codedist' | 'metacentre' | 'betagamma' | 'catalan' | 'wallace' | 'apfd' | 'reachdef' | 'contab' | 'skiplist' | 'thickcyl' | 'jury' | 'blayer' | 'genetic' | 'priinv' | 'timer555' | 'chebyshev' | 'magcomp' | 'genfunc' | 'countinf' | 'occ' | 'heateq' | 'availexpr' | 'sttest' | 'restable' | 'rabinkarp' | 'governor' | 'cyclic' | 'boyermoore' | 'poleplace' | 'tankdrain' | 'fisherlda' | 'lcom' | 'bully' | 'romberg' | 'birthday' | 'chrompoly' | 'schmitt' | 'pla' | 'renaming' | 'sethi' | 'nulls' | 'mosfet' | 'philosophers' | 'adaboost' | 'momentdist';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -721,6 +723,8 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'nulls', name: 'NULLs in a WHERE clause', subject: 'Database Management Systems', href: '/lab/nulls', difficulty: 2 },
   { id: 'mosfet', name: 'MOSFET operating point', subject: 'Basic Electrical Engineering', href: '/lab/mosfet', difficulty: 2 },
   { id: 'philosophers', name: 'Dining philosophers', subject: 'Operating Systems', href: '/lab/philosophers', difficulty: 2 },
+  { id: 'adaboost', name: 'AdaBoost with stumps', subject: 'Machine Learning', href: '/lab/adaboost', difficulty: 2 },
+  { id: 'momentdist', name: 'Moment distribution', subject: 'Mechanics of Solids', href: '/lab/momentdist', difficulty: 3 },
 ];
 
 export interface PracticeQuestion {
@@ -11057,6 +11061,74 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
         `First and second forks: ${Array.from({ length: n }, (_, i) => `P${i + 1} F${philOrder(n, strategy, i + 1).join('→F')}`).join(', ')} (${PHIL_STRATEGY_LABEL[strategy].toLowerCase()}).`,
         ...out.rows.map((x) => `${x.step}. ${x.note}`),
         out.answer,
+      ],
+    };
+  },
+  adaboost(r) {
+    const n = int(r, 5, 7);
+    // Labels with both classes that one stump cannot split perfectly.
+    let points = Array.from({ length: n }, (_, i) => ({ x: i + 1, y: (r() < 0.5 ? 1 : -1) as 1 | -1 }));
+    for (let tries = 0; bestStump(points, Array<number>(n).fill(1 / n)).error === 0 && tries < 20; tries++) points = points.map((p) => ({ ...p, y: (r() < 0.5 ? 1 : -1) as 1 | -1 }));
+    if (bestStump(points, Array<number>(n).fill(1 / n)).error === 0) points[0] = { x: 1, y: (-points[1]!.y) as 1 | -1 };
+    if (bestStump(points, Array<number>(n).fill(1 / n)).error === 0) points[n - 1] = { x: n, y: (-points[n - 2]!.y) as 1 | -1 };
+    const out = solveAdaboost({ points, rounds: 1 });
+    const t = out.rounds[0]!;
+    const ask = pick(r, ['error', 'alpha', 'right'] as const);
+    const m = t.wrong.length;
+    const value = Math.round((ask === 'error' ? t.error : ask === 'alpha' ? t.alpha : 1 / (2 * (n - m))) * 1000) / 1000;
+    return {
+      prompt: [
+        `Points on a line with labels: ${points.map((p) => `${p.x}${p.y === 1 ? '+' : '−'}`).join(' ')}. AdaBoost starts with equal weights and uses decision stumps "x > θ → one label, else the other".`,
+        ask === 'error'
+          ? 'What is the weighted error ε of the best stump in round 1 (3 decimal places)?'
+          : ask === 'alpha'
+            ? 'What vote α = ½ ln((1 − ε)/ε) does the round-1 stump get (3 decimal places)?'
+            : 'After round 1 the weights are updated and rescaled to add up to 1. What is the new weight of each point the stump got right (3 decimal places)?',
+      ],
+      ask: ask === 'error' ? 'Round-1 error ε' : ask === 'alpha' ? 'Round-1 vote α' : 'New weight of a correct point',
+      kind: 'number',
+      value,
+      tolerance: 0.002,
+      answer: String(value),
+      hint: 'Try a threshold between every pair of neighbours (and outside them), both ways round; the best stump makes the fewest mistakes, each weighing 1/n. After the update the wrong points share ½ and the right points share the other ½.',
+      working: [
+        `Best stump: ${adaStumpText(t.theta, t.sign)}, wrong on ${m} of ${n} points, so ε = ${m}/${n} = ${adaSig(t.error)}.`,
+        `α = ½ ln((1 − ${adaSig(t.error)})/${adaSig(t.error)}) = ${adaSig(t.alpha)}.`,
+        `New weights: each wrong point ½/${m} = ${adaSig(1 / (2 * m))}, each right point ½/${n - m} = ${adaSig(1 / (2 * (n - m)))}.`,
+      ],
+    };
+  },
+  momentdist(r) {
+    const left = pick(r, ['fixed', 'pinned'] as const);
+    const l1 = pick(r, [4, 5, 6, 8] as const);
+    const l2 = pick(r, [3, 4, 5, 6] as const);
+    const i2 = pick(r, [1, 1, 2] as const);
+    const w1 = pick(r, [10, 12, 15, 20] as const);
+    const w2 = pick(r, [0, 10, 15, 20] as const);
+    const p2 = w2 === 0 ? pick(r, [20, 30, 40] as const) : 0;
+    const input = { left, right: 'pinned' as const, spans: [{ l: l1, i: 1, w: w1, p: 0 }, { l: l2, i: i2, w: w2, p: p2 }] };
+    const out = solveMomentDist(input);
+    const ask = pick(r, ['dfba', 'mb'] as const);
+    const value = Math.round((ask === 'dfba' ? out.df[1]! : Math.abs(out.support[1]!)) * 1000) / 1000;
+    const k1 = 1 / l1;
+    const k2 = i2 / l2;
+    return {
+      prompt: [
+        `A continuous beam ABC is ${left} at A and pinned at B and C. AB is ${l1} m long with I and carries ${w1} kN/m; BC is ${l2} m long with ${i2 === 1 ? 'I' : `${i2}I`} and carries ${w2 ? `${w2} kN/m` : `${p2} kN at its midspan`}.`,
+        ask === 'dfba'
+          ? 'Using stiffness 4EI/L for both spans, what is the distribution factor of member BA at joint B (3 decimal places)?'
+          : 'Using moment distribution, what is the size of the hogging bending moment over support B, in kN·m (3 decimal places)?',
+      ],
+      ask: ask === 'dfba' ? 'Distribution factor of BA' : 'Hogging moment at B (kN·m)',
+      kind: 'number',
+      value,
+      tolerance: ask === 'dfba' ? 0.002 : Math.max(0.01, value * 0.002),
+      answer: String(value),
+      hint: 'FEMs: wL²/12 or PL/8. DF at B = (I/L of the member)/(sum of I/L at B). Balance each joint, carry half over, and repeat until the carry-overs are tiny (or use the modified stiffness 3EI/L for BC, whose far end is pinned).',
+      working: [
+        `FEMs: AB −${mdSig(out.fem[1]!)}, BA +${mdSig(out.fem[1]!)}, BC ${mdSig(out.fem[2]!)}, CB +${mdSig(out.fem[3]!)} kN·m.`,
+        `k_BA = 1/${l1} = ${mdSig(k1)}, k_BC = ${i2}/${l2} = ${mdSig(k2)}, so DF_BA = ${mdSig(out.df[1]!)} and DF_BC = ${mdSig(out.df[2]!)}${left === 'fixed' ? '; DF at A is 0 (fixed)' : '; DF at A is 1 (pinned)'} and at C is 1.`,
+        `After ${out.cycles.length} cycles: M_BA = ${mdSig(out.final[1]!)}, M_BC = ${mdSig(out.final[2]!)} kN·m, so the support moment at B is ${mdSig(out.support[1]!)} kN·m.`,
       ],
     };
   },
