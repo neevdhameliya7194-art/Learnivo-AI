@@ -19,7 +19,7 @@ test('Truss lab: member forces, reactions, joint balance, zero-force members, mi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('trusses');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 351');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 352');
   await page.getByTestId('lab-trusses').click();
   await expect(page).toHaveURL(/\/lab\/truss$/);
 
