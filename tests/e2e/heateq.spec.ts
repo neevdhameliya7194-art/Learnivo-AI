@@ -19,7 +19,7 @@ test('Heat equation lab: Bender–Schmidt, Crank–Nicolson, instability, mistak
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('nicolson');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 393');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 394');
   await page.getByTestId('lab-pde').click();
   await expect(page).toHaveURL(/\/lab\/heateq$/);
 

@@ -432,3 +432,4 @@ export * from './fuzzy';
 export * from './mannwhitney';
 export * from './recapture';
 export * from './josephus';
+export * from './fixedpoint';
