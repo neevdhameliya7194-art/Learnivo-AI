@@ -263,6 +263,12 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-18 — Fuzzy logic, Mann–Whitney, capture–recapture and Josephus labs (local, waiting for approval)**
+- New AI / ML lab: fuzzy logic inference. Type fuzzy sets and rules, pick an input, and watch it become memberships, clip the output sets, and turn back into one number by the centroid (with the mean of maximum to compare).
+- New statistics lab: the Mann–Whitney U test. Type two samples and see them ranked together, the rank sums, U, and whether the difference is significant, by the exact distribution for small samples or the normal approximation.
+- New Software engineering lab: capture–recapture defect estimate. Type the defects two reviewers found and see how many the code probably has in all and how many are still hidden.
+- New Discrete maths lab: the Josephus problem. People in a circle, every k-th one leaves: watch the circle shrink, then get the survivor from a recurrence, and for k = 2 from 2L + 1.
+
 **2026-12-18 — Sleeping barber lab (local, waiting for approval)**
 - New Operating systems lab: the sleeping barber. Choose the waiting chairs and when customers arrive, then step through the day: who wakes the barber, who waits, who finds every chair taken and leaves, with a timeline and the semaphores that keep it safe.
 
