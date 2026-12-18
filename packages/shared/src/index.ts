@@ -404,3 +404,4 @@ export * from './romberg';
 export * from './birthday';
 export * from './chrompoly';
 export * from './schmitt';
+export * from './pla';
