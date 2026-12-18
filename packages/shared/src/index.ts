@@ -413,3 +413,4 @@ export * from './philosophers';
 export * from './adaboost';
 export * from './momentdist';
 export * from './ammod';
+export * from './mcdc';
