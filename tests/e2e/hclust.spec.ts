@@ -19,7 +19,7 @@ test('Hierarchical clustering lab: linkages, steps, the matrix, the cut, mistake
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('dendrogram');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 352');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 353');
   await page.getByTestId('lab-hierarchical').click();
   await expect(page).toHaveURL(/\/lab\/hclust$/);
 
