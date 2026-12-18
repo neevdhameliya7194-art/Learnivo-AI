@@ -9,7 +9,9 @@ import { Markdown } from '@/components/ui/Markdown';
 import { Celebrate, FadeIn, haptic, usePop, useShake } from '@/components/ui/motion';
 import { NumericAnswerInput } from '@/components/NumericAnswerInput';
 import { OfficialOption, OfficialStem } from '@/components/OfficialQuestion';
+import { PyqBookmark } from '@/components/PyqBookmark';
 import { SolutionsLink } from '@/components/SolutionsLink';
+import { recordPyq } from '@/services/pyqProgress';
 import { refreshSolutionCounts } from '@/services/community';
 import { OriginBadge } from '@/components/OriginBadge';
 import { TryNext } from '@/components/TryNext';
@@ -34,7 +36,7 @@ function acceptedRange(q: QuizQuestion): string {
 
 export default function QuizScreen() {
   const { c } = useTheme();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, autostart } = useLocalSearchParams<{ id: string; autostart?: string }>();
   const quiz = useRecord('quizzes', id);
   const attempts = useCollection('attempts', { filter: (a) => a.quizId === id, sort: (a, b) => b.at.localeCompare(a.at) }, [id]);
   const [phase, setPhase] = useState<Phase>('intro');
@@ -59,6 +61,17 @@ export default function QuizScreen() {
   useEffect(() => {
     if (officialKeys) void refreshSolutionCounts(officialKeys.split('|'));
   }, [officialKeys]);
+  // Chapter-wise PYQs open straight on the chosen question, with no intro page (ADR-278).
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (autostart !== '1' || autoStarted.current || !quiz || phase !== 'intro') return;
+    autoStarted.current = true;
+    const n = quiz.questions.length;
+    setAnswers(Array<number | null>(n).fill(null));
+    setTyped(Array<string>(n).fill(''));
+    started.current = Date.now();
+    setPhase('play');
+  }, [autostart, quiz, phase]);
 
   // Keyboard on the website (ADR-159): 1–4 or A–D choose the option shown in that place, Enter checks
   // and then moves on. Ignored while typing, with modifier keys, and when Enter is pressed on a
@@ -283,6 +296,8 @@ export default function QuizScreen() {
       ok = isAnswerCorrect(q, r.value);
     }
     setChecked(true);
+    // Chapter-wise PYQs: this question's latest result (ADR-278).
+    if (q.official) recordPyq(q.official.qid, ok);
     if (ok) {
       popper.pop();
       haptic('success');
@@ -306,6 +321,7 @@ export default function QuizScreen() {
           {numeric ? <Badge label="Numerical answer" tone="secondary" /> : null}
           {q.difficulty ? <Badge label={q.difficulty} tone="muted" /> : null}
         </Row>
+        {q.official ? <PyqBookmark qid={q.official.qid} /> : null}
       </Card>
       <Animated.View style={shaker.style}>
         {numeric ? (

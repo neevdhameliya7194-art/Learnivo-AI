@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-18 — Chapter-wise official JEE PYQs (local, waiting for approval)**
+- Like MARKS's question bank: every real JEE Main question from NTA's 2025–2026 papers sorted by chapter, with year and "got wrong / bookmarked" filters, bookmarks, a daily goal of 20 and custom tests marked +4/−1. Progress stays on the device.
+
 **2026-12-18 — Students' solutions under official questions (local, waiting for approval)**
 - Like MARKS: under each official JEE Main question, students share how they solved it, mark helpful solutions, report and block. Text and maths under a chosen name, no photos, links or contact details; reports from 3 students hide a solution until a moderator decides. Needs a database change on the live project before it works.
 

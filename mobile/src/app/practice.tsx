@@ -5,7 +5,7 @@
 import { OFFICIAL_PAPERS, compChapter, compChapterStock, compChapters, COMP_EXAMS, COMP_MOCK_PRESETS, COMP_SUBJECT_NAMES, compNumericChapters, oftenAsked, stageOf, type CompExam, type CompMockPreset, type CompSubject } from '@learnivo/shared';
 import * as WebBrowser from 'expo-web-browser';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ChevronRight, ExternalLink, FileCheck2, Flame, ListChecks, Play, Timer } from 'lucide-react-native';
+import { ChevronRight, ExternalLink, FileCheck2, Flame, Library, ListChecks, Play, Timer } from 'lucide-react-native';
 import { useState } from 'react';
 import { Badge, Button, Card, Chip, Row, Screen, SectionHeader, Segmented, Stack, T } from '@/components/ui/core';
 import { toast } from '@/components/ui/feedback';
@@ -124,6 +124,18 @@ export default function PracticeScreen() {
     <Screen title="PYQ practice" subtitle="Most-asked chapters, past-paper style, works offline" back>
       <Segmented options={COMP_EXAMS.map((e) => ({ value: e.id, label: e.name }))} value={exam} onChange={switchExam} />
 
+      {exam === 'jee' ? (
+        <Card onPress={() => router.push('/pyq')} label="Open chapter-wise official JEE questions" testID="practice-pyq">
+          <Row gap={space.sm}>
+            <Library size={22} color="#818CF8" />
+            <Stack gap={2} style={{ flex: 1 }}>
+              <T variant="bodyStrong">Chapter-wise official PYQs</T>
+              <T variant="caption" tone="muted">{`Every real JEE Main question from ${OFFICIAL_PAPERS.length} NTA papers, sorted by chapter. Filter by year and what you got wrong, bookmark, build custom tests.`}</T>
+            </Stack>
+            <ChevronRight size={18} color="#94A3B8" />
+          </Row>
+        </Card>
+      ) : null}
       {exam === 'jee' ? (
         <Card onPress={() => router.push('/official-papers')} label="Open the official JEE Main papers" testID="practice-official">
           <Row gap={space.sm}>

@@ -14,8 +14,7 @@ import {
   sectionResults,
   type MockAnalysis,
   type MockGroupStats,
-  solutionKeyOf,
-} from '@learnivo/shared';
+  solutionKeyOf, isAnswerCorrect } from '@learnivo/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ChevronLeft, ChevronRight, CheckCircle2, Eraser, Flag, MinusCircle, RotateCcw, Save, Send, Timer, Trash2, XCircle } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -28,6 +27,7 @@ import { NumericAnswerInput } from '@/components/NumericAnswerInput';
 import { OfficialOption, OfficialStem } from '@/components/OfficialQuestion';
 import { SolutionsLink } from '@/components/SolutionsLink';
 import { refreshSolutionCounts } from '@/services/community';
+import { recordPyqExam } from '@/services/pyqProgress';
 import { TryNext } from '@/components/TryNext';
 import { useRecord } from '@/hooks/useCollection';
 import { deleteMock, saveMockProgress, submitMock } from '@/services/mock';
@@ -346,6 +346,11 @@ function Results({ mock }: { mock: MockExam }) {
   const { c } = useTheme();
   const [filter, setFilter] = useState<Filter>('all');
   useEffect(() => markTried('mock'), []);
+  // Official questions answered here count in chapter-wise PYQs, at the time of submitting (ADR-278).
+  useEffect(() => {
+    recordPyqExam(mock.questions, mock.answers, (i) => isAnswerCorrect(mock.questions[i]!, mock.answers[i] ?? null), mock.submittedAt ?? mock.endsAt);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mock.id]);
   // Students’ solution counts for every official question here, fetched once (ADR-277).
   const officialKeys = mock.questions
     .filter((q) => q.official)
