@@ -1688,6 +1688,9 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3ks. Full browser suite at 393 labs (2026-12-18, ADR-290)
+- Same scheduled run, after the four labs. `npx playwright test --workers=6`: 486 tests in 18.8 minutes, 484 passed, 1 skipped, 1 failed. The failure was `mindmap.spec.ts` "mind maps open and can be edited offline" with net::ERR_INTERNET_DISCONNECTED on page.goto, the same load-related failure as §3kn; `npx playwright test tests/e2e/mindmap.spec.ts` alone: 3 passed. The four new lab tests and every spec whose count changed passed in the full run.
+
 ## 3kr. Josephus problem lab (2026-12-18, ADR-290)
 - Scheduled run. `test/josephus.test.ts`: 6 passed at the first run. Search-rule script at 393 labs: 0 wrong. `npm run check`: typecheck, lint, shared 2925 passed, backend 114 passed and 4 skipped, mobile 258 passed. `npm run export:web`, then `npx playwright test` josephus, practice and lab specs: 7 passed. Light and dark audits found nothing. Not checked: no physical phone, and no screenshot was reviewed. Committed locally only, not pushed or deployed.
 
