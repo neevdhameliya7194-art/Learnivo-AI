@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { officialPaper } from '../../packages/shared/src/officialPapers';
+import { officialPaper, officialQuestionsOf } from '../../packages/shared/src/officialPapers';
 import { auditBoth, onboard, type Finding } from './helpers';
 
 // Official NTA papers (ADR-276). NTA's file server is never contacted from tests: requests to it are
@@ -54,6 +54,8 @@ test('official papers: practise a subject and take the 3-hour paper, marked by N
   await page.getByTestId('check-answer').click();
   await expect(page.getByText('Correct', { exact: true })).toBeVisible();
   await expect(page.getByText("NTA's final answer key: B.")).toBeVisible();
+  // After checking, other students' solutions are one tap away (ADR-277); never before, never in an exam.
+  await expect(page.getByTestId(`solutions-${officialQuestionsOf(PAPER.id)[25]!.ref.qid}`)).toBeVisible();
 
   // The full paper as a timed exam: the saved file is reused, not downloaded again. (The first visit can
   // download twice if the offline worker reloads the page before the copy is saved; that is fine.)

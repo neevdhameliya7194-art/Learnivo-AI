@@ -1,12 +1,14 @@
-import { answerText, correctAnswerText, mistakeBook, mistakeCards, newSrsState } from '@learnivo/shared';
+import { answerText, correctAnswerText, mistakeBook, mistakeCards, newSrsState, solutionKeyOf } from '@learnivo/shared';
 import { router } from 'expo-router';
 import { BookX, CheckCircle2, Layers, Play, XCircle } from 'lucide-react-native';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { View } from 'react-native';
 import { Badge, Button, Card, EmptyState, Row, Screen, Stack, T } from '@/components/ui/core';
 import { toast } from '@/components/ui/feedback';
 import { Markdown } from '@/components/ui/Markdown';
 import { OfficialStem } from '@/components/OfficialQuestion';
+import { SolutionsLink } from '@/components/SolutionsLink';
+import { refreshSolutionCounts } from '@/services/community';
 import { useCollection } from '@/hooks/useCollection';
 import { getState, live } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -26,6 +28,14 @@ export default function MistakesScreen() {
   const attempts = useCollection('attempts');
   const practiceId = quizzes.find((q) => q.title === PRACTICE_TITLE && q.origin === 'offline')?.id ?? null;
   const book = useMemo(() => mistakeBook(quizzes, attempts, practiceId), [quizzes, attempts, practiceId]);
+  // Students’ solution counts for every official question here, fetched once (ADR-277).
+  const officialKeys = book.map((m) => m.question)
+    .filter((q) => q.official)
+    .map((q) => solutionKeyOf(q.official!.qid))
+    .join('|');
+  useEffect(() => {
+    if (officialKeys) void refreshSolutionCounts(officialKeys.split('|'));
+  }, [officialKeys]);
 
   const practise = () => {
     const s = getState();
@@ -104,6 +114,11 @@ export default function MistakesScreen() {
                 </View>
               </Row>
               {m.question.explanation ? <Markdown source={m.question.explanation} /> : null}
+              {m.question.official ? (
+                <Row>
+                  <SolutionsLink official={m.question.official} fetchCount={false} />
+                </Row>
+              ) : null}
             </Card>
           ))}
         </Stack>

@@ -14,6 +14,7 @@ import {
   sectionResults,
   type MockAnalysis,
   type MockGroupStats,
+  solutionKeyOf,
 } from '@learnivo/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ChevronLeft, ChevronRight, CheckCircle2, Eraser, Flag, MinusCircle, RotateCcw, Save, Send, Timer, Trash2, XCircle } from 'lucide-react-native';
@@ -25,6 +26,8 @@ import { Celebrate } from '@/components/ui/motion';
 import { Markdown } from '@/components/ui/Markdown';
 import { NumericAnswerInput } from '@/components/NumericAnswerInput';
 import { OfficialOption, OfficialStem } from '@/components/OfficialQuestion';
+import { SolutionsLink } from '@/components/SolutionsLink';
+import { refreshSolutionCounts } from '@/services/community';
 import { TryNext } from '@/components/TryNext';
 import { useRecord } from '@/hooks/useCollection';
 import { deleteMock, saveMockProgress, submitMock } from '@/services/mock';
@@ -343,6 +346,14 @@ function Results({ mock }: { mock: MockExam }) {
   const { c } = useTheme();
   const [filter, setFilter] = useState<Filter>('all');
   useEffect(() => markTried('mock'), []);
+  // Students’ solution counts for every official question here, fetched once (ADR-277).
+  const officialKeys = mock.questions
+    .filter((q) => q.official)
+    .map((q) => solutionKeyOf(q.official!.qid))
+    .join('|');
+  useEffect(() => {
+    if (officialKeys) void refreshSolutionCounts(officialKeys.split('|'));
+  }, [officialKeys]);
   const usedMs = Date.parse(mock.submittedAt ?? mock.endsAt) - Date.parse(mock.startedAt);
   const analysis = analyseMock({ questions: mock.questions, answers: mock.answers, negative: mock.negative, timeSpentMs: mock.timeSpentMs, timeAllowedMs: mock.minutes * 60_000, timeUsedMs: usedMs });
   const score = analysis.score;
@@ -477,6 +488,11 @@ function Results({ mock }: { mock: MockExam }) {
             Correct: {correctAnswerText(q)}
           </T>
           {q.explanation ? <Markdown source={q.explanation} compact /> : null}
+          {q.official ? (
+            <Row>
+              <SolutionsLink official={q.official} fetchCount={false} />
+            </Row>
+          ) : null}
           <T variant="caption" tone="faint">
             {analysis.perQuestion[i]!.timeMs !== null ? `${q.topicLabel} · time ${formatClock(analysis.perQuestion[i]!.timeMs!)}` : q.topicLabel}
           </T>
