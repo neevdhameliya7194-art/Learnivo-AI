@@ -19,7 +19,7 @@ test('Reservation table lab: collision vector, state diagram, MAL, schedule, mis
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('reservation');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 378');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 379');
   await page.getByTestId('lab-reservation').click();
   await expect(page).toHaveURL(/\/lab\/restable$/);
 

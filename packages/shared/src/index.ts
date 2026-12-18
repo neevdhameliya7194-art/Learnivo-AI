@@ -417,3 +417,4 @@ export * from './mcdc';
 export * from './shock';
 export * from './mle';
 export * from './gaussquad';
+export * from './bytestuff';
