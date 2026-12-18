@@ -433,3 +433,4 @@ export * from './mannwhitney';
 export * from './recapture';
 export * from './josephus';
 export * from './fixedpoint';
+export * from './pathvector';
