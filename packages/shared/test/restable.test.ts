@@ -124,7 +124,7 @@ describe('Reservation tables and collision vectors', () => {
         expect(g.average).toBeLessThanOrEqual(r.upperBound + 1e-12);
       }
     }
-  });
+  }, 20_000); // about 2 s alone; slower when the whole suite runs in parallel
 
   it('reads 1 and 0, dashes and newlines', () => {
     expect(parseResTable('1001\n-11-', '3').values!.rows).toEqual([
