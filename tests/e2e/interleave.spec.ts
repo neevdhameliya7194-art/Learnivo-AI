@@ -19,7 +19,7 @@ test('Memory interleaving lab: low and high order, waits, mistakes and practice'
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('interleaving');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 373');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 374');
   await page.getByTestId('lab-memory').click();
   await expect(page).toHaveURL(/\/lab\/interleave$/);
 
