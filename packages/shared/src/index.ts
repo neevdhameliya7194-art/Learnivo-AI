@@ -421,3 +421,4 @@ export * from './bytestuff';
 export * from './decoderfn';
 export * from './pigeonhole';
 export * from './bitmapidx';
+export * from './sdt';
