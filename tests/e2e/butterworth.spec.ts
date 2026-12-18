@@ -19,7 +19,7 @@ test('Butterworth lab: order, cutoff, poles, high-pass, mistakes and practice', 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('butterworth');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 367');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 369');
   await page.getByTestId('lab-butterworth').click();
   await expect(page).toHaveURL(/\/lab\/butterworth$/);
 

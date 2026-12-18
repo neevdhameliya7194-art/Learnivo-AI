@@ -19,7 +19,7 @@ test('Boundary layer lab: laminar and turbulent plates, drag, mistakes and pract
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('blasius');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 367');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 369');
   await page.getByTestId('lab-flat-plate').click();
   await expect(page).toHaveURL(/\/lab\/blayer$/);
 
