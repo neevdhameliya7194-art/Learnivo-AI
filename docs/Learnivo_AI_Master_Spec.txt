@@ -263,6 +263,12 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-18 — Chromatic polynomial lab (local, waiting for approval)**
+- New Discrete maths lab: type a graph's edges and see how many ways it can be properly coloured with k colours. The polynomial is built from the ways to split the vertices into colour classes, with the chromatic number, a colouring drawn on the graph and the standard checks (tree, cycle, complete graph, deletion–contraction). It has a practice topic. 364 labs. Tested (6 unit tests, browser test with light and dark audits) and committed locally; not yet on the website.
+
+**2026-12-18 — Birthday problem lab (local, waiting for approval)**
+- New Probability and statistics lab: the chance that two of n people share a birthday, or two keys share a hash slot, exactly and by the usual approximation, with the expected matching pairs and the smallest group for any target chance, drawn as a rising curve. It has a practice topic. 363 labs. Tested (7 unit tests, browser test with light and dark audits) and committed locally; not yet on the website.
+
 **2026-12-18 — Romberg integration lab (local, waiting for approval)**
 - New Maths lab: type a function and limits and watch the trapezoidal rule halve its strips while Richardson extrapolation builds the Romberg triangle, with Simpson's and Boole's rules as its first columns, every step of working and an error estimate. It has a practice topic. 362 labs. Tested (6 unit tests, browser test with light and dark audits) and committed locally; not yet on the website.
 
