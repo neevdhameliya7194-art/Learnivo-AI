@@ -33,3 +33,10 @@ export function DarkScope({ children }: { children: ReactNode }) {
   const value = useMemo(() => ({ ...parent, scheme: 'dark' as SchemeName, c: palettes.dark }), [parent]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
+
+/** Renders its children in the light palette whatever the app theme (used by the white print pages). */
+export function LightScope({ children }: { children: ReactNode }) {
+  const parent = useContext(ThemeContext);
+  const value = useMemo(() => ({ ...parent, scheme: 'light' as SchemeName, c: palettes.light }), [parent]);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}

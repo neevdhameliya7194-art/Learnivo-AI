@@ -1,22 +1,25 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { filterOfficial, officialBank, officialChapterList } from '../../packages/shared/src/officialChapters';
 import { OFFICIAL_PAPERS } from '../../packages/shared/src/officialPapers';
+import { filterQuestions, pyqItems } from '../../packages/shared/src/pyqBank';
+import { ncertLinks } from '../../packages/shared/src/pyqStudy';
+import { pyqChaptersFor } from '../../packages/shared/src/pyqSyllabus';
 import { auditBoth, onboard, type Finding } from './helpers';
 
-// Chapter-wise official JEE Main questions (ADR-278). NTA's server is never contacted: each paper's
-// request is answered with the local copy from LEARNIVO_NTA_DIR (scripts/official-papers/build.mjs).
+// Chapter-wise PYQs (ADR-279): exam → subject tabs → chapters → chapter page → question screen.
+// NTA's server is never contacted: each paper's request is answered with the local copy from
+// LEARNIVO_NTA_DIR (scripts/official-papers/build.mjs).
 const dir = process.env.LEARNIVO_NTA_DIR ?? '';
-const CHAPTER = officialChapterList('maths')[0]!;
-const inChapter = officialBank().filter((e) => e.chapter === CHAPTER.id);
-const mcq = filterOfficial(inChapter, {}, { type: 'mcq' });
-const FIRST = mcq.find((e) => e.question.answer.kind === 'options')!;
-const ANSWER = FIRST.question.answer.kind === 'options' ? FIRST.question.answer.correct[0]! : 0;
-const QID = FIRST.question.ref.qid;
+const ITEMS = pyqItems('jee-main');
+const CHAPTER = pyqChaptersFor('jee-main', 'maths')
+  .map((ch) => ({ ch, qs: ITEMS.filter((q) => q.chapter === ch.id) }))
+  .find((x) => x.qs.filter((q) => q.official && q.type === 'mcq' && q.official.question.answer.kind === 'options').length >= 2)!;
+const ORDERED = filterQuestions(CHAPTER.qs, {}, { sort: 'year-new' });
+const FIRST = ORDERED[0]!;
 
-test('chapter-wise PYQs: chapters, filters, practice, bookmark and a custom test', async ({ page }) => {
-  test.skip(!dir || !existsSync(join(dir, `${FIRST.paper.id}.pdf`)), 'Set LEARNIVO_NTA_DIR to the folder with the downloaded NTA papers to run this.');
+test('chapter-wise PYQs: exam, chapters and filters, question screen, mistakes and your own test', async ({ page }) => {
+  test.skip(!dir || !existsSync(join(dir, `${FIRST.official!.paper.id}.pdf`)), 'Set LEARNIVO_NTA_DIR to the folder with the downloaded NTA papers to run this.');
   await page.route('**/api/**', (r) => r.abort());
   await page.route('https://cdnbbsr.s3waas.gov.in/**', (r) => {
     const paper = OFFICIAL_PAPERS.find((p) => p.url === r.request().url());
@@ -25,68 +28,92 @@ test('chapter-wise PYQs: chapters, filters, practice, bookmark and a custom test
   });
   const findings: Finding[] = [];
   await onboard(page);
-  await page.goto('/practice');
-  await page.getByTestId('practice-pyq').click();
-  await expect(page).toHaveURL(/\/pyq$/);
-  await expect(page.getByText(`${officialBank().length} real NTA questions`, { exact: false })).toBeVisible();
-  await expect(page.getByTestId(`pyq-chapter-${CHAPTER.id}`)).toContainText(`${CHAPTER.count} questions · 0 attempted`);
+
+  // Hub → JEE Main.
+  await page.goto('/pyq');
+  await expect(page.getByTestId('pyq-today')).toContainText('0 of 20');
   await auditBoth(page, '/pyq', findings);
+  await page.getByTestId('pyq-exam-jee-main').click();
+  await expect(page).toHaveURL(/\/pyq\/jee-main$/);
 
-  // Filters: year, type, and an empty "Got wrong" before any attempt.
-  await page.getByTestId(`pyq-chapter-${CHAPTER.id}`).click();
-  await expect(page).toHaveURL(new RegExp(`/pyq/${CHAPTER.id}$`));
-  await expect(page.getByTestId('pyq-practise')).toHaveText(`Practise ${inChapter.length} questions`);
-  const in2025 = inChapter.filter((e) => e.year === 2025).length;
-  await page.getByTestId('pyq-year-2025').click();
-  await expect(page.getByTestId('pyq-practise')).toHaveText(`Practise ${in2025} ${in2025 === 1 ? 'question' : 'questions'}`);
-  await page.getByTestId('pyq-year-all').click();
-  await page.getByTestId('pyq-status-incorrect').click();
+  // Exam page: Maths tab, class chip, filters sheet.
+  await page.getByRole('tab', { name: /^Maths?$/ }).click();
+  await expect(page.getByTestId(`pyq-chapter-${CHAPTER.ch.id}`)).toContainText(`0/${CHAPTER.qs.length} Qs`);
+  await page.getByTestId(`pyq-class-${CHAPTER.ch.cls === 11 ? 12 : 11}`).click();
+  await expect(page.getByTestId(`pyq-chapter-${CHAPTER.ch.id}`)).toHaveCount(0);
+  await page.getByTestId('pyq-class-all').click();
+  await page.getByTestId('pyq-filters').click();
+  await expect(page.getByRole('heading', { name: 'YOUR CHAPTERS' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'IMPORTANCE' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await auditBoth(page, '/pyq/[exam]', findings);
+
+  // Chapter page: all PYQs, topic-wise, filters.
+  await page.getByTestId(`pyq-chapter-${CHAPTER.ch.id}`).click();
+  await expect(page).toHaveURL(new RegExp(`/pyq/jee-main/${CHAPTER.ch.id}$`));
+  await expect(page.getByTestId('pyq-chapter-progress')).toContainText(`0 of ${CHAPTER.qs.length} attempted`);
+  await page.getByTestId('pyq-status').click();
+  await page.getByTestId('pyq-st-incorrect').click();
+  await page.keyboard.press('Escape');
   await expect(page.getByText('No questions match')).toBeVisible();
-  await page.getByTestId('pyq-status-all').click();
-  await page.getByTestId('pyq-type-mcq').click();
-  await expect(page.getByTestId('pyq-practise')).toHaveText(`Practise ${mcq.length} questions`);
-  await auditBoth(page, '/pyq/[chapter]', findings);
+  await page.getByText('Clear filters').click();
+  await expect(page.getByTestId('pyq-question-count')).toContainText(`/${CHAPTER.qs.length})`);
+  await page.getByRole('tab', { name: /Topic-wise/ }).click();
+  await expect(page.getByText(CHAPTER.ch.topics[0]!, { exact: true })).toBeVisible();
+  // Study tab: NCERT's own chapter PDF and the make-your-own tools.
+  await page.getByRole('tab', { name: 'Study' }).click();
+  const ncert = ncertLinks(CHAPTER.ch.id);
+  if (ncert[0]) await expect(page.getByTestId('pyq-study')).toContainText(ncert[0].chapterTitle);
+  await expect(page.getByTestId('pyq-study-notes')).toBeVisible();
+  await auditBoth(page, '/pyq/[exam]/[chapter] study', findings);
+  await page.getByRole('tab', { name: /All PYQs/ }).click();
+  await auditBoth(page, '/pyq/[exam]/[chapter]', findings);
 
-  // Practise from a chosen question: NTA's picture, the right answer, and a bookmark.
-  await page.getByTestId(`pyq-q-${QID}`).click();
-  // Opens straight on the chosen question, no intro page.
-  await expect(page.getByText(`Official NTA paper · Q${FIRST.question.ref.n}`)).toBeVisible();
-  await page.getByTestId(`pyq-bookmark-${QID}`).click();
-  await expect(page.getByTestId(`pyq-bookmark-${QID}`)).toContainText('Bookmarked');
-  await page.getByTestId(`option-${ANSWER}`).click();
-  await page.getByTestId('check-answer').click();
-  await expect(page.getByText('Correct', { exact: true })).toBeVisible();
+  // Question screen: source, bookmark, a wrong answer, then the solution tabs.
+  await page.getByTestId('pyq-practise').click();
+  await expect(page).toHaveURL(/\/pyq\/question/);
+  await expect(page.getByTestId('pyq-q-number')).toHaveText(`Q 1 of ${CHAPTER.qs.length}`);
+  await expect(page.getByTestId('pyq-source')).toHaveText(FIRST.source);
+  await page.getByTestId('pyq-bookmark').click();
+  await expect(page.getByTestId('pyq-bookmark')).toHaveAttribute('aria-label', 'Remove bookmark');
+  if (FIRST.type === 'mcq' && FIRST.official!.question.answer.kind === 'options') {
+    const right = FIRST.official!.question.answer.correct;
+    await page.getByTestId(`pyq-option-${[0, 1, 2, 3].find((i) => !right.includes(i))!}`).click();
+  } else {
+    await page.getByTestId('pyq-numeric').fill('-999999');
+  }
+  await page.getByTestId('pyq-check').click();
+  await expect(page.getByTestId('pyq-result')).toContainText('Incorrect');
+  await expect(page.getByTestId('pyq-correct-answer')).toContainText('NTA');
+  await expect(page.getByRole('tab', { name: 'Students’ solutions' })).toBeVisible();
+  await expect(page.getByTestId('pyq-solution').or(page.getByTestId('pyq-no-solution'))).toBeVisible();
+  await auditBoth(page, '/pyq/question', findings);
+  await page.getByTestId('pyq-next').click();
+  await expect(page.getByTestId('pyq-q-number')).toHaveText(`Q 2 of ${CHAPTER.qs.length}`);
 
-  // Back in the chapter, the progress and filters know.
-  await page.goto(`/pyq/${CHAPTER.id}`);
-  await expect(page.getByText(`1 of ${inChapter.length} attempted`)).toBeVisible();
-  await page.getByTestId('pyq-status-correct').click();
-  await expect(page.getByTestId('pyq-practise')).toHaveText('Practise 1 question');
-  await page.getByTestId('pyq-status-bookmarked').click();
-  await expect(page.getByTestId(`pyq-q-${QID}`)).toBeVisible();
+  // Mistakes and bookmarks know.
+  await page.goto(`/pyq/jee-main/${CHAPTER.ch.id}`);
+  await expect(page.getByTestId('pyq-chapter-progress')).toContainText(`1 of ${CHAPTER.qs.length} attempted`);
+  await page.getByTestId('pyq-mistakes').click();
+  await expect(page.getByTestId(`pyq-q-${FIRST.id}`).filter({ visible: true })).toBeVisible();
+  await auditBoth(page, '/pyq/[exam]/list', findings);
+  await page.goto(`/pyq/jee-main/list?mode=bookmarks&chapter=${CHAPTER.ch.id}`);
+  await expect(page.getByTestId(`pyq-q-${FIRST.id}`).filter({ visible: true })).toBeVisible();
 
   // The daily goal counts it.
   await page.goto('/pyq');
-  await expect(page.getByTestId('pyq-today')).toContainText('Today: 1 of 20 questions');
+  await expect(page.getByTestId('pyq-today')).toContainText('1 of 20');
 
-  // Custom test: two physics chapters, 10 questions, 24 minutes, +4 / −1.
-  await page.getByTestId('pyq-custom').click();
-  const [p1, p2] = officialChapterList('physics');
-  await expect(page.getByTestId('custom-start')).toBeDisabled();
-  // Settings and Start sit at the top; each subject's chapters fold open one at a time.
-  await page.getByTestId('custom-subject-physics').click();
-  await expect(page.getByTestId('custom-subject-physics')).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.getByTestId(`custom-${officialChapterList('maths')[0]!.id}`)).toHaveCount(0);
-  await page.getByTestId(`custom-${p1!.id}`).click();
-  await page.getByTestId(`custom-${p2!.id}`).click();
-  await page.getByTestId('custom-count-10').click();
-  await expect(page.getByTestId('custom-summary')).toContainText('10 questions · 24 minutes');
-  await auditBoth(page, '/pyq/custom', findings);
-  await page.getByTestId('custom-start').click();
+  // Create your own test from the chapter: every unattempted question, recommended time.
+  await page.goto(`/pyq/jee-main/test?chapter=${CHAPTER.ch.id}`);
+  await expect(page.getByTestId('pyq-test-generate')).toBeDisabled();
+  await page.getByTestId('pyq-test-from-unattempted').click();
+  await page.getByTestId('pyq-test-select-all').click();
+  const n = CHAPTER.qs.length - 1;
+  await expect(page.getByTestId('pyq-test-preview')).toContainText(`${n} Qs`);
+  await auditBoth(page, '/pyq/[exam]/test', findings);
+  await page.getByTestId('pyq-test-generate').click();
   await expect(page).toHaveURL(/\/mock\//);
-  await expect(page.getByRole('heading', { name: 'Question 1 of 10' })).toBeVisible();
-  await expect(page.getByText('0 answered · 10 not answered · 0 marked for review')).toBeVisible();
-  // Each question is labelled with its chapter, so the mistake analysis groups by chapter.
-  await expect(page.getByText(new RegExp(`^Physics · (${p1!.name}|${p2!.name})$`))).toBeVisible();
+  await expect(page.getByRole('heading', { name: `Question 1 of ${n}` })).toBeVisible();
   expect(findings).toEqual([]);
 });

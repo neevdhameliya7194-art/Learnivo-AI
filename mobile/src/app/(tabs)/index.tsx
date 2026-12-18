@@ -74,7 +74,7 @@ const SHORTCUTS: Record<ShortcutId, { label: string; a11y: string; icon: LucideI
   code: { label: 'Code', a11y: 'Code: coding mentor', icon: Code2, tint: 'accent', href: '/code' },
   board: { label: 'Board prep', a11y: 'Board prep: CBSE chapter practice and papers', icon: GraduationCap, tint: 'accent', href: '/board' },
   decks: { label: 'Decks', a11y: 'Decks: ready-made flashcards', icon: Library, tint: 'secondary', href: '/deck-library' },
-  pyq: { label: 'Chapter PYQs', a11y: 'Chapter PYQs: official JEE Main questions by chapter', icon: BookMarked, tint: 'warning', href: '/pyq' },
+  pyq: { label: 'Chapter PYQs', a11y: 'Chapter PYQs: JEE Main, JEE Advanced and NEET questions by chapter', icon: BookMarked, tint: 'warning', href: '/pyq' },
   scan: { label: 'Scan doubt', a11y: 'Scan doubt: photo of a question explained', icon: Camera, tint: 'success', href: '/scan' },
 };
 

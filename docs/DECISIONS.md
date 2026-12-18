@@ -2,6 +2,27 @@
 
 Each entry: context → decision → consequences. Newest decisions are appended at the end.
 
+## ADR-282 · Wikimedia Commons pictures in biology notes; a pool of free checkers; the all-chapters run (2026-12-18)
+- **Context:** the owner approved study packs for every JEE Main, JEE Advanced and NEET chapter and asked for biology pictures from Wikimedia Commons. Drawn diagrams (ADR-281) cannot show anatomy (heart, nephron, flower). The two Groq checkers' free daily allowance (about 200,000 tokens each) made a full run take weeks.
+- **Decision:**
+  - For biology chapters, the writer model names up to 4 sections that a real figure explains best, with a Commons search phrase and what the figure must show (`scripts/study-content/commons.mjs`, `--figures`).
+  - Only files whose licence allows reuse with credit are considered: public domain, CC0, CC BY, CC BY-SA. NC and ND licences, unknown authors (unless public domain) and translated copies with non-English labels are skipped before any download.
+  - Two vision models (Gemini 3.1 Flash Lite and Groq's Qwen 3.8, with OpenRouter's free Nemotron VL as a spare) must both say the picture clearly and correctly shows what is needed, with English labels and no watermark or logo. One "no" drops it.
+  - Accepted thumbnails (at most 450 KB) are stored with the app's study files (`mobile/public/study/img/`), so the site needs no hotlinks. Each figure carries author, licence, licence link and the Commons file page; `parseStudyFigure` refuses a figure without them, outside `/study/img/`, or under a non-free licence. The app shows the credit under every picture and opens the Commons page on tap; the PDF prints the credit and the source address.
+  - Fact checks now draw two checkers per batch from a pool: Groq gpt-oss-120b, Qwen 3.8, gpt-oss-20b, and OpenRouter's free GLM 5.3 and Nemotron 3 Ultra. A checker that hits its limit rests until the time its provider gives and the next one takes over. Only `:free` OpenRouter models with zero price are listed.
+  - `scripts/study-content/run-all.mjs` builds all 266 packs three chapters at a time (notes → diagrams → pictures → pack files → PDFs), keeps a lock so only one run happens, and resumes from `packs.json`. The scheduled task `learnivo-study-packs` starts it each morning at 07:00 (or when the laptop opens after a missed time). It never commits, pushes or deploys.
+- **Consequences:** biology notes get real labelled figures with proper credit; licences are checked by code, not by the model. Pictures are not available offline unless the site has cached them. Commons search is sometimes "too busy"; the helper waits and retries. The run still takes days on free allowances; progress is in `C:/Users/Neev/dev/study-content/run-all.log`.
+
+## ADR-281 · Diagrams in study notes, drawn by the app from checked specs (2026-12-18)
+- **Context:** the owner asked for images and diagrams in the notes. Letting a model produce pictures or SVG would risk wrong graphs and unsafe markup.
+- **Decision:** the writer picks up to 7 diagrams, one per section, of three kinds: a graph (`plot`) whose curves are expressions in x parsed by the safe expression parser in `mathlab.ts` (no code, unknown names or blow-ups); an energy profile (`energy`) with levels on a 0–100 scale that must make physical sense; a step diagram (`flow`, 2–6 steps). `parseStudyDiagram` validates them, two checker models fact-check each one, and `StudyDiagramView` draws them with react-native-svg in the app and the print page. Graphs are labelled "Illustrative values".
+- **Consequences:** a graph can only be as wrong as its equation, which is checked; anatomy needs real pictures (ADR-282).
+
+## ADR-280 · Exam-specific study packs: detailed notes, formula sheets, flashcards, mind maps and PDFs (2026-12-18)
+- **Context:** the owner asked for notes, flashcards and mind maps for each chapter, different for JEE Main, JEE Advanced and NEET, more detailed, as separate attractive PDFs, and with facts re-checked. Copying other apps' or coaching material is not allowed.
+- **Decision:** `scripts/study-content/notes.mjs` writes each pack with Gemini, guided by the chapter's current NCERT section headings and the exam's focus, sub-topic by sub-topic with worked examples, a formula list, flashcards, traps and a mind map. Every item is checked by two other models and anything doubted is dropped. The app's Study tab shows the pack (Notes, Formula, flip-card Flashcards, Map, Traps); `study-print` renders notes, flashcards and the mind map for print, and `pdf.mjs` prints the three PDFs from it. Packs and PDFs are static files under `mobile/public/study/`.
+- **Consequences:** content is AI-written and labelled so; the demo chapter (Chemical Kinetics) was also read in full by hand. Full coverage depends on free allowances (ADR-282).
+
 ## ADR-001 · npm workspaces monorepo
 - **Context:** the app and the API share schemas and learning logic (SRS, mastery, XP, planner, retrieval). The owner needs one-command setup on Windows.
 - **Decision:** use npm workspaces with `mobile/` (Expo), `backend/` (Worker) and `packages/shared/` (pure TypeScript, no platform APIs). Root scripts use Node `.mjs` helpers rather than Bash, so they work in PowerShell.

@@ -47,6 +47,8 @@ function spoken(nodes: Inline[]): string {
 
 /** Tapping a [[Note title]] link (ADR-174); without a handler the title shows as plain text. */
 const WikiPress = createContext<((title: string) => void) | undefined>(undefined);
+/** Colour for maths inside this Markdown (e.g. white on a coloured flashcard); defaults to the theme's secondary. */
+const MathInk = createContext<string | undefined>(undefined);
 
 interface Props {
   source: string;
@@ -56,17 +58,21 @@ interface Props {
   onToggleCheck?: (line: number) => void;
   /** [[Note title]] links become tappable (ADR-174). */
   onWikiPress?: (title: string) => void;
+  /** Colour for inline maths; defaults to the theme's secondary colour. */
+  mathColor?: string;
 }
 
-export const Markdown = memo(function Markdown({ source, onCitePress, compact, onToggleCheck, onWikiPress }: Props) {
+export const Markdown = memo(function Markdown({ source, onCitePress, compact, onToggleCheck, onWikiPress, mathColor }: Props) {
   const blocks = useMemo(() => parseMarkdown(source), [source]);
   return (
     <WikiPress.Provider value={onWikiPress}>
+      <MathInk.Provider value={mathColor}>
       <View style={{ gap: compact ? 6 : 10 }}>
         {blocks.map((b, i) => (
           <BlockView key={i} block={b} onCitePress={onCitePress} onToggleCheck={onToggleCheck} />
         ))}
       </View>
+      </MathInk.Provider>
     </WikiPress.Provider>
   );
 });
@@ -170,6 +176,7 @@ async function openLink(text: string, href: string) {
 function Inlines({ nodes, onCitePress, style }: { nodes: Inline[]; onCitePress?: (page: number) => void; style?: TextStyle }) {
   const { c } = useTheme();
   const onWiki = useContext(WikiPress);
+  const ink = useContext(MathInk) ?? c.secondary;
   return (
     <>
       {nodes.map((n, i) => {
@@ -192,7 +199,7 @@ function Inlines({ nodes, onCitePress, style }: { nodes: Inline[]; onCitePress?:
             );
           case 'math':
             return (
-              <Text key={i} style={{ fontFamily: fonts.bodyMedium, color: c.secondary }}>
+              <Text key={i} style={{ fontFamily: fonts.bodyMedium, color: ink }}>
                 {mathText(n.text)}
               </Text>
             );
@@ -235,6 +242,7 @@ function Inlines({ nodes, onCitePress, style }: { nodes: Inline[]; onCitePress?:
  */
 function Flow({ nodes, onCitePress, style, muted }: { nodes: Inline[]; onCitePress?: (page: number) => void; style?: TextStyle; muted?: boolean }) {
   const { c } = useTheme();
+  const mathInk = useContext(MathInk) ?? c.secondary;
   const color = muted ? c.textMuted : c.text;
   const pieces: ReactNode[] = [];
   const walk = (list: Inline[], st: TextStyle) => {
@@ -258,7 +266,7 @@ function Flow({ nodes, onCitePress, style, muted }: { nodes: Inline[]; onCitePre
         case 'math':
           pieces.push(
             <View key={pieces.length} style={{ marginHorizontal: 2 }}>
-              <MathFormula tex={n.text} size={15} color={c.secondary} />
+              <MathFormula tex={n.text} size={15} color={mathInk} />
             </View>,
           );
           break;
