@@ -19,7 +19,7 @@ test('thermodynamics lab: gas processes, cycle efficiency, mistakes and practice
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-tag-thermodynamics-and-fluids').click();
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 23 of 364');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 23 of 365');
   await page.getByTestId('lab-thermodynamics').click();
   await expect(page).toHaveURL(/\/lab\/thermo$/);
 
