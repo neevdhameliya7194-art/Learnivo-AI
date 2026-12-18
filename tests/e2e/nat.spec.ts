@@ -19,7 +19,7 @@ test('NAT lab: PAT ports, replies, drops, an address pool, mistakes and practice
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('unsolicited');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 379');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 380');
   await page.getByTestId('lab-nat').click();
   await expect(page).toHaveURL(/\/lab\/nat$/);
 

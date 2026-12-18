@@ -19,7 +19,7 @@ test('MESI lab: states, bus transactions, flushes, MSI compared, mistakes and pr
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('snooping');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 379');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 380');
   await page.getByTestId('lab-mesi').click();
   await expect(page).toHaveURL(/\/lab\/mesi$/);
 
