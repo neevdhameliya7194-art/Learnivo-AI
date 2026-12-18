@@ -19,7 +19,7 @@ test('Central limit theorem lab: dice, coin tosses, a skewed population, mistake
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('central limit');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 386');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 387');
   await page.getByTestId('lab-central').click();
   await expect(page).toHaveURL(/\/lab\/clt$/);
 
