@@ -422,3 +422,4 @@ export * from './decoderfn';
 export * from './pigeonhole';
 export * from './bitmapidx';
 export * from './sdt';
+export * from './basiccomp';
