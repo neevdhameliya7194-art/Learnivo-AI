@@ -263,6 +263,10 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-18 — Normal shock and maximum likelihood labs (local, waiting for approval)**
+- New Thermodynamics and fluids lab: normal shock wave. Supersonic flow meets a shock: see the Mach number drop below 1, the pressure, density and temperature jump, the velocities on each side and how much stagnation pressure is lost. 376 labs.
+- New Probability and statistics lab: maximum likelihood estimation. Type a sample and pick a model (Bernoulli, Poisson, exponential, normal or uniform) to see the log-likelihood curve, its peak, the standard error and an approximate 95% interval. 377 labs.
+
 **2026-12-18 — Amplitude modulation and MC/DC coverage labs (local, waiting for approval)**
 - New Signals and control lab: amplitude modulation. Give the carrier and message amplitudes (or read them off the envelope) and see the modulation index, the AM wave, its spectrum and bandwidth, how the power splits between carrier and sidebands, what overmodulation does, and how DSB-SC and SSB compare. 374 labs.
 - New Software engineering lab: MC/DC coverage. Type a decision such as a & (b | c) and your tests; the lab shows every pair of tests that proves a condition matters, a smallest test set, and whether your tests reach decision, condition and MC/DC coverage. 375 labs.
