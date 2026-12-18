@@ -263,6 +263,10 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-18 — Flywheel and frequency modulation labs (local, waiting for approval)**
+- New Mechanics lab: flywheel and turning moment. Type the energies gained and lost round an engine cycle and see the energy at each point, the biggest swing ΔE, and how heavy a flywheel must be to keep the speed within a chosen band.
+- New Signals lab: frequency modulation. Choose the deviation and the message tone and see the modulation index, every side frequency from the Bessel functions with its share of the power, and the bandwidth by Carson's rule and by the 1% rule.
+
 **2026-12-18 — Syntax-directed translation and basic computer labs (local, waiting for approval)**
 - New Automata and compilers lab: syntax-directed translation. Type an expression such as 3 * 5 + 4 and watch its annotated parse tree fill in: each rule works out a value from the ones below it, and the same walk prints the expression in postfix.
 - New Computer organisation lab: the basic computer's instruction cycle. Type a short assembly program (or pick one: add two numbers, a loop, a subroutine) and run it one clock cycle at a time: fetch, decode, the indirect address and execute, with every register and memory word shown. 384 labs, both with practice questions.
