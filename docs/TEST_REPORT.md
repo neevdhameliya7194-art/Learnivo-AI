@@ -1688,6 +1688,24 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3ja. Official NTA JEE Main papers (2026-12-18, ADR-276)
+
+- **Index build:** `node scripts/official-papers/build.mjs C:/Users/Neev/dev/nta-papers/raw` read 18 papers and 2 final answer keys downloaded from NTA's file server: 1,295 questions kept (1,035 multiple-choice, 260 numerical; 2 dropped by NTA, 1 "any non-negative integer", 4 with two accepted answers). Each paper's answers came from exactly one exam date and shift in the key, matching the paper's title. 55 questions left out and listed (44 text-only in 4 April 2025 Shift 1; 11 non-JPEG pictures in 8 April 2025 Shift 2). The two January 2025 files are damaged on NTA's server and are not listed.
+- **Answers checked by hand (worked independently, then compared with NTA's key):**
+  - 2 April 2026 Shift 1, Q1: n = 7, α = −5, n + α = 2 → option C ✓.
+  - 2 April 2026 Shift 1, Q26: ½ε₀E² has dimensions M L⁻¹ T⁻² → 2a − b + c = 1 → option B ✓.
+  - 4 April 2026 Shift 1, Q1: domain [−¼, ¾] → 12(α + β) = 6 → option A ✓.
+  - 2 April 2025 Shift 1, Q71 (numerical): E_cell = 0.1 + 0.06 pH = 0.4 → pH 5 → pKb = 6 for 0.01 M NH₄X ✓.
+- **Unit tests:** `packages/shared/test/officialPapers.test.ts` 10/10 (index shape, every picture inside the file, NTA order, the hand-checked answers, two accepted answers, dropped question counted right even when skipped, any whole number, file checksum and JPEG checks); `mobile/test/base64.test.ts` 5/5 (new encoder round-trips every length).
+- **`npm run check`:** typecheck and lint clean; tests 2,762 shared / 139 backend (4 skipped, as before) / 290 mobile. First run had 3 time-limit failures in unrelated tests (signal operations, board generators, Markdown speed) while the Android build ran at the same time; all 3 passed on rerun (20/20).
+- **Browser (`tests/e2e/officialPapers.spec.ts`, port 4177, NTA requests answered from the local copy):** 2/2, with accessibility audits light and dark on the papers page and an official question:
+  - a file that isn't the indexed one is refused ("NTA's file has changed…"), with the link to NTA's page still offered;
+  - Physics practice opens Q26 as NTA's picture, B is marked correct with "NTA's final answer key: B."; the full paper starts as a 75-question, 3-hour exam without downloading again; Q1 answered, submitted: 1 correct, 74 skipped, out of 300.
+  - Flakiness check: 8/8 and 5/5 repeated runs. One earlier run downloaded the paper twice (the offline worker reloaded the page before the copy was saved, which correctly re-downloads); the test now checks that starting the exam reuses the saved file.
+- **Browser, by hand, against NTA's real server (built-in browser):** papers page, Physics practice (2 April 2026 Shift 1, downloaded from NTA, checksum matched), Chemistry practice from 2 April 2025 Shift 1 with the Hindi switch (pictures and diagrams in Hindi) and the numerical Q71 marked correct, then the 4 April 2026 Shift 1 exam: Q1 right and the dropped Q36 → 8 / 300, 2 correct, 0 wrong, 73 skipped. Tap-to-zoom checked at phone size (375 px).
+- **Android emulator (LearnivoTest, test APK from lv-viz, data cleared):** signed up as JEE prep without an account → `learnivo://official-papers` → "Take as 3-hour exam" on 2 April 2026 Shift 1: the paper downloaded from NTA on the device, checksum matched, Q1 and its four options shown as NTA's pictures; chose C, submitted → 4 / 300, 1 correct, 74 skipped. The small print on a phone led to tap-to-zoom (picture 1.8× the width, scroll sideways). After installing the rebuilt APK over it (data kept): the paper still showed "On this device"; with Wi-Fi and mobile data off and the app restarted, Mathematics practice opened from the saved file, and tapping the question zoomed it and tapped back to fit.
+- **Not tested:** a real phone; the published website (the new Content-Security-Policy is only applied by `deploy-web.mjs`, so it is untested until a deploy); iOS.
+
 ## 3iz. Android emulator walkthrough of the school/JEE/NEET work, and fixes (2026-12-18 overnight, ADR-275)
 
 - **Where:** test APK built from lv-viz (`LEARNIVO_BUILD_DIR=C:/lva node scripts/build-apk.mjs`) on the LearnivoTest emulator, data cleared, no account. Driven with adb and uiautomator (window animations set to 0 so the screen can be read).

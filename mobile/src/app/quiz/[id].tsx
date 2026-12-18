@@ -8,6 +8,7 @@ import { confirm, xpToast } from '@/components/ui/feedback';
 import { Markdown } from '@/components/ui/Markdown';
 import { Celebrate, FadeIn, haptic, usePop, useShake } from '@/components/ui/motion';
 import { NumericAnswerInput } from '@/components/NumericAnswerInput';
+import { OfficialOption, OfficialStem } from '@/components/OfficialQuestion';
 import { OriginBadge } from '@/components/OriginBadge';
 import { TryNext } from '@/components/TryNext';
 import { useCollection, useRecord } from '@/hooks/useCollection';
@@ -62,7 +63,7 @@ export default function QuizScreen() {
       const k = e.key.toLowerCase();
       const pos = k.length === 1 ? Math.max('1234'.indexOf(k), 'abcd'.indexOf(k)) : -1;
       if (pos >= 0) {
-        const order = seed === null ? q.options.map((_, i) => i) : optionOrder(q.options, seed + index * 7919);
+        const order = seed === null || q.official ? q.options.map((_, i) => i) : optionOrder(q.options, seed + index * 7919);
         if (!checked && pos < order.length) setAnswers((a) => a.map((x, i) => (i === index ? order[pos]! : x)));
       } else if (e.key === 'Enter') {
         if (el?.tagName === 'BUTTON' || el?.getAttribute('role') === 'button' || el?.getAttribute('role') === 'radio') return;
@@ -115,7 +116,7 @@ export default function QuizScreen() {
     return (
       <Screen title={quiz.title} back>
         <Row wrap>
-          <OriginBadge origin={quiz.origin} demo={quiz.demo} />
+          {quiz.questions.some((x) => x.official) ? <Badge label="Official NTA paper" tone="accent" /> : <OriginBadge origin={quiz.origin} demo={quiz.demo} />}
           <Badge label={`${qs.length} questions`} tone="muted" />
           {attempts.length ? <Badge label={`Best ${best}%`} tone="accent" /> : null}
         </Row>
@@ -212,7 +213,14 @@ export default function QuizScreen() {
               <Row style={{ alignItems: 'flex-start' }}>
                 {pq.correct ? <CheckCircle2 size={20} color={c.success} /> : <XCircle size={20} color={c.danger} />}
                 <View style={{ flex: 1 }}>
-                  <Markdown source={`**${i + 1}.** ${q.prompt}`} compact />
+                  {q.official ? (
+                    <>
+                      <T variant="smallStrong">{i + 1}.</T>
+                      <OfficialStem official={q.official} />
+                    </>
+                  ) : (
+                    <Markdown source={`**${i + 1}.** ${q.prompt}`} compact />
+                  )}
                 </View>
               </Row>
               {isNumeric(q) ? <Badge label="Numerical answer" tone="secondary" /> : null}
@@ -252,7 +260,7 @@ export default function QuizScreen() {
   const order = seed === null ? q.options.map((_, i) => i) : optionOrder(q.options, seed + index * 7919);
 
   const check = () => {
-    let ok = chosen === q.answerIndex;
+    let ok = isAnswerCorrect(q, chosen);
     if (numeric) {
       const r = checkNumeric(q, typed[index] ?? '');
       if (!r.valid) {
@@ -261,7 +269,7 @@ export default function QuizScreen() {
       }
       setInputError(null);
       setAnswers((a) => a.map((x, i) => (i === index ? r.value : x)));
-      ok = r.correct;
+      ok = isAnswerCorrect(q, r.value);
     }
     setChecked(true);
     if (ok) {
@@ -282,7 +290,7 @@ export default function QuizScreen() {
         </T>
       ) : null}
       <Card>
-        <Markdown source={q.prompt} />
+        {q.official ? <OfficialStem official={q.official} /> : <Markdown source={q.prompt} />}
         <Row wrap>
           {numeric ? <Badge label="Numerical answer" tone="secondary" /> : null}
           {q.difficulty ? <Badge label={q.difficulty} tone="muted" /> : null}
@@ -309,8 +317,9 @@ export default function QuizScreen() {
         {order.map((oi, pi) => {
           const opt = q.options[oi]!;
           const isChosen = chosen === oi;
-          const isRight = checked && oi === q.answerIndex;
-          const isWrong = checked && isChosen && oi !== q.answerIndex;
+          // Several options can be right when an official key accepts more than one; none is marked for a dropped question.
+          const isRight = checked && !q.dropped && isAnswerCorrect(q, oi);
+          const isWrong = checked && isChosen && !isAnswerCorrect(q, oi);
           return (
             <Pressable
               key={oi}
@@ -329,7 +338,7 @@ export default function QuizScreen() {
                 {isRight ? <Check size={16} color={c.success} /> : isWrong ? <X size={16} color={c.danger} /> : <T variant="smallStrong">{String.fromCharCode(65 + pi)}</T>}
               </View>
               <View style={{ flex: 1 }}>
-                <Markdown source={opt} compact />
+                {q.official ? <OfficialOption official={q.official} index={oi} /> : <Markdown source={opt} compact />}
               </View>
             </Pressable>
           );

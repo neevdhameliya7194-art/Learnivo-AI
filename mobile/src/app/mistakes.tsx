@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { Badge, Button, Card, EmptyState, Row, Screen, Stack, T } from '@/components/ui/core';
 import { toast } from '@/components/ui/feedback';
 import { Markdown } from '@/components/ui/Markdown';
+import { OfficialStem } from '@/components/OfficialQuestion';
 import { useCollection } from '@/hooks/useCollection';
 import { getState, live } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -87,7 +88,7 @@ export default function MistakesScreen() {
                   {relativeTime(m.lastAt)}
                 </T>
               </Row>
-              <Markdown source={m.question.prompt} />
+              {m.question.official ? <OfficialStem official={m.question.official} /> : <Markdown source={m.question.prompt} />}
               <Row style={{ alignItems: 'flex-start' }}>
                 <XCircle size={18} color={c.danger} />
                 <View style={{ flex: 1 }}>

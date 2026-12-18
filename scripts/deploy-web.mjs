@@ -47,13 +47,17 @@ console.log(`▶ Building the website against ${api}`);
 run('npx', ['expo', 'export', '--platform', 'web', '--clear'], join(ROOT, 'mobile'), { EXPO_PUBLIC_API_URL: api });
 run('node', [join(ROOT, 'scripts', 'build-sw.mjs')], ROOT);
 
-const connect = ["'self'", api];
+// Official NTA papers are downloaded from NTA's own file server on the student's device (ADR-276).
+const connect = ["'self'", api, 'https://cdnbbsr.s3waas.gov.in'];
 if (supabase) connect.push(supabase, supabase.replace(/^https:/, 'wss:'));
 const csp = [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline'", // react-native-web writes component styles at runtime
-  "img-src 'self' data: blob:",
+  // Visualizer (ADR-272): Wikimedia Commons and Sketchfab preview pictures, Commons videos, Sketchfab's viewer.
+  "img-src 'self' data: blob: https://upload.wikimedia.org https://media.sketchfab.com",
+  "media-src 'self' https://upload.wikimedia.org",
+  'frame-src https://sketchfab.com',
   "font-src 'self' data:",
   `connect-src ${connect.join(' ')}`,
   "worker-src 'self' blob:",

@@ -1,3 +1,4 @@
+import type { OfficialRef } from './officialPapers';
 export interface QuizQuestion {
   id: string;
   prompt: string;
@@ -28,6 +29,17 @@ export interface QuizQuestion {
   tolerance?: number;
   /** Unit the answer is given in, e.g. "m/s"; shown next to the answer box. */
   unit?: string;
+  /**
+   * Other accepted answers: option indexes (multiple-choice) or values (numerical). Set when an
+   * official answer key accepts more than one answer.
+   */
+  alsoAccept?: number[];
+  /** The exam body dropped this question: every candidate gets full marks, answered or not. */
+  dropped?: boolean;
+  /** Numerical question where the official key accepts any whole number from 0 up. */
+  acceptAny?: 'non-negative-integer';
+  /** Question from an official NTA paper, shown as pictures cut from NTA's PDF (ADR-276). */
+  official?: OfficialRef;
 }
 
 /** True for a numerical-value question (the student types a number instead of picking an option). */
@@ -126,9 +138,13 @@ export function formatNumericValue(v: number): string {
  * a numerical-value question it is the value the student typed (stored as a number).
  */
 export function isAnswerCorrect(q: QuizQuestion, chosen: number | null | undefined): boolean {
+  if (q.dropped) return true;
   if (chosen === null || chosen === undefined) return false;
-  if (isNumeric(q)) return numericMatches(q, chosen);
-  return chosen === q.answerIndex;
+  if (isNumeric(q)) {
+    if (q.acceptAny === 'non-negative-integer') return Number.isInteger(chosen) && chosen >= 0;
+    return numericMatches(q, chosen) || (q.alsoAccept ?? []).some((v) => numericMatches({ answerValue: v, tolerance: q.tolerance }, chosen));
+  }
+  return chosen === q.answerIndex || (q.alsoAccept ?? []).includes(chosen);
 }
 
 /** Whether a stored answer counts as attempted: an option index in range, or any finite typed value. */
@@ -139,6 +155,12 @@ export function isAnswered(q: QuizQuestion, chosen: number | null | undefined): 
 
 /** The right answer as text: the option, or the value with its unit. */
 export function correctAnswerText(q: QuizQuestion): string {
+  if (q.dropped) return 'Dropped by NTA (full marks to everyone)';
+  if (q.acceptAny === 'non-negative-integer') return 'Any whole number from 0 up';
+  if (q.alsoAccept?.length) {
+    const all = [isNumeric(q) ? q.answerValue ?? 0 : q.answerIndex, ...q.alsoAccept];
+    return all.map((v) => (isNumeric(q) ? formatNumericValue(v) : q.options[v] ?? '')).join(' or ');
+  }
   if (isNumeric(q)) return typeof q.answerValue === 'number' ? `${formatNumericValue(q.answerValue)}${q.unit ? ` ${q.unit}` : ''}` : '';
   return q.options[q.answerIndex] ?? '';
 }

@@ -1,11 +1,11 @@
 /**
  * JEE Main and NEET practice (ADR-273): chapter-wise sets from the offline bank, timed mocks with
- * +4 / −1 marking, and links to the official NTA papers. Works with no AI and no internet.
+ * +4 / −1 marking, and the official NTA JEE Main papers (ADR-276). Works with no AI and no internet.
  */
-import { compChapter, compChapterStock, compChapters, COMP_EXAMS, COMP_MOCK_PRESETS, COMP_SUBJECT_NAMES, compNumericChapters, oftenAsked, stageOf, type CompExam, type CompMockPreset, type CompSubject } from '@learnivo/shared';
+import { OFFICIAL_PAPERS, compChapter, compChapterStock, compChapters, COMP_EXAMS, COMP_MOCK_PRESETS, COMP_SUBJECT_NAMES, compNumericChapters, oftenAsked, stageOf, type CompExam, type CompMockPreset, type CompSubject } from '@learnivo/shared';
 import * as WebBrowser from 'expo-web-browser';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ExternalLink, Flame, ListChecks, Play, Timer } from 'lucide-react-native';
+import { ChevronRight, ExternalLink, FileCheck2, Flame, ListChecks, Play, Timer } from 'lucide-react-native';
 import { useState } from 'react';
 import { Badge, Button, Card, Chip, Row, Screen, SectionHeader, Segmented, Stack, T } from '@/components/ui/core';
 import { toast } from '@/components/ui/feedback';
@@ -124,6 +124,19 @@ export default function PracticeScreen() {
     <Screen title="PYQ practice" subtitle="Most-asked chapters, past-paper style, works offline" back>
       <Segmented options={COMP_EXAMS.map((e) => ({ value: e.id, label: e.name }))} value={exam} onChange={switchExam} />
 
+      {exam === 'jee' ? (
+        <Card onPress={() => router.push('/official-papers')} label="Open the official JEE Main papers" testID="practice-official">
+          <Row gap={space.sm}>
+            <FileCheck2 size={22} color="#22C55E" />
+            <Stack gap={2} style={{ flex: 1 }}>
+              <T variant="bodyStrong">Official JEE Main papers</T>
+              <T variant="caption" tone="muted">{`${OFFICIAL_PAPERS.length} real NTA papers from 2025 and 2026, with NTA’s final answer keys. Take one as a 3-hour exam or practise by subject.`}</T>
+            </Stack>
+            <ChevronRight size={18} color="#94A3B8" />
+          </Row>
+        </Card>
+      ) : null}
+
       {params.mock ? mockCard : null}
 
       <Card testID="practice-chapters">
@@ -184,7 +197,7 @@ export default function PracticeScreen() {
             <Badge label="Honest note" tone="secondary" />
           </Row>
           <T variant="small" tone="muted">
-            These are original questions written in the pattern of past JEE Main and NEET papers (“PYQ-pattern”) and numericals made on your device, with worked answers. They are not the official question papers. For the real papers and answer keys, use NTA’s own pages:
+            These are original questions written in the pattern of past JEE Main and NEET papers (“PYQ-pattern”) and numericals made on your device, with worked answers. They are not the official question papers. {exam === 'jee' ? 'The real JEE Main papers are under Official JEE Main papers above. NTA’s own pages:' : 'NTA publishes NEET (UG) answer keys but not the question booklets, so Learnivo can’t offer official NEET papers. NTA’s own pages:'}
           </T>
           {OFFICIAL[exam].map((o) => (
             <Button key={o.url} title={o.label} icon={ExternalLink} variant="secondary" onPress={() => void WebBrowser.openBrowserAsync(o.url)} />

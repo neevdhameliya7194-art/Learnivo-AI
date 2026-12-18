@@ -1,5 +1,5 @@
 import { svgSize } from '@/components/SvgSnapshot';
-import { base64ToBytes } from '@/utils/base64';
+import { base64ToBytes, bytesToBase64 } from '@/utils/base64';
 
 describe('base64ToBytes', () => {
   it('decodes standard, padded, URL-safe and data-URL base64', () => {
@@ -10,6 +10,18 @@ describe('base64ToBytes', () => {
   });
   it('rejects text that is not base64', () => {
     expect(() => base64ToBytes('not*base64')).toThrow('Not base64');
+  });
+});
+
+describe('bytesToBase64', () => {
+  it('encodes with padding and round-trips every length', () => {
+    expect(bytesToBase64(new TextEncoder().encode('hello world'))).toBe('aGVsbG8gd29ybGQ=');
+    expect(bytesToBase64(new Uint8Array([0xff, 0xd8]))).toBe('/9g=');
+    expect(bytesToBase64(new Uint8Array([]))).toBe('');
+    for (let n = 0; n < 40; n++) {
+      const bytes = Uint8Array.from({ length: n }, (_, i) => (i * 37 + n) & 255);
+      expect(Array.from(base64ToBytes(bytesToBase64(bytes)))).toEqual(Array.from(bytes));
+    }
   });
 });
 

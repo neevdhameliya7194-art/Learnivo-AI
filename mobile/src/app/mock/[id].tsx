@@ -24,6 +24,7 @@ import { confirm, toast, xpToast } from '@/components/ui/feedback';
 import { Celebrate } from '@/components/ui/motion';
 import { Markdown } from '@/components/ui/Markdown';
 import { NumericAnswerInput } from '@/components/NumericAnswerInput';
+import { OfficialOption, OfficialStem } from '@/components/OfficialQuestion';
 import { TryNext } from '@/components/TryNext';
 import { useRecord } from '@/hooks/useCollection';
 import { deleteMock, saveMockProgress, submitMock } from '@/services/mock';
@@ -225,7 +226,7 @@ function ExamInProgress({ mock }: { mock: MockExam }) {
       </View>
       <ProgressBar value={answered / total} label={`${answered} of ${total} answered`} />
       <Card>
-        <Markdown source={q.prompt} />
+        {q.official ? <OfficialStem official={q.official} /> : <Markdown source={q.prompt} />}
         {numeric ? <Badge label="Numerical answer" tone="secondary" /> : null}
       </Card>
       {numeric ? (
@@ -270,7 +271,7 @@ function ExamInProgress({ mock }: { mock: MockExam }) {
                 </T>
               </View>
               <View style={{ flex: 1 }}>
-                <Markdown source={opt} compact />
+                {q.official ? <OfficialOption official={q.official} index={oi} /> : <Markdown source={opt} compact />}
               </View>
             </Pressable>
           );
@@ -450,7 +451,14 @@ function Results({ mock }: { mock: MockExam }) {
           <Row style={{ alignItems: 'flex-start' }}>
             {p.chosen === null ? <MinusCircle size={20} color={c.textFaint} /> : p.correct ? <CheckCircle2 size={20} color={c.success} /> : <XCircle size={20} color={c.danger} />}
             <View style={{ flex: 1 }}>
-              <Markdown source={`**${i + 1}.** ${q.prompt}`} compact />
+              {q.official ? (
+                <>
+                  <T variant="smallStrong">{i + 1}.</T>
+                  <OfficialStem official={q.official} />
+                </>
+              ) : (
+                <Markdown source={`**${i + 1}.** ${q.prompt}`} compact />
+              )}
             </View>
           </Row>
           {isNumeric(q) || analysis.perQuestion[i]!.tooQuick || analysis.perQuestion[i]!.timeSink ? (
