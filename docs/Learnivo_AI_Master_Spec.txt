@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-18 — Rabin–Karp string matching lab (local, waiting for approval)**
+- New DSA lab: Rabin–Karp string matching with a rolling hash: every window's hash mod q, the O(1) rolling update, characters compared only on a hash match, real matches against spurious hits, and comparisons against the naive method, with digits, letters or ASCII codes and a practice topic. 353 labs. Tested (10 unit tests, browser test with light and dark audits) and committed locally; not yet on the website.
+
 **2026-12-18 — Reservation tables and MAL lab (local, waiting for approval)**
 - New Computer organisation lab: scheduling a non-linear pipeline from its reservation table: forbidden latencies, the collision vector, the state diagram, greedy cycles and the minimum average latency (found exactly), with a collision-free schedule drawn task by task and a practice topic. 352 labs. Tested (8 unit tests, browser test with light and dark audits) and committed locally; not yet on the website.
 
