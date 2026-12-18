@@ -1,89 +1,88 @@
 import { router } from 'expo-router';
-import { ChevronRight, Flame, Layers, Target, Timer } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
-import { chapterProgress, officialBank, officialChapterList, OFFICIAL_PAPERS, type CompSubject } from '@learnivo/shared';
-import { Badge, Button, Card, ProgressBar, Row, Screen, SectionHeader, Segmented, Stack, T } from '@/components/ui/core';
+import { ChevronRight, Layers, Target } from 'lucide-react-native';
+import { useMemo } from 'react';
+import { View } from 'react-native';
+import { PYQ_EXAMS, pyqChapter, pyqHasOfficial, pyqItems, type PyqExamId } from '@learnivo/shared';
+import { examSummary, PYQ_DAILY_GOAL } from '@/components/pyq/PyqUi';
+import { Badge, Button, Card, ProgressBar, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
 import { solvedOn, usePyqProgress } from '@/services/pyqProgress';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 
-const SUBJECTS: { value: CompSubject; label: string }[] = [
-  { value: 'maths', label: 'Maths' },
-  { value: 'physics', label: 'Physics' },
-  { value: 'chemistry', label: 'Chemistry' },
-];
-const SUBJECT_OF = { Mathematics: 'maths', Physics: 'physics', Chemistry: 'chemistry' } as const;
-const DAILY_GOAL = 20;
-
-/** Chapter-wise official JEE Main questions (ADR-278). */
-export default function PyqBankScreen() {
+/** Chapter-wise PYQs (ADR-279): pick an exam. */
+export default function PyqHubScreen() {
   const { c } = useTheme();
-  const [subject, setSubject] = useState<CompSubject>('maths');
   const progress = usePyqProgress();
-  const bank = officialBank();
-  const chapters = useMemo(() => officialChapterList(subject), [subject]);
-  const bySubject = useMemo(() => bank.filter((e) => SUBJECT_OF[e.question.subject] === subject), [bank, subject]);
-  const overall = chapterProgress(bySubject, progress);
   const today = solvedOn(progress);
-  const years = [...new Set(OFFICIAL_PAPERS.map((p) => p.date.slice(0, 4)))].sort().join('–');
+  const last = useMemo(() => {
+    let best: { exam: PyqExamId; chapter: string; at: string } | null = null;
+    for (const e of PYQ_EXAMS)
+      for (const q of pyqItems(e.id)) {
+        const at = progress[q.id]?.at;
+        if (at && (!best || at > best.at)) best = { exam: e.id, chapter: q.chapter, at };
+      }
+    return best;
+  }, [progress]);
 
   return (
-    <Screen title="Chapter-wise PYQs" subtitle={`JEE Main · ${bank.length} real NTA questions · ${years}`} back>
+    <Screen title="Chapter-wise PYQs" subtitle="JEE Main · JEE Advanced · NEET" back>
       <Card testID="pyq-today">
         <Stack gap={space.sm}>
           <Row style={{ justifyContent: 'space-between' }}>
             <Row gap={space.sm}>
               <Target size={20} color={c.accent} />
-              <T variant="bodyStrong">{`Today: ${Math.min(today, 999)} of ${DAILY_GOAL} questions`}</T>
+              <T variant="bodyStrong">{`Today: ${Math.min(today, 999)} of ${PYQ_DAILY_GOAL} questions`}</T>
             </Row>
-            {today >= DAILY_GOAL ? <Badge label="Goal reached" /> : null}
+            {today >= PYQ_DAILY_GOAL ? <Badge label="Goal reached" /> : null}
           </Row>
-          <ProgressBar value={today / DAILY_GOAL} label={`Daily goal: ${today} of ${DAILY_GOAL} questions`} />
-          <Row wrap>
-            <Button title="Custom test" icon={Timer} variant="secondary" size="sm" onPress={() => router.push('/pyq/custom')} testID="pyq-custom" />
-            <Button title="Official papers" icon={Layers} variant="ghost" size="sm" onPress={() => router.push('/official-papers')} testID="pyq-papers" />
-          </Row>
+          <ProgressBar value={today / PYQ_DAILY_GOAL} label={`Daily goal: ${today} of ${PYQ_DAILY_GOAL} questions`} />
         </Stack>
       </Card>
 
-      <Segmented options={SUBJECTS} value={subject} onChange={setSubject} />
+      {last ? (
+        <Card onPress={() => router.push({ pathname: '/pyq/[exam]/[chapter]', params: { exam: last.exam, chapter: last.chapter } })} label={`Continue solving ${pyqChapter(last.chapter)?.name}`} testID="pyq-continue">
+          <Row style={{ justifyContent: 'space-between' }}>
+            <View style={{ flex: 1 }}>
+              <T variant="bodyStrong">{pyqChapter(last.chapter)?.name}</T>
+              <T variant="small" tone="accent">
+                {`Continue solving · ${PYQ_EXAMS.find((e) => e.id === last.exam)!.name}`}
+              </T>
+            </View>
+            <ChevronRight size={20} color={c.textMuted} />
+          </Row>
+        </Card>
+      ) : null}
 
-      <Card>
-        <Stack gap={space.xs}>
-          <T variant="smallStrong">{`${overall.attempted} of ${overall.total} attempted${overall.accuracy === null ? '' : ` · ${Math.round(overall.accuracy * 100)}% right`}`}</T>
-          <ProgressBar value={overall.total ? overall.attempted / overall.total : 0} label={`${SUBJECTS.find((s) => s.value === subject)!.label}: ${overall.attempted} of ${overall.total} attempted`} />
-        </Stack>
-      </Card>
-
-      <SectionHeader title={`${chapters.length} chapters`} />
+      <SectionHeader title="Exams" />
       <Stack gap={space.sm}>
-        {chapters.map((ch) => {
-          const p = chapterProgress(
-            bySubject.filter((e) => e.chapter === ch.id),
-            progress,
-          );
+        {PYQ_EXAMS.map((e) => {
+          const items = pyqItems(e.id);
+          const done = items.filter((q) => progress[q.id]?.status).length;
           return (
-            <Card key={ch.id} onPress={() => router.push({ pathname: '/pyq/[chapter]', params: { chapter: ch.id } })} label={`${ch.name}: ${ch.count} questions, ${p.attempted} attempted`} testID={`pyq-chapter-${ch.id}`}>
-              <Row gap={space.sm}>
-                <Stack gap={6} style={{ flex: 1 }}>
-                  <Row wrap gap={6}>
-                    <T variant="bodyStrong">{ch.name}</T>
-                    {ch.often ? <Flame size={15} color="#F97316" accessibilityLabel="Often asked" /> : null}
-                  </Row>
-                  <T variant="caption" tone="muted">
-                    {`${ch.count} ${ch.count === 1 ? 'question' : 'questions'} · ${p.attempted} attempted${p.accuracy === null ? '' : ` · ${Math.round(p.accuracy * 100)}% right`}`}
-                  </T>
-                  <ProgressBar value={ch.count ? p.attempted / ch.count : 0} height={5} label={`${ch.name}: ${p.attempted} of ${ch.count} attempted`} />
-                </Stack>
-                <ChevronRight size={18} color={c.textFaint} />
-              </Row>
+            <Card key={e.id} onPress={() => router.push({ pathname: '/pyq/[exam]', params: { exam: e.id } })} label={`${e.name}: ${done} of ${items.length} attempted`} testID={`pyq-exam-${e.id}`}>
+              <Stack gap={space.xs}>
+                <Row style={{ justifyContent: 'space-between' }}>
+                  <T variant="h3">{e.name}</T>
+                  {pyqHasOfficial(e.id) ? <Badge label="Official papers" /> : <Badge label="Practice" tone="secondary" />}
+                </Row>
+                <T variant="small" tone="muted">
+                  {examSummary(e.id)}
+                </T>
+                <T variant="small">{`${done} of ${items.length} attempted`}</T>
+              </Stack>
             </Card>
           );
         })}
       </Stack>
-      <T variant="caption" tone="faint">
-        An AI model sorted each NTA question into its chapter from the question picture, and samples were checked by hand, so a question may now and then sit in a neighbouring chapter. Each paper downloads from NTA once (about 5 MB) the first time you open one of its questions. Your progress stays on this device.
-      </T>
+
+      <Card>
+        <Stack gap={space.xs}>
+          <T variant="small" tone="muted">
+            JEE Main questions are NTA’s own, shown as printed in NTA’s papers with NTA’s answer key. Official JEE Advanced and NEET question papers aren’t in Learnivo yet, so those exams use Learnivo’s own practice questions in the past-paper pattern.
+          </T>
+          <Button title="Full official papers" icon={Layers} variant="ghost" size="sm" onPress={() => router.push('/official-papers')} testID="pyq-papers" style={{ alignSelf: 'flex-start' }} />
+        </Stack>
+      </Card>
     </Screen>
   );
 }

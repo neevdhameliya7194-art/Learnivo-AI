@@ -101,6 +101,9 @@ describe('safe markdown', () => {
 describe('latex to text', () => {
   it('renders common engineering notation legibly', () => {
     expect(latexToText('x^2 + y_1')).toBe('x² + y₁');
+    expect(latexToText('t_{1/2} = 0.693/k')).toBe('t½ = 0.693/k');
+    expect(latexToText('K_{eq} + t_{75\\%}')).toBe('K_eq + t_75%');
+    expect(latexToText('A \\xrightarrow{k_1} B')).toBe('A —k₁→ B');
     expect(latexToText('\\frac{a+b}{2}')).toBe('(a+b)/2');
     expect(latexToText('O(n \\log n)')).toBe('O(n log n)');
     expect(latexToText('\\sqrt{x}')).toBe('√x');

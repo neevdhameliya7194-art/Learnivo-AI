@@ -124,13 +124,13 @@ export default function PracticeScreen() {
     <Screen title="PYQ practice" subtitle="Most-asked chapters, past-paper style, works offline" back>
       <Segmented options={COMP_EXAMS.map((e) => ({ value: e.id, label: e.name }))} value={exam} onChange={switchExam} />
 
-      {exam === 'jee' ? (
-        <Card onPress={() => router.push('/pyq')} label="Open chapter-wise official JEE questions" testID="practice-pyq">
+      {exam ? (
+        <Card onPress={() => router.push(exam === 'jee' ? '/pyq/jee-main' : '/pyq/neet')} label="Open chapter-wise PYQs" testID="practice-pyq">
           <Row gap={space.sm}>
             <Library size={22} color="#818CF8" />
             <Stack gap={2} style={{ flex: 1 }}>
-              <T variant="bodyStrong">Chapter-wise official PYQs</T>
-              <T variant="caption" tone="muted">{`Every real JEE Main question from ${OFFICIAL_PAPERS.length} NTA papers, sorted by chapter. Filter by year and what you got wrong, bookmark, build custom tests.`}</T>
+              <T variant="bodyStrong">Chapter-wise PYQs</T>
+              <T variant="caption" tone="muted">{exam === 'jee' ? `Every real JEE Main question from ${OFFICIAL_PAPERS.length} NTA papers, by chapter and topic, with worked solutions and your own tests.` : 'NEET chapters and topics from NCERT, with Learnivo’s past-paper-pattern questions, filters and your own tests.'}</T>
             </Stack>
             <ChevronRight size={18} color="#94A3B8" />
           </Row>

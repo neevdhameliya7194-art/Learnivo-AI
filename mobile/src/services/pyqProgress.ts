@@ -39,20 +39,27 @@ function update(change: (s: Record<string, PyqProgress>) => Record<string, PyqPr
 }
 
 /** Records a checked answer. An older result (an exam reopened later) never replaces a newer one. */
-export function recordPyq(qid: string, correct: boolean, at: string = new Date().toISOString()): void {
+export function recordPyq(qid: string, correct: boolean, at: string = new Date().toISOString(), secs?: number): void {
   const old = state[qid];
   if (old?.at && old.at > at) return;
-  update((s) => ({ ...s, [qid]: { ...s[qid], status: correct ? 'correct' : 'incorrect', at } }));
+  update((s) => ({ ...s, [qid]: { ...s[qid], status: correct ? 'correct' : 'incorrect', at, ...(typeof secs === 'number' ? { secs: Math.max(0, Math.round(secs)) } : {}) } }));
+}
+
+/** Saves (or clears, when empty) the student's own note on a question. */
+export function setPyqNote(qid: string, note: string): void {
+  const text = note.trim().slice(0, 2000);
+  update((s) => ({ ...s, [qid]: { ...s[qid], note: text || undefined } }));
 }
 
 /** Records every answered official question of a submitted exam, once, at the time it was submitted. */
 export function recordPyqExam(questions: readonly MockQuestion[], answers: readonly (number | null)[], correct: (i: number) => boolean, at: string): void {
   const changes: Record<string, PyqProgress> = {};
   questions.forEach((q, i) => {
-    if (!q.official || answers[i] === null || answers[i] === undefined) return;
-    const old = state[q.official.qid];
+    const key = q.official?.qid ?? (q.id.startsWith('own:') ? q.id : null);
+    if (!key || answers[i] === null || answers[i] === undefined) return;
+    const old = state[key];
     if (old?.at && old.at >= at) return;
-    changes[q.official.qid] = { ...old, status: correct(i) ? 'correct' : 'incorrect', at };
+    changes[key] = { ...old, status: correct(i) ? 'correct' : 'incorrect', at };
   });
   if (Object.keys(changes).length) update((s) => ({ ...s, ...changes }));
 }

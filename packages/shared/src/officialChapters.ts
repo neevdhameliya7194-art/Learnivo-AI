@@ -97,6 +97,10 @@ export interface PyqProgress {
   bookmarked?: boolean;
   /** ISO time of the latest attempt. */
   at?: string;
+  /** Seconds spent on the latest attempt, when timed. */
+  secs?: number;
+  /** The student's own note on the question. */
+  note?: string;
 }
 
 export type PyqStatusFilter = 'all' | 'unattempted' | 'incorrect' | 'correct' | 'bookmarked';

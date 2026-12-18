@@ -42,3 +42,40 @@ Studied from MARKS's public Play Store listing and its web app (web.getmarks.app
 - Questions are NTA's / IIT's own printed pictures, not retyped text, so they match the official paper exactly.
 - Solutions: written by AI at build time and kept only if their final answer matches the official answer key; always labelled as AI-written.
 - No paid tier, no leaderboard (CLAUDE.md §7), progress private.
+
+## Full walk-through (second pass, every control)
+
+### Exam page
+- Header: back, search, ⋮. Title, years, papers, questions.
+- Tabs: Physics, Chemistry, Maths, Analysis (each tab its own icon and colour).
+- Chip row: filter-panel icon; All classes / Class 11 / Class 12; units dropdown (Chemistry: Physical, Inorganic, Organic; similar for others); Not started; Weak chapter.
+- "Showing all chapters (n)" + Sort.
+- Filter & sorting panel (left rail of sections, right content, Clear filters, Cancel / Show results):
+  - Sort: Default, A–Z, Z–A, Importance high→low, low→high.
+  - Recommended chapter: Not started, Strong, Weak, Average.
+  - Syllabus chapter: As per syllabus, Reduced, Removed, All.
+  - Importance: high output/high input, high/low, low/low, low/high (questions asked vs effort).
+  - Class: all, 11, 12. Units.
+- Continue-solving card. Chapter rows: index, name, "2026: n Qs" with ↑/↓ vs the year before, solved/total.
+- Bottom bar: subject bookmarks, subject analysis.
+- Analysis tab: overall % solved with a bar per subject (solved/total), year range (1, 3, 5, 10 years, all); attempt analysis weekly/monthly, All/Easy/Moderate/Tough, last-4-weeks charts of questions attempted, time per question and accuracy; exam date countdown.
+
+### Chapter page
+- Progress with year range; All PYQs (n), Topic-wise (n topics), Recommended set; buckets Beginner/easy, Rank booster/moderate, Advanced/tough, Must-do last 5 years, Top numericals; DPPs, notes; year trend chart (easy/moderate/tough per year); topic table (topic × E/M/T/total) with period filter.
+
+### Question list
+- Tabs All PYQs / Topic-wise PYQs (topic rows with counts and a MUST DO tag; syllabus filter As per syllabus / Removed / Reduced / All).
+- Practise chapter; Take chapter test.
+- Chips: filter panel, Hide attempted toggle, Video solution, Years, Attempt status, Difficulty, and format chips with counts (Diagram based, Graph based, Two statement, Assertion & reason, Multiple statement, Match the list).
+- Filter & sorting panel: Sort (year new→old, old→new, last practised new→old, old→new); Difficulty (easy, medium, tough); Question type (single correct, multiple correct, numerical); Question format (diagram, graph, two statement, assertion & reason, multiple statement, match the list, sequence/order, experiment, table, odd one out, paragraph); Evaluation status (correct, incorrect, partially correct, unattempted); Years (last year, 3, 5, 10, then each year).
+- Rows: number, question preview (3 lines), paper and shift, video icon.
+- Bottom bar: Test history, Analysis, Bookmarks, Mistakes.
+- Create your own test: from All / Incorrect / Unattempted / Bookmarked (with counts); number of questions (select all); duration with recommended time; years; preview (questions, minutes, chapter); Generate test.
+- My Mistakes: year chips, count, Old↔New sort, same rows.
+
+### Question screen
+- Top: back, "Exam >> Chapter", settings. Row: Q number, video icon, timer, bookmark. Paper and shift.
+- Question; options 2×2 (or a numeric box labelled "Numerical").
+- After checking: your answer marked right/wrong, "x% got it correct", correct answer; tabs Official solution | Solutions by others; button to students' solutions; bottom bar Previous / Solve again / Next.
+- Students' solutions: "Add your own solution"; sort Most appreciated / Newest; cards with name, date, Pin, ⋯ (report), photo or text answer collapsed with "Tap to view full answer", Appreciate count, dislike, share.
+- Settings: show hint; always show my note; solution mode (open attempted questions on the solution); start timer automatically; play sounds; don't show the correct answer immediately (only right/wrong); text size Small/Medium/Large/Extra large; show other students' performance (which option others picked).
