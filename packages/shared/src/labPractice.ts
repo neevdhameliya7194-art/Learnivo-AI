@@ -290,6 +290,7 @@ import { solvePigeonhole } from './pigeonhole';
 import { parseBitmapIndex, solveBitmapIndex } from './bitmapidx';
 import { parseSdt, solveSdt } from './sdt';
 import { bcHex, solveBasicComputer } from './basiccomp';
+import { flywheelSigned, fmtFlywheel, solveFlywheel } from './flywheel';
 import { solveBirthday } from './birthday';
 import { solveChromPoly } from './chrompoly';
 import { schSig, solveSchmitt } from './schmitt';
@@ -364,7 +365,7 @@ import { showFreq555, showTime555, solveTimer555 } from './timer555';
 import { PRIINV_PROTOCOLS, solvePriInv, type PriInvProtocol } from './priinv';
 import { parseProduct, PRODUCT_OPS, showProductWord, solveProduct, type ProductOp } from './dfaproduct';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6' | 'stable' | 'ode2' | 'moments' | 'friction' | 'mutual' | 'engine' | 'roc' | 'segmem' | 'prienc' | 'sigops' | 'mutation' | 'nat' | 'mesi' | 'spantree' | 'extsort' | 'mreg' | 'mealymoore' | 'quadform' | 'forktree' | 'clutch' | 'pagerank' | 'fftiming' | 'nodal' | 'nyquist' | 'cpump' | 'merge3' | 'contrv' | 'mvt' | 'switching' | 'fdequiv' | 'havel' | 'ambiguity' | 'bitpair' | 'rbtree' | 'balancing' | 'magcircuit' | 'sevenseg' | 'softmax' | 'xcorr' | 'ptlevels' | 'bplus' | 'codedist' | 'metacentre' | 'betagamma' | 'catalan' | 'wallace' | 'apfd' | 'reachdef' | 'contab' | 'skiplist' | 'thickcyl' | 'jury' | 'blayer' | 'genetic' | 'priinv' | 'timer555' | 'chebyshev' | 'magcomp' | 'genfunc' | 'countinf' | 'occ' | 'heateq' | 'availexpr' | 'sttest' | 'restable' | 'rabinkarp' | 'governor' | 'cyclic' | 'boyermoore' | 'poleplace' | 'tankdrain' | 'fisherlda' | 'lcom' | 'bully' | 'romberg' | 'birthday' | 'chrompoly' | 'schmitt' | 'pla' | 'renaming' | 'sethi' | 'nulls' | 'mosfet' | 'philosophers' | 'adaboost' | 'momentdist' | 'ammod' | 'mcdc' | 'shock' | 'mle' | 'gaussquad' | 'bytestuff' | 'decoderfn' | 'pigeonhole' | 'bitmapidx' | 'sdt' | 'basiccomp';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6' | 'stable' | 'ode2' | 'moments' | 'friction' | 'mutual' | 'engine' | 'roc' | 'segmem' | 'prienc' | 'sigops' | 'mutation' | 'nat' | 'mesi' | 'spantree' | 'extsort' | 'mreg' | 'mealymoore' | 'quadform' | 'forktree' | 'clutch' | 'pagerank' | 'fftiming' | 'nodal' | 'nyquist' | 'cpump' | 'merge3' | 'contrv' | 'mvt' | 'switching' | 'fdequiv' | 'havel' | 'ambiguity' | 'bitpair' | 'rbtree' | 'balancing' | 'magcircuit' | 'sevenseg' | 'softmax' | 'xcorr' | 'ptlevels' | 'bplus' | 'codedist' | 'metacentre' | 'betagamma' | 'catalan' | 'wallace' | 'apfd' | 'reachdef' | 'contab' | 'skiplist' | 'thickcyl' | 'jury' | 'blayer' | 'genetic' | 'priinv' | 'timer555' | 'chebyshev' | 'magcomp' | 'genfunc' | 'countinf' | 'occ' | 'heateq' | 'availexpr' | 'sttest' | 'restable' | 'rabinkarp' | 'governor' | 'cyclic' | 'boyermoore' | 'poleplace' | 'tankdrain' | 'fisherlda' | 'lcom' | 'bully' | 'romberg' | 'birthday' | 'chrompoly' | 'schmitt' | 'pla' | 'renaming' | 'sethi' | 'nulls' | 'mosfet' | 'philosophers' | 'adaboost' | 'momentdist' | 'ammod' | 'mcdc' | 'shock' | 'mle' | 'gaussquad' | 'bytestuff' | 'decoderfn' | 'pigeonhole' | 'bitmapidx' | 'sdt' | 'basiccomp' | 'flywheel';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -747,6 +748,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'bitmapidx', name: 'Bitmap index', subject: 'Database Management Systems', href: '/lab/bitmapidx', difficulty: 1 },
   { id: 'basiccomp', name: 'Basic computer instruction cycle', subject: 'Computer Organisation', href: '/lab/basiccomp', difficulty: 2 },
   { id: 'sdt', name: 'Syntax-directed translation', subject: 'Theory of Computation', href: '/lab/sdt', difficulty: 2 },
+  { id: 'flywheel', name: 'Flywheel and turning moment', subject: 'Engineering Mechanics', href: '/lab/flywheel', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -11527,6 +11529,39 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(out.cycles.length),
       hint: 'Register instructions take 4 cycles (T0–T3); AND, ADD and LDA take 6 (T0–T5), whether the address is direct or indirect.',
       working: [`${out.instructions} instructions: ${out.cycles.length} clock cycles in all.`],
+    };
+  },
+  flywheel(r) {
+    const n = pick(r, [4, 6] as const);
+    const areas: number[] = [];
+    for (let i = 0; i < n - 1; i++) areas.push((i % 2 ? -1 : 1) * int(r, 4, 20) * 50);
+    let last = -areas.reduce((s, a) => s + a, 0);
+    if (last === 0) {
+      areas[0] = areas[0]! + 50;
+      last = -50;
+    }
+    areas.push(last);
+    const N = pick(r, [150, 200, 250, 300, 400, 600] as const);
+    const csPercent = pick(r, [1, 2, 3, 4] as const);
+    const R = pick(r, [0.5, 0.6, 0.75, 1] as const);
+    const out = solveFlywheel({ N, areas, csPercent, R });
+    const kind = pick(r, ['dE', 'I', 'mass'] as const);
+    const value = kind === 'dE' ? out.dE : kind === 'I' ? out.I : out.mass;
+    return {
+      prompt: [
+        `The areas between the turning moment curve of an engine and its mean resisting torque line, taken in order round one cycle, represent these energies in joules: ${areas.map(flywheelSigned).join(', ')}. The mean speed is ${N} rpm and the total fluctuation of speed must stay within ${csPercent}% of the mean.`,
+        kind === 'dE' ? 'What is the maximum fluctuation of energy, in J?' : kind === 'I' ? 'What moment of inertia must the flywheel have, in kg·m²?' : `The flywheel is a rim of mean radius ${R} m (treat I = m·R²). What mass must it have, in kg?`,
+      ],
+      ask: kind === 'dE' ? 'ΔE (J)' : kind === 'I' ? 'I (kg·m²)' : 'm (kg)',
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.01, Math.abs(value) * 0.005),
+      answer: fmtFlywheel(value),
+      hint:
+        kind === 'dE'
+          ? 'Start at A with energy 0, add the areas one by one and write the energy at each point. ΔE is the greatest minus the least.'
+          : 'Find ΔE from the running energies, then I = ΔE/(ω²·Cs) with ω = 2πN/60 and Cs as a fraction.' + (kind === 'mass' ? ' For a rim, m = I/R².' : ''),
+      working: [`Energies relative to A: ${out.points.map((p) => `${p.name} ${flywheelSigned(p.energy)}`).join(', ')} J.`, out.answer],
     };
   },
   conv(r) {
