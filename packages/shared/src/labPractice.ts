@@ -279,6 +279,7 @@ import { solveRabinKarp } from './rabinkarp';
 import { solveBoyerMoore } from './boyermoore';
 import { polePlaceRootText, solvePolePlace } from './poleplace';
 import { solveTankDrain } from './tankdrain';
+import { ldaSig, parseLda, solveLda } from './fisherlda';
 import { fmtGovernor, solveGovernor } from './governor';
 import { solveCyclicCode } from './cycliccode';
 import { solveContab } from './contab';
@@ -337,7 +338,7 @@ import { showFreq555, showTime555, solveTimer555 } from './timer555';
 import { PRIINV_PROTOCOLS, solvePriInv, type PriInvProtocol } from './priinv';
 import { parseProduct, PRODUCT_OPS, showProductWord, solveProduct, type ProductOp } from './dfaproduct';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6' | 'stable' | 'ode2' | 'moments' | 'friction' | 'mutual' | 'engine' | 'roc' | 'segmem' | 'prienc' | 'sigops' | 'mutation' | 'nat' | 'mesi' | 'spantree' | 'extsort' | 'mreg' | 'mealymoore' | 'quadform' | 'forktree' | 'clutch' | 'pagerank' | 'fftiming' | 'nodal' | 'nyquist' | 'cpump' | 'merge3' | 'contrv' | 'mvt' | 'switching' | 'fdequiv' | 'havel' | 'ambiguity' | 'bitpair' | 'rbtree' | 'balancing' | 'magcircuit' | 'sevenseg' | 'softmax' | 'xcorr' | 'ptlevels' | 'bplus' | 'codedist' | 'metacentre' | 'betagamma' | 'catalan' | 'wallace' | 'apfd' | 'reachdef' | 'contab' | 'skiplist' | 'thickcyl' | 'jury' | 'blayer' | 'genetic' | 'priinv' | 'timer555' | 'chebyshev' | 'magcomp' | 'genfunc' | 'countinf' | 'occ' | 'heateq' | 'availexpr' | 'sttest' | 'restable' | 'rabinkarp' | 'governor' | 'cyclic' | 'boyermoore' | 'poleplace' | 'tankdrain';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6' | 'stable' | 'ode2' | 'moments' | 'friction' | 'mutual' | 'engine' | 'roc' | 'segmem' | 'prienc' | 'sigops' | 'mutation' | 'nat' | 'mesi' | 'spantree' | 'extsort' | 'mreg' | 'mealymoore' | 'quadform' | 'forktree' | 'clutch' | 'pagerank' | 'fftiming' | 'nodal' | 'nyquist' | 'cpump' | 'merge3' | 'contrv' | 'mvt' | 'switching' | 'fdequiv' | 'havel' | 'ambiguity' | 'bitpair' | 'rbtree' | 'balancing' | 'magcircuit' | 'sevenseg' | 'softmax' | 'xcorr' | 'ptlevels' | 'bplus' | 'codedist' | 'metacentre' | 'betagamma' | 'catalan' | 'wallace' | 'apfd' | 'reachdef' | 'contab' | 'skiplist' | 'thickcyl' | 'jury' | 'blayer' | 'genetic' | 'priinv' | 'timer555' | 'chebyshev' | 'magcomp' | 'genfunc' | 'countinf' | 'occ' | 'heateq' | 'availexpr' | 'sttest' | 'restable' | 'rabinkarp' | 'governor' | 'cyclic' | 'boyermoore' | 'poleplace' | 'tankdrain' | 'fisherlda';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -694,6 +695,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'boyermoore', name: 'Boyer–Moore shifts', subject: 'Algorithms', href: '/lab/boyermoore', difficulty: 2 },
   { id: 'poleplace', name: 'Pole placement by state feedback', subject: 'Control Systems', href: '/lab/poleplace', difficulty: 3 },
   { id: 'tankdrain', name: 'Draining a tank through an orifice', subject: 'Fluid Mechanics', href: '/lab/tankdrain', difficulty: 2 },
+  { id: 'fisherlda', name: "Fisher's linear discriminant", subject: 'Machine Learning', href: '/lab/fisherlda', difficulty: 3 },
 ];
 
 export interface PracticeQuestion {
@@ -10654,6 +10656,44 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(value),
       hint: shape === 'cylinder' ? 'T = 2A(√H1 − √H2) / (C_d a √(2g)) with A and a the tank and orifice areas in m².' : 'T = π/(C_d a √(2g)) × (14/15) R^2.5 for a full hemisphere.',
       working: out.lines.slice(0, 3),
+    };
+  },
+  fisherlda(r) {
+    const cluster = (cx: number, cy: number): [number, number][] => [
+      [cx + int(r, -1, 1), cy + int(r, -1, 1)],
+      [cx + int(r, -2, 0), cy + int(r, 0, 2)],
+      [cx + int(r, 0, 2), cy + int(r, -2, 0)],
+    ];
+    let a: [number, number][] = [];
+    let b: [number, number][] = [];
+    for (let tries = 0; tries < 40; tries++) {
+      a = cluster(int(r, 1, 3), int(r, 1, 3));
+      b = cluster(int(r, 5, 8), int(r, 3, 7));
+      const sa = a.map((p) => p.join(', ')).join('; ');
+      const sb = b.map((p) => p.join(', ')).join('; ');
+      if (new Set([...a, ...b].map((p) => p.join(','))).size === 6) {
+        const p = parseLda(sa, sb, '');
+        if (p.values) break;
+      }
+    }
+    const out = solveLda({ a, b, test: null });
+    const askAngle = r() < 0.5;
+    const value = askAngle ? out.angle : out.J;
+    const list = (ps: [number, number][]) => ps.map((p) => `(${p[0]}, ${p[1]})`).join(', ');
+    return {
+      prompt: [
+        `Class A: ${list(a)}. Class B: ${list(b)}.`,
+        askAngle
+          ? "Fisher's direction is w = Sw⁻¹ (mA − mB), where Sw is the sum of each class's scatter matrix Σ (x − m)(x − m)ᵀ. At what angle to the x axis does the line along w lie, between 0° and 180°?"
+          : 'With Sw the sum of each class\'s scatter matrix Σ (x − m)(x − m)ᵀ, what is the largest Fisher ratio J = (mA − mB)ᵀ Sw⁻¹ (mA − mB)?',
+      ],
+      ask: askAngle ? 'Angle of w (degrees)' : 'J',
+      kind: 'number',
+      value,
+      tolerance: askAngle ? 0.3 : Math.abs(value) * 0.004,
+      answer: ldaSig(value),
+      hint: 'Find both means, add the two scatter matrices, invert the 2 × 2 Sw and multiply by mA − mB.',
+      working: askAngle ? [out.lines[0]!, out.lines[2]!, out.lines[3]!, out.lines[4]!] : [out.lines[0]!, out.lines[2]!, out.lines[3]!, out.lines[5]!],
     };
   },
   conv(r) {

@@ -18,7 +18,7 @@ test('decision tree lab: play tennis, other tables, measures that disagree, mist
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('AI / ML');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 22 of 358');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 23 of 359');
   await page.getByTestId('lab-decision').click();
   await expect(page).toHaveURL(/\/lab\/dtree$/);
 
