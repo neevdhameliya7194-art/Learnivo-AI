@@ -430,3 +430,4 @@ export * from './settling';
 export * from './barber';
 export * from './fuzzy';
 export * from './mannwhitney';
+export * from './recapture';
