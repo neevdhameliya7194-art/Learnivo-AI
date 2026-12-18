@@ -398,3 +398,4 @@ export * from './boyermoore';
 export * from './poleplace';
 export * from './tankdrain';
 export * from './fisherlda';
+export * from './lcom';
