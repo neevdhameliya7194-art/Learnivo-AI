@@ -19,7 +19,7 @@ test('Available expressions lab: common subexpressions, a loop that needs a seco
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('available');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 354');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 355');
   await page.getByTestId('lab-available').click();
   await expect(page).toHaveURL(/\/lab\/availexpr$/);
 

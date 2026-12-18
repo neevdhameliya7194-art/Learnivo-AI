@@ -24,7 +24,7 @@ test('Free resources, study paths and why Learnivo', async ({ page }) => {
   await page.getByTestId('study-path-cn').click();
   await expect(page).toHaveURL(/\/path\/cn$/);
   await expect(page.getByTestId('path-progress')).toContainText('Not measured yet');
-  await expect(page.getByTestId('path-progress')).toContainText('0 of 24 topics measured');
+  await expect(page.getByTestId('path-progress')).toContainText('0 of 25 topics measured');
   // One course and one textbook first, openly licensed.
   await expect(page.getByTestId('path-resource-nptel-106105183')).toContainText('Open licence: CC BY-NC-SA');
   await expect(page.getByTestId('path-resource-systems-approach')).toContainText('Open licence: CC BY 4.0');
@@ -44,7 +44,7 @@ test('Free resources, study paths and why Learnivo', async ({ page }) => {
   await expect(page.getByTestId('practice-score')).toHaveText('5 of 5 correct');
   await page.goto('/path/cn');
   await expect(page.getByTestId('path-progress')).toContainText('Estimated mastery');
-  await expect(page.getByTestId('path-progress')).toContainText('1 of 24 topics measured');
+  await expect(page.getByTestId('path-progress')).toContainText('1 of 25 topics measured');
 
   // The full library: count, search, a study path link, and "Add to planner".
   await page.getByTestId('path-all-resources').click();

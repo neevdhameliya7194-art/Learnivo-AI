@@ -393,3 +393,4 @@ export * from './sttest';
 export * from './restable';
 export * from './rabinkarp';
 export * from './governor';
+export * from './cycliccode';
