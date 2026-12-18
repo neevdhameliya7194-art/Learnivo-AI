@@ -394,3 +394,4 @@ export * from './restable';
 export * from './rabinkarp';
 export * from './governor';
 export * from './cycliccode';
+export * from './boyermoore';
