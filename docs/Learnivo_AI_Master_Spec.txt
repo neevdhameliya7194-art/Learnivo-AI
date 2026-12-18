@@ -263,6 +263,11 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-18 — Sethi–Ullman and NULLs labs (local, waiting for approval)**
+- New Automata and compilers lab: type an expression and a number of registers, see the expression tree labelled with the registers each part needs, and the machine code that uses them, storing to temporaries when they run out. 368 labs.
+- New DBMS lab: run a WHERE clause on a small table with missing values and see TRUE, FALSE or UNKNOWN for every comparison and row, why some rows are in neither WHERE c nor WHERE NOT c, and the NOT IN trap. 369 labs.
+- Both have practice topics, unit tests and browser tests with light and dark audits, and are committed locally; not yet on the website.
+
 **2026-12-18 — Programmable logic and register renaming labs (local, waiting for approval)**
 - New Digital logic lab: build several outputs in a PLA. It finds the fewest product terms when outputs share them, draws the AND and OR arrays with every connection, gives the programming table, and compares a PAL (no sharing) and a PROM. It has a practice topic. 366 labs.
 - New Computer organisation lab: type a few instructions and see every RAW, WAR and WAW dependence drawn as an arc, the code with each result renamed to a fresh register so only true dependences are left, and how much shorter the longest chain gets. It has a practice topic. 367 labs.
