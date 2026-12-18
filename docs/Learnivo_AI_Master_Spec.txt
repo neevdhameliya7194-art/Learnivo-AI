@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-18 — Boyer–Moore and pole placement labs (local, waiting for approval)**
+- New DSA lab: Boyer–Moore string matching, comparing from the right with bad-character and good-suffix shifts, Horspool's simpler rule, and comparisons against the naive method. New Signals and control lab: pole placement by state feedback with Ackermann's formula, step by step, and a check of the closed-loop poles. Each has a practice topic. 357 labs. Tested (10 and 9 unit tests, browser tests with light and dark audits) and committed locally; not yet on the website.
+
 **2026-12-18 — Cyclic codes lab (local, waiting for approval)**
 - New Computer networks lab: cyclic codes from a generator polynomial: systematic encoding by modulo-2 division, the syndrome of a received word, a single-error syndrome table that finds and fixes the wrong bit, d_min, and what two errors do, with a practice topic. 355 labs. Tested (7 unit tests, browser test with light and dark audits) and committed locally; not yet on the website.
 
