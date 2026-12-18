@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-18 — Romberg integration lab (local, waiting for approval)**
+- New Maths lab: type a function and limits and watch the trapezoidal rule halve its strips while Richardson extrapolation builds the Romberg triangle, with Simpson's and Boole's rules as its first columns, every step of working and an error estimate. It has a practice topic. 362 labs. Tested (6 unit tests, browser test with light and dark audits) and committed locally; not yet on the website.
+
 **2026-12-18 — Bully election lab (local, waiting for approval)**
 - New Operating systems lab: choose how many processes there are, which have crashed and who notices the coordinator is gone, and watch every ELECTION, OK and COORDINATOR message of the bully algorithm on a ring, with the totals and the ring algorithm's count for comparison. It has a practice topic. 361 labs. Tested (7 unit tests, browser test with light and dark audits) and committed locally; not yet on the website.
 
