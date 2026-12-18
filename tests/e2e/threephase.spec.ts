@@ -18,7 +18,7 @@ test('three-phase lab: star and delta, resistive and capacitive loads, mistakes 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('three-phase');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 379');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 380');
   await page.getByTestId('lab-three-phase').click();
   await expect(page).toHaveURL(/\/lab\/threephase$/);
 

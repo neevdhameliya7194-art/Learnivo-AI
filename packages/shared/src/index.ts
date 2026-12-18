@@ -418,3 +418,4 @@ export * from './shock';
 export * from './mle';
 export * from './gaussquad';
 export * from './bytestuff';
+export * from './decoderfn';

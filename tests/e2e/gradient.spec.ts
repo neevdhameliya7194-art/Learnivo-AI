@@ -18,7 +18,7 @@ test('gradient descent lab: three steps, cost form, divergence, fifty steps, mis
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('gradient');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 3 of 379');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 3 of 380');
   await page.getByTestId('lab-gradient').click();
   await expect(page).toHaveURL(/\/lab\/gradient$/);
 
