@@ -19,7 +19,7 @@ test('Gram–Schmidt lab: plane and space vectors, a dependent vector, QR, mista
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('orthonormal');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 364');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 365');
   await page.getByTestId('lab-gram–schmidt').click();
   await expect(page).toHaveURL(/\/lab\/gramschmidt$/);
 
