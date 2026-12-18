@@ -50,6 +50,8 @@
 
 **Official NTA papers (ADR-276):** when a student opens an official JEE Main paper, the device downloads that PDF directly from NTA's file server (`cdnbbsr.s3waas.gov.in`). Nothing about the student is sent; like any website, NTA's server sees the device's IP address. The file stays on the device (removable from the papers page) and is never uploaded to Learnivo.
 
+**Students' solutions (ADR-277):** if a signed-in student shares a solution under an official question, the text, their optional final answer and their chosen community name are visible to every signed-in Learnivo student, and stored in Learnivo's Supabase database. Their email is never shown. Helpful marks and reports are stored with the account but shown to others only as counts. A student can delete their own solution at any time; deleting the account deletes their name, solutions, marks and reports. A report keeps a short excerpt of the reported text for moderators even if the solution is later deleted, so a moderator can act on it. Blocks are private. Students who never post share nothing.
+
 ## 2. AI providers (verify again before launch; terms change)
 
 | Provider | Used when | Data notes (checked 2026-12-05) | Private documents? |

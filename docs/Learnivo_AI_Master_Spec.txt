@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-18 — Students' solutions under official questions (local, waiting for approval)**
+- Like MARKS: under each official JEE Main question, students share how they solved it, mark helpful solutions, report and block. Text and maths under a chosen name, no photos, links or contact details; reports from 3 students hide a solution until a moderator decides. Needs a database change on the live project before it works.
+
 **2026-12-18 — Official JEE Main papers with NTA's answer keys (local, waiting for approval)**
 - 18 real JEE Main papers from 2025 and 2026 (1,295 questions) with NTA's final answer keys: take one as a 3-hour exam (+4 / −1) or practise a subject; English and Hindi where NTA printed Hindi; works offline once downloaded. Each paper downloads from NTA's own website to the device; Learnivo keeps only an index. NTA has not published papers before 2025 or any NEET question papers, so those can't be added. Ask NTA for permission before a public launch.
 

@@ -2,13 +2,15 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { BookX, Check, CheckCircle2, Flag, ListChecks, Play, RotateCcw, Trash2, X, XCircle } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, View } from 'react-native';
-import { answerText, checkNumeric, correctAnswerText, formatNumericValue, gainSentence, isAnswerCorrect, isNumeric, numericTolerance, optionOrder, quizGains, type QuizQuestion, type QuizScore } from '@learnivo/shared';
+import { answerText, checkNumeric, correctAnswerText, formatNumericValue, gainSentence, isAnswerCorrect, isNumeric, numericTolerance, optionOrder, quizGains, type QuizQuestion, type QuizScore, solutionKeyOf } from '@learnivo/shared';
 import { Badge, Button, Card, EmptyState, ProgressBar, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
 import { confirm, xpToast } from '@/components/ui/feedback';
 import { Markdown } from '@/components/ui/Markdown';
 import { Celebrate, FadeIn, haptic, usePop, useShake } from '@/components/ui/motion';
 import { NumericAnswerInput } from '@/components/NumericAnswerInput';
 import { OfficialOption, OfficialStem } from '@/components/OfficialQuestion';
+import { SolutionsLink } from '@/components/SolutionsLink';
+import { refreshSolutionCounts } from '@/services/community';
 import { OriginBadge } from '@/components/OriginBadge';
 import { TryNext } from '@/components/TryNext';
 import { useCollection, useRecord } from '@/hooks/useCollection';
@@ -49,6 +51,14 @@ export default function QuizScreen() {
   const started = useRef(0);
   // Retakes show the options in a new order (ADR-157); null keeps the written order.
   const [seed, setSeed] = useState<number | null>(null);
+  // Students’ solution counts for every official question here, fetched once (ADR-277).
+  const officialKeys = (quiz?.questions ?? [])
+    .filter((q) => q.official)
+    .map((q) => solutionKeyOf(q.official!.qid))
+    .join('|');
+  useEffect(() => {
+    if (officialKeys) void refreshSolutionCounts(officialKeys.split('|'));
+  }, [officialKeys]);
 
   // Keyboard on the website (ADR-159): 1–4 or A–D choose the option shown in that place, Enter checks
   // and then moves on. Ignored while typing, with modifier keys, and when Enter is pressed on a
@@ -233,7 +243,8 @@ export default function QuizScreen() {
                 Correct: {correctAnswerText(q)}
               </T>
               {q.explanation ? <Markdown source={q.explanation} compact /> : null}
-              <Row>
+              <Row wrap>
+                {q.official ? <SolutionsLink official={q.official} fetchCount={false} /> : null}
                 <Button
                   title="Report a mistake"
                   icon={Flag}
@@ -359,6 +370,11 @@ export default function QuizScreen() {
                 </T>
               ) : null}
               {q.explanation ? <Markdown source={q.explanation} compact /> : null}
+              {q.official ? (
+                <Row>
+                  <SolutionsLink official={q.official} />
+                </Row>
+              ) : null}
             </Card>
           </FadeIn>
         </Animated.View>
