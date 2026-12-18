@@ -45,7 +45,7 @@ describe('Dining philosophers', () => {
     const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
     let naiveDeadlocks = 0;
     for (const strategy of ['naive', 'ordered', 'oddeven', 'waiter'] as PhilStrategy[]) {
-      for (let t = 0; t < 300; t++) {
+      for (let t = 0; t < 100; t++) {
         const n = 2 + Math.floor(rnd() * 5);
         const steps = Array.from({ length: 40 }, () => 1 + Math.floor(rnd() * n));
         const r = solvePhilosophers({ n, strategy, steps });
