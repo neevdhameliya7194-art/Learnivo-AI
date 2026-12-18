@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-18 — Reservation tables and MAL lab (local, waiting for approval)**
+- New Computer organisation lab: scheduling a non-linear pipeline from its reservation table: forbidden latencies, the collision vector, the state diagram, greedy cycles and the minimum average latency (found exactly), with a collision-free schedule drawn task by task and a practice topic. 352 labs. Tested (8 unit tests, browser test with light and dark audits) and committed locally; not yet on the website.
+
 **2026-12-18 — Available expressions and state transition testing labs (local, waiting for approval)**
 - New: available expressions (which calculations every path through a program has already done, so a compiler can reuse the earlier result instead of computing it again; shown pass by pass, including a loop where the first pass is too hopeful) and state transition testing (test cases from a state diagram: the table of every state against every event, the events that must be rejected, how many transitions and pairs of transitions your own tests cover, and a short set of tests that covers them all). 351 labs. Committed locally; not pushed or deployed until the owner says yes.
 
