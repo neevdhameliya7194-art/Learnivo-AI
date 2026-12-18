@@ -420,3 +420,4 @@ export * from './gaussquad';
 export * from './bytestuff';
 export * from './decoderfn';
 export * from './pigeonhole';
+export * from './bitmapidx';

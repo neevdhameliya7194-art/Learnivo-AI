@@ -19,7 +19,7 @@ test('Pairwise testing lab: test set, coverage grid, IPOG steps, mistakes and pr
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('combinatorial');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 381');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 382');
   await page.getByTestId('lab-pairwise').click();
   await expect(page).toHaveURL(/\/lab\/pairwise$/);
 
