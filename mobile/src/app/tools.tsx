@@ -69,6 +69,7 @@ const AVAILABLE: Tool[] = [
   { name: 'Keyboard shortcuts', desc: 'Every shortcut on the website: search, review, quiz and tutor. Press ? to open it', icon: Keyboard, href: '/shortcuts', keywords: 'keys hotkeys keyboard shortcut ctrl help' },
   { id: 'formulas', name: 'Formula sheet', desc: 'Every formula from a subject’s notes on one page; save, copy or export', icon: Sigma, href: '/formulas', keywords: 'formulas equations exam revision cheat sheet' },
   { name: 'Search everything', desc: 'One search across notes, cards, quizzes, document pages, tutor chats and tasks', icon: Search, href: '/search', keywords: 'find look up where locate' },
+  { id: 'pyq', name: 'Chapter-wise JEE PYQs', desc: 'Real NTA JEE Main questions sorted by chapter, with year and progress filters, bookmarks and custom tests', icon: Library, href: '/pyq', keywords: 'jee main pyq previous year questions official nta chapter wise bookmark custom test marks question bank' },
   { id: 'practice', name: 'JEE & NEET practice', desc: 'PYQ-pattern questions by chapter, most-asked chapters marked, timed mocks with +4/−1 marking', icon: ListChecks, href: '/practice', keywords: 'jee neet pyq previous year questions mock test entrance physics chemistry maths biology' },
   { id: 'board', name: 'Board exam prep', desc: 'CBSE Class 8–12: NCERT chapter practice, timed board-style papers with self-marking, videos and official sample papers', icon: GraduationCap, href: '/board', keywords: 'cbse board exam ncert class 8 9 10 11 12 school sample paper maths science physics chemistry biology' },
   { id: 'decks', name: 'Ready-made decks', desc: 'Free flashcard decks for school, JEE, NEET and college: add one and review with spaced repetition', icon: Library, href: '/deck-library', keywords: 'flashcards deck library ready made formulas terms revise anki quizlet' },
@@ -126,7 +127,7 @@ function matches(t: Tool, q: string) {
 }
 
 /** Tools that can become Home shortcuts: opening them here counts towards the student's favourites. */
-const USAGE_ID: Record<string, string> = { '/board': 'board', '/deck-library': 'decks', '/practice': 'practice', '/visualize': 'visualize', '/import': 'import', '/focus': 'focus', '/review': 'flashcards', '/formulas': 'formulas', '/placement': 'placement', '/code': 'code', '/scan': 'scan' };
+const USAGE_ID: Record<string, string> = { '/board': 'board', '/deck-library': 'decks', '/practice': 'practice', '/pyq': 'pyq', '/visualize': 'visualize', '/import': 'import', '/focus': 'focus', '/review': 'flashcards', '/formulas': 'formulas', '/placement': 'placement', '/code': 'code', '/scan': 'scan' };
 
 export default function Tools() {
   const { c } = useTheme();

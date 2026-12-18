@@ -386,6 +386,7 @@ export * from './competitive';
 export * from './compPractice';
 export * from './officialPapers';
 export * from './community';
+export * from './officialChapters';
 export * from './experience';
 export * from './nextSteps';
 export * from './progressReport';

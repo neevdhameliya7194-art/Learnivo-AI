@@ -1688,6 +1688,14 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3jc. Chapter-wise official JEE PYQs (ADR-278), 2026-12-18
+- **Chapter sorting:** `node scripts/official-papers/chapters.mjs <nta dir> --write` → 1,295 of 1,295 questions in 47 chapters, none left in Other. 29 sampled questions checked by eye against NTA's pictures: 29 in a right chapter.
+- **Unit:** `npx vitest run test/officialChapters.test.ts test/audience.test.ts test/officialPapers.test.ts` → 25 passed.
+- **Full checks:** `npm run check` → shared 2,777 passed; backend 135 passed, 4 skipped; mobile 290 passed; typecheck and lint clean.
+- **Browser:** pyq, community, officialPapers, mock, practice, a11y and Home-shortcut specs → 55 passed (9.9 min). After the last two changes (chapter practice opens on the question; custom-test subjects fold) pyq + officialPapers + quiz specs → 3 passed. Accessibility audits on /pyq, /pyq/[chapter], /pyq/custom in light and dark: no findings (three fixed on the way: unnamed progress bars, missing aria-checked, row label not matching visible text).
+- **Android emulator (LearnivoTest, release APK):** /pyq lists 1,295 questions with full chapter counts; Physics tab; Ray and wave optics filters and list; practising Q30 of 8 April 2026 Shift 2 downloaded NTA's paper and showed the question; bookmark, answer A, Correct, Students' solutions button; chapter shows 1 of 58 attempted; daily goal 1 of 20; custom test chapter list. The folded custom test and straight-to-question opening were checked in the browser only.
+- **Not tested:** a real phone; progress across devices (not synced by design).
+
 ## 3jb. Students' solutions under official questions (2026-12-18, ADR-277)
 
 - **Unit tests:** `packages/shared/test/community.test.ts` 9/9: links, emails and phone numbers refused in their usual forms; ordinary working with long sums, sequences, decimals and powers of ten allowed; names (length, contact details, official-looking names, "Santa" allowed); final answers normalised and compared with NTA's key for both kinds of question; question keys and the paper lookup. One bug found and fixed: an email address was reported as a link; the email check now runs first (app and database).

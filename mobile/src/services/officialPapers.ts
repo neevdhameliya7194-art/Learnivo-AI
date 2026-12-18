@@ -16,6 +16,8 @@ import {
   type OfficialImage,
   type OfficialPaperMeta,
   type OfficialSubject,
+  officialBankQuestion,
+  type OfficialBankEntry,
 } from '@learnivo/shared';
 import * as Crypto from 'expo-crypto';
 import { File } from 'expo-file-system';
@@ -269,6 +271,42 @@ export function startOfficialMock(paperId: string, now: Date = new Date()): Mock
     questions,
     minutes,
     // One mark per question in the engine, scaled ×4 for display: −0.25 here is NTA's −1.
+    negative: COMP_NEGATIVE,
+    markScale: OFFICIAL_JEE_RULES.right,
+    startedAt: now.toISOString(),
+    endsAt: new Date(now.getTime() + minutes * 60_000).toISOString(),
+    answers: questions.map(() => null),
+    flagged: questions.map(() => false),
+    status: 'active',
+    submittedAt: null,
+    autoSubmitted: false,
+    result: null,
+  });
+}
+
+// ---------- chapter-wise PYQs (ADR-278) ----------
+/** Saves the chosen chapter questions as an untimed quiz, starting from `firstQid` when given. */
+export function startChapterPractice(title: string, entries: readonly OfficialBankEntry[], firstQid?: string): string {
+  if (!entries.length) throw new Error('No questions match these filters.');
+  const at = firstQid ? Math.max(0, entries.findIndex((e) => e.question.ref.qid === firstQid)) : 0;
+  const ordered = [...entries.slice(at), ...entries.slice(0, at)];
+  const questions = ordered.map(officialBankQuestion).map(({ sourceQuizId: _s, topicLabel: _l, ...q }) => q);
+  return getState().create('quizzes', { title, subjectId: null, topicName: OFFICIAL_TOPIC, questions, origin: 'offline', sourceDocId: null }).id;
+}
+
+/** A timed test of official questions marked +4 / −1, as NTA marks JEE Main. */
+export function startOfficialCustomTest(title: string, entries: readonly OfficialBankEntry[], minutes: number, now: Date = new Date()): MockExam {
+  const running = live(getState().data.mocks).find((m) => m.status === 'active');
+  if (running) return running;
+  if (!entries.length) throw new Error('No questions match these chapters.');
+  const questions = entries.map(officialBankQuestion);
+  return getState().create('mocks', {
+    title,
+    kind: 'quiz',
+    cutoff: 50,
+    quizIds: [],
+    questions,
+    minutes,
     negative: COMP_NEGATIVE,
     markScale: OFFICIAL_JEE_RULES.right,
     startedAt: now.toISOString(),
