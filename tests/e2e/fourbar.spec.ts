@@ -19,7 +19,7 @@ test('Four-bar linkage lab: Grashof types, positions, circuits, mistakes and pra
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('grashof');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 369');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 370');
   await page.getByTestId('lab-four-bar').click();
   await expect(page).toHaveURL(/\/lab\/fourbar$/);
 

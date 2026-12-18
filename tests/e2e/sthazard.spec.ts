@@ -19,7 +19,7 @@ test('Static hazard lab: uncovered cells, consensus fixes, the timing glitch, mi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('glitch');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 369');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 370');
   await page.getByTestId('lab-static').click();
   await expect(page).toHaveURL(/\/lab\/sthazard$/);
 
