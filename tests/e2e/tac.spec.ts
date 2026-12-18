@@ -19,7 +19,7 @@ test('three-address code lab: textbook statement, reuse, brackets, mistakes and 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('quadruples');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 388');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 389');
   await page.getByTestId('lab-three-address').click();
   await expect(page).toHaveURL(/\/lab\/tac$/);
 
