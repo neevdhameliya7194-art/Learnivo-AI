@@ -19,7 +19,7 @@ test('Address-code lab: five machines, programs, the stack step by step, mistake
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('zero-address');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 360');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 361');
   await page.getByTestId('lab-instruction').click();
   await expect(page).toHaveURL(/\/lab\/addrcode$/);
 
