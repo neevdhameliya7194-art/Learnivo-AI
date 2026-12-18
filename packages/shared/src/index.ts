@@ -391,3 +391,4 @@ export * from './heateq';
 export * from './availexpr';
 export * from './sttest';
 export * from './restable';
+export * from './rabinkarp';
