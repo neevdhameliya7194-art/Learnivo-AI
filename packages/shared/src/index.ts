@@ -396,3 +396,4 @@ export * from './governor';
 export * from './cycliccode';
 export * from './boyermoore';
 export * from './poleplace';
+export * from './tankdrain';

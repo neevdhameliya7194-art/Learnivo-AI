@@ -19,7 +19,7 @@ test('ODE lab: roots, particular integrals, resonance, initial values, mistakes 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('complementary function');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 357');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 358');
   await page.getByTestId('lab-odes').click();
   await expect(page).toHaveURL(/\/lab\/ode2$/);
 
