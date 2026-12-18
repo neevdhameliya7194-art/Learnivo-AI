@@ -424,3 +424,4 @@ export * from './bitmapidx';
 export * from './sdt';
 export * from './basiccomp';
 export * from './flywheel';
+export * from './fmmod';
