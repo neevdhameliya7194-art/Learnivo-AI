@@ -18,7 +18,7 @@ test('log-based recovery lab: redo and undo lists, deferred update, aborts, mist
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('recovery');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 381');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 382');
   await page.getByTestId('lab-log-based').click();
   await expect(page).toHaveURL(/\/lab\/recovery$/);
 

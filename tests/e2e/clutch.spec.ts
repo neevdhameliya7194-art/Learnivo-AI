@@ -19,7 +19,7 @@ test('Clutch lab: plate, multi-plate and cone clutches, mistakes and practice', 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('clutch');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 381');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 382');
   await page.getByTestId('lab-clutches').click();
   await expect(page).toHaveURL(/\/lab\/clutch$/);
 
