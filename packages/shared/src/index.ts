@@ -405,3 +405,4 @@ export * from './birthday';
 export * from './chrompoly';
 export * from './schmitt';
 export * from './pla';
+export * from './renaming';
