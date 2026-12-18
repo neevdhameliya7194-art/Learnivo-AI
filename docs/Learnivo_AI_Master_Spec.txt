@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-18 — Porter governor lab (local, waiting for approval)**
+- New Mechanics and structures lab: the Porter governor with equal arms: height and equilibrium speed at the lowest and highest ball positions, range of speed, sleeve lift, a Watt governor for comparison and the effect of sleeve friction, with a practice topic. 354 labs. Tested (5 unit tests, browser test with light and dark audits) and committed locally; not yet on the website.
+
 **2026-12-18 — Rabin–Karp string matching lab (local, waiting for approval)**
 - New DSA lab: Rabin–Karp string matching with a rolling hash: every window's hash mod q, the O(1) rolling update, characters compared only on a hash match, real matches against spurious hits, and comparisons against the naive method, with digits, letters or ASCII codes and a practice topic. 353 labs. Tested (10 unit tests, browser test with light and dark audits) and committed locally; not yet on the website.
 
