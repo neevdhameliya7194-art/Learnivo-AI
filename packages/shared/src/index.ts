@@ -427,3 +427,4 @@ export * from './flywheel';
 export * from './fmmod';
 export * from './maxsub';
 export * from './settling';
+export * from './barber';
