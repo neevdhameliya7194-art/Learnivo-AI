@@ -263,6 +263,10 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-18 — Amplitude modulation and MC/DC coverage labs (local, waiting for approval)**
+- New Signals and control lab: amplitude modulation. Give the carrier and message amplitudes (or read them off the envelope) and see the modulation index, the AM wave, its spectrum and bandwidth, how the power splits between carrier and sidebands, what overmodulation does, and how DSB-SC and SSB compare. 374 labs.
+- New Software engineering lab: MC/DC coverage. Type a decision such as a & (b | c) and your tests; the lab shows every pair of tests that proves a condition matters, a smallest test set, and whether your tests reach decision, condition and MC/DC coverage. 375 labs.
+
 **2026-12-18 — AdaBoost and moment distribution labs (local, waiting for approval)**
 - New AI / ML lab: boost decision stumps on points along a line. Each round shows the best stump, its error and vote, and the points it got wrong growing in weight, until the weighted vote classifies what one stump cannot. 372 labs.
 - New Mechanics and structures lab: moment distribution (Hardy Cross) for continuous beams of up to four spans, with the full distribution table, support moments, reactions and the bending moment diagram. 373 labs.
