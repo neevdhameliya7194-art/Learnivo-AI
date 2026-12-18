@@ -263,6 +263,11 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-18 — Programmable logic and register renaming labs (local, waiting for approval)**
+- New Digital logic lab: build several outputs in a PLA. It finds the fewest product terms when outputs share them, draws the AND and OR arrays with every connection, gives the programming table, and compares a PAL (no sharing) and a PROM. It has a practice topic. 366 labs.
+- New Computer organisation lab: type a few instructions and see every RAW, WAR and WAW dependence drawn as an arc, the code with each result renamed to a fresh register so only true dependences are left, and how much shorter the longest chain gets. It has a practice topic. 367 labs.
+- Both tested (7 unit tests each, browser tests with light and dark audits) and committed locally; not yet on the website.
+
 **2026-12-18 — Schmitt trigger lab (local, waiting for approval)**
 - New Circuits lab: an op-amp comparator with positive feedback. Choose inverting or non-inverting, the supply, the two resistors and a reference, and see the upper and lower thresholds worked out, the hysteresis loop, and how a sine input becomes a square wave with its duty cycle. It has a practice topic. 365 labs. Tested (5 unit tests, browser test with light and dark audits) and committed locally; not yet on the website.
 
