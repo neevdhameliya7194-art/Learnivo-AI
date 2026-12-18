@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-18 — Sleeping barber lab (local, waiting for approval)**
+- New Operating systems lab: the sleeping barber. Choose the waiting chairs and when customers arrive, then step through the day: who wakes the barber, who waits, who finds every chair taken and leaves, with a timeline and the semaphores that keep it safe.
+
 **2026-12-18 — Kadane's maximum subarray and falling sphere labs (local, waiting for approval)**
 - New DSA lab: Kadane's maximum subarray. Type a list of numbers and watch one pass find the run with the largest sum: at each number, keep going or start again, with the best so far and the same answer read off a prefix-sum chart.
 - New fluids lab: a falling sphere and Stokes' law. Pick a ball and a fluid and see how fast it sinks (or rises), whether Stokes' law can be trusted at that speed, and the speed the full drag curve gives when it cannot.
