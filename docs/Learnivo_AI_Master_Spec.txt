@@ -263,9 +263,10 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
-**2026-12-19 — Path-vector routing and basic-block optimisation labs (local, waiting for approval)**
+**2026-12-19 — Path-vector routing, basic-block optimisation and barrel shifter labs (local, waiting for approval)**
 - New Computer networks lab: path-vector routing. Type links between networks (ASes), pick the origin and a link that fails or comes up, and watch BGP-style AS paths change round by round: paths containing the receiver are rejected, so routes never count to infinity, but ASes may try several longer paths before giving up.
 - New compilers lab: basic-block optimisation. Type three-address code and the variables needed afterwards, and watch constants and copies spread, constant sums fold, x * 1 and x + 0 simplify, and unused assignments disappear, line by line.
+- New Digital logic lab: barrel shifter. Type a 4-, 8- or 16-bit word, a shift amount and a mode, and watch it pass through the multiplexer stages that shift by 1, 2, 4 and 8, with what the shift means as multiplying or dividing by a power of 2.
 
 **2026-12-18 — Fixed-point iteration lab (local, waiting for approval)**
 - New Maths lab: fixed-point iteration. Rewrite an equation as x = g(x), pick a start, and watch the values close in on the root (or run away) in a table and a cobweb diagram drawn step by step, with the rule |g′| < 1 that decides which.
