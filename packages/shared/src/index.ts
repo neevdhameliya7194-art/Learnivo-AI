@@ -426,3 +426,4 @@ export * from './basiccomp';
 export * from './flywheel';
 export * from './fmmod';
 export * from './maxsub';
+export * from './settling';
