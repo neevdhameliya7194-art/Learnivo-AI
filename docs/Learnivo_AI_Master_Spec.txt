@@ -263,6 +263,11 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-18 — MOSFET and dining philosophers labs (local, waiting for approval)**
+- New Circuits lab: an n-channel MOSFET with a drain resistor. It decides cutoff, triode or saturation, finds the drain current and VDS on the output curves with the load line, and gives gm, ro and the amplifier gain. 370 labs.
+- New Operating systems lab: philosophers sharing forks round a table. Replay who acts when, watch everyone taking the left fork end in deadlock, and see how ordering the forks, odd–even order or a waiter prevents it. 371 labs.
+- Both have practice topics, unit tests and browser tests with light and dark audits, and are committed locally; not yet on the website.
+
 **2026-12-18 — Sethi–Ullman and NULLs labs (local, waiting for approval)**
 - New Automata and compilers lab: type an expression and a number of registers, see the expression tree labelled with the registers each part needs, and the machine code that uses them, storing to temporaries when they run out. 368 labs.
 - New DBMS lab: run a WHERE clause on a small table with missing values and see TRUE, FALSE or UNKNOWN for every comparison and row, why some rows are in neither WHERE c nor WHERE NOT c, and the NOT IN trap. 369 labs.
