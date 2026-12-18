@@ -19,7 +19,7 @@ test('MC/DC lab: independence pairs, smallest set, your tests, mistakes and prac
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('mc/dc');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 390');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 391');
   await page.getByTestId('lab-mc/dc').click();
   await expect(page).toHaveURL(/\/lab\/mcdc$/);
 

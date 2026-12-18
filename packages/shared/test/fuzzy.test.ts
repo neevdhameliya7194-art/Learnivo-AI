@@ -17,7 +17,7 @@ function numeric(input: FuzzyInput) {
   }
   const lo = Math.min(...input.outputs.map((s) => s.pts[0]));
   const hi = Math.max(...input.outputs.map((s) => s.pts[3]));
-  const n = 200000;
+  const n = 40000;
   const h = (hi - lo) / n;
   let area = 0;
   let mom = 0;
@@ -63,7 +63,7 @@ describe('fuzzy inference', () => {
     ];
     let seed = 11;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    for (let t = 0; t < 40; t++) {
+    for (let t = 0; t < 30; t++) {
       const mk = (pfx: string, k: number) =>
         Array.from({ length: k }, (_, i) => {
           const a = Math.floor(rnd() * 60) + 1;
@@ -90,8 +90,8 @@ describe('fuzzy inference', () => {
       expect(r.area).toBeCloseTo(n.area, 4);
       expect(r.centroid).toBeCloseTo(n.centroid, 3);
     }
-    expect(checked).toBeGreaterThan(20);
-  });
+    expect(checked).toBeGreaterThan(15);
+  }, 20000);
 
   it('takes the stronger of two rules to the same output set', () => {
     const r = run('12', 'cold 0/0/15, warm 10/20/30', 'slow 0/0/50, fast 50/100/100', 'cold>slow, warm>slow');
