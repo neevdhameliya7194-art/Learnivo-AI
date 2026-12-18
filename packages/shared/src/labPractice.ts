@@ -287,6 +287,7 @@ import { solveBirthday } from './birthday';
 import { solveChromPoly } from './chrompoly';
 import { schSig, solveSchmitt } from './schmitt';
 import { parsePla, solvePla } from './pla';
+import { parseRenaming, solveRenaming } from './renaming';
 import { parseSimpleGraph } from './graphprops';
 import { fmtGovernor, solveGovernor } from './governor';
 import { solveCyclicCode } from './cycliccode';
@@ -346,7 +347,7 @@ import { showFreq555, showTime555, solveTimer555 } from './timer555';
 import { PRIINV_PROTOCOLS, solvePriInv, type PriInvProtocol } from './priinv';
 import { parseProduct, PRODUCT_OPS, showProductWord, solveProduct, type ProductOp } from './dfaproduct';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6' | 'stable' | 'ode2' | 'moments' | 'friction' | 'mutual' | 'engine' | 'roc' | 'segmem' | 'prienc' | 'sigops' | 'mutation' | 'nat' | 'mesi' | 'spantree' | 'extsort' | 'mreg' | 'mealymoore' | 'quadform' | 'forktree' | 'clutch' | 'pagerank' | 'fftiming' | 'nodal' | 'nyquist' | 'cpump' | 'merge3' | 'contrv' | 'mvt' | 'switching' | 'fdequiv' | 'havel' | 'ambiguity' | 'bitpair' | 'rbtree' | 'balancing' | 'magcircuit' | 'sevenseg' | 'softmax' | 'xcorr' | 'ptlevels' | 'bplus' | 'codedist' | 'metacentre' | 'betagamma' | 'catalan' | 'wallace' | 'apfd' | 'reachdef' | 'contab' | 'skiplist' | 'thickcyl' | 'jury' | 'blayer' | 'genetic' | 'priinv' | 'timer555' | 'chebyshev' | 'magcomp' | 'genfunc' | 'countinf' | 'occ' | 'heateq' | 'availexpr' | 'sttest' | 'restable' | 'rabinkarp' | 'governor' | 'cyclic' | 'boyermoore' | 'poleplace' | 'tankdrain' | 'fisherlda' | 'lcom' | 'bully' | 'romberg' | 'birthday' | 'chrompoly' | 'schmitt' | 'pla';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6' | 'stable' | 'ode2' | 'moments' | 'friction' | 'mutual' | 'engine' | 'roc' | 'segmem' | 'prienc' | 'sigops' | 'mutation' | 'nat' | 'mesi' | 'spantree' | 'extsort' | 'mreg' | 'mealymoore' | 'quadform' | 'forktree' | 'clutch' | 'pagerank' | 'fftiming' | 'nodal' | 'nyquist' | 'cpump' | 'merge3' | 'contrv' | 'mvt' | 'switching' | 'fdequiv' | 'havel' | 'ambiguity' | 'bitpair' | 'rbtree' | 'balancing' | 'magcircuit' | 'sevenseg' | 'softmax' | 'xcorr' | 'ptlevels' | 'bplus' | 'codedist' | 'metacentre' | 'betagamma' | 'catalan' | 'wallace' | 'apfd' | 'reachdef' | 'contab' | 'skiplist' | 'thickcyl' | 'jury' | 'blayer' | 'genetic' | 'priinv' | 'timer555' | 'chebyshev' | 'magcomp' | 'genfunc' | 'countinf' | 'occ' | 'heateq' | 'availexpr' | 'sttest' | 'restable' | 'rabinkarp' | 'governor' | 'cyclic' | 'boyermoore' | 'poleplace' | 'tankdrain' | 'fisherlda' | 'lcom' | 'bully' | 'romberg' | 'birthday' | 'chrompoly' | 'schmitt' | 'pla' | 'renaming';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -711,6 +712,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'chrompoly', name: 'Chromatic polynomial', subject: 'Discrete Mathematics', href: '/lab/chrompoly', difficulty: 2 },
   { id: 'schmitt', name: 'Schmitt trigger thresholds', subject: 'Basic Electrical Engineering', href: '/lab/schmitt', difficulty: 2 },
   { id: 'pla', name: 'PLA product terms', subject: 'Digital Logic', href: '/lab/pla', difficulty: 3 },
+  { id: 'renaming', name: 'Data dependences and renaming', subject: 'Computer Organisation', href: '/lab/renaming', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -10911,6 +10913,40 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(value),
       hint: kind === 'pla' ? 'Minimise each output, then look for a product term (even a smaller one) that both outputs could use, such as one that covers only minterms they have in common.' : 'Minimise each output separately on a K-map and add up the number of product terms.',
       working: [...out.outputs.map((o) => `${o.name} alone = ${o.alone} (${o.aloneTerms} term${o.aloneTerms === 1 ? '' : 's'}); in the PLA ${o.name} = ${o.sop}.`), `PLA terms: ${out.terms.map((t) => t.term).join(', ')}, so ${out.terms.length}; the PAL needs ${out.palTerms}.`],
+    };
+  },
+  renaming(r) {
+    const ops = ['ADD', 'SUB', 'MUL', 'AND'] as const;
+    const reg = () => `R${int(r, 1, 4)}`;
+    const code = Array.from({ length: int(r, 4, 5) }, () => `${pick(r, ops)} ${reg()}, ${reg()}, ${reg()}`);
+    const out = solveRenaming(parseRenaming(code.join('; ')).values!);
+    const kind = pick(r, ['RAW', 'WAR', 'WAW', 'chain'] as const);
+    const value = kind === 'chain' ? out.chainAfter : out.counts[kind];
+    const what = kind === 'RAW' ? 'true (RAW)' : kind === 'WAR' ? 'anti (WAR)' : 'output (WAW)';
+    return {
+      prompt: [
+        `The first register is the destination: ${code.map((c, i) => `${i + 1}. ${c}`).join('; ')}.`,
+        kind === 'chain'
+          ? 'After every result is renamed to a fresh register, how many instructions are on the longest chain of dependences?'
+          : `Counting only the nearest dependence for each register (the latest writer, or the reads since that write), how many ${what} dependences are there?`,
+      ],
+      ask: kind === 'chain' ? 'Longest chain after renaming' : `${kind} dependences`,
+      kind: 'number',
+      value,
+      tolerance: 0,
+      answer: String(value),
+      hint:
+        kind === 'RAW'
+          ? 'For each register an instruction reads, find the latest earlier instruction that wrote it.'
+          : kind === 'WAR'
+            ? 'For each register an instruction writes, count the earlier instructions that read it since it was last written.'
+            : kind === 'WAW'
+              ? 'For each register an instruction writes, is there an earlier instruction that also wrote it? Count only the latest one.'
+              : 'Renaming leaves only RAW. Follow the RAW arrows and count the instructions on the longest path.',
+      working: [
+        `Dependences: ${out.deps.map((d) => `${d.kind} ${d.from}→${d.to} (${d.reg})`).join(', ') || 'none'}.`,
+        `Renamed: ${out.renamed.join('; ')}. Longest chain ${out.chainBefore} before renaming, ${out.chainAfter} after.`,
+      ],
     };
   },
   conv(r) {
