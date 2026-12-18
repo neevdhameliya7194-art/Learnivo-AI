@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-18 — Gaussian quadrature lab (local, waiting for approval)**
+- New Maths lab: Gaussian quadrature. Work out a definite integral from just a few cleverly placed points: see where the Gauss–Legendre points and weights go, every step of the sum, why n points are exact for polynomials up to degree 2n − 1, and how much better it does than the trapezoidal or Simpson's rule with the same number of points. 378 labs, with practice questions.
+
 **2026-12-18 — Normal shock and maximum likelihood labs (local, waiting for approval)**
 - New Thermodynamics and fluids lab: normal shock wave. Supersonic flow meets a shock: see the Mach number drop below 1, the pressure, density and temperature jump, the velocities on each side and how much stagnation pressure is lost. 376 labs.
 - New Probability and statistics lab: maximum likelihood estimation. Type a sample and pick a model (Bernoulli, Poisson, exponential, normal or uniform) to see the log-likelihood curve, its peak, the standard error and an approximate 95% interval. 377 labs.
