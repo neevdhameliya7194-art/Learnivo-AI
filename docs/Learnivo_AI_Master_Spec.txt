@@ -263,6 +263,11 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-18 — AdaBoost and moment distribution labs (local, waiting for approval)**
+- New AI / ML lab: boost decision stumps on points along a line. Each round shows the best stump, its error and vote, and the points it got wrong growing in weight, until the weighted vote classifies what one stump cannot. 372 labs.
+- New Mechanics and structures lab: moment distribution (Hardy Cross) for continuous beams of up to four spans, with the full distribution table, support moments, reactions and the bending moment diagram. 373 labs.
+- Both have practice topics, unit tests and browser tests with light and dark audits, and are committed locally; not yet on the website.
+
 **2026-12-18 — MOSFET and dining philosophers labs (local, waiting for approval)**
 - New Circuits lab: an n-channel MOSFET with a drain resistor. It decides cutoff, triode or saturation, finds the drain current and VDS on the output curves with the load line, and gives gm, ro and the amplifier gain. 370 labs.
 - New Operating systems lab: philosophers sharing forks round a table. Replay who acts when, watch everyone taking the left fork end in deadlock, and see how ordering the forks, odd–even order or a waiter prevents it. 371 labs.
