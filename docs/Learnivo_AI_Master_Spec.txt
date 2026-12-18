@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-18 — Draining a tank lab (local, waiting for approval)**
+- New Thermodynamics and fluids lab: how long a vertical cylindrical or hemispherical tank takes to empty, or to fall between two levels, through a small orifice in its bottom (Torricelli), with the starting and average discharge and a level-against-time curve. It has a practice topic. 358 labs. Tested (5 unit tests, browser test with light and dark audits) and committed locally; not yet on the website.
+
 **2026-12-18 — Boyer–Moore and pole placement labs (local, waiting for approval)**
 - New DSA lab: Boyer–Moore string matching, comparing from the right with bad-character and good-suffix shifts, Horspool's simpler rule, and comparisons against the naive method. New Signals and control lab: pole placement by state feedback with Ackermann's formula, step by step, and a check of the closed-loop poles. Each has a practice topic. 357 labs. Tested (10 and 9 unit tests, browser tests with light and dark audits) and committed locally; not yet on the website.
 
