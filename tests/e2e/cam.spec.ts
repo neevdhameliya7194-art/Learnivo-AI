@@ -19,7 +19,7 @@ test('Cams and followers lab: motion laws, peaks, turning the cam, mistakes and 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('cycloidal');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 384');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 385');
   await page.getByTestId('lab-cams').click();
   await expect(page).toHaveURL(/\/lab\/cam$/);
 

@@ -423,3 +423,4 @@ export * from './pigeonhole';
 export * from './bitmapidx';
 export * from './sdt';
 export * from './basiccomp';
+export * from './flywheel';
