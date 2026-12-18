@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-18 — Schmitt trigger lab (local, waiting for approval)**
+- New Circuits lab: an op-amp comparator with positive feedback. Choose inverting or non-inverting, the supply, the two resistors and a reference, and see the upper and lower thresholds worked out, the hysteresis loop, and how a sine input becomes a square wave with its duty cycle. It has a practice topic. 365 labs. Tested (5 unit tests, browser test with light and dark audits) and committed locally; not yet on the website.
+
 **2026-12-18 — Chromatic polynomial lab (local, waiting for approval)**
 - New Discrete maths lab: type a graph's edges and see how many ways it can be properly coloured with k colours. The polynomial is built from the ways to split the vertices into colour classes, with the chromatic number, a colouring drawn on the graph and the standard checks (tree, cycle, complete graph, deletion–contraction). It has a practice topic. 364 labs. Tested (6 unit tests, browser test with light and dark audits) and committed locally; not yet on the website.
 
