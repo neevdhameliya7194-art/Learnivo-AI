@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-18 — Bully election lab (local, waiting for approval)**
+- New Operating systems lab: choose how many processes there are, which have crashed and who notices the coordinator is gone, and watch every ELECTION, OK and COORDINATOR message of the bully algorithm on a ring, with the totals and the ring algorithm's count for comparison. It has a practice topic. 361 labs. Tested (7 unit tests, browser test with light and dark audits) and committed locally; not yet on the website.
+
 **2026-12-18 — Class cohesion (LCOM) lab (local, waiting for approval)**
 - New Software engineering lab: type each method of a class with the attributes it uses and see every method pair, Chidamber–Kemerer LCOM, the connected groups of methods that show where the class could be split, and Henderson-Sellers LCOM*. It has a practice topic. 360 labs. Tested (5 unit tests, browser test with light and dark audits) and committed locally; not yet on the website.
 
