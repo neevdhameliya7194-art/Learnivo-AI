@@ -19,7 +19,7 @@ test('Mutation testing lab: kill matrix, live and equivalent mutants, killing te
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('mutants');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 378');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 379');
   await page.getByTestId('lab-mutation').click();
   await expect(page).toHaveURL(/\/lab\/mutation$/);
 

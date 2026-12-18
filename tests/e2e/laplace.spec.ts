@@ -19,7 +19,7 @@ test('Inverse Laplace lab: partial fractions, repeated and complex poles, value 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('inverse laplace');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 378');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 379');
   await page.getByTestId('lab-inverse').click();
   await expect(page).toHaveURL(/\/lab\/laplace$/);
 
