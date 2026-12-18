@@ -25,7 +25,7 @@ function Curves({ r, width }: { r: MosResult; width: number }) {
   const h = 220;
   const left = 34;
   const bottom = h - 26;
-  const top = 12;
+  const top = 18;
   const right = w - 12;
   const step = r.vov > 0 ? r.vov / 2 : 0.5;
   const base = r.vov > 0 ? vgs : vt + 1;
@@ -33,20 +33,24 @@ function Curves({ r, width }: { r: MosResult; width: number }) {
   const iMax = Math.max(vdd / rd, mosCurrent(vt, k, lambda, base, vdd), 1e-6) * 1.1;
   const px = (v: number) => left + (v / vdd) * (right - left);
   const py = (i: number) => bottom - (i / iMax) * (bottom - top);
+  /** The curve for one VGS, broken where it leaves the chart, and where its label goes. */
   const curve = (g: number) => {
     const parts: string[] = [];
     let pen = false;
+    let end = { x: left, y: bottom, clipped: false };
     for (let n = 0; n <= 120; n++) {
       const v = (vdd * n) / 120;
       const i = mosCurrent(vt, k, lambda, g, v);
       if (i > iMax) {
+        if (pen) end = { ...end, clipped: true };
         pen = false;
         continue;
       }
       parts.push(`${pen ? 'L' : 'M'}${px(v).toFixed(1)},${py(i).toFixed(1)}`);
+      if (!end.clipped) end = { x: px(v), y: py(i), clipped: false };
       pen = true;
     }
-    return parts.join(' ');
+    return { d: parts.join(' '), end };
   };
   // Edge of saturation: VDS = VGS − Vt, so ID = ½k·VDS²(1 + λVDS).
   const edge: string[] = [];
@@ -64,14 +68,17 @@ function Curves({ r, width }: { r: MosResult; width: number }) {
         <Line x1={left} y1={bottom} x2={right} y2={bottom} stroke={c.textMuted} strokeWidth={1} />
         <Line x1={left} y1={top} x2={left} y2={bottom} stroke={c.textMuted} strokeWidth={1} />
         <Path d={edge.join(' ')} stroke={c.warning} strokeWidth={1.5} strokeDasharray="5 4" fill="none" />
-        {family.map((g) => (
-          <G key={g}>
-            <Path d={curve(g)} stroke={g === vgs ? c.accent : c.textMuted} strokeWidth={g === vgs ? 2.5 : 1.3} fill="none" />
-            <SvgText x={right - 2} y={Math.max(top + 10, py(Math.min(mosCurrent(vt, k, lambda, g, vdd), iMax)) - 4)} fontSize={9} fill={c.text} textAnchor="end">
-              {`VGS ${mosSig(g)}`}
-            </SvgText>
-          </G>
-        ))}
+        {family.map((g) => {
+          const { d, end } = curve(g);
+          return (
+            <G key={g}>
+              <Path d={d} stroke={g === vgs ? c.accent : c.textMuted} strokeWidth={g === vgs ? 2.5 : 1.3} fill="none" />
+              <SvgText x={end.clipped ? end.x + 4 : right - 2} y={end.clipped ? top + 10 : end.y - 5} fontSize={9} fill={c.text} textAnchor={end.clipped ? 'start' : 'end'}>
+                {`VGS ${mosSig(g)}`}
+              </SvgText>
+            </G>
+          );
+        })}
         <Line x1={px(0)} y1={py(vdd / rd)} x2={px(vdd)} y2={py(0)} stroke={c.secondary} strokeWidth={2} />
         <Circle cx={qx} cy={qy} r={5} fill={c.accent} stroke={c.text} strokeWidth={1} />
         <SvgText x={qx + 7} y={qy - 6} fontSize={10} fill={c.text}>
@@ -80,14 +87,14 @@ function Curves({ r, width }: { r: MosResult; width: number }) {
         <SvgText x={right} y={h - 8} fontSize={10} fill={c.text} textAnchor="end">
           {`VDS (V), 0 to ${mosSig(vdd)}`}
         </SvgText>
-        <SvgText x={4} y={top + 2} fontSize={10} fill={c.text}>
-          ID
+        <SvgText x={4} y={top - 2} fontSize={9} fill={c.text}>
+          ID (mA)
         </SvgText>
         <SvgText x={4} y={bottom} fontSize={9} fill={c.text}>
           0
         </SvgText>
-        <SvgText x={left + 4} y={py(vdd / rd) - 4} fontSize={9} fill={c.text}>
-          {`VDD/RD = ${mosSig(vdd / rd)} mA`}
+        <SvgText x={left - 3} y={py(vdd / rd) + 3} fontSize={9} fill={c.text} textAnchor="end">
+          {mosSig(vdd / rd)}
         </SvgText>
       </G>
     </Svg>
