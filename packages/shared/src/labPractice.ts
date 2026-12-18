@@ -284,6 +284,8 @@ import { lcomSig, solveLcom } from './lcom';
 import { solveBully } from './bully';
 import { solveRomberg } from './romberg';
 import { solveBirthday } from './birthday';
+import { solveChromPoly } from './chrompoly';
+import { parseSimpleGraph } from './graphprops';
 import { fmtGovernor, solveGovernor } from './governor';
 import { solveCyclicCode } from './cycliccode';
 import { solveContab } from './contab';
@@ -342,7 +344,7 @@ import { showFreq555, showTime555, solveTimer555 } from './timer555';
 import { PRIINV_PROTOCOLS, solvePriInv, type PriInvProtocol } from './priinv';
 import { parseProduct, PRODUCT_OPS, showProductWord, solveProduct, type ProductOp } from './dfaproduct';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6' | 'stable' | 'ode2' | 'moments' | 'friction' | 'mutual' | 'engine' | 'roc' | 'segmem' | 'prienc' | 'sigops' | 'mutation' | 'nat' | 'mesi' | 'spantree' | 'extsort' | 'mreg' | 'mealymoore' | 'quadform' | 'forktree' | 'clutch' | 'pagerank' | 'fftiming' | 'nodal' | 'nyquist' | 'cpump' | 'merge3' | 'contrv' | 'mvt' | 'switching' | 'fdequiv' | 'havel' | 'ambiguity' | 'bitpair' | 'rbtree' | 'balancing' | 'magcircuit' | 'sevenseg' | 'softmax' | 'xcorr' | 'ptlevels' | 'bplus' | 'codedist' | 'metacentre' | 'betagamma' | 'catalan' | 'wallace' | 'apfd' | 'reachdef' | 'contab' | 'skiplist' | 'thickcyl' | 'jury' | 'blayer' | 'genetic' | 'priinv' | 'timer555' | 'chebyshev' | 'magcomp' | 'genfunc' | 'countinf' | 'occ' | 'heateq' | 'availexpr' | 'sttest' | 'restable' | 'rabinkarp' | 'governor' | 'cyclic' | 'boyermoore' | 'poleplace' | 'tankdrain' | 'fisherlda' | 'lcom' | 'bully' | 'romberg' | 'birthday';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6' | 'stable' | 'ode2' | 'moments' | 'friction' | 'mutual' | 'engine' | 'roc' | 'segmem' | 'prienc' | 'sigops' | 'mutation' | 'nat' | 'mesi' | 'spantree' | 'extsort' | 'mreg' | 'mealymoore' | 'quadform' | 'forktree' | 'clutch' | 'pagerank' | 'fftiming' | 'nodal' | 'nyquist' | 'cpump' | 'merge3' | 'contrv' | 'mvt' | 'switching' | 'fdequiv' | 'havel' | 'ambiguity' | 'bitpair' | 'rbtree' | 'balancing' | 'magcircuit' | 'sevenseg' | 'softmax' | 'xcorr' | 'ptlevels' | 'bplus' | 'codedist' | 'metacentre' | 'betagamma' | 'catalan' | 'wallace' | 'apfd' | 'reachdef' | 'contab' | 'skiplist' | 'thickcyl' | 'jury' | 'blayer' | 'genetic' | 'priinv' | 'timer555' | 'chebyshev' | 'magcomp' | 'genfunc' | 'countinf' | 'occ' | 'heateq' | 'availexpr' | 'sttest' | 'restable' | 'rabinkarp' | 'governor' | 'cyclic' | 'boyermoore' | 'poleplace' | 'tankdrain' | 'fisherlda' | 'lcom' | 'bully' | 'romberg' | 'birthday' | 'chrompoly';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -704,6 +706,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'bully', name: 'Bully election', subject: 'Operating Systems', href: '/lab/bully', difficulty: 2 },
   { id: 'romberg', name: 'Romberg integration', subject: 'Engineering Mathematics', href: '/lab/romberg', difficulty: 2 },
   { id: 'birthday', name: 'Birthday problem', subject: 'Probability and Statistics', href: '/lab/birthday', difficulty: 2 },
+  { id: 'chrompoly', name: 'Chromatic polynomial', subject: 'Discrete Mathematics', href: '/lab/chrompoly', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -10815,6 +10818,39 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(out.needed),
       hint: 'Multiply (1 − k/d) for k = 0, 1, 2, … until 1 minus the product reaches the target. √(2d ln(1/(1 − p))) gets you close.',
       working: [`√(2 × ${d} × ln(1/(1 − ${target / 100}))) ≈ ${out.neededApprox.toFixed(2)}, a starting guess.`, `Exactly, the chance first reaches ${target}% with ${out.needed} people.`],
+    };
+  },
+  chrompoly(r) {
+    const shape = pick(r, ['cycle', 'path', 'star', 'complete', 'wheel', 'random'] as const);
+    const n = shape === 'complete' ? int(r, 3, 4) : int(r, 4, 6);
+    const names = 'ABCDEF'.slice(0, n).split('');
+    const edges: string[] = [];
+    const add = (a: number, b: number) => edges.push(`${names[a]}-${names[b]}`);
+    if (shape === 'cycle') for (let i = 0; i < n; i++) add(i, (i + 1) % n);
+    else if (shape === 'path') for (let i = 0; i + 1 < n; i++) add(i, i + 1);
+    else if (shape === 'star') for (let i = 1; i < n; i++) add(0, i);
+    else if (shape === 'complete') for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) add(i, j);
+    else if (shape === 'wheel') {
+      for (let i = 1; i < n; i++) add(0, i);
+      for (let i = 1; i < n; i++) add(i, i + 1 < n ? i + 1 : 1);
+    } else {
+      for (let i = 0; i + 1 < n; i++) add(i, i + 1);
+      for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) if (r() < 0.3) add(i, j);
+    }
+    const graph = parseSimpleGraph(edges.join(', ')).graph!;
+    const kind = pick(r, ['value', 'value', 'chi'] as const);
+    const k = int(r, 2, 4);
+    const out = solveChromPoly({ graph, k });
+    const value = kind === 'chi' ? out.chi : out.value;
+    return {
+      prompt: [`A graph has vertices ${names.join(', ')} and edges ${edges.join(', ')}.`, kind === 'chi' ? 'What is its chromatic number (the fewest colours for a proper colouring)?' : `How many proper colourings use at most ${k} colours, that is, what is P(G, ${k})?`],
+      ask: kind === 'chi' ? 'Chromatic number' : `P(G, ${k})`,
+      kind: 'number',
+      value,
+      tolerance: 0,
+      answer: String(value),
+      hint: kind === 'chi' ? 'Look for a triangle (needs 3), an odd cycle (needs 3) or a K4 (needs 4); then try to colour with that many.' : 'Colour the vertices one at a time and multiply the choices left for each, or use P(G) = P(G − e) − P(G / e). A tree on n vertices gives k(k − 1)^(n − 1).',
+      working: [`P(G, k) = ${out.poly}.`, kind === 'chi' ? `P(G, ${out.chi - 1}) = 0 but P(G, ${out.chi}) > 0, so the chromatic number is ${out.chi}.` : `Put k = ${k}: P(G, ${k}) = ${out.value}.`],
     };
   },
   conv(r) {

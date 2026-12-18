@@ -402,3 +402,4 @@ export * from './lcom';
 export * from './bully';
 export * from './romberg';
 export * from './birthday';
+export * from './chrompoly';
