@@ -395,3 +395,4 @@ export * from './rabinkarp';
 export * from './governor';
 export * from './cycliccode';
 export * from './boyermoore';
+export * from './poleplace';
