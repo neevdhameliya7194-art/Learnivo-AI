@@ -263,6 +263,10 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-18 — Syntax-directed translation and basic computer labs (local, waiting for approval)**
+- New Automata and compilers lab: syntax-directed translation. Type an expression such as 3 * 5 + 4 and watch its annotated parse tree fill in: each rule works out a value from the ones below it, and the same walk prints the expression in postfix.
+- New Computer organisation lab: the basic computer's instruction cycle. Type a short assembly program (or pick one: add two numbers, a loop, a subroutine) and run it one clock cycle at a time: fetch, decode, the indirect address and execute, with every register and memory word shown. 384 labs, both with practice questions.
+
 **2026-12-18 — Pigeonhole principle and bitmap index labs (local, waiting for approval)**
 - New Discrete maths lab: the pigeonhole principle. Put n items into k boxes and see the most that must end up together, why (the proof with your numbers), the even spread that shows you cannot promise more, and how many items you need to force r into one box.
 - New DBMS lab: bitmap index. Type a small table and a query such as branch = CSE AND year = 2: see the bitmap for each value, how AND, OR and NOT combine them bit by bit, the matching rows, and how small the index is. 382 labs, both with practice questions.
