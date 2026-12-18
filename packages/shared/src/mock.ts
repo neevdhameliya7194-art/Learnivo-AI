@@ -138,11 +138,12 @@ export function scoreMock(questions: readonly MockQuestion[], answers: readonly 
     const p = perQuestion[i]!;
     const t = topics.get(q.topicKey) ?? { topicKey: q.topicKey, label: q.topicLabel, correct: 0, wrong: 0, skipped: 0, total: 0, percent: 0 };
     t.total++;
-    if (p.chosen === null) t.skipped++;
-    else if (p.correct) {
+    // A dropped question counts as right even when skipped (the exam body gave everyone the marks).
+    if (p.correct) {
       t.correct++;
       correct++;
-    } else {
+    } else if (p.chosen === null) t.skipped++;
+    else {
       t.wrong++;
       wrong++;
     }
@@ -309,7 +310,7 @@ export function analyseMock(input: {
 
   const base = questions.map((q, i) => {
     const p = score.perQuestion[i]!;
-    const status: MockQuestionInsight['status'] = p.chosen === null ? 'skipped' : p.correct ? 'correct' : 'wrong';
+    const status: MockQuestionInsight['status'] = p.correct ? 'correct' : p.chosen === null ? 'skipped' : 'wrong';
     return { index: i, questionId: q.id, topicKey: q.topicKey, topicLabel: q.topicLabel, status, timeMs: timeOf(i), tooQuick: false, timeSink: false };
   });
 

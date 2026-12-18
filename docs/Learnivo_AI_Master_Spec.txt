@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-18 — Official JEE Main papers with NTA's answer keys (local, waiting for approval)**
+- 18 real JEE Main papers from 2025 and 2026 (1,295 questions) with NTA's final answer keys: take one as a 3-hour exam (+4 / −1) or practise a subject; English and Hindi where NTA printed Hindi; works offline once downloaded. Each paper downloads from NTA's own website to the device; Learnivo keeps only an index. NTA has not published papers before 2025 or any NEET question papers, so those can't be added. Ask NTA for permission before a public launch.
+
 **2026-12-18 — Checked on Android; fixes for school students (local, waiting for approval)**
 - The new features were tried on the Android emulator as a Class 10 student and a JEE student. Fixed: practice answers now count for their own chapter in Progress, generated questions say "3rd" and "21st", sign-up welcomes Class 8–12 students (with a parent or guardian's permission) instead of saying 18+, and the Google Gemini long-document reader is never offered to school students. ADR-275.
 

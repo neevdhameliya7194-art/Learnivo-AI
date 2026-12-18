@@ -48,6 +48,8 @@
 
 **XP (since 2026-12-09):** when a signed-in student syncs, the server recalculates each XP event's amount and enforces daily caps. No new data is collected for this.
 
+**Official NTA papers (ADR-276):** when a student opens an official JEE Main paper, the device downloads that PDF directly from NTA's file server (`cdnbbsr.s3waas.gov.in`). Nothing about the student is sent; like any website, NTA's server sees the device's IP address. The file stays on the device (removable from the papers page) and is never uploaded to Learnivo.
+
 ## 2. AI providers (verify again before launch; terms change)
 
 | Provider | Used when | Data notes (checked 2026-12-05) | Private documents? |
