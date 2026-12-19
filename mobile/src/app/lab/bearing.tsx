@@ -25,9 +25,9 @@ const f4 = fmtBearing;
 function BearingPicture({ r, width }: { r: BearingResult; width: number }) {
   const { c } = useTheme();
   const w = Math.min(Math.max(width, 280), 420);
-  const h = 210;
+  const h = 224;
   const cx = w * 0.4;
-  const cy = 100;
+  const cy = 112;
   const ro = 74;
   const ri = 40;
   const rm = (ro + ri) / 2;
@@ -55,7 +55,7 @@ function BearingPicture({ r, width }: { r: BearingResult; width: number }) {
       </G>
       {radialLen > 0 ? (
         <G>
-          <Line x1={cx} y1={cy - ri + 14 - radialLen} x2={cx} y2={cy - 6} stroke={c.danger} strokeWidth={3} />
+          <Line x1={cx} y1={cy - ro - 4 - radialLen / 2} x2={cx} y2={cy - 6} stroke={c.danger} strokeWidth={3} />
           <Path d={`M ${cx - 7} ${cy - 14} L ${cx} ${cy - 3} L ${cx + 7} ${cy - 14} Z`} fill={c.danger} />
         </G>
       ) : null}
@@ -68,7 +68,7 @@ function BearingPicture({ r, width }: { r: BearingResult; width: number }) {
           </SvgText>
         </G>
       ) : null}
-      <SvgText x={cx + 8} y={cy - ri - 4} fontSize={10} fontWeight="bold" fill={c.text}>
+      <SvgText x={cx - 8} y={cy - ro - radialLen / 2 + 6} fontSize={10} fontWeight="bold" textAnchor="end" fill={c.text}>
         {`Fr ${f4(r.input.Fr)} kN`}
       </SvgText>
       <SvgText x={Math.min(cx + ro + 14, w - 110)} y={30} fontSize={11} fontWeight="bold" fill={c.text}>
@@ -97,7 +97,7 @@ function LifeCurve({ r, width }: { r: BearingResult; width: number }) {
   const top = 12;
   const right = w - 10;
   const pMax = Math.max(r.P, r.Pmax) * 2;
-  const pMin = pMax / 40;
+  const pMin = pMax / 8;
   const hours = (P: number) => r.a1 * bearingL10(r.input.C, P, r.input.kind) * (1e6 / (60 * r.input.N));
   const hiLog = Math.ceil(Math.log10(hours(pMin)));
   const loLog = Math.floor(Math.log10(hours(pMax)));
@@ -127,7 +127,7 @@ function LifeCurve({ r, width }: { r: BearingResult; width: number }) {
       {reqY >= top && reqY <= bottom ? (
         <G>
           <Line x1={left} y1={reqY} x2={right} y2={reqY} stroke={c.warning} strokeWidth={1.5} strokeDasharray="6 4" />
-          <SvgText x={right - 2} y={reqY - 4} fontSize={9} textAnchor="end" fill={c.text}>
+          <SvgText x={left + 4} y={reqY - 4} fontSize={9} fill={c.text}>
             {`required ${f4(r.input.Lreq)} h`}
           </SvgText>
           <Line x1={X(r.Pmax)} y1={reqY} x2={X(r.Pmax)} y2={bottom} stroke={c.warning} strokeWidth={1} strokeDasharray="3 3" />
