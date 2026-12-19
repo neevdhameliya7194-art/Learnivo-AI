@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-19 — Lumped heat capacity lab (local, waiting for approval)**
+- New Thermodynamics and fluids lab: lumped heat capacity. A small ball, rod or plate cools or heats in a fluid; the lab checks the Biot number, finds the time constant, the temperature after any time and the time to reach a target, and draws the cooling curve. Practice questions included. Offline, no AI. 406 labs in total. Committed locally; goes live only after the owner says yes.
+
 **2026-12-19 — Cut vertices and bridges lab (local, waiting for approval)**
 - New Discrete maths lab: cut vertices and bridges. Type a graph and watch one depth-first search find its articulation points, bridges and blocks step by step with discovery times and low values, then check the answer by deleting each vertex and edge. Practice questions included. Offline, no AI. 405 labs in total. Committed locally; goes live only after the owner says yes.
 
