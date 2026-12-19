@@ -263,6 +263,11 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-19 — Cumulative flow and window scaling labs (local, waiting for approval)**
+- New Software engineering lab: cumulative flow and Little's law. Type running totals of work started and finished each day; the lab draws the cumulative flow diagram, gives WIP, throughput and the lead time, and says whether the backlog is growing.
+- New Computer networks lab: window scaling and sequence wrap-around. Type a link rate, round-trip time and MSL; the lab shows how much data must be in flight, the window scale shift TCP needs, and whether sequence numbers wrap too fast.
+- Practice questions for both. Offline, no AI. 415 labs in total. Committed locally; goes live only after the owner says yes.
+
 **2026-12-19 — Post correspondence problem and multivalued dependency labs (local, waiting for approval)**
 - New Automata lab: Post correspondence problem. Type dominoes as top/bottom strings; the lab searches for the shortest match, shows the two rows growing domino by domino, proves there is no match when it can, and otherwise says honestly that it did not find one (the problem is undecidable).
 - New DBMS lab: multivalued dependencies and 4NF. Type a table and X ->> Y; the lab groups the rows, lists the missing rows (the spurious rows of the join), says whether the table breaks fourth normal form and shows the split.
