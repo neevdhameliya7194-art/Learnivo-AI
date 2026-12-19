@@ -19,7 +19,7 @@ test('Softmax lab: probabilities, loss, gradient, temperature, mistakes and prac
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('softmax');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 413');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 414');
   await page.getByTestId('lab-softmax').click();
   await expect(page).toHaveURL(/\/lab\/softmax$/);
 

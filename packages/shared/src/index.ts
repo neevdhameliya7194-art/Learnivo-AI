@@ -452,3 +452,4 @@ export * from './wilcoxon';
 export * from './txline';
 export * from './pcp';
 export * from './mvd';
+export * from './kanban';
