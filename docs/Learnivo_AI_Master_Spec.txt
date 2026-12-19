@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-19 — File allocation methods lab (local, waiting for approval)**
+- New Operating systems lab: file allocation methods. Store files on a small disk with contiguous, linked or indexed allocation, one file at a time, and see where each file goes, when contiguous allocation fails because of external fragmentation, the pointer chain of a linked file, the index block of an indexed file, and how many disk reads it takes to reach any block. Practice questions included. Offline, no AI. 404 labs in total. Committed locally; goes live only after the owner says yes.
+
 **2026-12-19 — Double integrals lab (local, waiting for approval)**
 - New Maths lab: double integrals. Type a function of x and y and a region between two curves, choose which variable to integrate first, and see the region drawn with one strip at a time, the inner integral along each strip, the final value, the area and centroid of the region and the average value of the function. Shows that changing the order of integration gives the same answer. Practice questions included. Offline, no AI. 403 labs in total. Committed locally; goes live only after the owner says yes.
 
