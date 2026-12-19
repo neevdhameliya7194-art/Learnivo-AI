@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-19 — Superkeys from candidate keys lab (local, waiting for approval)**
+- New DBMS lab: superkeys from candidate keys. Type the attributes of a relation and its candidate keys to see how many superkeys it has, counted by inclusion–exclusion with every term shown and checked by listing every set of attributes, with a grid of all the sets, superkeys of each size, prime attributes and practice questions. 399 labs in all.
+
 **2026-12-19 — Two-wattmeter method lab (local, waiting for approval)**
 - New Circuits lab: the two-wattmeter method. Enter a balanced three-phase load (voltage, current, power factor, lagging or leading) to see both wattmeter readings, or enter the two readings to get the power factor and line current back. It shows why the readings are equal at unity power factor, why one reads zero at 0.5 and negative below it, with a phasor diagram, a graph of both readings against the load angle and practice questions. 398 labs in all.
 
