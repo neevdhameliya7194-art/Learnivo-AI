@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-19 — Rolling bearing life lab (local, waiting for approval)**
+- New Mechanics and structures lab: rolling bearing life. Enter a bearing's load rating, the radial and axial loads and the speed to get the equivalent load, the rated life in million revolutions and in hours (ball or roller bearing), the shorter life at higher reliability, and the load rating needed for a required life. A drawing of the bearing and its loads, a life-against-load chart and practice questions. 401 labs in all.
+
 **2026-12-19 — Interrupt priority and nesting lab (local, waiting for approval)**
 - New Computer organisation lab: interrupt priority and nesting. Put devices on a daisy chain, type when each one interrupts and how long its routine runs, and step through time to see a higher-priority device break into a running routine while the interrupted one waits on the stack, or, with nesting off, wait until each routine ends. A timeline, the stack at every moment, waiting times and practice questions. 400 labs in all.
 
