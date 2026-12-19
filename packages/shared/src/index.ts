@@ -437,3 +437,4 @@ export * from './pathvector';
 export * from './blockopt';
 export * from './barrel';
 export * from './wattmeter';
+export * from './superkey';
