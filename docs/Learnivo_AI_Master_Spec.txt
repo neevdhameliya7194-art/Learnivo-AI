@@ -263,6 +263,11 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-19 — DRAM refresh and NAND/NOR labs (local, waiting for approval)**
+- New Computer organisation lab: DRAM refresh. Type the rows, refresh period and row time; the lab gives the time lost to refresh and compares burst and distributed refresh on a timeline.
+- New Digital logic lab: NAND-only and NOR-only circuits. Type a sum of products or a product of sums; the lab draws the NAND–NAND or NOR–NOR circuit, counts gates (with inverters if needed) and checks every row of the truth table.
+- Practice questions for both. Offline, no AI. 417 labs in total. Committed locally; goes live only after the owner says yes.
+
 **2026-12-19 — Cumulative flow and window scaling labs (local, waiting for approval)**
 - New Software engineering lab: cumulative flow and Little's law. Type running totals of work started and finished each day; the lab draws the cumulative flow diagram, gives WIP, throughput and the lead time, and says whether the backlog is growing.
 - New Computer networks lab: window scaling and sequence wrap-around. Type a link rate, round-trip time and MSL; the lab shows how much data must be in flight, the window scale shift TCP needs, and whether sequence numbers wrap too fast.
