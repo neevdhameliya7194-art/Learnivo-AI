@@ -19,7 +19,7 @@ test('PageRank lab: classic web, dangling page, iterations, mistakes and practic
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('pagerank');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 399');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 400');
   await page.getByTestId('lab-pagerank').click();
   await expect(page).toHaveURL(/\/lab\/pagerank$/);
 

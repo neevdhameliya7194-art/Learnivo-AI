@@ -438,3 +438,4 @@ export * from './blockopt';
 export * from './barrel';
 export * from './wattmeter';
 export * from './superkey';
+export * from './interrupts';
