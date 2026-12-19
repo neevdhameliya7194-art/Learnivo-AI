@@ -19,7 +19,7 @@ test('objects into boxes lab: the eight cases, listed arrangements, big numbers,
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('stirling');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 405');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 406');
   await page.getByTestId('lab-objects').click();
   await expect(page).toHaveURL(/\/lab\/boxes$/);
 
