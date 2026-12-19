@@ -263,6 +263,11 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-19 — Post correspondence problem and multivalued dependency labs (local, waiting for approval)**
+- New Automata lab: Post correspondence problem. Type dominoes as top/bottom strings; the lab searches for the shortest match, shows the two rows growing domino by domino, proves there is no match when it can, and otherwise says honestly that it did not find one (the problem is undecidable).
+- New DBMS lab: multivalued dependencies and 4NF. Type a table and X ->> Y; the lab groups the rows, lists the missing rows (the spurious rows of the join), says whether the table breaks fourth normal form and shows the split.
+- Practice questions for both. Offline, no AI. 413 labs in total. Committed locally; goes live only after the owner says yes.
+
 **2026-12-19 — Transmission line performance lab (local, waiting for approval)**
 - New Circuits lab: transmission line performance. Choose a short, nominal-π or nominal-T line, type the voltage, load, power factor and line constants; the lab gives the ABCD constants, sending-end voltage and current, regulation and efficiency, with the circuit and a phasor diagram. Practice questions included. Offline, no AI. 411 labs in total. Committed locally; goes live only after the owner says yes.
 
