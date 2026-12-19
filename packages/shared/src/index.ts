@@ -446,3 +446,4 @@ export * from './filealloc';
 export * from './cutvertex';
 export * from './lumped';
 export * from './deltamod';
+export * from './bilinear';
