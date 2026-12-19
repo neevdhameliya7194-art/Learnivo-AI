@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-19 — Transmission line performance lab (local, waiting for approval)**
+- New Circuits lab: transmission line performance. Choose a short, nominal-π or nominal-T line, type the voltage, load, power factor and line constants; the lab gives the ABCD constants, sending-end voltage and current, regulation and efficiency, with the circuit and a phasor diagram. Practice questions included. Offline, no AI. 411 labs in total. Committed locally; goes live only after the owner says yes.
+
 **2026-12-19 — Wilcoxon signed-rank test lab (local, waiting for approval)**
 - New Probability and statistics lab: Wilcoxon signed-rank test. Type paired values (or one sample and a claimed median); the lab drops zero differences, ranks the rest by size, adds the ranks by sign and gives T, z and the p-value, exact for small samples. Practice questions included. Offline, no AI. 410 labs in total. Committed locally; goes live only after the owner says yes.
 
