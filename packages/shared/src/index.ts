@@ -455,3 +455,4 @@ export * from './mvd';
 export * from './kanban';
 export * from './tcpwin';
 export * from './dramrefresh';
+export * from './nandnor';
