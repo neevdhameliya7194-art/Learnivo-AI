@@ -19,7 +19,7 @@ test('Rabin–Karp lab: rolling hashes, real and spurious hits, mistakes and pra
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('rabin');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 413');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 414');
   await page.getByTestId('lab-rabin–karp').click();
   await expect(page).toHaveURL(/\/lab\/rabinkarp$/);
 
