@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-19 — Delta modulation and bilinear transform labs (local, waiting for approval)**
+- Two new Signals and control labs. Delta modulation: one bit per sample builds a staircase that follows a sine; the lab shows when the staircase cannot keep up (slope overload), the smallest step and largest amplitude that avoid it, granular noise and the best signal-to-noise ratio. Bilinear transform: turns an analog filter H(s) into a digital filter H(z), with the difference equation, where the poles land inside the unit circle and how frequencies are warped. Practice questions for both. Offline, no AI. 408 labs in total. Committed locally; go live only after the owner says yes.
+
 **2026-12-19 — Lumped heat capacity lab (local, waiting for approval)**
 - New Thermodynamics and fluids lab: lumped heat capacity. A small ball, rod or plate cools or heats in a fluid; the lab checks the Biot number, finds the time constant, the temperature after any time and the time to reach a target, and draws the cooling curve. Practice questions included. Offline, no AI. 406 labs in total. Committed locally; goes live only after the owner says yes.
 
