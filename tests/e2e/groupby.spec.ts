@@ -19,7 +19,7 @@ test('GROUP BY lab: aggregates, HAVING, NULLs, mistakes and practice', async ({ 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('having');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 414');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 415');
   await page.getByTestId('lab-group').click();
   await expect(page).toHaveURL(/\/lab\/groupby$/);
 
