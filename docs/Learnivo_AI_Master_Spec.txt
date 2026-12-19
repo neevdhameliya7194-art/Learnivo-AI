@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-19 — Interrupt priority and nesting lab (local, waiting for approval)**
+- New Computer organisation lab: interrupt priority and nesting. Put devices on a daisy chain, type when each one interrupts and how long its routine runs, and step through time to see a higher-priority device break into a running routine while the interrupted one waits on the stack, or, with nesting off, wait until each routine ends. A timeline, the stack at every moment, waiting times and practice questions. 400 labs in all.
+
 **2026-12-19 — Superkeys from candidate keys lab (local, waiting for approval)**
 - New DBMS lab: superkeys from candidate keys. Type the attributes of a relation and its candidate keys to see how many superkeys it has, counted by inclusion–exclusion with every term shown and checked by listing every set of attributes, with a grid of all the sets, superkeys of each size, prime attributes and practice questions. 399 labs in all.
 
