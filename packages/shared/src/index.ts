@@ -451,3 +451,4 @@ export * from './svm';
 export * from './wilcoxon';
 export * from './txline';
 export * from './pcp';
+export * from './mvd';
