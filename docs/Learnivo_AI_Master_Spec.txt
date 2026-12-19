@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-19 — N-Queens backtracking lab (local, waiting for approval)**
+- New DSA lab: N-Queens backtracking. Choose a board size from 1 to 10 and watch queens placed row by row, attacked squares skipped and queens lifted again at dead ends, until the chosen solution appears. It counts all solutions and the distinct ones up to rotation and reflection, shows boards with no solution, and has practice questions. Offline, no AI. 402 labs in total. Committed locally; goes live only after the owner says yes.
+
 **2026-12-19 — Rolling bearing life lab (local, waiting for approval)**
 - New Mechanics and structures lab: rolling bearing life. Enter a bearing's load rating, the radial and axial loads and the speed to get the equivalent load, the rated life in million revolutions and in hours (ball or roller bearing), the shorter life at higher reliability, and the load rating needed for a required life. A drawing of the bearing and its loads, a life-against-load chart and practice questions. 401 labs in all.
 
