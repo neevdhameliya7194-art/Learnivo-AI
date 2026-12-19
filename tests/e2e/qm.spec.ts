@@ -19,7 +19,7 @@ test('Quine–McCluskey lab: tabulation, prime implicant chart, Petrick, mistake
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('quine');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 408');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 409');
   await page.getByTestId('lab-quine–mccluskey').click();
   await expect(page).toHaveURL(/\/lab\/qm$/);
 
