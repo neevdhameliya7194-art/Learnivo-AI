@@ -19,7 +19,7 @@ test('Longest prefix match lab: forwarding, default route, aggregation, mistakes
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('supernetting');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 401');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 402');
   await page.getByTestId('lab-longest').click();
   await expect(page).toHaveURL(/\/lab\/lpm$/);
 

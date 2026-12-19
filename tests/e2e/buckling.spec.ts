@@ -18,7 +18,7 @@ test('buckling lab: Euler and Rankine loads, end conditions, sections, mistakes 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('buckling');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 401');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 402');
   await page.getByTestId('lab-buckling').click();
   await expect(page).toHaveURL(/\/lab\/buckling$/);
 
