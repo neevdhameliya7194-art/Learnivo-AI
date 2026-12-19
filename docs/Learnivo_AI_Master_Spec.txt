@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-19 — Double integrals lab (local, waiting for approval)**
+- New Maths lab: double integrals. Type a function of x and y and a region between two curves, choose which variable to integrate first, and see the region drawn with one strip at a time, the inner integral along each strip, the final value, the area and centroid of the region and the average value of the function. Shows that changing the order of integration gives the same answer. Practice questions included. Offline, no AI. 403 labs in total. Committed locally; goes live only after the owner says yes.
+
 **2026-12-19 — N-Queens backtracking lab (local, waiting for approval)**
 - New DSA lab: N-Queens backtracking. Choose a board size from 1 to 10 and watch queens placed row by row, attacked squares skipped and queens lifted again at dead ends, until the chosen solution appears. It counts all solutions and the distinct ones up to rotation and reflection, shows boards with no solution, and has practice questions. Offline, no AI. 402 labs in total. Committed locally; goes live only after the owner says yes.
 
