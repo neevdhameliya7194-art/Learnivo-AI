@@ -51,9 +51,10 @@ process.on('SIGINT', () => process.exit(130));
 const status = () => JSON.parse(execFileSync(process.execPath, [BUNDLE, DATA, `--exam=${EXAMS}`, '--status'], { cwd: ROOT, encoding: 'utf8' }).trim().split('\n').at(-1));
 
 log(`start (exams ${EXAMS}, batch ${BATCH})`);
-execFileSync(process.execPath, [path.join(ROOT, 'node_modules/esbuild/bin/esbuild'), 'scripts/study-content/notes.mjs', '--bundle', '--platform=node', '--format=esm', '--log-level=warning', `--outfile=${BUNDLE}`], { cwd: ROOT });
 
 for (let round = 1; ; round++) {
+  // Rebuilt every batch, so a fix to the generator takes effect without restarting the run.
+  execFileSync(process.execPath, [path.join(ROOT, 'node_modules/esbuild/bin/esbuild'), 'scripts/study-content/notes.mjs', '--bundle', '--platform=node', '--format=esm', '--log-level=warning', `--outfile=${BUNDLE}`], { cwd: ROOT });
   const before = status();
   log(`round ${round}: ${before.checked}/${before.total} chapters written, ${before.diagrams} with diagrams, ${before.figures} biology with pictures`);
   if (before.checked >= before.total && before.diagrams >= before.total && before.figures >= before.bio) break;

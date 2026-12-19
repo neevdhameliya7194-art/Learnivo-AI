@@ -132,12 +132,30 @@ async function visionCheck(prompt, img) {
 }
 
 async function chat(p, model, system, user, maxTokens) {
-  const r = await fetch(p.url, {
+  // A dropped connection or a timeout is retried here, so it never costs the rest of the chapter.
+  let r;
+  for (let tries = 0; ; tries++) {
+    try {
+      r = await post(p, model, system, user, maxTokens);
+      if (r.status < 500 || tries >= 5) break;
+    } catch (e) {
+      if (tries >= 7) throw e;
+    }
+    await sleep(Math.min(120_000, 10_000 * 2 ** tries));
+  }
+  return readReply(r, model);
+}
+
+function post(p, model, system, user, maxTokens) {
+  return fetch(p.url, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${p.key}` },
     body: JSON.stringify({ model, temperature: 0.2, max_tokens: maxTokens, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }),
     signal: AbortSignal.timeout(180_000),
   });
+}
+
+async function readReply(r, model) {
   if (!r.ok) throw new Error(`${model} ${r.status} ${(await r.text()).replace(/org_\w+/g, 'org').slice(0, 400)}`);
   const j = await r.json();
   const text = j.choices?.[0]?.message?.content ?? '';
