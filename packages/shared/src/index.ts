@@ -441,3 +441,4 @@ export * from './superkey';
 export * from './interrupts';
 export * from './bearing';
 export * from './nqueens';
+export * from './doubleint';
