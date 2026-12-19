@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-19 — Support vector machine lab (local, waiting for approval)**
+- New AI / ML lab: support vector machine. Type points of two classes; the lab finds the separating line with the widest gap, rings the support vectors, gives w, b and the margin width, and classifies a new point. Practice questions included. Offline, no AI. 409 labs in total. Committed locally; goes live only after the owner says yes.
+
 **2026-12-19 — Delta modulation and bilinear transform labs (local, waiting for approval)**
 - Two new Signals and control labs. Delta modulation: one bit per sample builds a staircase that follows a sine; the lab shows when the staircase cannot keep up (slope overload), the smallest step and largest amplitude that avoid it, granular noise and the best signal-to-noise ratio. Bilinear transform: turns an analog filter H(s) into a digital filter H(z), with the difference equation, where the poles land inside the unit circle and how frequencies are warped. Practice questions for both. Offline, no AI. 408 labs in total. Committed locally; go live only after the owner says yes.
 
