@@ -445,3 +445,4 @@ export * from './doubleint';
 export * from './filealloc';
 export * from './cutvertex';
 export * from './lumped';
+export * from './deltamod';
