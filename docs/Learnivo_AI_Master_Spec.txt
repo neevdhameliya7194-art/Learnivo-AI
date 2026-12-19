@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-19 — Cut vertices and bridges lab (local, waiting for approval)**
+- New Discrete maths lab: cut vertices and bridges. Type a graph and watch one depth-first search find its articulation points, bridges and blocks step by step with discovery times and low values, then check the answer by deleting each vertex and edge. Practice questions included. Offline, no AI. 405 labs in total. Committed locally; goes live only after the owner says yes.
+
 **2026-12-19 — File allocation methods lab (local, waiting for approval)**
 - New Operating systems lab: file allocation methods. Store files on a small disk with contiguous, linked or indexed allocation, one file at a time, and see where each file goes, when contiguous allocation fails because of external fragmentation, the pointer chain of a linked file, the index block of an indexed file, and how many disk reads it takes to reach any block. Practice questions included. Offline, no AI. 404 labs in total. Committed locally; goes live only after the owner says yes.
 
