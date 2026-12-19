@@ -19,7 +19,7 @@ test('Lossless join lab: tableau chase, two-relation rule, preservation, mistake
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('tableau');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 409');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 410');
   await page.getByTestId('lab-lossless').click();
   await expect(page).toHaveURL(/\/lab\/lossless$/);
 

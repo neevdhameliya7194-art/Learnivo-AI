@@ -448,3 +448,4 @@ export * from './lumped';
 export * from './deltamod';
 export * from './bilinear';
 export * from './svm';
+export * from './wilcoxon';
