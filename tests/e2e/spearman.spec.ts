@@ -19,7 +19,7 @@ test('Spearman rank correlation lab: judges, ties with the correction, opposite 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('spearman');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 411');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 412');
   await page.getByTestId('lab-rank').click();
   await expect(page).toHaveURL(/\/lab\/spearman$/);
 
