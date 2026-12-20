@@ -263,6 +263,13 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-20 — Available energy, gambler’s ruin, convex hull, tie-set and cut-set, and peephole optimisation labs (local, waiting for approval)**
+- New DSA lab: convex hull by Graham scan. Type points; the lab wraps the smallest convex polygon round them step by step, showing every point pushed and popped and the hull's area and perimeter.
+- New Circuits lab: tie-set and cut-set matrices. Type a circuit's nodes and branches; the lab picks a tree and builds the incidence, loop and cut-set matrices, highlights any loop or cut-set on the drawing, and counts the possible trees.
+- New Automata and compilers lab: peephole optimisation. Type simple machine code; the lab removes and rewrites wasteful instructions pass by pass and explains each change.
+- New Thermodynamics and fluids lab: available energy and irreversibility. Type the heat and the temperatures (or a hot body's mass and specific heat); the lab shows how much of the heat could ever become work, how much is lost when heat flows to a cooler body, and draws both as areas on a temperature–entropy diagram.
+- New Probability and statistics lab: gambler’s ruin. Type the starting money, the target and the chance of winning each round (such as 18/38 for roulette); the lab gives the chance of reaching the target or going broke and how long the game lasts on average, charted for every starting amount.
+
 **2026-12-20 — Necklaces and Burnside’s lemma lab (local, waiting for approval)**
 - New Discrete maths lab: necklaces and Burnside’s lemma. Type the number of beads and colours; the lab counts the different necklaces (turns) or bracelets (turns and flips) by averaging what each symmetry leaves unchanged, and draws every pattern when there are few.
 
