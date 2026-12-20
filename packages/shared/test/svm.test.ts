@@ -89,7 +89,7 @@ describe('hard-margin SVM', () => {
       expect(r.supports.some((s) => s.cls === 1)).toBe(true);
       expect(r.supports.some((s) => s.cls === -1)).toBe(true);
     }
-  });
+  }, 20_000); // About 1 s alone, but over 5 s when the whole suite runs in parallel.
 
   it('two points: the perpendicular bisector, width = their distance', () => {
     const r = run('3, 4', '0, 0', '');
