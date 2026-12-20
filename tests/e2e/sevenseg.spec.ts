@@ -19,7 +19,7 @@ test('Seven-segment decoder lab: equations, common anode, no don’t-cares, inva
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('seven-segment');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 450');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 451');
   await page.getByTestId('lab-seven-segment').click();
   await expect(page).toHaveURL(/\/lab\/sevenseg$/);
 
