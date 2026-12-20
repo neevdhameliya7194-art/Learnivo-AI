@@ -263,6 +263,10 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-20 — Impact loading and predictor–corrector labs (local, waiting for approval)**
+- New Mechanics lab: strain energy and impact loading. Type the load, drop height and bar size; the lab gives the stress when the load is applied gradually, suddenly or dropped, the extension, the energy stored and the highest safe drop.
+- New Maths lab: predictor–corrector methods. Type y′ = f(x, y) and the step; the lab starts with Runge–Kutta, then predicts and corrects each value by Milne or Adams–Bashforth–Moulton, with the error estimate and a plot.
+
 **2026-12-19 — DRAM refresh and NAND/NOR labs (local, waiting for approval)**
 - New Computer organisation lab: DRAM refresh. Type the rows, refresh period and row time; the lab gives the time lost to refresh and compares burst and distributed refresh on a timeline.
 - New Digital logic lab: NAND-only and NOR-only circuits. Type a sum of products or a product of sums; the lab draws the NAND–NAND or NOR–NOR circuit, counts gates (with inverters if needed) and checks every row of the truth table.
