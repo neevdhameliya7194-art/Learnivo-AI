@@ -476,3 +476,4 @@ export * from './arcconsistency';
 export * from './hungarian';
 export * from './openchannel';
 export * from './digimod';
+export * from './stride';
