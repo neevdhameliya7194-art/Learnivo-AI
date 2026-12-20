@@ -75,7 +75,7 @@ describe('Maximum likelihood estimation', () => {
       expect(r.range[0]).toBeLessThanOrEqual(r.estimate);
       expect(r.range[1]).toBeGreaterThanOrEqual(r.estimate);
     }
-  });
+  }, 20_000); // Fine grid search: quick alone, but over 5 s when the whole suite runs in parallel.
 
   it('clear mistakes', () => {
     expect(parseMle('poisson', ' ').error).toBe('Type the sample, such as 2 0 3 1 4.');
