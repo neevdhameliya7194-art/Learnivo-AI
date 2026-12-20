@@ -19,7 +19,7 @@ test('Magnitude comparator lab: terms, signed numbers, a cascade, mistakes and p
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('magnitude comparator');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 423');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 424');
   await page.getByTestId('lab-magnitude').click();
   await expect(page).toHaveURL(/\/lab\/magcomp$/);
 

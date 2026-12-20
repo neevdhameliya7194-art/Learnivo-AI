@@ -462,3 +462,4 @@ export * from './burstpred';
 export * from './hopfield';
 export * from './histsel';
 export * from './linkbudget';
+export * from './burnside';
