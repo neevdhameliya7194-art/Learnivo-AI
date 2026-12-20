@@ -323,6 +323,7 @@ import { fmtHistSel, solveHistSel } from './histsel';
 import { fmtDb, solveLinkBudget } from './linkbudget';
 import { solveBurnside } from './burnside';
 import { fmtRuin, solveRuin } from './ruin';
+import { fmtExergy, solveExergy } from './exergy';
 import { correctNext, parsePredCorr, PREDCORR_INFO, predictNext, solvePredCorr, type PredCorrResult } from './predcorr';
 import { fmtRecap, solveRecap } from './recapture';
 import { solveJosephus } from './josephus';
@@ -405,7 +406,7 @@ import { showFreq555, showTime555, solveTimer555 } from './timer555';
 import { PRIINV_PROTOCOLS, solvePriInv, type PriInvProtocol } from './priinv';
 import { parseProduct, PRODUCT_OPS, showProductWord, solveProduct, type ProductOp } from './dfaproduct';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6' | 'stable' | 'ode2' | 'moments' | 'friction' | 'mutual' | 'engine' | 'roc' | 'segmem' | 'prienc' | 'sigops' | 'mutation' | 'nat' | 'mesi' | 'spantree' | 'extsort' | 'mreg' | 'mealymoore' | 'quadform' | 'forktree' | 'clutch' | 'pagerank' | 'fftiming' | 'nodal' | 'nyquist' | 'cpump' | 'merge3' | 'contrv' | 'mvt' | 'switching' | 'fdequiv' | 'havel' | 'ambiguity' | 'bitpair' | 'rbtree' | 'balancing' | 'magcircuit' | 'sevenseg' | 'softmax' | 'xcorr' | 'ptlevels' | 'bplus' | 'codedist' | 'metacentre' | 'betagamma' | 'catalan' | 'wallace' | 'apfd' | 'reachdef' | 'contab' | 'skiplist' | 'thickcyl' | 'jury' | 'blayer' | 'genetic' | 'priinv' | 'timer555' | 'chebyshev' | 'magcomp' | 'genfunc' | 'countinf' | 'occ' | 'heateq' | 'availexpr' | 'sttest' | 'restable' | 'rabinkarp' | 'governor' | 'cyclic' | 'boyermoore' | 'poleplace' | 'tankdrain' | 'fisherlda' | 'lcom' | 'bully' | 'romberg' | 'birthday' | 'chrompoly' | 'schmitt' | 'pla' | 'renaming' | 'sethi' | 'nulls' | 'mosfet' | 'philosophers' | 'adaboost' | 'momentdist' | 'ammod' | 'mcdc' | 'shock' | 'mle' | 'gaussquad' | 'bytestuff' | 'decoderfn' | 'pigeonhole' | 'bitmapidx' | 'sdt' | 'basiccomp' | 'flywheel' | 'fmmod' | 'maxsub' | 'settling' | 'barber' | 'fuzzy' | 'mannwhitney' | 'recapture' | 'josephus' | 'fixedpt' | 'pathvec' | 'blockopt' | 'barrel' | 'wattmeter' | 'superkey' | 'interrupts' | 'bearing' | 'nqueens' | 'doubleint' | 'filealloc' | 'cutvertex' | 'lumped' | 'deltamod' | 'bilinear' | 'svm' | 'wilcoxon' | 'txline' | 'pcp' | 'mvd' | 'kanban' | 'tcpwin' | 'dram' | 'nandnor' | 'impactload' | 'predcorr' | 'burstpred' | 'hopfield' | 'histsel' | 'linkbudget' | 'burnside' | 'ruin';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6' | 'stable' | 'ode2' | 'moments' | 'friction' | 'mutual' | 'engine' | 'roc' | 'segmem' | 'prienc' | 'sigops' | 'mutation' | 'nat' | 'mesi' | 'spantree' | 'extsort' | 'mreg' | 'mealymoore' | 'quadform' | 'forktree' | 'clutch' | 'pagerank' | 'fftiming' | 'nodal' | 'nyquist' | 'cpump' | 'merge3' | 'contrv' | 'mvt' | 'switching' | 'fdequiv' | 'havel' | 'ambiguity' | 'bitpair' | 'rbtree' | 'balancing' | 'magcircuit' | 'sevenseg' | 'softmax' | 'xcorr' | 'ptlevels' | 'bplus' | 'codedist' | 'metacentre' | 'betagamma' | 'catalan' | 'wallace' | 'apfd' | 'reachdef' | 'contab' | 'skiplist' | 'thickcyl' | 'jury' | 'blayer' | 'genetic' | 'priinv' | 'timer555' | 'chebyshev' | 'magcomp' | 'genfunc' | 'countinf' | 'occ' | 'heateq' | 'availexpr' | 'sttest' | 'restable' | 'rabinkarp' | 'governor' | 'cyclic' | 'boyermoore' | 'poleplace' | 'tankdrain' | 'fisherlda' | 'lcom' | 'bully' | 'romberg' | 'birthday' | 'chrompoly' | 'schmitt' | 'pla' | 'renaming' | 'sethi' | 'nulls' | 'mosfet' | 'philosophers' | 'adaboost' | 'momentdist' | 'ammod' | 'mcdc' | 'shock' | 'mle' | 'gaussquad' | 'bytestuff' | 'decoderfn' | 'pigeonhole' | 'bitmapidx' | 'sdt' | 'basiccomp' | 'flywheel' | 'fmmod' | 'maxsub' | 'settling' | 'barber' | 'fuzzy' | 'mannwhitney' | 'recapture' | 'josephus' | 'fixedpt' | 'pathvec' | 'blockopt' | 'barrel' | 'wattmeter' | 'superkey' | 'interrupts' | 'bearing' | 'nqueens' | 'doubleint' | 'filealloc' | 'cutvertex' | 'lumped' | 'deltamod' | 'bilinear' | 'svm' | 'wilcoxon' | 'txline' | 'pcp' | 'mvd' | 'kanban' | 'tcpwin' | 'dram' | 'nandnor' | 'impactload' | 'predcorr' | 'burstpred' | 'hopfield' | 'histsel' | 'linkbudget' | 'burnside' | 'ruin' | 'exergy';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -810,6 +811,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'linkbudget', name: 'Wireless link budget', subject: 'Computer Networks', href: '/lab/linkbudget', difficulty: 2 },
   { id: 'burnside', name: 'Necklaces and Burnside’s lemma', subject: 'Discrete Mathematics', href: '/lab/burnside', difficulty: 3 },
   { id: 'ruin', name: 'Gambler’s ruin', subject: 'Probability and Statistics', href: '/lab/ruin', difficulty: 2 },
+  { id: 'exergy', name: 'Available energy and irreversibility', subject: 'Thermodynamics', href: '/lab/exergy', difficulty: 2 },
   { id: 'kanban', name: 'Cumulative flow and Little’s law', subject: 'Software Engineering', href: '/lab/kanban', difficulty: 1 },
   { id: 'recapture', name: 'Capture–recapture defect estimate', subject: 'Software Engineering', href: '/lab/recapture', difficulty: 1 },
   { id: 'josephus', name: 'Josephus problem', subject: 'Discrete Mathematics', href: '/lab/josephus', difficulty: 2 },
@@ -12874,6 +12876,45 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: fmtRuin(value),
       hint: 'With r = q/p, P(win) = (1 − r^i)/(1 − r^N), or i/N when p = 0.5. Expected rounds: i/(q − p) − (N/(q − p))·P(win), or i·(N − i) when p = 0.5.',
       working: [out.working, out.answer],
+    };
+  },
+  exergy(r) {
+    const t0 = pick(r, [20, 25, 27, 30, 35] as const);
+    const body = r() < 0.3;
+    if (body) {
+      const t1 = pick(r, [80, 90, 100, 150, 200] as const);
+      const m = int(r, 1, 10);
+      const c = pick(r, [4.187, 0.9, 0.5, 1.005] as const);
+      const out = solveExergy({ mode: 'body', q: 0, t1, t2: t0, t0, m, c });
+      return {
+        prompt: [`A ${m} kg body with specific heat ${c} kJ/kg·K at ${t1} °C cools to the surroundings at ${t0} °C. Take T(K) = t + 273.15.`, 'How much of the heat it gives out is available energy, in kJ?'],
+        ask: 'available energy (kJ)',
+        kind: 'number',
+        value: out.ae1,
+        tolerance: Math.max(0.05, out.ae1 * 0.003),
+        answer: fmtExergy(out.ae1),
+        hint: 'Q = m·c·(T − T0); unavailable = T0·m·c·ln(T/T0); available = Q − unavailable.',
+        working: [...out.working, out.answer],
+      };
+    }
+    const t1 = pick(r, [300, 400, 500, 600, 800, 1000] as const);
+    const t2 = pick(r, [t0 + 50, 100, 150, 200, 250].filter((t) => t < t1 && t >= t0));
+    const q = pick(r, [100, 500, 1000, 2000, 5000] as const);
+    const out = solveExergy({ mode: 'transfer', q, t1, t2, t0, m: 0, c: 0 });
+    const kind = pick(r, ['ae', 'loss', 'sgen'] as const);
+    const value = kind === 'ae' ? out.ae1 : kind === 'loss' ? out.loss : out.sgen;
+    return {
+      prompt: [
+        `${q} kJ of heat leaves a reservoir at ${t1} °C and flows into a body at ${t2} °C; the surroundings are at ${t0} °C. Take T(K) = t + 273.15.`,
+        kind === 'ae' ? `How much of the heat is available energy at ${t1} °C, in kJ?` : kind === 'loss' ? 'How much available energy is lost in the transfer, in kJ?' : 'How much entropy is generated, in kJ/K?',
+      ],
+      ask: kind === 'sgen' ? 'S_gen (kJ/K)' : kind === 'ae' ? 'available energy (kJ)' : 'loss (kJ)',
+      kind: 'number',
+      value,
+      tolerance: kind === 'sgen' ? Math.max(0.0005, value * 0.003) : Math.max(0.05, value * 0.003),
+      answer: fmtExergy(value),
+      hint: 'Available = Q·(1 − T0/T). Entropy generated = Q/T2 − Q/T1; the loss of available energy is T0 times that.',
+      working: [...out.working, out.answer],
     };
   },
   conv(r) {
