@@ -459,3 +459,4 @@ export * from './nandnor';
 export * from './impactload';
 export * from './predcorr';
 export * from './burstpred';
+export * from './hopfield';
