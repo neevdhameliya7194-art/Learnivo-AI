@@ -47,7 +47,7 @@ function Timing({ r, index, width }: { r: FfWaveResult; index: number; width: nu
         const y0 = base(i);
         const pts: string[] = [];
         row.v.forEach((v, t) => {
-          const y = v === 1 ? y0 - amp : y0;
+          const y = v === 1 ? y0 - amp : v === null ? y0 - amp / 2 : y0;
           pts.push(`${x(t)},${y}`, `${x(t + 1)},${y}`);
         });
         return (
