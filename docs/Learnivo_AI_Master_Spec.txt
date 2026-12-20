@@ -263,6 +263,10 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-20 — Histogram estimates and wireless link budget labs (local, waiting for approval)**
+- New DBMS lab: histogram estimates. Type a column of values and a WHERE condition; the lab builds equi-width and equi-depth histograms and shows how each estimates the number of matching rows, against the true count.
+- New Computer networks lab: wireless link budget. Type the transmit power, antenna gains, frequency, distance and receiver sensitivity; the lab works out the free-space loss, the received power, the fade margin and the longest range.
+
 **2026-12-20 — Burst prediction and Hopfield network labs (local, waiting for approval)**
 - New Operating systems lab: burst prediction for SJF. Type α, a first guess and the measured CPU bursts; the lab predicts each next burst by exponential averaging, shows how much each past burst counts and which α would have guessed best.
 - New AI / ML lab: Hopfield network. Type patterns of 0s and 1s and a noisy start; the lab stores them with the Hebb rule and updates one neuron at a time until it settles on a stored pattern, its complement or a spurious state, with the energy falling at every step.
