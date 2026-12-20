@@ -488,3 +488,4 @@ export * from './joinorder';
 export * from './hall';
 export * from './ffwave';
 export * from './splay';
+export * from './failtheory';
