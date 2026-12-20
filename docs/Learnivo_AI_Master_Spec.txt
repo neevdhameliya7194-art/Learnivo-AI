@@ -263,6 +263,10 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-21 — Hill cipher and AC bridges labs (local, waiting for approval)**
+- New Computer networks lab: the Hill cipher. Type a 2 × 2 or 3 × 3 key matrix and a message, encrypt or decrypt, and step through each block as letters become numbers, are multiplied by the key and reduced mod 26, with the determinant, the inverse key, padding and a warning for keys that cannot be undone.
+- New Circuits lab: AC bridges. Choose a Maxwell, Hay, Schering or Wien bridge, type the known arms and the frequency, and see the unknown coil, capacitor or balance frequency from the two balance equations, Q or the dissipation factor, the bridge drawn with the unknown arm marked, and how the detector reading falls to zero only at balance.
+
 **2026-12-20 — Riveted joints and Kruskal–Wallis H test labs (local, waiting for approval)**
 - New Mechanics and structures lab: riveted joints. Type the plate thickness, rivet diameter, pitch, rivets per pitch, single or double shear and the allowed stresses, and see the tearing, shearing and crushing strengths of one pitch length, which one fails first, the efficiency of the joint, the pitch that balances them and Unwin's rule.
 - New Probability and statistics lab: the Kruskal–Wallis H test. Type two to five groups of values and see every value ranked together, the rank sums, H with its correction for ties, the chi-square critical value, the p-value and the decision, with a rank plot of each group.
