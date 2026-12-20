@@ -19,7 +19,7 @@ test('Cumulative flow lab: WIP, throughput, Little’s law, lead times, mistakes
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('kanban');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 422');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 423');
   await page.getByTestId('lab-cumulative').click();
   await expect(page).toHaveURL(/\/lab\/kanban$/);
 
