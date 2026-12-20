@@ -19,7 +19,7 @@ test('class cohesion lab: CK LCOM, groups, LCOM*, mistakes and practice', async 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('cohesion');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 444');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 445');
   await page.getByTestId('lab-class').click();
   await expect(page).toHaveURL(/\/lab\/lcom$/);
 

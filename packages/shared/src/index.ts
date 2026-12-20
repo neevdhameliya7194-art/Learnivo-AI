@@ -483,3 +483,4 @@ export * from './hill';
 export * from './acbridge';
 export * from './scoreboard';
 export * from './arden';
+export * from './jmgo';
