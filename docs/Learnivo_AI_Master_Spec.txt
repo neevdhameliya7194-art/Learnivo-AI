@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-20 — Necklaces and Burnside’s lemma lab (local, waiting for approval)**
+- New Discrete maths lab: necklaces and Burnside’s lemma. Type the number of beads and colours; the lab counts the different necklaces (turns) or bracelets (turns and flips) by averaging what each symmetry leaves unchanged, and draws every pattern when there are few.
+
 **2026-12-20 — Histogram estimates and wireless link budget labs (local, waiting for approval)**
 - New DBMS lab: histogram estimates. Type a column of values and a WHERE condition; the lab builds equi-width and equi-depth histograms and shows how each estimates the number of matching rows, against the true count.
 - New Computer networks lab: wireless link budget. Type the transmit power, antenna gains, frequency, distance and receiver sensitivity; the lab works out the free-space loss, the received power, the fade margin and the longest range.
