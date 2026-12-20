@@ -465,3 +465,6 @@ export * from './linkbudget';
 export * from './burnside';
 export * from './ruin';
 export * from './exergy';
+export * from './convexhull';
+export * from './netgraph';
+export * from './peephole';
