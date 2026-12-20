@@ -53,7 +53,7 @@ function Chart({ r, width, kind }: { r: RuinResult; width: number; kind: 'win' |
         return (
           <G key={pt.k}>
             <Rect x={x(pt.k) - step * 0.4} y={y(v)} width={step * 0.8} height={Math.max(0, PAD.t + plotH - y(v))} fill={colour} fillOpacity={chosen ? 0.85 : 0.35} stroke={colour} strokeWidth={chosen ? 1.5 : 0.5} />
-            {pt.k % labelEvery === 0 || chosen || pt.k === N ? (
+            {chosen || ((pt.k % labelEvery === 0 || pt.k === N) && Math.abs(pt.k - r.input.start) * step >= 16) ? (
               <SvgText x={x(pt.k)} y={H - 10} fontSize={9} fontWeight={chosen ? 'bold' : 'normal'} textAnchor="middle" fill={chosen ? c.text : c.textMuted}>
                 {pt.k}
               </SvgText>
