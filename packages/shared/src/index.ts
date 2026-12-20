@@ -482,3 +482,4 @@ export * from './kruskal';
 export * from './hill';
 export * from './acbridge';
 export * from './scoreboard';
+export * from './arden';
