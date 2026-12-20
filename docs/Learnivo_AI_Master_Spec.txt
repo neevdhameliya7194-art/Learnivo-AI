@@ -263,6 +263,10 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-20 — Burst prediction and Hopfield network labs (local, waiting for approval)**
+- New Operating systems lab: burst prediction for SJF. Type α, a first guess and the measured CPU bursts; the lab predicts each next burst by exponential averaging, shows how much each past burst counts and which α would have guessed best.
+- New AI / ML lab: Hopfield network. Type patterns of 0s and 1s and a noisy start; the lab stores them with the Hebb rule and updates one neuron at a time until it settles on a stored pattern, its complement or a spurious state, with the energy falling at every step.
+
 **2026-12-20 — Impact loading and predictor–corrector labs (local, waiting for approval)**
 - New Mechanics lab: strain energy and impact loading. Type the load, drop height and bar size; the lab gives the stress when the load is applied gradually, suddenly or dropped, the extension, the energy stored and the highest safe drop.
 - New Maths lab: predictor–corrector methods. Type y′ = f(x, y) and the step; the lab starts with Runge–Kutta, then predicts and corrects each value by Milne or Adams–Bashforth–Moulton, with the error estimate and a plot.
