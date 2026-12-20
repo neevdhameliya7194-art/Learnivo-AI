@@ -263,6 +263,10 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-20 — Riveted joints and Kruskal–Wallis H test labs (local, waiting for approval)**
+- New Mechanics and structures lab: riveted joints. Type the plate thickness, rivet diameter, pitch, rivets per pitch, single or double shear and the allowed stresses, and see the tearing, shearing and crushing strengths of one pitch length, which one fails first, the efficiency of the joint, the pitch that balances them and Unwin's rule.
+- New Probability and statistics lab: the Kruskal–Wallis H test. Type two to five groups of values and see every value ranked together, the rank sums, H with its correction for ties, the chi-square critical value, the p-value and the decision, with a rank plot of each group.
+
 **2026-12-20 — Digital modulation and stride and lottery scheduling labs (local, waiting for approval)**
 - New Signals and control lab: digital modulation. Choose BPSK, QPSK, 8-PSK, 16-PSK, 16-QAM or 64-QAM, type a bit rate, roll-off, Eb/N0 and some bits, and see the Gray-coded constellation with the sent symbols, the symbol rate and bandwidth, the minimum distance, the modulated carrier and the symbol and bit error rates.
 - New Operating systems lab: stride and lottery scheduling. Give processes tickets and step through stride scheduling pass by pass beside a repeatable lottery, with both timelines and how far each strays from the fair share of the CPU.
