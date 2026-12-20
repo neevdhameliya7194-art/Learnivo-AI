@@ -471,3 +471,4 @@ export * from './peephole';
 export * from './dataflow';
 export * from './omega';
 export * from './fastadder';
+export * from './optbst';

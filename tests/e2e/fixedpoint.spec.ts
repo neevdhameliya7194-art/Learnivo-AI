@@ -19,7 +19,7 @@ test('Fixed-point iteration lab: convergence, divergence, a 2-cycle, the cobweb,
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('cobweb');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 432');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 433');
   await page.getByTestId('lab-fixed-point').click();
   await expect(page).toHaveURL(/\/lab\/fixedpoint$/);
 

@@ -19,7 +19,7 @@ test('Romberg integration lab: triangle, trapezoids, error estimate, mistakes an
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('romberg');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 432');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 433');
   await page.getByTestId('lab-romberg').click();
   await expect(page).toHaveURL(/\/lab\/romberg$/);
 
