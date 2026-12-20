@@ -486,3 +486,4 @@ export * from './arden';
 export * from './jmgo';
 export * from './joinorder';
 export * from './hall';
+export * from './ffwave';
