@@ -263,6 +263,11 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-21 — Completely Fair Scheduler and residue theorem labs (local, waiting for approval)**
+- New Operating systems lab: the Completely Fair Scheduler. List tasks with nice values, arrival and burst times and see how Linux turns nice values into weights, how long each time slice is, why the task with the smallest virtual runtime always runs next, and where a late task starts, on a Gantt chart with every task's vruntime plotted.
+- New Maths lab: the residue theorem. Type a rational function by its numerator and poles and a circle, and see the residue at each simple or repeated pole, which poles lie inside the circle on the Argand plane, and the contour integral as 2πi times the sum of the residues inside.
+- Both have practice questions. 452 labs. Committed locally; not yet on the website.
+
 **2026-12-21 — Bipartite matching, latch and flip-flop waveforms, splay trees and theories of failure labs (local, waiting for approval)**
 - New Discrete maths lab: bipartite matching and Hall's theorem. Type which right vertices each left vertex may be paired with (jobs and workers, students and projects) and watch a largest matching grow by augmenting paths, see whether Hall's marriage condition holds, the set of vertices that breaks it and by how much, and a smallest vertex cover of the same size (König's theorem).
 - New Digital logic lab: latch and flip-flop waveforms. Type a clock and input waveforms for a D, T, JK or SR flip-flop or latch and see the output Q drawn slot by slot: changes only at rising or falling edges for a flip-flop, following the inputs while the clock is high for a latch, race-around when a JK latch toggles, and the forbidden S = R = 1.
