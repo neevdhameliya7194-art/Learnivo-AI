@@ -263,10 +263,12 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
-**2026-12-21 — Bipartite matching and latch and flip-flop waveform labs (local, waiting for approval)**
+**2026-12-21 — Bipartite matching, latch and flip-flop waveforms, splay trees and theories of failure labs (local, waiting for approval)**
 - New Discrete maths lab: bipartite matching and Hall's theorem. Type which right vertices each left vertex may be paired with (jobs and workers, students and projects) and watch a largest matching grow by augmenting paths, see whether Hall's marriage condition holds, the set of vertices that breaks it and by how much, and a smallest vertex cover of the same size (König's theorem).
 - New Digital logic lab: latch and flip-flop waveforms. Type a clock and input waveforms for a D, T, JK or SR flip-flop or latch and see the output Q drawn slot by slot: changes only at rising or falling edges for a flip-flop, following the inputs while the clock is high for a latch, race-around when a JK latch toggles, and the forbidden S = R = 1.
-- 448 labs and 444 practice topics. Committed on this computer only; not yet pushed or on the website.
+- New DSA lab: splay trees. Type inserts, finds and deletes and watch each key splayed to the root by zig, zig-zig and zig-zag rotations, delete by splay and join, and how the potential function makes a costly access pay for itself.
+- New Mechanics and structures lab: theories of failure. Type a plane stress state, or the bending moment and torque on a shaft, and compare Rankine, Tresca, St Venant, Haigh and von Mises: the equivalent stress and factor of safety by each, the five failure envelopes with the stress point, and the least shaft diameter.
+- 450 labs and 446 practice topics. Committed on this computer only; not yet pushed or on the website.
 
 **2026-12-21 — Scoreboarding, Arden's theorem, reliability growth and join order labs (local, waiting for approval)**
 - New Computer organisation lab: scoreboarding. Type a few floating-point instructions, the execution time of each kind of unit and how many units there are, and see when every instruction issues, reads its operands, finishes and writes, why it waited (a busy unit, RAW, WAR or WAW), a timeline, and the scoreboard's unit and register tables at any cycle.
