@@ -263,10 +263,12 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
-**2026-12-21 — Scoreboarding and Arden's theorem labs (local, waiting for approval)**
+**2026-12-21 — Scoreboarding, Arden's theorem, reliability growth and join order labs (local, waiting for approval)**
 - New Computer organisation lab: scoreboarding. Type a few floating-point instructions, the execution time of each kind of unit and how many units there are, and see when every instruction issues, reads its operands, finishes and writes, why it waited (a busy unit, RAW, WAR or WAW), a timeline, and the scoreboard's unit and register tables at any cycle.
 - New Automata and compilers lab: Arden's theorem. Type a finite automaton and see one equation per state, Arden's rule R = Q + RP giving R = QP* applied state by state, each solution substituted into the others, and the final regular expression checked against the automaton on every short string.
-- 444 labs and 440 practice topics. Unit and browser tests pass; committed locally only, not yet pushed or on the website.
+- New Software engineering lab: Jelinski–Moranda and Goel–Okumoto models. Type the times between failures found in testing and see whether reliability is growing, how many faults there were and are left, the failure rate now, when the next failure is expected and the chance of a failure-free mission, with a chart of the data and the fitted model.
+- New DBMS lab: choosing a join order. Type a few tables with their sizes and distinct values, and see the estimated size of every partial join, the cheapest left-deep or bushy plan built up by dynamic programming, the plan as a tree, and how much a bad order would cost.
+- 446 labs and 442 practice topics. Unit and browser tests pass; committed locally only, not yet pushed or on the website.
 
 **2026-12-21 — Hill cipher and AC bridges labs (local, waiting for approval)**
 - New Computer networks lab: the Hill cipher. Type a 2 × 2 or 3 × 3 key matrix and a message, encrypt or decrypt, and step through each block as letters become numbers, are multiplied by the key and reduced mod 26, with the determinant, the inverse key, padding and a warning for keys that cannot be undone.
