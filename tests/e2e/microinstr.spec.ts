@@ -19,7 +19,7 @@ test('Microinstruction lab: horizontal and vertical widths, the none code, mista
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('microinstruction');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 446');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 447');
   await page.getByTestId('lab-microinstruction').click();
   await expect(page).toHaveURL(/\/lab\/microinstr$/);
 
