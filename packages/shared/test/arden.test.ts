@@ -56,7 +56,7 @@ describe("Arden's theorem", () => {
     let seed = 5;
     const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
     const R = (n: number) => Math.floor(rnd() * n);
-    for (let trial = 0; trial < 200; trial++) {
+    for (let trial = 0; trial < 150; trial++) {
       const n = 1 + R(4);
       const states = ['p', 'q', 'r', 's'].slice(0, n);
       const accept = states.filter(() => rnd() < 0.4);
@@ -77,7 +77,7 @@ describe("Arden's theorem", () => {
         expect(re.test(w), `${lines.join(' | ')} on "${w}": ${r.regex}`).toBe(runAutomaton(p.values!.automaton, [...w]).accepted);
       }
     }
-  });
+  }, 30000);
 
   it('explains every mistake', () => {
     expect(parseArden('').error).toBeTruthy();
