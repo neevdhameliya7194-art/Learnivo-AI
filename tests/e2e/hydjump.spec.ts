@@ -18,8 +18,8 @@ test('Hydraulic jump lab: sequent depth, head lost, jump types, no jump, mistake
   const findings: Finding[] = [];
   await onboard(page);
   await page.goto('/lab');
-  await page.getByTestId('labs-search').fill('froude');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 435');
+  await page.getByTestId('labs-search').fill('froude jump');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 436');
   await page.getByTestId('lab-hydraulic').click();
   await expect(page).toHaveURL(/\/lab\/hydjump$/);
 
