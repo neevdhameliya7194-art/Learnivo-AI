@@ -263,6 +263,11 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-20 — Digital modulation and stride and lottery scheduling labs (local, waiting for approval)**
+- New Signals and control lab: digital modulation. Choose BPSK, QPSK, 8-PSK, 16-PSK, 16-QAM or 64-QAM, type a bit rate, roll-off, Eb/N0 and some bits, and see the Gray-coded constellation with the sent symbols, the symbol rate and bandwidth, the minimum distance, the modulated carrier and the symbol and bit error rates.
+- New Operating systems lab: stride and lottery scheduling. Give processes tickets and step through stride scheduling pass by pass beside a repeatable lottery, with both timelines and how far each strays from the fair share of the CPU.
+- 438 labs and 434 practice topics. Unit and browser tests pass; committed locally only, not yet pushed or on the website.
+
 **2026-12-20 — Hungarian method and open channel flow labs (local, waiting for approval)**
 - New Maths lab: the assignment problem by the Hungarian method. Type a cost or profit table and step through the row and column reductions, the fewest lines covering every zero, the adjusting rounds and the final assignment; unbalanced tables get dummy rows or columns.
 - New Thermodynamics and fluids lab: open channel flow. For a rectangular, trapezoidal or triangular channel, find the discharge from the depth or the normal depth from the discharge by Manning's formula, with Chézy's C, the Froude number, the critical depth and the most economical section.
