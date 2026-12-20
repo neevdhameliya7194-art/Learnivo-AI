@@ -19,7 +19,7 @@ test('Two-port lab: T network, transistor h parameters, series resistor, mistake
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('two-port');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 440');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 441');
   await page.getByTestId('lab-two-port').click();
   await expect(page).toHaveURL(/\/lab\/twoport$/);
 
