@@ -460,3 +460,4 @@ export * from './impactload';
 export * from './predcorr';
 export * from './burstpred';
 export * from './hopfield';
+export * from './histsel';
