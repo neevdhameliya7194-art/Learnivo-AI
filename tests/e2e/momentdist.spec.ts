@@ -19,7 +19,7 @@ test('Moment distribution lab: FEMs, distribution, support moments, mistakes and
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('hardy cross');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 425');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 426');
   await page.getByTestId('lab-moment').click();
   await expect(page).toHaveURL(/\/lab\/momentdist$/);
 
