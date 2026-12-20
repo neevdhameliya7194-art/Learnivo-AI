@@ -19,7 +19,7 @@ test('joint distributions lab: marginals, covariance, independence, mistakes and
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('covariance');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 434');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 435');
   await page.getByTestId('lab-joint').click();
   await expect(page).toHaveURL(/\/lab\/joint$/);
 
