@@ -19,7 +19,7 @@ test('Logic families lab: noise margins, mismatched levels, fan-out, power-delay
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('vih');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 426');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 429');
   await page.getByTestId('lab-ttl').click();
   await expect(page).toHaveURL(/\/lab\/logicfam$/);
 
