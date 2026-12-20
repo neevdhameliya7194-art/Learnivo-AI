@@ -456,3 +456,4 @@ export * from './kanban';
 export * from './tcpwin';
 export * from './dramrefresh';
 export * from './nandnor';
+export * from './impactload';
