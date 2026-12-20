@@ -263,6 +263,11 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-20 — Hungarian method and open channel flow labs (local, waiting for approval)**
+- New Maths lab: the assignment problem by the Hungarian method. Type a cost or profit table and step through the row and column reductions, the fewest lines covering every zero, the adjusting rounds and the final assignment; unbalanced tables get dummy rows or columns.
+- New Thermodynamics and fluids lab: open channel flow. For a rectangular, trapezoidal or triangular channel, find the discharge from the depth or the normal depth from the discharge by Manning's formula, with Chézy's C, the Froude number, the critical depth and the most economical section.
+- 436 labs and 432 practice topics. Unit and browser tests pass; committed locally only, not yet pushed or on the website.
+
 **2026-12-20 — Data-flow testing, omega network, fast adder, optimal BST and AC-3 labs (local, waiting for approval)**
 - New Software engineering lab: data-flow testing. Pick a small program, type test paths through its flow graph, and see every definition-use pair of each variable and which ones your paths cover (all-defs, all-c-uses, all-p-uses and all-uses).
 - New Computer organisation lab: omega network routing. Messages go through stages of 2×2 switches after perfect shuffles, steered by the bits of their destination; the lab shows which messages block each other and how many passes they need.
