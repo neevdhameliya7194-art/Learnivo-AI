@@ -19,7 +19,7 @@ test('Link-state routing lab: Dijkstra table, forwarding table, ties, unreachabl
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('ospf');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 423');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 424');
   await page.getByTestId('lab-link-state').click();
   await expect(page).toHaveURL(/\/lab\/linkstate$/);
 
