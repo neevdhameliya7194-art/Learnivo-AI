@@ -19,7 +19,7 @@ test('Skip list lab: search path, update array, insertion, mistakes and practice
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('towers');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 445');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 446');
   await page.getByTestId('lab-skip').click();
   await expect(page).toHaveURL(/\/lab\/skiplist$/);
 
