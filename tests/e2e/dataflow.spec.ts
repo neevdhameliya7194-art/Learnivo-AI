@@ -19,7 +19,7 @@ test('Data-flow testing lab: du-pairs, all-defs and all-uses coverage, mistakes 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('du-pairs');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 442');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 443');
   await page.getByTestId('lab-data-flow').click();
   await expect(page).toHaveURL(/\/lab\/dataflow$/);
 
