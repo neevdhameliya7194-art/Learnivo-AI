@@ -510,3 +510,4 @@ export * from './overfit';
 export * from './kstest';
 export * from './waterhammer';
 export * from './maxmin';
+export * from './ceamp';
