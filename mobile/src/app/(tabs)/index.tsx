@@ -107,7 +107,8 @@ export default function Home() {
   const stage = useDb((s) => stageOf(s.profile));
   const hasStage = useDb((s) => !!s.profile.stage);
   const usage = useToolUsage();
-  const shortcuts = useMemo(() => pickShortcuts(stage, usage), [stage, usage]);
+  // Visualizer has its own card in the hero, so the shortcut row leaves it out.
+  const shortcuts = useMemo(() => pickShortcuts(stage, { ...usage, visualize: 0 }, 4).filter((id) => id !== 'visualize').slice(0, 3), [stage, usage]);
   const data = useDb((s) => s.data);
   const status = useAiStatus();
   const [q, setQ] = useState('');
@@ -233,6 +234,33 @@ export default function Home() {
             </Animated.View>
           </View>
           </View>
+          {/* Visualizer up front: uses whatever is typed in the ask field as the topic. */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={q.trim() ? `Visualize ${q.trim()}` : 'Visualizer: see any topic explained with charts, a mind map, videos and 3D'}
+            onPress={() => {
+              const topic = q.trim();
+              recordTool('visualize');
+              router.push(topic ? { pathname: '/visualize', params: { topic } } : '/visualize');
+            }}
+            testID="home-visualize"
+            style={({ pressed }) => [styles.vizCard, { backgroundColor: c.glass, borderColor: c.glassBorder }, Platform.OS === 'web' && (GLASS_BLUR as object), pressed && { backgroundColor: HERO.glassPressed }]}>
+            <View style={styles.vizIcon}>
+              <GradientFill colors={[c.secondary, c.accent]} angle="diagonal" />
+              <View style={{ zIndex: 1 }}>
+                <Wand2 size={22} color="#FFFFFF" />
+              </View>
+            </View>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <T variant="h3" numberOfLines={1} style={{ color: HERO.text }}>
+                {q.trim() ? `Visualize “${q.trim()}”` : 'Visualizer'}
+              </T>
+              <T variant="caption" numberOfLines={2} style={{ color: HERO.muted }}>
+                Any topic as steps, charts, a mind map, videos and 3D
+              </T>
+            </View>
+            <ChevronRight size={20} color={HERO.text} />
+          </Pressable>
           {status !== 'online' && status !== 'checking' ? (
           <Pressable
             accessibilityRole="button"
@@ -472,6 +500,8 @@ const styles = StyleSheet.create({
   askRing: { borderRadius: radius.xl + 2, padding: 1.5, overflow: 'hidden' },
   levelTile: { flex: 1, borderWidth: 1, borderRadius: radius.xl, padding: space.md, alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
   heroIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
+  vizCard: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 64, paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.xl, borderWidth: 1 },
+  vizIcon: { width: 44, height: 44, borderRadius: 14, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   statusPill: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1 },
   ask: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderRadius: radius.xl, paddingLeft: space.lg, paddingRight: 6, paddingVertical: 4 },
   send: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
