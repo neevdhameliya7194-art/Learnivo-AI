@@ -263,10 +263,11 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
-**2026-12-21 — Ricart–Agrawala and fillet weld labs (local, waiting for approval)**
+**2026-12-21 — Ricart–Agrawala, fillet weld and LZW labs (local, waiting for approval)**
 - New Operating systems lab: Ricart–Agrawala mutual exclusion. Type the processes' requests with their timestamps to see who enters the critical section in which order, which replies come at once and which are held back, and how many messages it all costs. Practice questions included.
 - New Mechanics and structures lab: fillet welded joints. Enter the load, weld size and allowable stress to get the weld length, and how to split it between the two edges of an angle so the joint does not twist. Practice questions included.
-- 466 labs in total. Built and tested on this computer only; not yet on the website.
+- New DSA lab: LZW compression. Type a text to see it split into phrases, the code sent for each, the dictionary it builds, and how the receiver rebuilds it, including the tricky code it has not seen yet. Practice questions included.
+- 467 labs in total. Built and tested on this computer only; not yet on the website.
 
 **2026-12-21 — Planar graphs and activation records labs (local, waiting for approval)**
 - New Discrete maths lab: planar graphs and Euler's formula. Type a graph's edges to see its vertices, edges, components and shortest cycle, which edge bounds it breaks (so it cannot be drawn without crossings), and how many faces any flat drawing would have. Practice questions included.
