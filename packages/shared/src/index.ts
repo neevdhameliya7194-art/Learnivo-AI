@@ -521,3 +521,4 @@ export * from './lalr';
 export * from './aries';
 export * from './chaining';
 export * from './rosette';
+export * from './insulation';
