@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-21 — Solids of revolution lab (local, waiting for approval)**
+- New Maths lab: solids of revolution. Type a polynomial and an interval, choose the x-axis or the y-axis, and see the exact volume by discs or cylindrical shells, a check by Pappus's theorem, the arc length and the curved surface, with the region and the solid it sweeps drawn. Practice questions included. 475 labs in all.
+
 **2026-12-21 — Impulse invariance lab (local, waiting for approval)**
 - New Signals and control lab: impulse invariance. Type an analog filter H(s) and a sampling period to see it split into partial fractions, turned into a digital filter H(z) by sampling its impulse response, with the samples drawn on the analog curve, the DC gain and the error that aliasing brings. Practice questions included. 474 labs in all.
 
