@@ -511,3 +511,4 @@ export * from './kstest';
 export * from './waterhammer';
 export * from './maxmin';
 export * from './ceamp';
+export * from './ckmetrics';
