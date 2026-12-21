@@ -18,8 +18,8 @@ test('Interrupt lab: nesting, the stack, waits, mistakes and practice', async ({
   const findings: Finding[] = [];
   await onboard(page);
   await page.goto('/lab');
-  await page.getByTestId('labs-search').fill('daisy');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 459');
+  await page.getByTestId('labs-search').fill('daisy interrupts');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 461');
   await page.getByTestId('lab-interrupt').click();
   await expect(page).toHaveURL(/\/lab\/interrupts$/);
 
