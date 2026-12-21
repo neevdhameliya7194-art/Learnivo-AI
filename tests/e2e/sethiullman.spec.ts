@@ -20,7 +20,7 @@ test('Sethi–Ullman lab: labels, generated code, spills, mistakes and practice'
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('sethi');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 482');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 483');
   await page.getByTestId('lab-sethi–ullman').click();
   await expect(page).toHaveURL(/\/lab\/sethiullman$/);
 
