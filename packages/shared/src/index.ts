@@ -516,3 +516,4 @@ export * from './impinv';
 export * from './revolve';
 export * from './secded';
 export * from './primality';
+export * from './bcdadder';
