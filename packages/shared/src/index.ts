@@ -509,3 +509,4 @@ export * from './lzw';
 export * from './overfit';
 export * from './kstest';
 export * from './waterhammer';
+export * from './maxmin';
