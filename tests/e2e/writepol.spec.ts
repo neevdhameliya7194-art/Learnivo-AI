@@ -19,7 +19,7 @@ test('Cache write policies lab: write-back, write-through, allocation, mistakes 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('write-allocate');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 463');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 464');
   await page.getByTestId('lab-write-through').click();
   await expect(page).toHaveURL(/\/lab\/writepol$/);
 
