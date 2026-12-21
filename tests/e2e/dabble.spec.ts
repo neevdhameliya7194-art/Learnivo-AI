@@ -19,7 +19,7 @@ test('double dabble lab: 8, 10 and 16 bits, the add-3 corrections, mistakes and 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('dabble');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 470');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 471');
   await page.getByTestId('lab-shift-and-add-3').click();
   await expect(page).toHaveURL(/\/lab\/dabble$/);
 
