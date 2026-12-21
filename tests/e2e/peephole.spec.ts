@@ -19,7 +19,7 @@ test('Peephole lab: every kind of change pass by pass, a loop with a jump chain,
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('peephole');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 453');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 454');
   await page.getByTestId('lab-peephole').click();
   await expect(page).toHaveURL(/\/lab\/peephole$/);
 

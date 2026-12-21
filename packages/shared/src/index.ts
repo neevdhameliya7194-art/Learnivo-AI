@@ -492,3 +492,4 @@ export * from './failtheory';
 export * from './cfs';
 export * from './residue';
 export * from './qlearn';
+export * from './syncgen';
