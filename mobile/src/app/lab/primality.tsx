@@ -43,11 +43,12 @@ function Chains({ r }: { r: PrimalityResult }) {
             </SvgText>
             {b.seq.map((v, i) => {
               const x = left + i * (bw + gap);
-              const tone = v === 1 ? c.accent : v === n - 1 ? c.secondary : c.border;
+              const mark = (i === 0 && v === 1) || v === n - 1;
+              const tone = i === 0 && v === 1 ? c.accent : v === n - 1 ? c.secondary : c.border;
               return (
                 <G key={i}>
                   {i > 0 ? <Line x1={x - gap} y1={y + 15} x2={x} y2={y + 15} stroke={c.textMuted} strokeWidth={1} /> : null}
-                  <Rect x={x} y={y + 2} width={bw} height={26} rx={5} fill={tone} fillOpacity={v === 1 || v === n - 1 ? 0.25 : 0.08} stroke={tone} strokeWidth={1.2} />
+                  <Rect x={x} y={y + 2} width={bw} height={26} rx={5} fill={tone} fillOpacity={mark ? 0.25 : 0.08} stroke={tone} strokeWidth={1.2} />
                   <SvgText x={x + bw / 2} y={y + 19} fontSize={10} fontWeight="700" textAnchor="middle" fill={c.text}>
                     {v === n - 1 ? '−1' : String(v)}
                   </SvgText>
