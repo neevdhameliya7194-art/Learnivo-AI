@@ -18,7 +18,7 @@ test('kNN lab: textbook example, metric, three classes, a tied vote, one feature
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('nearest');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 452');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 453');
   await page.getByTestId('lab-nearest').click();
   await expect(page).toHaveURL(/\/lab\/knn$/);
 
