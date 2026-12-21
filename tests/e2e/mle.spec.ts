@@ -19,7 +19,7 @@ test('Maximum likelihood lab: five models, the log-likelihood peak, intervals, m
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('likelihood estimation');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 468');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 469');
   await page.getByTestId('lab-maximum').click();
   await expect(page).toHaveURL(/\/lab\/mle$/);
 
