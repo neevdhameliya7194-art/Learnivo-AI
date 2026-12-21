@@ -263,6 +263,10 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-21 — Strain rosette and critical radius of insulation labs (local, waiting for approval)**
+- New Mechanics lab: rosette strain gauges. Type three gauge readings from a 0/45/90° or 0/60/120° rosette and see the principal strains, their direction, the largest shear strain and the principal stresses, with the rosette and Mohr's circle of strain drawn. Practice questions included.
+- New Thermodynamics and fluids lab: insulation and the critical radius. See why lagging a thin wire raises its heat loss, the critical radius k/h (or 2k/h for a sphere), the heat flow as the layer thickens and how thick it must be to save heat. Practice questions included. 483 labs in all.
+
 **2026-12-21 — ARIES recovery and forward/backward chaining labs (local, waiting for approval)**
 - New DBMS lab: ARIES recovery. Type a log and which pages reached the disk, and see the analysis, redo and undo passes: the transaction and dirty page tables, which updates are redone or skipped and why, and the compensation records that roll back the losers. Practice questions included.
 - New AI / ML lab: forward and backward chaining. Type facts and if-then rules and a query, step through forward chaining, read the backward-chaining trace, and see the proof tree. Practice questions included. 481 labs in all.

@@ -130,7 +130,7 @@ export default function RosetteLab() {
   );
 
   return (
-    <Screen title="Strain rosettes" subtitle="Three strain gauge readings turned into principal strains, their direction and the principal stresses." back>
+    <Screen title="Rosette strain gauges" subtitle="Three strain gauge readings turned into principal strains, their direction and the principal stresses." back>
       <Stack gap={space.md}>
         <Card>
           <Stack gap={space.sm}>
