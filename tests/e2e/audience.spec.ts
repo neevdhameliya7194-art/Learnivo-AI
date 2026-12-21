@@ -43,7 +43,9 @@ test('NEET student: practice shortcuts on Home, NEET chapters, a practice set an
 
 test('school student in Class 9: school subjects and school shortcuts, no entrance practice on Home', async ({ page }) => {
   await onboardAs(page, 'school', '9');
-  await expect(page.getByRole('button', { name: 'Visualize: see a topic explained' })).toBeVisible();
+  // Visualizer is a card under the ask field for everyone, not one of the three shortcuts.
+  await expect(page.getByTestId('home-visualize')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Visualize: see a topic explained' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'PYQ practice: JEE and NEET questions by chapter' })).toHaveCount(0);
   await page.goto('/study');
   for (const s of ['Mathematics', 'Science', 'English', 'Social Science']) await expect(page.getByText(s, { exact: true }).first()).toBeVisible();

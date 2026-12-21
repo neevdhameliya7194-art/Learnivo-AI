@@ -92,6 +92,8 @@ async function checkTwice(text) {
       const ms = wait ? ((Number(wait[1] ?? 0) * 60 + Number(wait[2] ?? 0)) * 60 + Number(wait[3] ?? 0)) * 1000 + 5000 : 0;
       if (/ 429/.test(msg)) restUntil[id] = Date.now() + (ms || (id.startsWith('or:') ? 3 * 3600_000 : 10 * 60_000));
       else if (/ 5\d\d /.test(msg)) restUntil[id] = Date.now() + 2 * 60_000;
+      // The provider refusing the request itself (400/404) repeats on every try, so that checker sits out an hour; it is not the chapter's fault.
+      else if (/ 40[04] /.test(msg)) restUntil[id] = Date.now() + 3600_000;
       else if (++fails > 6) throw e; // e.g. unreadable JSON several times over
       else restUntil[id] = Date.now() + 60_000;
     }
