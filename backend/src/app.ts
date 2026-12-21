@@ -42,6 +42,8 @@ import {
   AiPresentationSchema,
   AiVisualSchema,
   VisualizeRequestSchema,
+  VisualExtrasRequestSchema,
+  VisualSourcesRequestSchema,
   AiQuizSchema,
   AiResearchSynthesisSchema,
   AiRubricFeedbackSchema,
@@ -788,8 +790,38 @@ app.post('/api/ai/visualize', requireAuth, jsonLimit, async (c) => {
     messages: applyAnswerLanguage(buildVisualizeMessages(req, sources), req.answerLanguage, { json: true, keepEnglish: '"modelQuery" and "videoQuery" stay in English: they are search words.' }),
     maxTokens: tokensForLanguage(3500, req.answerLanguage),
     privateSource: false, // a topic the student typed, not their documents
-    after: async (data) => ({ research: { sources, ...(await visualExtras(req.topic, data.videoQuery, data.modelQuery, c.req.raw.signal)) } }),
+    // extras: false — the app shows the explanation at once and asks for videos and 3D models separately.
+    after: async (data) => ({
+      research: { sources, ...(req.extras ? await visualExtras(req.topic, data.videoQuery, data.modelQuery, c.req.raw.signal) : { videos: [], models: [], videoSearches: [] }) },
+    }),
   });
+});
+
+/**
+ * Visualizer lookups that use no AI (ADR-283): Wikipedia summaries shown while the explanation is
+ * written, and videos and 3D models fetched after it appears. Bounded by a daily lookup allowance.
+ */
+async function lookupAllowed(c: Ctx, requestId: string) {
+  const user = c.get('user');
+  const q = await researchQuota(c.env).consume(`viz:${user.key}`, requestId, quotaDay(), intVar(c.env.DAILY_VISUAL_LOOKUPS, 300));
+  return q.allowed ? null : apiError(c, 429, 'lookup_limit', 'You’ve used today’s Visualizer lookups. They reset at 05:30 IST.');
+}
+
+app.post('/api/visualize/sources', requireAuth, jsonLimit, async (c) => {
+  const body = await parseBody(c, VisualSourcesRequestSchema);
+  if (!body.ok) return body.res;
+  const denied = await lookupAllowed(c, body.data.requestId);
+  if (denied) return denied;
+  return c.json({ sources: await wikipediaSources(body.data.topic, c.req.raw.signal) });
+});
+
+app.post('/api/visualize/extras', requireAuth, jsonLimit, async (c) => {
+  const body = await parseBody(c, VisualExtrasRequestSchema);
+  if (!body.ok) return body.res;
+  const denied = await lookupAllowed(c, body.data.requestId);
+  if (denied) return denied;
+  const { topic, videoQuery, modelQuery } = body.data;
+  return c.json(await visualExtras(topic, videoQuery, modelQuery, c.req.raw.signal));
 });
 
 /** Presentation draft: titles, bullets and speaker notes the student edits; the .pptx is built on the device. */

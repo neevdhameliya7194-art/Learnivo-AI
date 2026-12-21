@@ -99,8 +99,8 @@ export type ShortcutId = 'board' | 'decks' | 'practice' | 'visualize' | 'import'
 
 const ORDER: Record<Stage, ShortcutId[]> = {
   school: ['board', 'visualize', 'scan', 'quiz', 'flashcards', 'decks', 'focus', 'formulas', 'import'],
-  jee: ['practice', 'mock', 'visualize', 'pyq', 'formulas', 'flashcards', 'focus', 'scan'],
-  neet: ['practice', 'mock', 'visualize', 'flashcards', 'formulas', 'focus', 'scan'],
+  jee: ['pyq', 'practice', 'mock', 'visualize', 'formulas', 'flashcards', 'focus', 'scan'],
+  neet: ['pyq', 'practice', 'mock', 'visualize', 'flashcards', 'formulas', 'focus', 'scan'],
   college: ['import', 'visualize', 'focus', 'code', 'placement', 'quiz', 'flashcards'],
 };
 

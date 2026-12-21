@@ -70,13 +70,13 @@ export function disclosure(level: ExperienceLevel, opts: DisclosureOptions = {})
 }
 
 /** Tools in All tools' "Start here" group, most useful first. Ids match the `id` of entries in the tools list. */
-export type EssentialToolId = 'tutor' | 'board' | 'pdf' | 'studyPack' | 'quiz' | 'flashcards' | 'visualize' | 'practice' | 'formulas' | 'focus' | 'scan' | 'code';
+export type EssentialToolId = 'tutor' | 'pyq' | 'board' | 'pdf' | 'studyPack' | 'quiz' | 'flashcards' | 'visualize' | 'practice' | 'formulas' | 'focus' | 'scan' | 'code';
 
 const ESSENTIALS: Record<Stage, EssentialToolId[]> = {
   // 'board' (board-exam prep) is listed first for school students and is shown only when the tool exists.
   school: ['tutor', 'board', 'visualize', 'scan', 'quiz', 'flashcards', 'focus'],
-  jee: ['tutor', 'practice', 'visualize', 'formulas', 'flashcards', 'focus', 'scan'],
-  neet: ['tutor', 'practice', 'visualize', 'flashcards', 'formulas', 'focus', 'scan'],
+  jee: ['tutor', 'pyq', 'practice', 'visualize', 'formulas', 'flashcards', 'focus', 'scan'],
+  neet: ['tutor', 'pyq', 'practice', 'visualize', 'flashcards', 'formulas', 'focus', 'scan'],
   college: ['tutor', 'pdf', 'studyPack', 'flashcards', 'visualize', 'code', 'focus'],
 };
 

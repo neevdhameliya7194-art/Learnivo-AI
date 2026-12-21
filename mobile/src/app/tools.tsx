@@ -117,6 +117,22 @@ const GROUPS: Tool = { name: 'Study groups', desc: 'Private, invite-only groups 
 const toolLists = (): { available: Tool[]; planned: Tool[] } =>
   groupsEnabled() ? { available: [...AVAILABLE, GROUPS], planned: [] } : { available: AVAILABLE, planned: [{ ...GROUPS, desc: 'Private groups with shared notes and quizzes', href: undefined, release: 'V2.0' }] };
 
+/** All tools in a few plain groups, so the full list reads as six short ones instead of one long one. */
+const GROUPS_ORDER = ['Exams and practice', 'Understand a topic', 'Make study material', 'Plan and track', 'Handy utilities', 'You and Learnivo'] as const;
+const GROUP_OF: Record<string, (typeof GROUPS_ORDER)[number]> = {
+  'Chapter-wise PYQs': 'Exams and practice', 'JEE & NEET practice': 'Exams and practice', 'Board exam prep': 'Exams and practice', 'Timed mock exam': 'Exams and practice',
+  'Written-answer practice': 'Exams and practice', 'Past-paper analyser': 'Exams and practice', 'Mistake book': 'Exams and practice', 'Lab practice': 'Exams and practice', 'Placement prep': 'Exams and practice',
+  Visualizer: 'Understand a topic', 'AI Tutor': 'Understand a topic', 'Guided tutor': 'Understand a topic', 'Voice tutor': 'Understand a topic', 'Image doubt scanner': 'Understand a topic',
+  'Engineering visual lab': 'Understand a topic', 'Code mentor': 'Understand a topic', 'Research with citations': 'Understand a topic', 'Free resources and study paths': 'Understand a topic',
+  'Chat with a PDF': 'Make study material', 'Study pack': 'Make study material', 'Smart notes': 'Make study material', 'Quiz generator': 'Make study material', 'Mind maps': 'Make study material',
+  Flashcards: 'Make study material', 'Ready-made decks': 'Make study material', 'Formula sheet': 'Make study material', 'Lecture to notes': 'Make study material',
+  'Scan pages into a document': 'Make study material', 'Presentation maker': 'Make study material', 'Assignment guide': 'Make study material',
+  Planner: 'Plan and track', 'Exam Rescue': 'Plan and track', 'Focus timer': 'Plan and track', 'Syllabus tracker': 'Plan and track', 'Class timetable': 'Plan and track',
+  'Attendance tracker': 'Plan and track', 'SGPA and CGPA calculator': 'Plan and track', 'Knowledge DNA': 'Plan and track',
+  'Learnivo Brain': 'You and Learnivo', 'Send feedback': 'You and Learnivo', 'Why Learnivo?': 'You and Learnivo', 'Study groups': 'You and Learnivo',
+};
+const groupOf = (t: Tool) => GROUP_OF[t.name] ?? 'Handy utilities';
+
 function matches(t: Tool, q: string) {
   const s = `${t.name} ${t.desc} ${t.keywords ?? ''}`.toLowerCase();
   return q
@@ -193,8 +209,18 @@ export default function Tools() {
             <Button title={`Show all tools (${rest.length} more)`} variant="secondary" onPress={() => setToolsExpanded(true)} testID="tools-show-all" style={{ alignSelf: 'flex-start' }} />
           ) : (
             <>
-              <SectionHeader title="More tools" action="Show fewer" onAction={() => setToolsExpanded(false)} />
-              {grid(rest)}
+              <SectionHeader title="All tools by group" action="Show fewer" onAction={() => setToolsExpanded(false)} />
+              {GROUPS_ORDER.map((g) => {
+                const list = rest.filter((t) => groupOf(t) === g);
+                return list.length ? (
+                  <View key={g} style={{ gap: space.sm }} testID={`tools-group-${g}`}>
+                    <T variant="h3" accessibilityRole="header">
+                      {g}
+                    </T>
+                    {grid(list)}
+                  </View>
+                ) : null;
+              })}
             </>
           )}
         </>

@@ -237,7 +237,7 @@ export default function Home() {
           {/* Visualizer up front: uses whatever is typed in the ask field as the topic. */}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={q.trim() ? `Visualize ${q.trim()}` : 'Visualizer: see any topic explained with charts, a mind map, videos and 3D'}
+            accessibilityHint="Opens the Visualizer"
             onPress={() => {
               const topic = q.trim();
               recordTool('visualize');
@@ -279,6 +279,24 @@ export default function Home() {
       <UpdateBanner />
 
       {intro === 'stage' ? <StagePrompt /> : intro === 'guide' ? <StartGuide stage={stage} /> : intro === 'first' ? <FirstStepCard stage={stage} /> : null}
+
+      {/* The student's main tools, right under the ask field: three picked for them, then everything. */}
+      <View style={styles.tools} testID="home-tools">
+        {[
+          ...shortcuts.map((id) => {
+            const t = SHORTCUTS[id];
+            return { label: t.label, a11y: t.a11y, icon: t.icon, tint: c[t.tint], go: () => (recordTool(id), router.push(t.href as never)) };
+          }),
+          { label: 'All tools', a11y: 'All tools', icon: LayoutGrid, tint: c.textMuted, go: () => router.push('/tools') },
+        ].map((t) => (
+          <Pressable key={t.label} accessibilityRole="button" accessibilityLabel={t.a11y} onPress={t.go} style={({ pressed }) => [styles.tool, { backgroundColor: c.glass, borderColor: c.glassBorder }, Platform.OS === 'web' && (GLASS_BLUR as object), pressed && { transform: [{ scale: 0.96 }] }]}>
+            <IconBubble icon={t.icon} tint={t.tint} size={38} />
+            <T variant="caption" numberOfLines={1}>
+              {t.label}
+            </T>
+          </Pressable>
+        ))}
+      </View>
 
       {/* At a glance: streak, level and due cards (from the student's first few activities on). */}
       {show.stats ? (
@@ -462,22 +480,6 @@ export default function Home() {
       <ExamCountdown today={today} />
 
 
-      <View style={styles.tools}>
-        {[
-          ...shortcuts.map((id) => {
-            const t = SHORTCUTS[id];
-            return { label: t.label, a11y: t.a11y, icon: t.icon, tint: c[t.tint], go: () => (recordTool(id), router.push(t.href as never)) };
-          }),
-          { label: 'All tools', a11y: 'All tools', icon: LayoutGrid, tint: c.textMuted, go: () => router.push('/tools') },
-        ].map((t) => (
-          <Pressable key={t.label} accessibilityRole="button" accessibilityLabel={t.a11y} onPress={t.go} style={({ pressed }) => [styles.tool, { backgroundColor: c.glass, borderColor: c.glassBorder }, Platform.OS === 'web' && (GLASS_BLUR as object), pressed && { transform: [{ scale: 0.96 }] }]}>
-            <IconBubble icon={t.icon} tint={t.tint} size={38} />
-            <T variant="caption" numberOfLines={1}>
-              {t.label}
-            </T>
-          </Pressable>
-        ))}
-      </View>
 
       {show.calmNote ? (
         <Row wrap style={[styles.calm, { borderColor: c.glassBorder }]} testID="home-calm">

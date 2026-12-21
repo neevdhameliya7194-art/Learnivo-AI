@@ -63,6 +63,8 @@ async function request(path: string, init: { method?: string; body?: BodyInit; h
     return res;
   } catch (e) {
     if (init.signal?.aborted) throw new ApiError('Cancelled', 'cancelled', 499);
+    // Our own time limit ran out (the student did not stop it): say so, instead of "Cancelled".
+    if (ctrl.signal.aborted && !(e instanceof ApiError)) throw new ApiError('The server took too long to answer. Please try again in a moment.', 'timeout', 504);
     throw networkError(e);
   } finally {
     clearTimeout(timer);

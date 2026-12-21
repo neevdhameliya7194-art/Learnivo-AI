@@ -27,8 +27,24 @@ export const VisualizeRequestSchema = z.object({
   topic: z.string().trim().min(3).max(VISUAL_LIMITS.topicChars),
   /** How deep to go: a first look, exam revision, or the full picture. */
   level: z.enum(['intro', 'exam', 'deep']).default('exam'),
+  /** false: the app fetches videos and 3D models afterwards (POST /api/visualize/extras), so the explanation arrives sooner. */
+  extras: z.boolean().default(true),
 });
 export type VisualizeRequest = z.infer<typeof VisualizeRequestSchema>;
+
+/** Wikipedia summaries for a topic: shown while the AI explanation is still being written. No AI involved. */
+export const VisualSourcesRequestSchema = z.object({
+  requestId: z.string().min(8).max(64),
+  topic: z.string().trim().min(3).max(VISUAL_LIMITS.topicChars),
+});
+
+/** Videos and 3D models for an explanation, from the search words the AI chose. No AI involved. */
+export const VisualExtrasRequestSchema = z.object({
+  requestId: z.string().min(8).max(64),
+  topic: z.string().trim().min(3).max(VISUAL_LIMITS.topicChars),
+  videoQuery: z.string().trim().max(VISUAL_LIMITS.short).default(''),
+  modelQuery: z.string().trim().max(VISUAL_LIMITS.short).nullable().default(null),
+});
 
 const StepsSection = z.object({
   kind: z.literal('steps'),

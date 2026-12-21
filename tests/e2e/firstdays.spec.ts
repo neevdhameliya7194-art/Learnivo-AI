@@ -115,7 +115,7 @@ test('new school student: All tools starts with "Start here", folds the rest, an
 
   // Show all tools: the rest appear and the choice is remembered.
   await page.getByTestId('tools-show-all').click();
-  await expect(page.getByRole('heading', { name: 'More tools' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'All tools by group' })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Unit converter/ })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('button', { name: /^Unit converter/ })).toBeVisible();

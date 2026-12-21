@@ -52,7 +52,7 @@ test('search everything: Ctrl+K and "/" open it, every word must match, filters 
   await expect(page.getByTestId('search-input')).toHaveValue('a/b');
 
   // From the Study tab's search box.
-  await page.goto('/study');
+  await page.goto('/study?tab=subjects');
   await page.getByLabel('Search your library').fill('coffman');
   await page.getByTestId('study-search-all').click();
   await expect(page).toHaveURL(/\/search\?q=coffman/);
