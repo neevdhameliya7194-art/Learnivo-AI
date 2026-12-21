@@ -497,3 +497,4 @@ export * from './playfair';
 export * from './convpipe';
 export * from './kalman';
 export * from './dabble';
+export * from './bootstrap';
