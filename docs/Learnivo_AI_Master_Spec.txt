@@ -263,6 +263,11 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-21 — Kalman filter, double dabble and bootstrap labs (local, waiting for approval)**
+- New Signals and control lab: the Kalman filter. Type a first guess, the noise levels and some measurements to see the estimate after each one, the gain, and the uncertainty band shrinking. Practice questions included.
+- New Digital logic lab: shift-and-add-3 (double dabble). Type a binary number of up to 16 bits to watch the shift register turn it into BCD digits, with every add-3 correction highlighted. Practice questions included.
+- New Probability and statistics lab: the bootstrap confidence interval. Resample your data thousands of times (from a seed, so it repeats) to get the standard error and interval of a mean or median, compared with the t interval. Practice questions included.
+
 **2026-12-21 — Playfair cipher and forced convection labs (local, waiting for approval)**
 - New Computer networks lab: the Playfair cipher. Type a key word and a message to see the 5 × 5 key square, the message split into pairs with fillers, and each pair encrypted (or decrypted) by the same-row, same-column or rectangle rule, highlighted on the square. Practice questions included.
 - New Thermodynamics and fluids lab: forced convection in a pipe. Enter the fluid's properties, the pipe and the temperatures to get the Reynolds, Prandtl and Nusselt numbers, the heat transfer coefficient, the outlet temperature and the heat gained or lost, with the temperature plotted along the pipe and warnings when the correlation does not apply. Practice questions included.
