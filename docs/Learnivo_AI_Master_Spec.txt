@@ -263,6 +263,11 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-21 — Playfair cipher and forced convection labs (local, waiting for approval)**
+- New Computer networks lab: the Playfair cipher. Type a key word and a message to see the 5 × 5 key square, the message split into pairs with fillers, and each pair encrypted (or decrypted) by the same-row, same-column or rectangle rule, highlighted on the square. Practice questions included.
+- New Thermodynamics and fluids lab: forced convection in a pipe. Enter the fluid's properties, the pipe and the temperatures to get the Reynolds, Prandtl and Nusselt numbers, the heat transfer coefficient, the outlet temperature and the heat gained or lost, with the temperature plotted along the pipe and warnings when the correlation does not apply. Practice questions included.
+- 456 labs in all. Committed locally; not yet on the website.
+
 **2026-12-21 — Q-learning and alternator regulation labs (local, waiting for approval)**
 - New AI / ML lab: Q-learning. An agent learns a grid world by trial and error with no map: choose the learning rate, exploration rate, episodes and a seed, step through the episodes to see the update after every move, the best move and value in each cell and the moves per episode falling, and compare the result with value iteration. Practice questions on the Q update.
 - New Circuits lab: alternator regulation by the EMF method. Enter a synchronous generator's rating, voltage, Ra and Xs (or open- and short-circuit test results) and a load, and see the phasor diagram, the EMF, the regulation and load angle, how regulation changes from leading to lagging power factor, and the leading power factor that gives zero regulation. Practice questions on regulation.
