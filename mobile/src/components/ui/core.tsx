@@ -499,7 +499,7 @@ export function Skeleton({ height = 16, width = '100%' as const, style }: { heig
   const [w, setW] = useState(0);
   const band = Math.max(60, w * 0.5);
   return (
-    <View accessibilityLabel="Loading" onLayout={(e) => setW(e.nativeEvent.layout.width)} style={[{ height, width, borderRadius: radius.sm, backgroundColor: c.cardAlt, overflow: 'hidden' }, style]}>
+    <View accessibilityRole="progressbar" accessibilityLabel="Loading" onLayout={(e) => setW(e.nativeEvent.layout.width)} style={[{ height, width, borderRadius: radius.sm, backgroundColor: c.cardAlt, overflow: 'hidden' }, style]}>
       {sweep && w > 0 ? (
         <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, width: band, transform: [{ translateX: sweep.interpolate({ inputRange: [0, 1], outputRange: [-band, w] }) }] }}>
           <GradientFill angle="horizontal" colors={['rgba(255,255,255,0)', scheme === 'dark' ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.75)', 'rgba(255,255,255,0)']} />

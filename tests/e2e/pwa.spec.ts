@@ -71,6 +71,8 @@ test('saved material opens with no internet, including screens not visited befor
 
   // A sample note opens and is readable offline.
   await page.getByRole('tab', { name: 'Study' }).click();
+  // Study opens on Explore (ADR-283); saved notes are under My library.
+  await page.getByRole('tab', { name: 'My library' }).click();
   await page.getByRole('button', { name: 'Notes', exact: true }).click();
   await page.getByText('Deadlocks — quick notes').filter({ visible: true }).first().click();
   await expect(page.getByText(/Coffman|mutual exclusion/i).filter({ visible: true }).first()).toBeVisible();
@@ -96,5 +98,6 @@ test('no student data or API responses in the offline cache', async ({ page }) =
   });
   expect(cached.length).toBeGreaterThan(3);
   expect(cached.filter((p) => p.startsWith('/api/'))).toEqual([]);
-  expect(cached.every((p) => p === '/' || /^\/(_expo|assets|icons)\/|^\/(favicon\.ico|manifest\.webmanifest)$/.test(p))).toBe(true);
+  // Only files shipped with the site: the app shell plus the public study packs (/study) and past-paper questions (/pyq), which are the same for everyone.
+  expect(cached.every((p) => p === '/' || /^\/(_expo|assets|icons|study|pyq)\/|^\/(favicon\.ico|manifest\.webmanifest)$/.test(p))).toBe(true);
 });
