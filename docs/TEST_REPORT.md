@@ -2119,6 +2119,92 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - Chebyshev and Markov: `test/chebyshev.test.ts` 5 passed at the first run. Search-rule script at 344 labs: 1 mismatch, the "markov" search in `markov.spec.ts` (3 → 4), fixed; then 0. `npm run check`: shared 2603, backend 114 (4 skipped), app 258, passed. `npm run export:web`, then `chebyshev`, `markov`, `practice`, `lab`: 4 failed, 4 passed: the page showed "Showing 0 of 341". Another session was running its own browser tests from a separate copy (`C:\Users\Neev\dev\lv-viz`) with its own server on port 4173 serving an older build, and `reuseExistingServer` picked it up. That server was left alone; from here on the tests ran through a temporary config on port 4174 (`playwright.labrun.config.ts`, not committed): 8 passed. Dark-mode screenshots of the new diagrams (timeline, 555 waveforms, normal, binomial and exponential plots) were checked by eye; the Markov threshold coincided with μ + kσ in two default setups and the labels overlapped, so those defaults were changed (a = 5 and a = 55); export rebuilt, `chebyshev` passed again (1 passed).
 - Magnitude comparator: `test/magcomp.test.ts` 6 passed at the first run. Search-rule script at 345 labs: 0 mismatches. `npm run check`: shared 2609, backend 114 (4 skipped), app 258, passed. `npm run export:web`, then `magcomp`, `practice`, `lab` on port 4174: 7 passed. Dark-mode screenshots of the 4-bit and 16-bit bit diagrams checked by eye.
 - Light and dark accessibility audits inside all four new browser tests found nothing. Not checked: no physical phone. Committed locally only, not pushed or deployed.
+## 3jc. Chapter-wise official JEE PYQs (ADR-278), 2026-12-18
+- **Chapter sorting:** `node scripts/official-papers/chapters.mjs <nta dir> --write` → 1,295 of 1,295 questions in 47 chapters, none left in Other. 29 sampled questions checked by eye against NTA's pictures: 29 in a right chapter.
+- **Unit:** `npx vitest run test/officialChapters.test.ts test/audience.test.ts test/officialPapers.test.ts` → 25 passed.
+- **Full checks:** `npm run check` → shared 2,777 passed; backend 135 passed, 4 skipped; mobile 290 passed; typecheck and lint clean.
+- **Browser:** pyq, community, officialPapers, mock, practice, a11y and Home-shortcut specs → 55 passed (9.9 min). After the last two changes (chapter practice opens on the question; custom-test subjects fold) pyq + officialPapers + quiz specs → 3 passed. Accessibility audits on /pyq, /pyq/[chapter], /pyq/custom in light and dark: no findings (three fixed on the way: unnamed progress bars, missing aria-checked, row label not matching visible text).
+- **Android emulator (LearnivoTest, release APK):** /pyq lists 1,295 questions with full chapter counts; Physics tab; Ray and wave optics filters and list; practising Q30 of 8 April 2026 Shift 2 downloaded NTA's paper and showed the question; bookmark, answer A, Correct, Students' solutions button; chapter shows 1 of 58 attempted; daily goal 1 of 20; custom test chapter list. The folded custom test and straight-to-question opening were checked in the browser only.
+- **Not tested:** a real phone; progress across devices (not synced by design).
+
+## 3jb. Students' solutions under official questions (2026-12-18, ADR-277)
+
+- **Unit tests:** `packages/shared/test/community.test.ts` 9/9: links, emails and phone numbers refused in their usual forms; ordinary working with long sums, sequences, decimals and powers of ten allowed; names (length, contact details, official-looking names, "Santa" allowed); final answers normalised and compared with NTA's key for both kinds of question; question keys and the paper lookup. One bug found and fixed: an email address was reported as a link; the email check now runs first (app and database).
+- **`npm run check`:** typecheck and lint clean; tests 2,771 shared / 139 backend (4 skipped, as before) / 290 mobile.
+- **Browser, simulated server (`tests/e2e/community.spec.ts`):** sign-in and the database functions answered by the test, nothing sent anywhere. Signed out: the sign-in card, NTA's key, and no request made. Signed in: reading, Helpful on (count from the server), name refused when too short, refused by the server when taken, then accepted; a phone number refused before sending; a solution with answer C shared and shown first, badged "matches NTA's key"; report, block (the solution disappears), unblock (it returns), delete (the share box returns). Accessibility audits light and dark twice: the Helpful button was 40 px tall, fixed to 44 px.
+- **Related browser tests** after the change (quiz, exam, mistakes, practice, accessibility, official papers, community): 21/21 passed.
+- **Looked at, phone width (390 px), light and dark:** two solutions with "matches" and "differs from NTA's key" badges, name setup with the rules, own solution marked "You" with Delete. The sort switch squeezed "Most helpful" onto two lines; it now has its own row.
+- **Android emulator (test APK):** checked Q1 in Mathematics practice (2 April 2026 Shift 1) → "Students' solutions" appeared under NTA's key → the page shows the question, options, NTA's key and the sign-in card (the emulator is not signed in).
+- **Database rules:** `supabase/tests/community_test.sql` (34 pgTAP checks) and `npm run test:community` (live, throwaway accounts) are written but **not run**: this computer has no local database, and the migration is not applied to the live project yet. Run both once it is.
+- **Not tested:** anything against the real database; a real phone; iOS.
+
+## 3ja. Official NTA JEE Main papers (2026-12-18, ADR-276)
+
+- **Index build:** `node scripts/official-papers/build.mjs C:/Users/Neev/dev/nta-papers/raw` read 18 papers and 2 final answer keys downloaded from NTA's file server: 1,295 questions kept (1,035 multiple-choice, 260 numerical; 2 dropped by NTA, 1 "any non-negative integer", 4 with two accepted answers). Each paper's answers came from exactly one exam date and shift in the key, matching the paper's title. 55 questions left out and listed (44 text-only in 4 April 2025 Shift 1; 11 non-JPEG pictures in 8 April 2025 Shift 2). The two January 2025 files are damaged on NTA's server and are not listed.
+- **Answers checked by hand (worked independently, then compared with NTA's key):**
+  - 2 April 2026 Shift 1, Q1: n = 7, α = −5, n + α = 2 → option C ✓.
+  - 2 April 2026 Shift 1, Q26: ½ε₀E² has dimensions M L⁻¹ T⁻² → 2a − b + c = 1 → option B ✓.
+  - 4 April 2026 Shift 1, Q1: domain [−¼, ¾] → 12(α + β) = 6 → option A ✓.
+  - 2 April 2025 Shift 1, Q71 (numerical): E_cell = 0.1 + 0.06 pH = 0.4 → pH 5 → pKb = 6 for 0.01 M NH₄X ✓.
+- **Unit tests:** `packages/shared/test/officialPapers.test.ts` 10/10 (index shape, every picture inside the file, NTA order, the hand-checked answers, two accepted answers, dropped question counted right even when skipped, any whole number, file checksum and JPEG checks); `mobile/test/base64.test.ts` 5/5 (new encoder round-trips every length).
+- **`npm run check`:** typecheck and lint clean; tests 2,762 shared / 139 backend (4 skipped, as before) / 290 mobile. First run had 3 time-limit failures in unrelated tests (signal operations, board generators, Markdown speed) while the Android build ran at the same time; all 3 passed on rerun (20/20).
+- **Browser (`tests/e2e/officialPapers.spec.ts`, port 4177, NTA requests answered from the local copy):** 2/2, with accessibility audits light and dark on the papers page and an official question:
+  - a file that isn't the indexed one is refused ("NTA's file has changed…"), with the link to NTA's page still offered;
+  - Physics practice opens Q26 as NTA's picture, B is marked correct with "NTA's final answer key: B."; the full paper starts as a 75-question, 3-hour exam without downloading again; Q1 answered, submitted: 1 correct, 74 skipped, out of 300.
+  - Flakiness check: 8/8 and 5/5 repeated runs. One earlier run downloaded the paper twice (the offline worker reloaded the page before the copy was saved, which correctly re-downloads); the test now checks that starting the exam reuses the saved file.
+- **Browser, by hand, against NTA's real server (built-in browser):** papers page, Physics practice (2 April 2026 Shift 1, downloaded from NTA, checksum matched), Chemistry practice from 2 April 2025 Shift 1 with the Hindi switch (pictures and diagrams in Hindi) and the numerical Q71 marked correct, then the 4 April 2026 Shift 1 exam: Q1 right and the dropped Q36 → 8 / 300, 2 correct, 0 wrong, 73 skipped. Tap-to-zoom checked at phone size (375 px).
+- **Android emulator (LearnivoTest, test APK from lv-viz, data cleared):** signed up as JEE prep without an account → `learnivo://official-papers` → "Take as 3-hour exam" on 2 April 2026 Shift 1: the paper downloaded from NTA on the device, checksum matched, Q1 and its four options shown as NTA's pictures; chose C, submitted → 4 / 300, 1 correct, 74 skipped. The small print on a phone led to tap-to-zoom (picture 1.8× the width, scroll sideways). After installing the rebuilt APK over it (data kept): the paper still showed "On this device"; with Wi-Fi and mobile data off and the app restarted, Mathematics practice opened from the saved file, and tapping the question zoomed it and tapped back to fit.
+- **Not tested:** a real phone; the published website (the new Content-Security-Policy is only applied by `deploy-web.mjs`, so it is untested until a deploy); iOS.
+
+## 3iz. Android emulator walkthrough of the school/JEE/NEET work, and fixes (2026-12-18 overnight, ADR-275)
+
+- **Where:** test APK built from lv-viz (`LEARNIVO_BUILD_DIR=C:/lva node scripts/build-apk.mjs`) on the LearnivoTest emulator, data cleared, no account. Driven with adb and uiautomator (window animations set to 0 so the screen can be read).
+- **Worked on Android:**
+  - sign-up as School · Class 10, with subjects picked for Class 10;
+  - calm Home and the four-step starting guide, whose step 3 opens Board prep;
+  - Board prep: class chips, chapter chips with ★, a 10-question set, results with "Try next";
+  - JEE numerical set: number keypad with a minus key, and the answer box stays above the keyboard; "30" was marked correct ("This answer must be exact");
+  - JEE quick test (45 min, 30 questions): timer, submit dialog, analysis with average time per question, "Too quick (possible careless slip)" flags, marks lost per chapter and "Practise this chapter";
+  - ready-made decks ("In your decks" after adding); progress report card with 7/30 days, Share and Copy text;
+  - AI answer language set to Hindi, with Devanagari shown correctly;
+  - a new note saved, then Listen → Stop listening, with no crash (the emulator runs without audio).
+- **Bugs found on the emulator and fixed:**
+  - Practice answers were all recorded under "Class 10 board practice". They are now recorded per chapter: after a two-chapter set, Progress shows "Mathematics › Quadratic Equations" and "Mathematics › Arithmetic Progressions".
+  - Wrong ordinals: "The 3th term … its 21th term" now reads 3rd and 21st.
+  - The sign-up still said "for students aged 18 and over" and the welcome said "for engineering". It now says "Under 18? Use Learnivo with a parent's or guardian's permission…" and names school, JEE, NEET and college.
+  - "The tools School students usually begin with" is now lowercase "school students".
+  - The Gemini reader is hidden for school profiles. Privacy now shows "Not available for Class 8–12…".
+- **Tests:**
+  - `npm run check`: 2,752 / 135 + 4 skipped / 289, all passed. New tests cover per-chapter evidence, JEE chapter tags, ordinals over 200 seeds of every generator, and the Gemini reader refusing for school.
+  - Browser tests on a fresh build (their own server on port 4177): firstdays, board, numeric, practice, longReader, a11y light/dark, report, language and signin, 23/23 passed.
+  - A first attempt failed for two reasons, neither an app bug:
+    - it was served another folder's build, because port 4173 was taken by another run on this laptop;
+    - then 12 tests failed with "worker process exited (0xC0000142)" while the Android build ran. Windows could not start more browsers.
+- **Full browser suite on the final build** (port 4177, 3 workers, 01:00–01:24): 455 passed, 1 skipped, 0 failed.
+- **Not covered:** a real phone.
+
+## 3iy. Numerical questions, mock analysis, board prep, deck library, report, Hindi answers, calm first days (2026-12-18, ADR-274)
+
+- Shared vitest: 391 files, 2,748 tests passed (new: numeric answers, mock analysis, board chapters/banks/generators/papers, deck library, progress report, experience, next steps). Backend: 135 passed, 4 skipped (new language tests). Mobile jest: 46 suites, 285 passed.
+- Browser (preview build): new specs firstdays, numeric, board, decklib, report, language: all pass; final full suite (2026-12-18 00:04, fresh build): 454 passed, 1 skipped, 1 failed (a test step opening /favicon.ico was aborted); the step now opens /manifest.webmanifest and that spec passed 35 of 35 in 5 repeats with 3 workers. Full code checks: shared 2,751, backend 135 + 4 skipped, mobile 285, all passed.
+- Bugs found and fixed by the browser tests: selected chips not announced to screen readers on the web (aria-pressed added); bottom-sheet backdrop flagged by axe; the shareable report included sample data.
+- Independent content review: 345 board MCQs + 110 short answers + 411 deck cards; 1 short answer corrected (pollination definitions), 2 cards made more precise.
+- 0.2.18: browser suite first run had 293 lab-page failures from a stale web build ("Showing 1 of 326" vs 341); on a fresh `--clear` build all 299 reruns passed (136 + 299 passed, 5 skipped). Published 2026-12-17 23:15.
+
+## 3ix. School, JEE and NEET students; PYQ practice; weighted AI credits (2026-12-17, ADR-273)
+
+- Shared tests: audience (9), practice bank and mock builder (7), biology bank (6), concept bank (6), generators (8: 31 chapters × 300 seeds, hand-checked answers per subject), Visualizer (13).
+- Backend: weighted credits test (Visualizer costs 3; a request that can't afford 3 credits is refused and gives back the ones taken; usage unchanged).
+- Browser (preview build): `audience.spec.ts` 3 passed (NEET Class 12 sign-up → Home practice shortcuts → NEET biology chapters with 🔥 → 10-question set → 30-question timed mock → Profile shows "NEET prep · Class 12", axe audit clean; Class 9 school sign-up → school subjects and shortcuts; a tool opened twice from All tools becomes a Home shortcut).
+- Independent answer-key review of the written bank: 250 of 250 keys correct; 2 wording fixes. The 12 maths questions added afterwards (functions, differential equations) were checked by hand only.
+- Not tested on a phone.
+
+## 3iw. Visualizer (2026-12-17, ADR-272)
+
+- `npm run check` in a clean copy: passed (2,600 shared + 121 backend (4 skipped) + 258 app tests), including 13 new shared tests (tolerant schema, mind map, chart scale, lab matching), 5 backend Visualizer tests (grounding, injection text kept in untrusted tags, AI-written links retried, research sites down, 3D matching) and 2 new router tests (Groq JSON failure moves on; plain 400 stops).
+- Browser (`tests/e2e/visualizer.spec.ts`, preview build): 3 passed, with axe audits on the start page, a sample, a result and the recent list. AI and Sketchfab are mocked.
+- Live (local backend with Groq): human heart, four-stroke engine, TCP handshake, backpropagation, transistor as a switch and binary search all answered. Heart and engine returned matching Sketchfab models; the engine returned 3 Commons videos; abstract topics returned no 3D model. One Groq JSON failure was seen and is now retried on the next model.
+- Looked at in dark and light mode (screenshots). Not tested on a phone.
 
 ## 3iv. Jury stability test, flat-plate boundary layer and genetic algorithm labs (2026-12-17, ADR-271)
 - Scheduled run; no lock file at the start.

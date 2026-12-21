@@ -1,11 +1,14 @@
-import { mistakeBook, mistakeCards, newSrsState } from '@learnivo/shared';
+import { answerText, correctAnswerText, mistakeBook, mistakeCards, newSrsState, solutionKeyOf } from '@learnivo/shared';
 import { router } from 'expo-router';
 import { BookX, CheckCircle2, Layers, Play, XCircle } from 'lucide-react-native';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { View } from 'react-native';
 import { Badge, Button, Card, EmptyState, Row, Screen, Stack, T } from '@/components/ui/core';
 import { toast } from '@/components/ui/feedback';
 import { Markdown } from '@/components/ui/Markdown';
+import { OfficialStem } from '@/components/OfficialQuestion';
+import { SolutionsLink } from '@/components/SolutionsLink';
+import { refreshSolutionCounts } from '@/services/community';
 import { useCollection } from '@/hooks/useCollection';
 import { getState, live } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -25,6 +28,14 @@ export default function MistakesScreen() {
   const attempts = useCollection('attempts');
   const practiceId = quizzes.find((q) => q.title === PRACTICE_TITLE && q.origin === 'offline')?.id ?? null;
   const book = useMemo(() => mistakeBook(quizzes, attempts, practiceId), [quizzes, attempts, practiceId]);
+  // Students’ solution counts for every official question here, fetched once (ADR-277).
+  const officialKeys = book.map((m) => m.question)
+    .filter((q) => q.official)
+    .map((q) => solutionKeyOf(q.official!.qid))
+    .join('|');
+  useEffect(() => {
+    if (officialKeys) void refreshSolutionCounts(officialKeys.split('|'));
+  }, [officialKeys]);
 
   const practise = () => {
     const s = getState();
@@ -87,22 +98,27 @@ export default function MistakesScreen() {
                   {relativeTime(m.lastAt)}
                 </T>
               </Row>
-              <Markdown source={m.question.prompt} />
+              {m.question.official ? <OfficialStem official={m.question.official} /> : <Markdown source={m.question.prompt} />}
               <Row style={{ alignItems: 'flex-start' }}>
                 <XCircle size={18} color={c.danger} />
                 <View style={{ flex: 1 }}>
                   <T variant="small" tone="muted">
-                    Your answer: {m.question.options[m.chosen] ?? '—'}
+                    Your answer: {answerText(m.question, m.chosen) || '—'}
                   </T>
                 </View>
               </Row>
               <Row style={{ alignItems: 'flex-start' }}>
                 <CheckCircle2 size={18} color={c.success} />
                 <View style={{ flex: 1 }}>
-                  <T variant="smallStrong">Right answer: {m.question.options[m.question.answerIndex]}</T>
+                  <T variant="smallStrong">Right answer: {correctAnswerText(m.question)}</T>
                 </View>
               </Row>
               {m.question.explanation ? <Markdown source={m.question.explanation} /> : null}
+              {m.question.official ? (
+                <Row>
+                  <SolutionsLink official={m.question.official} fetchCount={false} />
+                </Row>
+              ) : null}
             </Card>
           ))}
         </Stack>

@@ -8,7 +8,7 @@ import { confirm, toast } from '@/components/ui/feedback';
 import { ApiError, deleteCloudAccount, getUsage } from '@/services/api';
 import { signOut, useAuth } from '@/services/auth';
 import { cloudConfigured } from '@/services/config';
-import { disableLongReader, enableLongReader, LONG_READER_DISCLOSURE } from '@/services/longReader';
+import { disableLongReader, enableLongReader, longReaderAllowed, LONG_READER_DISCLOSURE } from '@/services/longReader';
 import { deleteMyUsage, measureOn, myUsage, setMeasure, usageSentence, type UsageDay } from '@/services/measure';
 import { resetSyncState } from '@/services/sync';
 import { getState, live, useDb } from '@/stores/db';
@@ -127,12 +127,12 @@ export default function Privacy() {
         <Stack>
           <Card>
             <Row style={{ justifyContent: 'space-between' }}>
-              <T variant="bodyStrong">Free AI requests today</T>
+              <T variant="bodyStrong">Free AI credits today</T>
               <T variant="smallStrong" tone="accent">
                 {usage.remainingToday} of {usage.dailyLimit} left
               </T>
             </Row>
-            <ProgressBar value={usage.dailyLimit ? usage.usedToday / usage.dailyLimit : 0} label="AI requests used today" color={usage.remainingToday ? c.accent : c.danger} />
+            <ProgressBar value={usage.dailyLimit ? usage.usedToday / usage.dailyLimit : 0} label="AI credits used today" color={usage.remainingToday ? c.accent : c.danger} />
             <T variant="caption" tone="faint">
               Resets {new Date(usage.resetsAt).toLocaleString('en-IN', { hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'short' })}. Fair-use limits keep Learnivo free for everyone; flashcards, quizzes, planner and offline tools are unlimited.
             </T>
@@ -271,9 +271,10 @@ function LongReaderCard() {
           <Stack gap={2} style={{ flex: 1 }}>
             <T variant="bodyStrong">Read whole documents with Google Gemini</T>
             <T variant="small" tone="muted" testID="long-reader-state">
-              {on ? 'On. Long PDFs and pasted text are read in full.' : 'Off. Learnivo reads about 8–10 pages per request.'}
+              {!longReaderAllowed() ? 'Not available for Class 8–12: Google’s free tier is for people aged 18 and over.' : on ? 'On. Long PDFs and pasted text are read in full.' : 'Off. Learnivo reads about 8–10 pages per request.'}
             </T>
           </Stack>
+          {longReaderAllowed() ? (
           <Toggle
             label="Read whole documents with Google Gemini"
             value={on}
@@ -283,6 +284,7 @@ function LongReaderCard() {
             }}
             testID="long-reader-toggle"
           />
+          ) : null}
         </Row>
         <T variant="small" tone="muted">
           {LONG_READER_DISCLOSURE}

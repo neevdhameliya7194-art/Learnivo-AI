@@ -77,7 +77,7 @@ test('scan pages: three photos → read page by page (one unreadable, one retrie
 
   // Listed in Study, and the photos themselves are not stored.
   await page.waitForTimeout(1200);
-  await page.goto('/study');
+  await page.goto('/study?tab=subjects');
   await page.getByRole('button', { name: 'Documents' }).click();
   await expect(page.getByText('Circuits class notes')).toBeVisible();
   await expect(page.getByText(/PHOTOS · 3 pages/)).toBeVisible();

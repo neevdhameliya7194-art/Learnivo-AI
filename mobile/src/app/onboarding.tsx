@@ -2,6 +2,9 @@ import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import {
   ArrowRight,
+  Atom,
+  BookOpen,
+  Stethoscope,
   Brain,
   Building2,
   Check,
@@ -41,6 +44,7 @@ import { getState, useDb } from '@/stores/db';
 import { DarkScope, useTheme } from '@/theme/ThemeProvider';
 import { radius, space, SUBJECT_COLORS, type } from '@/theme/tokens';
 import type { Profile } from '@/types/models';
+import { defaultSubjects, gradeLabel, gradesFor, goalsFor, STAGES, stageOf, subjectChoices, type Stage as StudentStage } from '@learnivo/shared';
 
 /*
  * First run (ADR-180). Always dark, whatever the app theme: a midnight-navy stage with slowly
@@ -59,12 +63,17 @@ const BRANCHES: { name: string; icon: LucideIcon }[] = [
   { name: 'Civil', icon: Building2 },
   { name: 'Other', icon: Shapes },
 ];
-const GOALS: { id: string; label: string; desc: string; icon: LucideIcon; tint: string }[] = [
-  { id: 'exams', label: 'Ace my exams', desc: 'Revision plans, mocks and past-paper practice', icon: GraduationCap, tint: '#25E8C0' },
-  { id: 'concepts', label: 'Understand deeply', desc: 'Guided hints that make ideas click', icon: Lightbulb, tint: '#FBBF24' },
-  { id: 'coding', label: 'Code better', desc: 'Explain, debug and test my programs', icon: Code2, tint: '#38BDF8' },
-  { id: 'placements', label: 'Crack placements', desc: 'DSA, aptitude and interview practice', icon: Rocket, tint: '#A5B4FC' },
-];
+const GOAL_LOOK: Record<string, { icon: LucideIcon; tint: string }> = {
+  exams: { icon: GraduationCap, tint: '#25E8C0' },
+  concepts: { icon: Lightbulb, tint: '#FBBF24' },
+  coding: { icon: Code2, tint: '#38BDF8' },
+  placements: { icon: Rocket, tint: '#A5B4FC' },
+  homework: { icon: ListChecks, tint: '#38BDF8' },
+  entrance: { icon: Rocket, tint: '#A5B4FC' },
+  pyq: { icon: ListChecks, tint: '#38BDF8' },
+  revision: { icon: Brain, tint: '#A5B4FC' },
+};
+const STAGE_ICON: Record<StudentStage, LucideIcon> = { school: BookOpen, jee: Atom, neet: Stethoscope, college: GraduationCap };
 const STYLES: { value: Profile['learningStyle']; label: string; desc: string; preview: string }[] = [
   { value: 'concise', label: 'Concise', desc: 'Straight to the point', preview: 'A deadlock is when processes each hold a resource and wait for one another forever. It needs all four Coffman conditions.' },
   { value: 'stepwise', label: 'Step by step', desc: 'Small steps, one at a time', preview: '1. P1 holds the printer.\n2. P2 holds the scanner.\n3. Each now waits for the other’s device.\n4. Neither can continue: that is a deadlock.' },
@@ -91,6 +100,8 @@ function Flow() {
   const session = useAuth((s) => s.session);
   const [step, setStep] = useState(0);
   const [p, setP] = useState<Profile>(profile);
+  const stage = stageOf(p);
+  const goals = goalsFor(stage).map((g) => ({ ...g, ...(GOAL_LOOK[g.id] ?? GOAL_LOOK.concepts!) }));
   const [subjects, setSubjects] = useState<string[]>(['Data Structures & Algorithms', 'Operating Systems', 'DBMS', 'Computer Networks']);
   const [custom, setCustom] = useState('');
   const [withSample, setWithSample] = useState(true);
@@ -184,17 +195,17 @@ function Flow() {
                 <Tile icon={Layers} tint="#A5B4FC" />
                 <View style={{ flex: 1 }}>
                   <T variant="bodyStrong" style={{ color: INK.text }}>
-                    Include sample CSE material
+                    Include sample study material
                   </T>
                   <T variant="small" style={{ color: INK.muted }}>
-                    A labelled demo to explore: OS notes, a document, flashcards and a quiz. Remove it anytime.
+                    A labelled demo to explore: computer-science notes, a document, flashcards and a quiz. Remove it anytime.
                   </T>
                 </View>
                 <Tick on={withSample} />
               </Row>
             </Pressable>
             <T variant="caption" style={{ color: INK.faint }} testID="age-rule">
-              Learnivo is for students aged 18 and over. By continuing, you confirm you are 18 or older.
+              Under 18? Use Learnivo with a parent’s or guardian’s permission. Without an account, your work stays on this device.
             </T>
             <Primary title={session ? 'Continue' : 'Continue without account'} onPress={next} testID="onboarding-next" />
           </Stack>
@@ -204,6 +215,65 @@ function Flow() {
           <Stack gap={space.lg}>
             <Heading kicker="Step 2 · About you" title="Nice to meet you" sub="All optional. It helps the tutor pitch every answer at your level." />
             <GlassInput label="What should we call you?" value={p.name} onChangeText={(name) => set({ name })} placeholder="First name" autoComplete="given-name" testID="name-input" />
+            <Label>Which describes you?</Label>
+            <View style={styles.grid}>
+              {STAGES.map((st) => {
+                const Icon = STAGE_ICON[st.id];
+                const on = stage === st.id && (st.id !== 'college' || p.stage === 'college');
+                return (
+                  <Option
+                    key={st.id}
+                    role="radio"
+                    on={on}
+                    onPress={() => {
+                      const grade = gradesFor(st.id).includes(p.grade ?? '') ? p.grade : '';
+                      set({ stage: st.id, grade, goals: [] });
+                      setSubjects(defaultSubjects(st.id, grade ?? ''));
+                      setWithSample(st.id === 'college');
+                    }}
+                    style={styles.half}
+                    inner={styles.stacked}
+                    testID={`stage-${st.id}`}
+                  >
+                    <Icon size={20} color={on ? INK.teal : INK.muted} />
+                    <T variant="bodyStrong" style={{ color: INK.text }}>
+                      {st.label}
+                    </T>
+                    <T variant="caption" style={{ color: INK.muted }}>
+                      {st.desc}
+                    </T>
+                  </Option>
+                );
+              })}
+            </View>
+            {stage !== 'college' ? (
+              <>
+                <Label>Class</Label>
+                <Row wrap gap={space.sm}>
+                  {gradesFor(stage).map((g) => (
+                    <Option
+                      key={g}
+                      role="radio"
+                      on={p.grade === g}
+                      compact
+                      onPress={() => {
+                        set({ grade: g });
+                        setSubjects(defaultSubjects(stage, g));
+                      }}
+                      testID={`grade-${g}`}
+                    >
+                      <T variant="bodyStrong" style={{ color: p.grade === g ? INK.teal : INK.text }}>
+                        {g === 'Dropper' ? 'Dropper' : `Class ${g}`}
+                      </T>
+                    </Option>
+                  ))}
+                </Row>
+                <GlassInput label="School or coaching (optional)" value={p.university} onChangeText={(university) => set({ university })} placeholder="e.g. Your school" />
+                <GlassInput label="Country" value={p.country} onChangeText={(country) => set({ country })} />
+                <Primary title="Next" onPress={next} testID="onboarding-next" />
+              </>
+            ) : (
+              <>
             <Label>Your branch</Label>
             <View style={styles.grid}>
               {BRANCHES.map((b) => (
@@ -233,17 +303,19 @@ function Flow() {
             </Row>
             <GlassInput label="Country" value={p.country} onChangeText={(country) => set({ country })} />
             <Primary title="Next" onPress={next} testID="onboarding-next" />
+              </>
+            )}
           </Stack>
         )}
 
         {step === 3 && (
           <Stack gap={space.lg}>
-            <Heading kicker="Step 3 · Subjects" title="What are you studying?" sub="Pick your subjects or add your own. We never assume one university syllabus." />
+            <Heading kicker="Step 3 · Subjects" title="What are you studying?" sub={stage === 'college' ? 'Pick your subjects or add your own. We never assume one university syllabus.' : `Picked for ${p.grade ? gradeLabel(p.grade) : STAGES.find((x) => x.id === stage)?.label}. Change them or add your own.`} />
             <T variant="smallStrong" style={{ color: INK.teal }} accessibilityLiveRegion="polite">
               {subjects.length} selected
             </T>
             <View style={styles.chips}>
-              {[...new Set([...CORE_SUBJECTS, ...subjects])].map((s) => {
+              {[...new Set([...(stage === 'college' ? CORE_SUBJECTS : subjectChoices(stage, p.grade ?? '')), ...subjects])].map((s) => {
                 const on = subjects.includes(s);
                 return (
                   <Option key={s} role="checkbox" on={on} compact onPress={() => setSubjects((x) => (on ? x.filter((y) => y !== s) : [...x, s]))}>
@@ -257,7 +329,7 @@ function Flow() {
             </View>
             <Row style={{ alignItems: 'flex-end' }}>
               <View style={{ flex: 1 }}>
-                <GlassInput label="Add your own" placeholder="e.g. Compiler Design" value={custom} onChangeText={setCustom} onSubmitEditing={addCustom} returnKeyType="done" />
+                <GlassInput label="Add your own" placeholder={stage === 'college' ? 'e.g. Compiler Design' : 'e.g. Accountancy'} value={custom} onChangeText={setCustom} onSubmitEditing={addCustom} returnKeyType="done" />
               </View>
               <Pressable accessibilityRole="button" accessibilityLabel="Add subject" onPress={addCustom} style={({ pressed }) => [styles.addBtn, pressed && { opacity: 0.8 }]}>
                 <Plus size={22} color="#0B1325" />
@@ -271,7 +343,7 @@ function Flow() {
           <Stack gap={space.lg}>
             <Heading kicker="Step 4 · Goals" title="What do you want to achieve?" sub="Choose any. Your home screen and suggestions follow them." />
             <View style={styles.grid}>
-              {GOALS.map((g) => {
+              {goals.map((g) => {
                 const on = p.goals.includes(g.id);
                 return (
                   <Option key={g.id} role="checkbox" on={on} onPress={() => set({ goals: on ? p.goals.filter((x) => x !== g.id) : [...p.goals, g.id] })} style={styles.half} inner={styles.stacked}>
@@ -435,7 +507,7 @@ function Glass({ children, on }: { children: ReactNode; on?: boolean }) {
 }
 
 /** A selectable glass tile: springs a little on press and lights up when chosen. */
-function Option({ children, on, onPress, role, style, inner, compact }: { children: ReactNode; on: boolean; onPress: () => void; role: 'radio' | 'checkbox'; style?: object; inner?: object; compact?: boolean }) {
+function Option({ children, on, onPress, role, style, inner, compact, testID }: { children: ReactNode; on: boolean; onPress: () => void; role: 'radio' | 'checkbox'; style?: object; inner?: object; compact?: boolean; testID?: string }) {
   const { reducedMotion } = useTheme();
   const [s] = useState(() => new Animated.Value(1));
   const bounce = () => {
@@ -448,6 +520,7 @@ function Option({ children, on, onPress, role, style, inner, compact }: { childr
     <Animated.View style={[{ transform: [{ scale: s }] }, style]}>
       <Pressable
         accessibilityRole={role}
+        testID={testID}
         accessibilityState={role === 'radio' ? { selected: on, checked: on } : { checked: on }}
         aria-checked={on}
         onPress={() => {
@@ -570,7 +643,7 @@ function Welcome({ onStart }: { onStart: () => void }) {
           Learn beyond{'\n'}
           <T style={[type.hero, { color: INK.teal, fontSize: 40, lineHeight: 46 }]}>limits.</T>
         </T>
-        <T style={{ color: INK.muted, fontSize: 17, lineHeight: 25 }}>Your personal AI professor for engineering: tutoring, notes, quizzes, flashcards and plans built around your syllabus. Free for students.</T>
+        <T style={{ color: INK.muted, fontSize: 17, lineHeight: 25 }}>Your personal AI tutor for school, JEE, NEET and college: tutoring, notes, quizzes, flashcards and plans built around your syllabus. Free for students.</T>
       </Stack>
 
       <FadeIn delay={250} offset={16}>
@@ -764,7 +837,10 @@ function Finale({ profile, subjects, withSample }: { profile: Profile; subjects:
       {finished && (profile.goals.length || profile.branch) ? (
         <FadeIn offset={10}>
           <View style={styles.pills}>
-            {[profile.branch, profile.year ? `Year ${profile.year}` : '', ...GOALS.filter((g) => profile.goals.includes(g.id)).map((g) => g.label)]
+            {[
+              ...(stageOf(profile) === 'college' ? [profile.branch, profile.year ? `Year ${profile.year}` : ''] : [STAGES.find((x) => x.id === stageOf(profile))?.label ?? '', profile.grade ? gradeLabel(profile.grade) : '']),
+              ...goalsFor(stageOf(profile)).filter((g) => profile.goals.includes(g.id)).map((g) => g.label),
+            ]
               .filter(Boolean)
               .map((x) => (
                 <View key={x} style={styles.pill}>

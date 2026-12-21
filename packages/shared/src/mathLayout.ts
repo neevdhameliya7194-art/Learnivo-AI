@@ -415,6 +415,15 @@ class Parser {
     if (cmd === '\\') return { t: 'space', em: 1 }; // line break outside a table: a gap
     if (cmd === 'frac' || cmd === 'dfrac' || cmd === 'tfrac' || cmd === 'cfrac') return { t: 'frac', num: this.parseArg(), den: this.parseArg() };
     if (cmd === 'binom' || cmd === 'dbinom' || cmd === 'tbinom') return { t: 'binom', top: this.parseArg(), bottom: this.parseArg() };
+    if (cmd === 'xrightarrow' || cmd === 'xleftarrow') {
+      // An arrow with a label over it (a rate constant, a catalyst): the label as a superscript on the arrow.
+      this.skipSpace();
+      if (this.s[this.i] === '[') {
+        this.parseList([']']);
+        if (this.s[this.i] === ']') this.i++;
+      }
+      return { t: 'scripts', base: sym(cmd === 'xrightarrow' ? '→' : '←', 'rel'), sup: this.parseArg() };
+    }
     if (cmd === 'sqrt') {
       this.skipSpace();
       let index: MathNode | undefined;

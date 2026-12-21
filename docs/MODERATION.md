@@ -112,6 +112,19 @@ A declined appeal cannot be sent again for the same suspension. If the student w
 
 Profile → **Team inbox** (`/team`, moderators only; Home shows a card when feedback is waiting). **Feedback:** students' reports of wrong answers, bugs and ideas, oldest first, without the account. Read the attached question and answer, fix or note the problem, then **Close** with an optional short reply (up to 500 characters) that the student sees under "Your messages". **Closed** lists past ones. **Numbers:** AI success rate and opt-in usage totals, defined in `docs/METRICS.md`. Never try to work out who a student is from their feedback or numbers.
 
+## 8b. Students' solutions (ADR-277)
+
+Under every official JEE Main question, signed-in students can share a worked solution, mark others helpful, report and block. Unlike groups this is open to every signed-in student, so it matters more.
+
+- **The rules students see** (single source: `COMMUNITY_RULES` in `packages/shared/src/community.ts`): explain step by step; be kind; no links or contact details; only past papers, never live or graded exams; report what breaks the rules.
+- **Names.** Students post under a community name (no emails, phone numbers or official-looking names such as "NTA", "Learnivo", "Admin" or "Moderator"). Moderators see that name, never an email.
+- **Automatic protection.** Links, emails and Indian phone numbers are refused; no editing after posting; 5 posts in 10 minutes and 40 a day; reports from three different students hide a solution straight away until you decide.
+- **Handling a reported solution.** Moderator console → **Solutions**. Read the excerpt and the reason. Open the question if you need the context. Then, with a written reason in the box:
+  - **Remove it** when it breaks a rule (rude, spam, contact details, copied paid material, deliberately wrong). All reports about it close.
+  - **Keep it** when it is fine (a wrong method by honest mistake is not a reason to remove; the answer badge already shows when it differs from NTA's key). A solution hidden by reports reappears.
+  - **Suspend author 7 days** for repeated or serious breaches (the count of reports against the student helps). Longer suspensions work as for groups (section 6).
+- **Wrong but honest solutions** stay: other students can mark better ones helpful, and the "differs from NTA's key" badge warns readers.
+
 ## 9. Switching groups off
 
 If moderation cannot keep up, the owner can hide study groups for everyone: set `EXPO_PUBLIC_GROUPS=0` in `mobile/.env`, then rebuild and republish (`npm run deploy:web`, `npm run build:apk`). Existing groups and their content stay in the database and reappear if it is switched on again.

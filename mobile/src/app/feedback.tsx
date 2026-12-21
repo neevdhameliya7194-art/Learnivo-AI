@@ -1,4 +1,5 @@
 /** Tell Learnivo's team about a wrong answer, a bug or an idea; rate the app; read the team's replies. */
+import { correctAnswerText, isNumeric } from '@learnivo/shared';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { LogIn, MessageSquareWarning, Send, Star, Trash2 } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
@@ -36,7 +37,10 @@ export default function Feedback() {
     attachable = buildContext(before.at(-1)?.content, answer.content);
     provider = answer.offline ? 'offline search (not AI)' : (answer.provider ?? null);
   } else if (quiz && question) {
-    const options = question.options.map((o, i) => `${String.fromCharCode(65 + i)}. ${o}${i === question.answerIndex ? '  (marked correct)' : ''}`).join('\n');
+    // A numerical-value question has no options: send the value marked correct instead.
+    const options = isNumeric(question)
+      ? `Numerical answer marked correct: ${correctAnswerText(question)}`
+      : question.options.map((o, i) => `${String.fromCharCode(65 + i)}. ${o}${i === question.answerIndex ? '  (marked correct)' : ''}`).join('\n');
     attachable = buildContext(`${question.prompt}\n${options}`, question.explanation || '(no explanation)');
     provider = quiz.origin === 'ai' ? 'AI-made quiz' : `${quiz.origin} quiz`;
   }

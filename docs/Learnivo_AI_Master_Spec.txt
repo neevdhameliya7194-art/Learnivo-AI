@@ -563,6 +563,26 @@ Still blocked or limited, and why:
 
 **2026-12-17 — Priority inversion, 555 timer, Chebyshev–Markov and magnitude comparator labs (local, waiting for approval)**
 - New: Chebyshev and Markov inequalities (rules that bound how likely an extreme value is for any distribution, set against the real answer for five common ones, with the tails shaded), magnitude comparator (how a circuit decides which of two binary numbers is bigger, bit by bit, also for signed numbers and for chips joined in a chain), priority inversion (why a high-priority task can get stuck behind a low-priority one that holds a lock, and how priority inheritance or a priority ceiling fixes it, on a step-by-step timeline) and 555 timer (the classic chip as a blinking oscillator or a one-shot pulse: times, frequency, duty cycle and the capacitor voltage). 345 labs in all. Unit and browser tests pass; committed locally, not yet on the website.
+**2026-12-18 — Chapter-wise official JEE PYQs (local, waiting for approval)**
+- Like MARKS's question bank: every real JEE Main question from NTA's 2025–2026 papers sorted by chapter, with year and "got wrong / bookmarked" filters, bookmarks, a daily goal of 20 and custom tests marked +4/−1. Progress stays on the device.
+
+**2026-12-18 — Students' solutions under official questions (local, waiting for approval)**
+- Like MARKS: under each official JEE Main question, students share how they solved it, mark helpful solutions, report and block. Text and maths under a chosen name, no photos, links or contact details; reports from 3 students hide a solution until a moderator decides. Needs a database change on the live project before it works.
+
+**2026-12-18 — Official JEE Main papers with NTA's answer keys (local, waiting for approval)**
+- 18 real JEE Main papers from 2025 and 2026 (1,295 questions) with NTA's final answer keys: take one as a 3-hour exam (+4 / −1) or practise a subject; English and Hindi where NTA printed Hindi; works offline once downloaded. Each paper downloads from NTA's own website to the device; Learnivo keeps only an index. NTA has not published papers before 2025 or any NEET question papers, so those can't be added. Ask NTA for permission before a public launch.
+
+**2026-12-18 — Checked on Android; fixes for school students (local, waiting for approval)**
+- The new features were tried on the Android emulator as a Class 10 student and a JEE student. Fixed: practice answers now count for their own chapter in Progress, generated questions say "3rd" and "21st", sign-up welcomes Class 8–12 students (with a parent or guardian's permission) instead of saying 18+, and the Google Gemini long-document reader is never offered to school students. ADR-275.
+
+**2026-12-18 — Board prep, numerical questions, mock analysis, deck library, reports, Hindi answers, calm first days (local, waiting for approval)**
+- CBSE board prep for Class 8–12; JEE numerical-value questions; mistake analysis after mocks; 13 ready-made flashcard decks; a shareable progress report for parents; AI answers in Hindi or Hinglish; a calmer Home for new students with a starting guide and "Try next" suggestions. ADR-274.
+
+**2026-12-17 — School, JEE and NEET students, PYQ practice, AI credits (local, waiting for approval)**
+- Learnivo now also serves school students (Class 8–12) and JEE / NEET aspirants: sign-up asks which describes you and your class; subjects, goals, the AI's level and Home shortcuts follow, and Home learns your most-used tools. New JEE & NEET practice: most-asked chapters marked, original past-paper-pattern questions and numericals, timed mocks with +4/−1 marking, links to official NTA papers. The daily AI allowance is counted in credits (Visualizer costs 3). ADR-273.
+
+**2026-12-17 — Visualizer (local, waiting for approval)**
+- New page: type any topic and get it explained with steps, charts, comparison tables, formulas, a mind map, real Wikipedia sources, freely licensed videos, YouTube searches and, for physical things, a ready-made 3D model from Sketchfab. Works with built-in samples without AI. ADR-272.
 
 **2026-12-17 — Jury stability test, boundary layer and genetic algorithm labs (local, waiting for approval)**
 - New: genetic algorithm (one generation by hand: score binary strings, spin a roulette wheel to choose parents, cross them over and see if the population got fitter), Jury stability test (is a sampled-data control system stable? quick checks, then the Jury table row by row, with the roots drawn against the unit circle) and flat-plate boundary layer (how thick the slow layer of fluid grows along a plate, where it turns turbulent, and the skin-friction drag). 341 labs in all; the full browser test suite passed (432 tests), each with practice questions. Tested locally (unit and browser tests); committed locally, not yet live.

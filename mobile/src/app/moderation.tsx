@@ -12,6 +12,9 @@ import {
   decideAppeal,
   freezeGroup,
   isModerator,
+  keepSolution,
+  loadSolutionReports,
+  removeSolution,
   liftSuspension,
   loadActions,
   loadAppeals,
@@ -27,12 +30,13 @@ import {
   type ModFrozenGroup,
   type ModOverview,
   type ModReport,
+  type ModSolutionReport,
   type ModSuspension,
 } from '@/services/moderation';
 import { space } from '@/theme/tokens';
 import { relativeTime } from '@/utils/format';
 
-type Tab = 'open' | 'resolved' | 'suspended' | 'log';
+type Tab = 'open' | 'solutions' | 'resolved' | 'suspended' | 'log';
 
 /**
  * Learnivo's own moderators review reports from every group here. The database decides who is a
@@ -44,6 +48,7 @@ export default function ModerationScreen() {
   const [tab, setTab] = useState<Tab>('open');
   const [overview, setOverview] = useState<ModOverview | null>(null);
   const [reports, setReports] = useState<ModReport[] | null>(null);
+  const [solutionReports, setSolutionReports] = useState<ModSolutionReport[] | null>(null);
   const [suspended, setSuspended] = useState<ModSuspension[] | null>(null);
   const [frozen, setFrozen] = useState<ModFrozenGroup[] | null>(null);
   const [appeals, setAppeals] = useState<ModAppeal[] | null>(null);
@@ -74,6 +79,10 @@ export default function ModerationScreen() {
     if (tab === 'open' || tab === 'resolved') {
       loadReports(tab)
         .then((r) => alive && setReports(r))
+        .catch(fail);
+    } else if (tab === 'solutions') {
+      loadSolutionReports('open')
+        .then((r) => alive && setSolutionReports(r))
         .catch(fail);
     } else if (tab === 'suspended') {
       loadSuspended()
@@ -136,9 +145,10 @@ export default function ModerationScreen() {
   );
 
   return (
-    <Screen title="Moderator console" subtitle="Reports from every study group. Every action is recorded with your reason." back>
+    <Screen title="Moderator console" subtitle="Reports from study groups and students’ solutions. Every action is recorded with your reason." back>
       <Row gap={space.sm} wrap>
         {stat('Open reports', overview?.open_reports, 'open')}
+        {stat('Reported solutions', overview?.open_solution_reports, 'solution-reports')}
         {stat('Open appeals', overview?.open_appeals, 'appeals')}
         {stat('Groups', overview?.groups, 'groups')}
         {stat('Messages in 24 h', overview?.posts_last_day, 'posts')}
@@ -155,6 +165,7 @@ export default function ModerationScreen() {
         <Segmented
           options={[
             { value: 'open', label: 'Open' },
+            { value: 'solutions', label: overview?.open_solution_reports ? `Solutions (${overview.open_solution_reports})` : 'Solutions' },
             { value: 'resolved', label: 'Closed' },
             { value: 'suspended', label: overview?.open_appeals ? `Suspended (${overview.open_appeals})` : 'Suspended' },
             { value: 'log', label: 'Record' },
@@ -165,7 +176,7 @@ export default function ModerationScreen() {
             setReports(null);
           }}
         />
-        {tab === 'open' || tab === 'suspended' ? (
+        {tab === 'open' || tab === 'solutions' || tab === 'suspended' ? (
           <Input label={tab === 'suspended' ? 'Reason for your next action, or your reply to an appeal (kept in the record)' : 'Reason for your next action (kept in the record)'} value={reason} onChangeText={setReason} placeholder="e.g. insulting another member, rule 1" maxLength={500} testID="mod-reason" />
         ) : null}
       </Stack>
@@ -197,7 +208,7 @@ export default function ModerationScreen() {
                         <Chip
                           label="Suspend until lifted"
                           onPress={async () => {
-                            if (await confirm('Suspend until lifted?', 'The account cannot post, share, join or create groups until a moderator lifts it. The rest of Learnivo keeps working for them.', 'Suspend', true))
+                            if (await confirm('Suspend until lifted?', 'The account cannot post, share, join or create groups, or share solutions, until a moderator lifts it. The rest of Learnivo keeps working for them.', 'Suspend', true))
                               void act(() => suspendAccount(r.reported_user!, null, reason), 'Account suspended from groups');
                           }}
                           testID="mod-suspend"
@@ -218,6 +229,43 @@ export default function ModerationScreen() {
             </Card>
           ))}
           {reports && !reports.length ? <EmptyState icon={ShieldAlert} title={tab === 'open' ? 'No open reports' : 'No closed reports yet'} body={tab === 'open' ? 'Nothing is waiting for review.' : undefined} /> : null}
+        </Stack>
+      ) : null}
+
+      {tab === 'solutions' ? (
+        <Stack gap={space.sm} style={{ marginTop: space.sm }}>
+          {solutionReports === null ? <T tone="faint">Loading…</T> : null}
+          {solutionReports?.map((r) => (
+            <Card key={r.id} testID="mod-solution-report">
+              <Stack gap={space.xs}>
+                <Row gap={space.xs} wrap>
+                  <Badge label={r.solution_id ? 'Student solution' : 'Deleted by its author'} tone={r.solution_id ? 'secondary' : 'muted'} />
+                  {r.solution_hidden ? <Badge label="Hidden by reports" tone="warning" /> : null}
+                  {r.reported_suspended ? <Badge label="Author suspended" tone="warning" /> : null}
+                </Row>
+                <T variant="bodyStrong" testID="mod-solution-excerpt">{`"${r.excerpt || 'No text recorded'}"`}</T>
+                <T variant="small">Reason given: {r.reason}</T>
+                <T variant="caption" tone="faint">
+                  {`By ${r.reported_name} · reported ${relativeTime(r.created_at)} · ${r.reports_on_solution} report${r.reports_on_solution === 1 ? '' : 's'} on this solution · ${r.reports_against_user} against this student in all`}
+                </T>
+                <Row gap={space.xs} wrap style={{ marginTop: space.xs }}>
+                  {r.solution_id ? (
+                    <>
+                      <Chip label="Remove it" onPress={() => void act(() => removeSolution(r.id, reason), 'Solution removed and reports closed')} testID="mod-solution-remove" />
+                      <Chip label={r.solution_hidden ? 'Keep it and show it again' : 'Keep it'} onPress={() => void act(() => keepSolution(r.id, reason), 'Solution kept and reports closed')} testID="mod-solution-keep" />
+                    </>
+                  ) : (
+                    <Chip label="Close, nothing to remove" onPress={() => void act(() => removeSolution(r.id, reason), 'Report closed')} testID="mod-solution-close" />
+                  )}
+                  <Chip label="Open the question" onPress={() => router.push({ pathname: '/solutions/[qid]', params: { qid: r.question_key.replace(/^nta:/, '') } })} />
+                  {r.reported_user && !r.reported_suspended ? (
+                    <Chip label="Suspend author 7 days" onPress={() => void act(() => suspendAccount(r.reported_user!, 7, reason), 'Account suspended for 7 days')} testID="mod-solution-suspend-7" />
+                  ) : null}
+                </Row>
+              </Stack>
+            </Card>
+          ))}
+          {solutionReports && !solutionReports.length ? <EmptyState icon={ShieldAlert} title="No reported solutions" body="Nothing is waiting for review." /> : null}
         </Stack>
       ) : null}
 

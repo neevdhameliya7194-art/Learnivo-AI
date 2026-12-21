@@ -323,6 +323,9 @@ export function Chip({ label, selected, onPress, icon: Icon, testID }: { label: 
       testID={testID}
       accessibilityRole={onPress ? 'button' : 'text'}
       accessibilityState={{ selected: !!selected }}
+      // React Native Web does not turn accessibilityState.selected into an attribute on a button, so
+      // screen readers could not tell a chosen chip from the others: say it as a toggle button.
+      aria-pressed={onPress ? !!selected : undefined}
       accessibilityLabel={label}
       onPress={onPress}
       style={[styles.chip, { backgroundColor: selected ? c.accentSoft : c.card, borderColor: selected ? c.accent : c.border }]}>
@@ -506,7 +509,7 @@ export function Skeleton({ height = 16, width = '100%' as const, style }: { heig
   );
 }
 
-export function Segmented<V extends string>({ options, value, onChange }: { options: { value: V; label: string }[]; value: V; onChange: (v: V) => void }) {
+export function Segmented<V extends string>({ options, value, onChange }: { options: { value: V; label: string; icon?: LucideIcon }[]; value: V; onChange: (v: V) => void }) {
   const { c, reducedMotion } = useTheme();
   const [width, setWidth] = useState(0);
   const index = Math.max(0, options.findIndex((o) => o.value === value));
@@ -544,7 +547,8 @@ export function Segmented<V extends string>({ options, value, onChange }: { opti
               haptic();
               onChange(o.value);
             }}
-            style={[styles.segment, sel && seg === 0 && { backgroundColor: c.card, borderColor: c.border }]}>
+            style={[styles.segment, n >= 5 && { paddingHorizontal: 2 }, sel && seg === 0 && { backgroundColor: c.card, borderColor: c.border }]}>
+            {o.icon ? <o.icon size={16} color={sel ? c.accent : c.textMuted} /> : null}
             <T variant="smallStrong" tone={sel ? 'accent' : 'muted'} numberOfLines={2} style={{ textAlign: 'center' }}>
               {o.label}
             </T>
@@ -614,5 +618,5 @@ const styles = StyleSheet.create({
   empty: { alignItems: 'center', gap: space.sm, padding: space.xl, borderRadius: radius.xl, borderWidth: 1, overflow: 'hidden' },
   emptyIcon: { width: 60, height: 60, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   segmented: { flexDirection: 'row', borderRadius: radius.pill, padding: 4, gap: 4 },
-  segment: { flex: 1, minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: 'transparent', paddingHorizontal: 8 },
+  segment: { flex: 1, minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', gap: 2, borderRadius: radius.pill, borderWidth: 1, borderColor: 'transparent', paddingHorizontal: 8 },
 });

@@ -1,6 +1,6 @@
 import { newSrsState, parseGroupItem } from '@learnivo/shared';
 import { groupsEnabled } from '@/services/config';
-import { copyToLibrary, groupErrorMessage, payloadFromLocal, shareToGroup } from '@/services/groups';
+import { copyToLibrary, groupErrorMessage, numericShareNote, payloadFromLocal, shareToGroup } from '@/services/groups';
 import { getState, live } from '@/stores/db';
 import { freshStore, restart } from './helpers';
 
@@ -99,3 +99,20 @@ describe('error messages are plain language', () => {
     expect(groupErrorMessage({ message: 'syntax error at or near "select"' })).toBe('Something went wrong with the group. Please try again.');
   });
 });
+
+describe('numerical-value questions are left out of shared quizzes', () => {
+  it('shares only the MCQs, says how many were left out, and refuses a numerical-only quiz', () => {
+    const s = getState();
+    const num = { id: 'n1', prompt: 'Sum of 1 to 10?', options: [], answerIndex: -1, explanation: '55.', kind: 'numeric' as const, answerValue: 55 };
+    const quiz = s.create('quizzes', { title: 'JEE mixed', subjectId: null, topicName: null, questions: [question('q1'), num, { ...num, id: 'n2' }], origin: 'offline', sourceDocId: null });
+    const p = payloadFromLocal('quiz', quiz.id);
+    const parsed = parseGroupItem('quiz', p.payload);
+    expect(parsed.ok && parsed.kind === 'quiz' && parsed.payload.questions.map((x) => x.id)).toEqual(['q1']);
+    expect(numericShareNote(quiz.id)).toBe('2 numerical questions aren’t shared yet');
+    const plain = s.create('quizzes', { title: 'OS', subjectId: null, topicName: null, questions: [question('q1')], origin: 'manual', sourceDocId: null });
+    expect(numericShareNote(plain.id)).toBeNull();
+    const only = s.create('quizzes', { title: 'Numbers', subjectId: null, topicName: null, questions: [num], origin: 'offline', sourceDocId: null });
+    expect(() => payloadFromLocal('quiz', only.id)).toThrow(/only numerical questions/);
+  });
+});
+

@@ -63,6 +63,8 @@ async function request(path: string, init: { method?: string; body?: BodyInit; h
     return res;
   } catch (e) {
     if (init.signal?.aborted) throw new ApiError('Cancelled', 'cancelled', 499);
+    // Our own time limit ran out (the student did not stop it): say so, instead of "Cancelled".
+    if (ctrl.signal.aborted && !(e instanceof ApiError)) throw new ApiError('The server took too long to answer. Please try again in a moment.', 'timeout', 504);
     throw networkError(e);
   } finally {
     clearTimeout(timer);
@@ -90,8 +92,23 @@ export async function getUsage(): Promise<UsageStatus> {
   return (await res.json()) as UsageStatus;
 }
 
+/** AI routes whose answers the student reads as prose: they get the student's answer language. */
+const LANGUAGE_PATHS = new Set(['/api/ai/chat', '/api/ai/code', '/api/ai/generate', '/api/ai/notes', '/api/ai/quiz', '/api/ai/flashcards', '/api/ai/mindmap', '/api/ai/assignment', '/api/ai/visualize', '/api/ai/doubt']);
+
+/**
+ * Adds `answerLanguage` (Profile → AI answer language) to a request for an AI route that writes for
+ * the student. English is the default, so nothing is added for it and those requests stay unchanged.
+ */
+export function withAnswerLanguage(path: string, body: unknown, language: 'en' | 'hi' | 'hinglish' | undefined): unknown {
+  if (!language || language === 'en' || !LANGUAGE_PATHS.has(path)) return body;
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return body;
+  return { ...(body as Record<string, unknown>), answerLanguage: language };
+}
+
+const answerLanguage = () => useDb.getState().profile.aiLanguage;
+
 export async function postJson<T>(path: string, body: unknown, signal?: AbortSignal, timeoutMs = 90_000): Promise<T> {
-  const res = await request(path, { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' }, signal, timeoutMs });
+  const res = await request(path, { method: 'POST', body: JSON.stringify(withAnswerLanguage(path, body, answerLanguage())), headers: { 'Content-Type': 'application/json' }, signal, timeoutMs });
   return (await res.json()) as T;
 }
 
@@ -103,7 +120,7 @@ export type StreamEvent =
 
 /** POST and consume a Server-Sent Events stream of JSON events. */
 export async function streamPost(path: '/api/ai/chat' | '/api/ai/code', body: ChatRequest | CodeRequest, onEvent: (e: StreamEvent) => void, signal?: AbortSignal): Promise<void> {
-  const res = await request(path, { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' }, signal, timeoutMs: 180_000 });
+  const res = await request(path, { method: 'POST', body: JSON.stringify(withAnswerLanguage(path, body, answerLanguage())), headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' }, signal, timeoutMs: 180_000 });
   const reader = res.body?.getReader();
   if (!reader) throw new ApiError('Streaming is not supported here.', 'no_stream', 0);
   const decoder = new TextDecoder();

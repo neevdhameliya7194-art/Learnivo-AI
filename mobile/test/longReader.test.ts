@@ -1,6 +1,6 @@
 import { LIMITS } from '@learnivo/shared';
 import { documentSpan } from '@/services/documents';
-import { coverageText, longReaderOn, sourceLimit } from '@/services/longReader';
+import { coverageText, enableLongReader, longReaderAllowed, longReaderOn, sourceLimit } from '@/services/longReader';
 import { sourceFor } from '@/services/generate';
 import type { ChunkRec } from '@/types/models';
 import { getState } from '@/stores/db';
@@ -53,5 +53,22 @@ describe('long-document reader', () => {
     expect(r.text).toHaveLength(LIMITS.sourceTextChars);
     expect(r.note).toMatch(/first 24,000 of 30,000 characters/);
     expect(sourceFor({ topic: 'x', kinds: ['notes'], sourceText: long }, LIMITS.longSourceChars).note).toBeNull();
+  });
+});
+
+describe('long-document reader for school students', () => {
+  afterEach(() => { getState().setSettings({ geminiForDocs: false }); getState().setProfile({ stage: 'college' }); });
+  it('is never used for Class 8–12, even if it was on before switching to School', async () => {
+    getState().setSettings({ geminiForDocs: true });
+    getState().setProfile({ stage: 'school', grade: '10' });
+    expect(longReaderAllowed()).toBe(false);
+    expect(longReaderOn()).toBe(false);
+    expect(sourceLimit()).toBe(LIMITS.sourceTextChars);
+    await expect(enableLongReader()).resolves.toBe(false);
+  });
+  it('stays available to college and exam-prep students', () => {
+    getState().setProfile({ stage: 'college' });
+    getState().setSettings({ geminiForDocs: true });
+    expect(longReaderOn()).toBe(true);
   });
 });

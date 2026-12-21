@@ -64,6 +64,16 @@ function sharedExportFiles() {
       for (const e of src.matchAll(/^export (?:declare )?(?:async )?(?:function\*?|const|let|var|class|enum) ([A-Za-z0-9_$]+)/gm)) {
         if (!shared.has(e[1])) shared.set(e[1], { file, kind: 'named' });
       }
+      // Re-exports such as `export { a, b as c };` or `export { a } from './x';` (not `export type {…}`):
+      // the name is a value of this file too, so importing it from here is equivalent.
+      for (const e of src.matchAll(/^export \{([^}]*)\}(?: from '[^']+')?;/gm)) {
+        for (const part of e[1].split(',')) {
+          const spec = part.trim();
+          if (!spec || spec.startsWith('type ')) continue;
+          const name = spec.split(/\s+as\s+/).pop().trim();
+          if (/^[A-Za-z0-9_$]+$/.test(name) && !shared.has(name)) shared.set(name, { file, kind: 'named' });
+        }
+      }
     }
   } catch {
     shared = new Map();

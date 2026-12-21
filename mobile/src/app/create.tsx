@@ -8,7 +8,7 @@ import { useCollection, useRecord } from '@/hooks/useCollection';
 import { AI_STATUS_LABEL, useAiStatus } from '@/hooks/useAiStatus';
 import { generateArtifacts, type ArtifactKind, type ArtifactResult } from '@/services/generate';
 import { documentSpan } from '@/services/documents';
-import { coverageText, enableLongReader, sourceLimit } from '@/services/longReader';
+import { coverageText, enableLongReader, longReaderAllowed, sourceLimit } from '@/services/longReader';
 import { useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
@@ -159,7 +159,7 @@ export default function CreateScreen() {
             {`Only the first ${limit.toLocaleString('en-IN')} of ${text.trim().length.toLocaleString('en-IN')} characters fit in one request.`}
           </T>
         ) : null}
-        {cutOff && !readerOn ? (
+        {cutOff && !readerOn && longReaderAllowed() ? (
           <Card testID="long-reader-offer">
             <Stack gap={space.xs}>
               <T variant="bodyStrong">Read all of it?</T>

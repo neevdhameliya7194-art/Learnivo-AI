@@ -17,6 +17,8 @@ export async function onboard(page: Page, check?: (step: string) => Promise<void
   await check?.('/onboarding (last step)');
   await page.getByTestId('finish-onboarding').click();
   await expect(page.getByRole('tab', { name: 'Home' })).toBeVisible();
+  // Existing tests expect the full Home and tool list: switch off the calm first-days view.
+  await page.getByTestId('home-show-all').click();
 }
 
 /** First saved id of each kind, read from the app's local database. */
@@ -84,4 +86,41 @@ export async function audit(page: Page, screen: string, mode: string, findings: 
 /** Waits until the labelled sample content (including its quiz) is saved on the device. */
 export async function waitForSample(page: Page) {
   await expect.poll(async () => (await sampleIds(page)).quizzes ?? null, { timeout: 15_000 }).not.toBeNull();
+}
+
+/** Sign-up as a school / JEE / NEET student (ADR-273). Leaves Home in its calm first-days view. */
+export async function onboardAs(page: Page, stage: 'school' | 'jee' | 'neet', grade: string) {
+  await page.goto('/');
+  await page.getByTestId('get-started').click();
+  for (let i = 0; i < 4 && !(await page.getByTestId(`stage-${stage}`).isVisible()); i++) await page.getByTestId('onboarding-next').click();
+  await page.getByTestId(`stage-${stage}`).click();
+  await page.getByTestId(`grade-${grade}`).click();
+  for (let i = 0; i < 10 && !(await page.getByTestId('finish-onboarding').isVisible()); i++) await page.getByTestId('onboarding-next').click();
+  await page.getByTestId('finish-onboarding').click();
+  await expect(page.getByRole('tab', { name: 'Home' })).toBeVisible();
+}
+
+/** Saved records of one collection, read from the app's local database (writes are batched, so poll). */
+export async function records<T = Record<string, unknown>>(page: Page, collection: string): Promise<(T & { id: string })[]> {
+  return page.evaluate(
+    (col) =>
+      new Promise<(T & { id: string })[]>((resolve, reject) => {
+        const req = indexedDB.open('learnivo');
+        req.onerror = () => reject(req.error);
+        req.onsuccess = () => {
+          const all = req.result.transaction('records').objectStore('records').getAll();
+          all.onsuccess = () =>
+            resolve((all.result as { collection: string; id: string; data: string }[]).filter((r) => r.collection === col).map((r) => ({ ...(JSON.parse(r.data) as T), id: r.id })));
+        };
+      }),
+    collection,
+  );
+}
+
+/** Accessibility audit in light, then dark, then back to light. */
+export async function auditBoth(page: Page, screen: string, findings: Finding[]) {
+  await audit(page, screen, 'light', findings);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await audit(page, screen, 'dark', findings);
+  await page.emulateMedia({ colorScheme: 'light' });
 }

@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
-import { BarChart3, Brain, ChevronRight, CircleHelp, Cloud, GraduationCap, Inbox, MessageSquareWarning, Moon, Shield, Sparkles, Trash2, type LucideIcon } from 'lucide-react-native';
+import { BarChart3, Brain, ChevronRight, CircleHelp, Cloud, GraduationCap, Inbox, Languages, MessageSquareWarning, Moon, Shield, Sparkles, Trash2, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
-import { levelProgress, totalXp } from '@learnivo/shared';
+import { gradeLabel, gradesFor, levelProgress, STAGES, stageOf, totalXp } from '@learnivo/shared';
 import { Badge, Button, Card, Chip, Input, ProgressBar, Row, Screen, SectionHeader, Segmented, T, Toggle } from '@/components/ui/core';
 import { confirm, toast } from '@/components/ui/feedback';
 import { GradientFill } from '@/components/ui/Gradient';
@@ -18,6 +18,14 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { GLASS_BLUR, space } from '@/theme/tokens';
 import { minutesLabel } from '@/utils/format';
 import { Stagger } from '@/components/ui/motion';
+import type { Profile as ProfileData } from '@/types/models';
+
+/** AI answer language: what the tutor and AI tools write in. Offline tools and the app itself stay in English. */
+const AI_LANGUAGES: { value: NonNullable<ProfileData['aiLanguage']>; label: string; hint: string }[] = [
+  { value: 'en', label: 'English', hint: 'AI answers are in English.' },
+  { value: 'hi', label: 'Hindi · हिन्दी', hint: 'AI answers in simple Hindi (Devanagari). Technical terms and formulas stay in English.' },
+  { value: 'hinglish', label: 'Hinglish', hint: 'AI answers in Hindi written in English letters, mixed with English terms.' },
+];
 
 export default function Profile() {
   const { c } = useTheme();
@@ -36,7 +44,7 @@ export default function Profile() {
     <Screen>
       {/* Sections build up one after another. */}
       <Stagger>
-      <PageHero eyebrow="Profile" title={profile.name || 'Student'} subtitle={[profile.branch, profile.year && `Year ${profile.year}`, profile.semester && `Sem ${profile.semester}`, profile.university].filter(Boolean).join(' · ') || 'Add your academic details'} right={<Button title="Edit" size="sm" variant="secondary" onPress={() => { setDraft(profile); setEditing(true); }} />}>
+      <PageHero eyebrow="Profile" title={profile.name || 'Student'} subtitle={(stageOf(profile) === 'college' ? [profile.branch, profile.year && `Year ${profile.year}`, profile.semester && `Sem ${profile.semester}`, profile.university] : [STAGES.find((x) => x.id === stageOf(profile))?.label, profile.grade && gradeLabel(profile.grade), profile.university]).filter(Boolean).join(' · ') || 'Add your academic details'} right={<Button title="Edit" size="sm" variant="secondary" onPress={() => { setDraft(profile); setEditing(true); }} />}>
         <Row>
           {/* Initial in a teal-to-indigo ring. */}
           <View style={{ width: 60, height: 60, borderRadius: 30, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
@@ -92,6 +100,20 @@ export default function Profile() {
             <Chip key={m} label={minutesLabel(m)} selected={profile.dailyMinutes === m} onPress={() => getState().setProfile({ dailyMinutes: m })} />
           ))}
         </Row>
+        <View style={{ gap: space.xs }} testID="ai-language">
+          <Row>
+            <Languages size={18} color={c.textMuted} />
+            <T variant="bodyStrong">AI answer language</T>
+          </Row>
+          <Row wrap>
+            {AI_LANGUAGES.map((l) => (
+              <Chip key={l.value} label={l.label} selected={(profile.aiLanguage ?? 'en') === l.value} onPress={() => getState().setProfile({ aiLanguage: l.value })} testID={`ai-language-${l.value}`} />
+            ))}
+          </Row>
+          <T variant="caption" tone="faint">
+            {AI_LANGUAGES.find((l) => l.value === (profile.aiLanguage ?? 'en'))?.hint}
+          </T>
+        </View>
         <ToggleRow
           label="Study reminders"
           hint={remindersSupported ? 'Allows reminders you set on tasks. Off by default.' : 'Available in the Android/iOS app.'}
@@ -144,7 +166,7 @@ export default function Profile() {
         <Row>
           <Sparkles size={18} color={c.warning} />
           <T variant="small" tone="muted" style={{ flex: 1 }}>
-            {demo ? 'Labelled sample CSE material is in your library.' : 'Add labelled sample material to explore features.'}
+            {demo ? 'Labelled sample material is in your library.' : 'Add labelled sample material to explore features.'}
           </T>
           {demo ? <Badge label="Sample on" tone="warning" /> : null}
         </Row>
@@ -170,16 +192,29 @@ export default function Profile() {
 
       <Sheet visible={editing} title="Academic details" onClose={() => setEditing(false)}>
         <Input label="Name" value={draft.name} onChangeText={(name) => setDraft({ ...draft, name })} />
-        <Input label="Branch" value={draft.branch} onChangeText={(branch) => setDraft({ ...draft, branch })} />
-        <Row gap={space.md}>
+        <T variant="smallStrong">I am in</T>
+        <Row wrap gap={space.xs}>
+          {STAGES.map((st) => (
+            <Chip key={st.id} label={st.label} selected={stageOf(draft) === st.id} onPress={() => setDraft({ ...draft, stage: st.id, grade: gradesFor(st.id).includes(draft.grade ?? '') ? draft.grade : '' })} testID={`profile-stage-${st.id}`} />
+          ))}
+        </Row>
+        {stageOf(draft) !== 'college' ? (
+          <Row wrap gap={space.xs}>
+            {gradesFor(stageOf(draft)).map((g) => (
+              <Chip key={g} label={g === 'Dropper' ? 'Dropper' : `Class ${g}`} selected={draft.grade === g} onPress={() => setDraft({ ...draft, grade: g })} />
+            ))}
+          </Row>
+        ) : null}
+        {stageOf(draft) === 'college' ? <Input label="Branch" value={draft.branch} onChangeText={(branch) => setDraft({ ...draft, branch })} /> : null}
+        {stageOf(draft) === 'college' ? <Row gap={space.md}>
           <View style={{ flex: 1 }}>
             <Input label="Year" value={draft.year} onChangeText={(year) => setDraft({ ...draft, year: year.replace(/[^0-9]/g, '').slice(0, 1) })} keyboardType="number-pad" />
           </View>
           <View style={{ flex: 1 }}>
             <Input label="Semester" value={draft.semester} onChangeText={(semester) => setDraft({ ...draft, semester: semester.replace(/[^0-9]/g, '').slice(0, 2) })} keyboardType="number-pad" />
           </View>
-        </Row>
-        <Input label="University / college" value={draft.university} onChangeText={(university) => setDraft({ ...draft, university })} />
+        </Row> : null}
+        <Input label={stageOf(draft) === 'college' ? 'University / college' : 'School or coaching'} value={draft.university} onChangeText={(university) => setDraft({ ...draft, university })} />
         <Input label="Country" value={draft.country} onChangeText={(country) => setDraft({ ...draft, country })} />
         <Input label="Time zone" value={draft.timeZone} onChangeText={(timeZone) => setDraft({ ...draft, timeZone })} hint="IANA name, e.g. Asia/Kolkata. Used for streaks and due dates." autoCapitalize="none" />
         <Button

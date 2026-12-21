@@ -38,6 +38,7 @@ export interface Env {
   DAILY_RESEARCH_LIMIT?: string;
   /** PDFs a student may have the server read per day (default 30). */
   DAILY_PDF_LIMIT?: string;
+  DAILY_VISUAL_LOOKUPS?: string; // Visualizer Wikipedia and video/3D lookups per student per day (no AI)
   DAILY_GUEST_RESEARCH_LIMIT?: string;
 
   /**

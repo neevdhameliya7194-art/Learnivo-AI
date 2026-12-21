@@ -6,6 +6,7 @@
 import { create } from 'zustand';
 import { compactOutbox, DEFAULT_TIME_ZONE, type OutboxOp } from '@learnivo/shared';
 import { storage } from '@/storage/backend';
+import { resetPyqProgress } from '@/services/pyqProgress';
 import type { StoredRow } from '@/storage/types';
 import { COLLECTIONS, type Base, type ChunkRec, type CollectionName, type DocumentRec, type Models, type Profile, type Settings } from '@/types/models';
 import { cancelReminder } from '@/services/notifications';
@@ -372,6 +373,8 @@ export const useDb = create<DbState>()((set, get) => {
       pendingDeletes.clear();
       await flushing;
       await storage.clear();
+      // Device-only progress kept outside the database must go with the account too.
+      resetPyqProgress();
       set({ data: emptyData(), profile: DEFAULT_PROFILE, settings: { ...DEFAULT_SETTINGS, guestId: uuid() }, outbox: [] });
       persistMeta(get);
     },

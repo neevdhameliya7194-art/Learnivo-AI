@@ -64,11 +64,11 @@ export default function MockInterviewSetup() {
           </Stack>
           <Input label="Preparing for (optional)" value={role} onChangeText={setRole} placeholder="e.g. SDE intern at a product company" maxLength={120} testID="mi-role" />
           <T variant="caption" tone="faint" testID="mi-budget">
-            Uses up to {budget} AI requests (one per question and follow-up, plus the scorecard){left !== null ? `; you have ${left} left today` : ''}. Answer by typing or with the microphone. Your answers are sent to Groq, the AI service approved for private material, and kept on your device. Don’t share personal details such as your phone number or address.
+            Uses up to {budget} AI credits (one per question and follow-up, plus the scorecard){left !== null ? `; you have ${left} left today` : ''}. Answer by typing or with the microphone. Your answers are sent to Groq, the AI service approved for private material, and kept on your device. Don’t share personal details such as your phone number or address.
           </T>
           {left !== null && left < budget ? (
             <T variant="small" tone="danger" testID="mi-allowance">
-              {left === 0 ? 'You have no AI requests left today. Try again after the daily reset (05:30 IST).' : `You may run out of AI requests before the end. Choose fewer questions, or continue after the daily reset (05:30 IST); your answers are kept.`}
+              {left === 0 ? 'You have no AI credits left today. Try again after the daily reset (05:30 IST).' : `You may run out of AI requests before the end. Choose fewer questions, or continue after the daily reset (05:30 IST); your answers are kept.`}
             </T>
           ) : null}
           <Button title="Start interview" icon={Play} onPress={start} disabled={!topics.length} testID="mi-start" />

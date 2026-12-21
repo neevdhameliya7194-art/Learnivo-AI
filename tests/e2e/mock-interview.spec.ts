@@ -50,7 +50,7 @@ test('mock interview: setup → question, follow-up, skip → scorecard with XP,
   // Choose OOP and HR only, 3 questions; the allowance warning shows before anything is sent.
   await page.getByTestId('mi-topic-dbms').click();
   await page.getByRole('tab', { name: /^3 questions/ }).click();
-  await expect(page.getByTestId('mi-budget')).toHaveText(/up to 6 AI requests.*you have 3 left today/);
+  await expect(page.getByTestId('mi-budget')).toHaveText(/up to 6 AI credits.*you have 3 left today/);
   await expect(page.getByTestId('mi-allowance')).toBeVisible();
   await audit(page, '/placement/mock-interview', 'light', findings);
   await page.getByTestId('mi-role').fill('SDE intern');
