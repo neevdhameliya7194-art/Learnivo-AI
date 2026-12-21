@@ -263,6 +263,11 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-21 — Planar graphs and activation records labs (local, waiting for approval)**
+- New Discrete maths lab: planar graphs and Euler's formula. Type a graph's edges to see its vertices, edges, components and shortest cycle, which edge bounds it breaks (so it cannot be drawn without crossings), and how many faces any flat drawing would have. Practice questions included.
+- New Automata and compilers lab: activation records and access links. Type which procedures are declared inside which and the order they call each other, then watch the run-time stack grow with each frame's link to its caller and its link to the procedure it lives in. Practice questions included.
+- 464 labs in all. Committed on this laptop only; not yet on GitHub or the website.
+
 **2026-12-21 — Semijoin, bus arbitration and maintainability index labs (local, waiting for approval)**
 - New DBMS lab: semijoin in distributed queries. Type the join values of two tables stored at different sites and see how many bytes each plan sends, which rows of the first table survive, and when the semijoin is worth it. Practice questions included.
 - New Computer organisation lab: bus arbitration. Devices ask for a shared bus at set times; compare a daisy chain (fixed priority, possible starvation) with polling (rotating priority) on two timelines, with the waits and the control lines each scheme needs. Practice questions included.
