@@ -174,7 +174,7 @@ export default function BilinearLab() {
             <T variant="small">{'s = (2/T)·(1 − z⁻¹)/(1 + z⁻¹) maps the whole left half of the s-plane inside the unit circle, so a stable analog filter always gives a stable digital one, and there is no aliasing.'}</T>
             <T variant="small">{'The price is warping: ω = 2·arctan(ΩT/2). Prewarp each critical frequency with Ω = (2/T)·tan(ω/2) before designing the analog prototype.'}</T>
             <T variant="caption" tone="faint">
-              {'Orders 1 and 2 only (higher orders are cascades of these sections). No pole may sit at s = 2/T. Impulse invariance, the other classical method, is not covered here.'}
+              {'Orders 1 and 2 only (higher orders are cascades of these sections). No pole may sit at s = 2/T. Impulse invariance, the other classical method, has its own lab.'}
             </T>
           </Stack>
         </Card>
