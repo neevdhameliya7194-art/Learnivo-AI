@@ -19,7 +19,7 @@ test('Basic computer lab: assembly, fetch/decode/execute cycle by cycle, memory,
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('fetch decode');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 464');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 465');
   await page.getByTestId('lab-basic').click();
   await expect(page).toHaveURL(/\/lab\/basiccomp$/);
 

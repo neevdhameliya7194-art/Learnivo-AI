@@ -19,7 +19,7 @@ test('Kruskal–Wallis lab: ranks, ties, the decision, mistakes and practice', a
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('kruskal–wallis');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 464');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 465');
   await page.getByTestId('lab-kruskal–wallis').click();
   await expect(page).toHaveURL(/\/lab\/kruskal$/);
 
