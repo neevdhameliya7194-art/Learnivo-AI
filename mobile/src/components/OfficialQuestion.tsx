@@ -82,24 +82,28 @@ export function OfficialStem({ official }: { official: OfficialRef }) {
   const pictures = side.stem.map((img, i) => <Picture key={i} paperId={official.paper} img={img} label={label} testID={`official-stem-${i}`} zoom={zoom} box={box} />);
   return (
     <View style={{ gap: space.sm }}>
-      <Pressable
-        onPress={ready ? () => setZoom((z) => !z) : undefined}
-        accessibilityRole="button"
-        accessibilityLabel={zoom ? 'Question picture, zoomed in. Tap to fit the screen.' : 'Question picture. Tap to zoom in.'}
-        accessibilityState={{ expanded: zoom }}
-        onLayout={(e) => setBox(Math.floor(e.nativeEvent.layout.width) - 2 * space.sm)}
-        style={styles.paper}
-        testID="official-stem">
-        {!ready ? (
-          <Loading paperId={official.paper} />
-        ) : box <= 0 ? null : zoom ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={{ gap: space.xs, flexDirection: 'column' }}>
-            {pictures}
-          </ScrollView>
-        ) : (
-          pictures
-        )}
-      </Pressable>
+      {!ready ? (
+        // Loading or a failed download sits outside the white paper card, so its text keeps the theme's contrast
+        // and its Try again button is not nested inside the zoom button.
+        <Loading paperId={official.paper} />
+      ) : (
+        <Pressable
+          onPress={() => setZoom((z) => !z)}
+          accessibilityRole="button"
+          accessibilityLabel={zoom ? 'Question picture, zoomed in. Tap to fit the screen.' : 'Question picture. Tap to zoom in.'}
+          accessibilityState={{ expanded: zoom }}
+          onLayout={(e) => setBox(Math.floor(e.nativeEvent.layout.width) - 2 * space.sm)}
+          style={styles.paper}
+          testID="official-stem">
+          {box <= 0 ? null : zoom ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={{ gap: space.xs, flexDirection: 'column' }}>
+              {pictures}
+            </ScrollView>
+          ) : (
+            pictures
+          )}
+        </Pressable>
+      )}
       <View style={styles.row}>
         <T variant="small" tone="muted" style={{ flex: 1 }}>
           {`Official NTA paper · Q${official.n}${ready ? (zoom ? ' · tap the question to fit' : ' · tap the question to zoom') : ''}`}
