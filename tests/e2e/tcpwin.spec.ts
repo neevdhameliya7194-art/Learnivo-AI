@@ -19,7 +19,7 @@ test('Window scaling lab: bandwidth-delay product, shift, wrap-around, mistakes 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('wrap-around');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 481');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 482');
   await page.getByTestId('lab-window').click();
   await expect(page).toHaveURL(/\/lab\/tcpwin$/);
 

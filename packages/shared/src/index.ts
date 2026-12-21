@@ -520,3 +520,4 @@ export * from './bcdadder';
 export * from './lalr';
 export * from './aries';
 export * from './chaining';
+export * from './rosette';
