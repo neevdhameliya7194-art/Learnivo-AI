@@ -18,8 +18,8 @@ test('carry-lookahead lab: P and G, each carry and its source, groups, timing, m
   const findings: Finding[] = [];
   await onboard(page);
   await page.goto('/lab');
-  await page.getByTestId('labs-search').fill('lookahead');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 478');
+  await page.getByTestId('labs-search').fill('carry-lookahead');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 479');
   await page.getByTestId('lab-carry-lookahead').click();
   await expect(page).toHaveURL(/\/lab\/cla$/);
 

@@ -517,3 +517,4 @@ export * from './revolve';
 export * from './secded';
 export * from './primality';
 export * from './bcdadder';
+export * from './lalr';
