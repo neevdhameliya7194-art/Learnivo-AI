@@ -19,7 +19,7 @@ test('B+ tree lab: leaf and internal splits, the leaf chain, split bias, order, 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('leaf chain');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 474');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 475');
   await page.getByTestId('lab-b+').click();
   await expect(page).toHaveURL(/\/lab\/bplustree$/);
 

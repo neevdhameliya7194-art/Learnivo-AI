@@ -513,3 +513,4 @@ export * from './maxmin';
 export * from './ceamp';
 export * from './ckmetrics';
 export * from './impinv';
+export * from './revolve';
