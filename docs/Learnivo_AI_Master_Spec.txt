@@ -263,6 +263,11 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-21 — Semijoin and bus arbitration labs (local, waiting for approval)**
+- New DBMS lab: semijoin in distributed queries. Type the join values of two tables stored at different sites and see how many bytes each plan sends, which rows of the first table survive, and when the semijoin is worth it. Practice questions included.
+- New Computer organisation lab: bus arbitration. Devices ask for a shared bus at set times; compare a daisy chain (fixed priority, possible starvation) with polling (rotating priority) on two timelines, with the waits and the control lines each scheme needs. Practice questions included.
+- 461 labs in all. Committed on this laptop only; not yet on GitHub or the website.
+
 **2026-12-21 — Kalman filter, double dabble and bootstrap labs (local, waiting for approval)**
 - New Signals and control lab: the Kalman filter. Type a first guess, the noise levels and some measurements to see the estimate after each one, the gain, and the uncertainty band shrinking. Practice questions included.
 - New Digital logic lab: shift-and-add-3 (double dabble). Type a binary number of up to 16 bits to watch the shift register turn it into BCD digits, with every add-3 correction highlighted. Practice questions included.
