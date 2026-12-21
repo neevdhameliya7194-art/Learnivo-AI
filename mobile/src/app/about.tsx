@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
-import { BookOpen, Download, GraduationCap, MessageSquareWarning, Repeat, ShieldCheck, Sparkles, Target } from 'lucide-react-native';
+import { BookOpen, Compass, Download, GraduationCap, MessageSquareWarning, Repeat, ShieldCheck, Sparkles, Target } from 'lucide-react-native';
 import { Button, Card, Row, Screen, SectionHeader, Stack, T } from '@/components/ui/core';
 import { Platform } from 'react-native';
 import { useEffect, useState } from 'react';
 import { UpdateBanner } from '@/components/UpdateBanner';
+import { replayGuide, showEverything, useGuide } from '@/services/guide';
 import { checkForUpdate, installedVersion, parseRelease, sizeLabel, startUpdate, useAppUpdate, type ReleaseInfo } from '@/services/appUpdate';
 import { Logo } from '@/components/Logo';
 import { AI_STATUS_LABEL, useAiStatus } from '@/hooks/useAiStatus';
@@ -21,11 +22,12 @@ const LOOP = [
 export default function About() {
   const { c } = useTheme();
   const status = useAiStatus();
+  const showAll = useGuide((s) => s.showAll);
   return (
     <Screen title="Help & about" back>
       <Logo size={40} />
       <T variant="body" tone="muted">
-        Learnivo AI is a free learning companion for engineering and IT students. Learn beyond limits.
+        Learnivo AI is a free learning companion for school (Class 8–12), JEE, NEET and college students. Learn beyond limits.
       </T>
       <SectionHeader title="How it works" />
       <Stack gap={space.sm}>
@@ -41,13 +43,38 @@ export default function About() {
           </Card>
         ))}
       </Stack>
+      <SectionHeader title="Getting started" />
+      <Card testID="about-guide">
+        <Row>
+          <Compass size={20} color={c.accent} />
+          <T variant="bodyStrong" style={{ flex: 1 }}>
+            New here, or want a refresher?
+          </T>
+        </Row>
+        <T variant="small" tone="muted">
+          The starting guide walks through asking a question, your study space, the key tool for you and the planner, in four short steps on Home.
+        </T>
+        <Row wrap>
+          <Button
+            title="Replay the starting guide"
+            size="sm"
+            variant="secondary"
+            onPress={() => {
+              replayGuide();
+              router.navigate('/');
+            }}
+            testID="replay-guide"
+          />
+          {showAll ? null : <Button title="Show everything on Home" size="sm" variant="ghost" accessibilityHint="Shows your streak, level and daily missions now, and every tool in All tools" onPress={() => { showEverything(); router.navigate('/'); }} testID="about-show-all" />}
+        </Row>
+      </Card>
       <SectionHeader title="Good to know" />
       <Card>
         <T variant="small">• AI status right now: {AI_STATUS_LABEL[status]}.</T>
         <T variant="small">• AI can be wrong. Check important facts, formulas and code — answers are labelled with the service that produced them.</T>
         <T variant="small">• Anything marked “Offline extract (not AI)” was built by simple on-device rules from your own text.</T>
         <T variant="small">• Use Learnivo to learn, not to cheat: don’t use it during live or proctored exams, and write your assignments yourself.</T>
-        <T variant="small">• Free fair-use limits apply to AI requests. Everything else is unlimited and works offline.</T>
+        <T variant="small">• Free fair-use limits apply to AI: each student gets a daily number of AI credits (most answers cost 1; a Visualizer explanation costs 3). Everything else is unlimited and works offline.</T>
       </Card>
       <Card onPress={() => router.push('/privacy')} label="Open privacy and data">
         <Row>

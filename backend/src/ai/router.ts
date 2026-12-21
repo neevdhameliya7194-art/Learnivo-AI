@@ -1,7 +1,7 @@
 /**
  * Routing with bounded fallback.
  * - Only retryable failures (429, 408, 5xx, timeout/network) move to the next candidate.
- * - At most MAX_ATTEMPTS candidates are tried, with a short backoff between them. When a provider
+ * - At most MAX_ATTEMPTS (4) candidates are tried, with a short backoff between them. When a provider
  *   answers 429 with a short Retry-After (within `maxWaitSec`), the next try waits that long instead:
  *   a per-minute token limit clears in seconds, so waiting beats failing.
  * - A provider that rejects our key (401/403) is skipped for the rest of the request and the next
@@ -12,7 +12,8 @@
 import { complete, openStream, parseSse, ProviderError, type CompletionResult, type LlmMessage } from './client';
 import type { Candidate } from './providers';
 
-export const MAX_ATTEMPTS = 3;
+// Four, not three: a busy provider answers 429 within a second, and providers take turns (see eligibleCandidates).
+export const MAX_ATTEMPTS = 4;
 
 export interface AttemptLog {
   provider: string;

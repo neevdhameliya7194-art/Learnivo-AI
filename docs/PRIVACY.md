@@ -9,6 +9,12 @@
 | Notes, cards, quizzes, tasks, progress, XP, memory entries, chats | On the device (IndexedDB on web, SQLite on phones) | Only if the student signs in: synced to their private Supabase rows, protected by row-level security |
 | Imported documents and their text | On the device. **Only if the student switches on "Keep on my other devices" for a document:** its extracted text (not the file) in the student's private Supabase rows, up to 5 MB per student | A PDF is sent **once** to the Learnivo API to read its text; the server does not store it. Switching sync off or deleting the document removes the text from the cloud (deleted rows keep no text; Supabase backups may hold it until they expire) |
 | Assignment briefs, drafts and written answers | On the device; synced like notes when signed in | Sent to **one** AI provider only when the student taps "Make a plan", "Get feedback" or "Mark my answer" |
+| Student type and class (school, JEE, NEET, college; Class 8–12) | In the profile on the device; synced with the profile when signed in | A short level description (e.g. "School student, Class 9") goes with AI requests so answers fit the level; no name or school |
+| AI answer language (English, Hindi, Hinglish) | In the profile on the device | Sent with AI requests only when not English, so the answer comes in that language |
+| Progress report | Built on the device when asked | Only if the student shares, copies or downloads it |
+| Starting guide progress, hidden suggestions, time per mock question | On the device (time per question is saved with the mock) | No |
+| Which tools a student opens (for Home shortcuts) | Counts on the device only (wiped on sign-out) | No |
+| Visualizer topics | Recent results on the device (wiped on sign-out) | The topic text only (no notes or documents) is sent to Wikipedia, Wikimedia Commons and Sketchfab searches and to **one** AI provider. Sketchfab's viewer loads only when the student taps "Load 3D model" (with do-not-track). |
 | AI questions | — | Sent to **one** AI provider per request, together with recent chat, selected passages and memory entries (only if Memory is on) |
 | Account | Supabase Auth (email, or Google/Apple identity) | — |
 | Usage counters | Supabase (count per user per day) | Kept for quota only. `purge_old_ai_usage()` removes old rows. After an account is deleted, the last two days' counters (no content) stay until the daily purge, so deleting and re-using a still-valid session can't reset the daily limits (security review 2026-12-10) |
@@ -41,6 +47,12 @@
 **Code checks (since 2026-12-09):** JavaScript written for DSA practice runs only on the student's device, in a locked-down sandbox with no network access. The code is saved on the device (and in the student's synced progress if they are signed in); it is never sent to an AI provider or run on a server.
 
 **XP (since 2026-12-09):** when a signed-in student syncs, the server recalculates each XP event's amount and enforces daily caps. No new data is collected for this.
+
+**Official NTA papers (ADR-276):** when a student opens an official JEE Main paper, the device downloads that PDF directly from NTA's file server (`cdnbbsr.s3waas.gov.in`). Nothing about the student is sent; like any website, NTA's server sees the device's IP address. The file stays on the device (removable from the papers page) and is never uploaded to Learnivo.
+
+**Chapter-wise PYQs (ADR-278):** which official questions a student got right or wrong, and their bookmarks, stay on their device (not synced, cleared on sign-out). To sort NTA's public question pictures into chapters, Learnivo's developer sent those pictures (NTA's papers, no student data) to Google's Gemini API once, at build time.
+
+**Students' solutions (ADR-277):** if a signed-in student shares a solution under an official question, the text, their optional final answer and their chosen community name are visible to every signed-in Learnivo student, and stored in Learnivo's Supabase database. Their email is never shown. Helpful marks and reports are stored with the account but shown to others only as counts. A student can delete their own solution at any time; deleting the account deletes their name, solutions, marks and reports. A report keeps a short excerpt of the reported text for moderators even if the solution is later deleted, so a moderator can act on it. Blocks are private. Students who never post share nothing.
 
 ## 2. AI providers (verify again before launch; terms change)
 
@@ -75,7 +87,9 @@ The app's Privacy screen lists the configured providers with these notes, fetche
 
 **Status 2026-12-08:** OpenRouter is enabled on the live API as the fallback after Groq. A Gemini key is uploaded but Gemini is off.
 
-**Audience: 18 and over (owner decision, 2026-12-09).** Learnivo is for students aged 18 and over. Onboarding says so, and continuing confirms it. This is a stated rule, not age verification. If Learnivo is ever opened to under-18 students, India's DPDP Act needs verifiable parental consent and forbids behavioural monitoring of children; that would need new work and professional advice first (ADR-145).
+**Update 2026-12-18 (ADR-273, ADR-275): Class 8–12 students are now welcomed (owner request, 2026-12-17).** Onboarding no longer says 18+; it says "Under 18? Use Learnivo with a parent’s or guardian’s permission. Without an account, your work stays on this device." That is a statement, not verifiable parental consent. School profiles never reach Gemini (the long-document reader is hidden and refuses). Before a public school-age launch a qualified professional must review DPDP parental consent, cloud accounts for under-18s, the on-device tool-use counts behind the personalised Home, and the AI providers’ terms for minors.
+
+**Superseded: Audience: 18 and over (owner decision, 2026-12-09).** Learnivo is for students aged 18 and over. Onboarding says so, and continuing confirms it. This is a stated rule, not age verification. If Learnivo is ever opened to under-18 students, India's DPDP Act needs verifiable parental consent and forbids behavioural monitoring of children; that would need new work and professional advice first (ADR-145).
 
 **Update 2026-12-11 (ADR-195):** the owner allowed Gemini for long documents. It is used only for students who opt in on the Privacy screen; nobody else's requests can reach it.
 

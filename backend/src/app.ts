@@ -40,6 +40,10 @@ import {
   AiMindMapSchema,
   AiNotesSchema,
   AiPresentationSchema,
+  AiVisualSchema,
+  VisualizeRequestSchema,
+  VisualExtrasRequestSchema,
+  VisualSourcesRequestSchema,
   AiQuizSchema,
   AiResearchSynthesisSchema,
   AiRubricFeedbackSchema,
@@ -71,11 +75,13 @@ import { requireAuth, type AppVars } from './middleware/auth';
 import { eligibleCandidates, loadProviders, type Candidate, type TaskKind } from './ai/providers';
 import { completeWithFallback, NoProviderError, streamWithFallback } from './ai/router';
 import type { LlmMessage } from './ai/client';
-import { buildAssignmentMessages, buildChatMessages, buildCodeMessages, buildDoubtMessages, buildMockInterviewMessages, buildPageScanMessages, buildPaperExtractMessages, buildGenerateMessages, buildPresentationMessages, buildResearchMessages, buildResumeReviewMessages, buildWrittenMarkMessages } from './prompts';
+import { buildAssignmentMessages, buildChatMessages, buildCodeMessages, buildDoubtMessages, buildMockInterviewMessages, buildPageScanMessages, buildPaperExtractMessages, buildGenerateMessages, buildPresentationMessages, buildResearchMessages, buildResumeReviewMessages, buildVisualizeMessages, buildWrittenMarkMessages } from './prompts';
+import { applyAnswerLanguage, tokensForLanguage, withAnswerLanguage } from './prompts/language';
 import { limitsFor, nextResetIso, quotaDay, quotaStore } from './quota';
 import { extractPdfPages } from './documents';
 import { audioLimits, audioQuota, SttError, sttProvider, transcribe } from './audio';
 import { researchLimit, researchQuota, searchScholarly } from './research';
+import { visualExtras, wikipediaSources } from './visualize';
 
 type AppEnv = { Bindings: Env; Variables: AppVars };
 type Ctx = Context<AppEnv>;
@@ -161,12 +167,13 @@ async function parseBody<T>(c: Ctx, schema: ZodType<T>): Promise<{ ok: true; dat
 }
 
 /** Shared gate: pick candidates and reserve quota. */
-async function gate(c: Ctx, requestId: string, task: TaskKind, mode: string | undefined, privateSource: boolean | undefined, extra: { allowGemini?: boolean; longContext?: boolean } = {}): Promise<{ ok: true; candidates: Candidate[]; remaining: number } | { ok: false; res: Response }> {
+async function gate(c: Ctx, requestId: string, task: TaskKind, mode: string | undefined, privateSource: boolean | undefined, extra: { allowGemini?: boolean; longContext?: boolean; cost?: number } = {}): Promise<{ ok: true; candidates: Candidate[]; remaining: number } | { ok: false; res: Response }> {
   const providers = loadProviders(c.env);
   if (!providers.some((p) => p.enabled)) {
     return { ok: false, res: apiError(c, 503, 'ai_not_configured', 'AI is not configured on this server yet. Offline tools still work.') };
   }
-  const candidates = eligibleCandidates(providers, { task, mode, privateSource, ...extra });
+  const { cost: rawCost, ...pick } = extra;
+  const candidates = eligibleCandidates(providers, { task, mode, privateSource, ...pick });
   if (!candidates.length && extra.longContext) {
     return { ok: false, res: apiError(c, 503, 'no_long_reader', 'The long-document reader (Google Gemini) isn’t available right now. Pick fewer pages (up to about 8) and try again.') };
   }
@@ -178,19 +185,38 @@ async function gate(c: Ctx, requestId: string, task: TaskKind, mode: string | un
   }
   const user = c.get('user');
   const limits = limitsFor(c.env, user.isGuest);
-  const decision = await quotaStore(c.env).consume(user.key, requestId, quotaDay(), limits.user, limits.global);
+  // Heavy requests cost more than one credit (ADR-273): each extra credit is one more id in the same daily
+  // counter, so no database change is needed, and a refused extra credit gives back the ones already taken.
+  const cost = Math.max(1, Math.min(CREDIT_MAX, Math.floor(rawCost ?? 1)));
+  const store = quotaStore(c.env);
+  let decision = await store.consume(user.key, requestId, quotaDay(), limits.user, limits.global);
+  for (let i = 2; decision.allowed && i <= cost; i++) {
+    const more = await store.consume(user.key, `${requestId}#${i}`, quotaDay(), limits.user, limits.global);
+    if (!more.allowed) {
+      await refund(c, requestId, i - 1);
+      decision = { ...more, reason: more.reason === 'duplicate' ? 'duplicate' : more.reason ?? 'user_limit' };
+      if (decision.reason === 'user_limit') return { ok: false, res: apiError(c, 429, 'user_limit', `This needs ${cost} AI credits and you have ${Math.max(0, limits.user - (more.usedToday - (i - 1)))} left today. They reset at 05:30 IST. Offline tools still work.`, { retryAfterSeconds: Math.ceil((new Date(nextResetIso()).getTime() - Date.now()) / 1000) }) };
+    }
+    else decision = more;
+  }
   if (decision.reason === 'duplicate') return { ok: false, res: apiError(c, 409, 'duplicate_request', 'This request was already sent. Please try again.') };
   if (!decision.allowed) {
     const retry = Math.ceil((new Date(nextResetIso()).getTime() - Date.now()) / 1000);
-    const msg = decision.reason === 'global_limit' ? 'Learnivo has reached today’s shared free AI capacity. Offline tools still work; AI resets at 05:30 IST.' : `You’ve used your ${limits.user} free AI requests for today. They reset at 05:30 IST. Offline tools still work.`;
+    const msg = decision.reason === 'global_limit' ? 'Learnivo has reached today’s shared free AI capacity. Offline tools still work; AI resets at 05:30 IST.' : `You’ve used your ${limits.user} free AI credits for today. They reset at 05:30 IST. Offline tools still work.`;
     return { ok: false, res: apiError(c, 429, decision.reason ?? 'quota_exceeded', msg, { retryAfterSeconds: retry }) };
   }
   return { ok: true, candidates, remaining: Math.max(0, limits.user - decision.usedToday) };
 }
 
-async function refund(c: Ctx, requestId: string) {
+/** Most AI credits one request can cost. */
+const CREDIT_MAX = 5;
+/** A Visualizer answer is a long structured answer plus web research: it costs 3 credits. */
+export const VISUALIZE_COST = 3;
+
+async function refund(c: Ctx, requestId: string, cost = 1) {
   try {
-    await quotaStore(c.env).refund(c.get('user').key, requestId, quotaDay());
+    const store = quotaStore(c.env);
+    for (let i = 1; i <= cost; i++) await store.refund(c.get('user').key, i === 1 ? requestId : `${requestId}#${i}`, quotaDay());
   } catch (e) {
     logEvent({ level: 'warn', msg: 'quota refund failed', error: String(e).slice(0, 120) });
   }
@@ -271,21 +297,21 @@ function sseStream(c: Ctx, requestId: string, candidates: Candidate[], messages:
 }
 
 app.post('/api/ai/chat', requireAuth, jsonLimit, async (c) => {
-  const body = await parseBody(c, ChatRequestSchema);
+  const body = await parseBody(c, withAnswerLanguage(ChatRequestSchema));
   if (!body.ok) return body.res;
   const req = body.data;
   const g = await gate(c, req.requestId, req.mode === 'deep' ? 'reasoning' : 'chat', req.mode, req.privateSource || !!req.passages?.length);
   if (!g.ok) return g.res;
-  return sseStream(c, req.requestId, g.candidates, buildChatMessages(req), g.remaining, req.mode === 'quick' ? 900 : 2200);
+  return sseStream(c, req.requestId, g.candidates, applyAnswerLanguage(buildChatMessages(req), req.answerLanguage), g.remaining, tokensForLanguage(req.mode === 'quick' ? 900 : 2200, req.answerLanguage));
 });
 
 app.post('/api/ai/code', requireAuth, jsonLimit, async (c) => {
-  const body = await parseBody(c, CodeRequestSchema);
+  const body = await parseBody(c, withAnswerLanguage(CodeRequestSchema));
   if (!body.ok) return body.res;
   const req = body.data;
   const g = await gate(c, req.requestId, 'reasoning', 'coding', false);
   if (!g.ok) return g.res;
-  return sseStream(c, req.requestId, g.candidates, buildCodeMessages(req), g.remaining, 2200);
+  return sseStream(c, req.requestId, g.candidates, applyAnswerLanguage(buildCodeMessages(req), req.answerLanguage), g.remaining, tokensForLanguage(2200, req.answerLanguage));
 });
 
 const VALIDATORS: Record<string, ZodType> = { notes: AiNotesSchema, quiz: AiQuizSchema, flashcards: AiFlashcardsSchema, mindmap: AiMindMapSchema };
@@ -298,7 +324,7 @@ async function handleGenerate(c: Ctx, forcedKind?: 'notes' | 'quiz' | 'flashcard
     return apiError(c, 400, 'invalid_json', 'Request body must be JSON.');
   }
   const input = forcedKind && raw && typeof raw === 'object' ? { ...(raw as Record<string, unknown>), kind: forcedKind } : raw;
-  const parsed = GenerateRequestSchema.safeParse(input);
+  const parsed = withAnswerLanguage(GenerateRequestSchema).safeParse(input);
   if (!parsed.success) {
     const first = parsed.error.issues[0];
     return apiError(c, 400, 'invalid_request', `Invalid request${first ? `: ${first.path.join('.')} ${first.message}` : ''}`);
@@ -317,8 +343,9 @@ async function handleGenerate(c: Ctx, forcedKind?: 'notes' | 'quiz' | 'flashcard
   const validate = (text: string) => schema.safeParse(extractJson(text)).success;
   const started = Date.now();
   try {
-    const { result, candidate, attempts } = await completeWithFallback(g.candidates, buildGenerateMessages(req), {
-      maxTokens: long ? 12_000 : 3000,
+    const messages = applyAnswerLanguage(buildGenerateMessages(req), req.answerLanguage, { json: true, keepEnglish: req.kind === 'mindmap' ? 'Node "id" values (such as "root") stay short English ids.' : undefined });
+    const { result, candidate, attempts } = await completeWithFallback(g.candidates, messages, {
+      maxTokens: tokensForLanguage(long ? 12_000 : 3000, req.answerLanguage),
       json: true,
       timeoutMs: intVar(c.env.PROVIDER_TIMEOUT_MS, 30_000) + (long ? 90_000 : 15_000),
       signal: c.req.raw.signal,
@@ -351,8 +378,8 @@ for (const kind of ['notes', 'quiz', 'flashcards', 'mindmap'] as const) {
  * One validated JSON answer from the AI (same pipeline as /generate): gate and quota,
  * fallback only on transient errors or output that fails `accept`, refund on failure.
  */
-async function structured<T>(c: Ctx, o: { requestId: string; route: string; schema: ZodType<T>; accept?: (data: T) => boolean; messages: LlmMessage[]; maxTokens: number; privateSource?: boolean; task?: TaskKind }) {
-  const g = await gate(c, o.requestId, o.task ?? 'json', 'general', o.privateSource ?? true); // student drafts and answers are private
+async function structured<T>(c: Ctx, o: { requestId: string; route: string; schema: ZodType<T>; accept?: (data: T) => boolean; messages: LlmMessage[]; maxTokens: number; privateSource?: boolean; task?: TaskKind; cost?: number; after?: (data: T) => Promise<Record<string, unknown>> }) {
+  const g = await gate(c, o.requestId, o.task ?? 'json', 'general', o.privateSource ?? true, { cost: o.cost }); // student drafts and answers are private
   if (!g.ok) return g.res;
   const check = (text: string) => {
     const r = o.schema.safeParse(extractJson(text));
@@ -374,9 +401,11 @@ async function structured<T>(c: Ctx, o: { requestId: string; route: string; sche
     const data = o.schema.parse(extractJson(result.text));
     logEvent({ level: 'info', requestId: o.requestId, route: o.route, provider: candidate.provider.id, model: candidate.model, attempts: attempts.length, promptTokens: result.promptTokens, completionTokens: result.completionTokens });
     record(c, { requestId: o.requestId, route: o.route, provider: candidate.provider.id, model: candidate.model, status: 'ok', latencyMs: Date.now() - started, inputTokens: result.promptTokens, outputTokens: result.completionTokens });
-    return c.json({ data, meta: { provider: candidate.provider.name, model: candidate.model, requestId: o.requestId, remainingToday: g.remaining } });
+    // Extra non-AI lookups (e.g. the Visualizer's videos and 3D models) never fail the request.
+    const extra = o.after ? await o.after(data).catch(() => ({})) : {};
+    return c.json({ data, ...extra, meta: { provider: candidate.provider.name, model: candidate.model, requestId: o.requestId, remainingToday: g.remaining } });
   } catch (e) {
-    if (refundable(e, c.req.raw.signal.aborted)) await refund(c, o.requestId);
+    if (refundable(e, c.req.raw.signal.aborted)) await refund(c, o.requestId, o.cost ?? 1);
     record(c, { requestId: o.requestId, route: o.route, status: failureStatus(e, c.req.raw.signal.aborted), latencyMs: Date.now() - started });
     if (e instanceof NoProviderError && e.attempts.some((a) => a.status === 422)) {
       return apiError(c, 502, 'invalid_ai_output', 'The AI returned content that failed our quality checks, so we discarded it. This counted as one request. Please try again.');
@@ -389,11 +418,13 @@ const assignmentLimit = bodyLimit({ maxSize: 128 * 1024, onError: (c) => apiErro
 
 /** Assignment guide: a plan (outline + research plan) or marking-scheme feedback on a draft. Never writes the assignment. */
 app.post('/api/ai/assignment', requireAuth, assignmentLimit, async (c) => {
-  const body = await parseBody(c, AssignmentRequestSchema);
+  const body = await parseBody(c, withAnswerLanguage(AssignmentRequestSchema));
   if (!body.ok) return body.res;
   const req = body.data;
+  const language = (messages: LlmMessage[]) =>
+    applyAnswerLanguage(messages, req.answerLanguage, { json: true, keepEnglish: 'Criterion "id" values stay exactly as given, and any "evidence" quote is copied exactly from the draft in its own language.' });
   if (req.action === 'plan') {
-    return structured(c, { requestId: req.requestId, route: 'assignment_plan', schema: AiAssignmentPlanSchema, messages: buildAssignmentMessages(req), maxTokens: 2500 });
+    return structured(c, { requestId: req.requestId, route: 'assignment_plan', schema: AiAssignmentPlanSchema, messages: language(buildAssignmentMessages(req)), maxTokens: tokensForLanguage(2500, req.answerLanguage) });
   }
   const ids = new Set(req.rubric.map((r) => r.id));
   const max = new Map(req.rubric.map((r) => [r.id, r.maxMarks]));
@@ -403,8 +434,8 @@ app.post('/api/ai/assignment', requireAuth, assignmentLimit, async (c) => {
     schema: AiRubricFeedbackSchema,
     // Every criterion must be marked, with no unknown ids and no marks above the maximum.
     accept: (d) => d.criteria.every((x) => ids.has(x.id) && x.marks <= (max.get(x.id) ?? 0)) && ids.size === new Set(d.criteria.map((x) => x.id)).size,
-    messages: buildAssignmentMessages(req),
-    maxTokens: 3000,
+    messages: language(buildAssignmentMessages(req)),
+    maxTokens: tokensForLanguage(3000, req.answerLanguage),
   });
 });
 
@@ -602,7 +633,7 @@ const doubtLimit = bodyLimit({ maxSize: Math.ceil((DOUBT_LIMITS.imageBytes * 4) 
 
 /** Image doubt: a photo of a question → the question as text and a worked solution or one hint. The photo is not stored. */
 app.post('/api/ai/doubt', requireAuth, doubtLimit, async (c) => {
-  const body = await parseBody(c, DoubtRequestSchema);
+  const body = await parseBody(c, withAnswerLanguage(DoubtRequestSchema));
   if (!body.ok) return body.res;
   const req = body.data;
   if (req.image !== undefined) {
@@ -617,7 +648,7 @@ app.post('/api/ai/doubt', requireAuth, doubtLimit, async (c) => {
     route: 'doubt',
     schema: AiDoubtSchema,
     accept: (d) => acceptDoubt(d, req.mode),
-    messages: buildDoubtMessages(req),
+    messages: applyAnswerLanguage(buildDoubtMessages(req), req.answerLanguage, { json: true, keepEnglish: '"question" is copied exactly as written in the photo, never translated.' }),
     // Groq counts max_tokens against the vision model's 8,000 tokens a minute; replies use 300-700,
     // so a hint followed by a full solution fits in one minute.
     maxTokens: req.mode === 'hint' ? 1000 : 2000,
@@ -740,6 +771,58 @@ app.post(
     return c.json(res);
   },
 );
+
+/**
+ * Visualizer (ADR-272): a structured visual explanation. Wikipedia extracts are fetched first and given
+ * to the AI as untrusted reference text; videos and 3D models are looked up after, from the AI's search
+ * words. Every link in the response comes from those searches, never from the AI.
+ */
+app.post('/api/ai/visualize', requireAuth, jsonLimit, async (c) => {
+  const body = await parseBody(c, withAnswerLanguage(VisualizeRequestSchema));
+  if (!body.ok) return body.res;
+  const req = body.data;
+  const sources = await wikipediaSources(req.topic, c.req.raw.signal);
+  return structured(c, {
+    requestId: req.requestId,
+    route: 'visualize',
+    cost: VISUALIZE_COST,
+    schema: AiVisualSchema,
+    messages: applyAnswerLanguage(buildVisualizeMessages(req, sources), req.answerLanguage, { json: true, keepEnglish: '"modelQuery" and "videoQuery" stay in English: they are search words.' }),
+    maxTokens: tokensForLanguage(3500, req.answerLanguage),
+    privateSource: false, // a topic the student typed, not their documents
+    // extras: false — the app shows the explanation at once and asks for videos and 3D models separately.
+    after: async (data) => ({
+      research: { sources, ...(req.extras ? await visualExtras(req.topic, data.videoQuery, data.modelQuery, c.req.raw.signal) : { videos: [], models: [], videoSearches: [] }) },
+    }),
+  });
+});
+
+/**
+ * Visualizer lookups that use no AI (ADR-283): Wikipedia summaries shown while the explanation is
+ * written, and videos and 3D models fetched after it appears. Bounded by a daily lookup allowance.
+ */
+async function lookupAllowed(c: Ctx, requestId: string) {
+  const user = c.get('user');
+  const q = await researchQuota(c.env).consume(`viz:${user.key}`, requestId, quotaDay(), intVar(c.env.DAILY_VISUAL_LOOKUPS, 300));
+  return q.allowed ? null : apiError(c, 429, 'lookup_limit', 'You’ve used today’s Visualizer lookups. They reset at 05:30 IST.');
+}
+
+app.post('/api/visualize/sources', requireAuth, jsonLimit, async (c) => {
+  const body = await parseBody(c, VisualSourcesRequestSchema);
+  if (!body.ok) return body.res;
+  const denied = await lookupAllowed(c, body.data.requestId);
+  if (denied) return denied;
+  return c.json({ sources: await wikipediaSources(body.data.topic, c.req.raw.signal) });
+});
+
+app.post('/api/visualize/extras', requireAuth, jsonLimit, async (c) => {
+  const body = await parseBody(c, VisualExtrasRequestSchema);
+  if (!body.ok) return body.res;
+  const denied = await lookupAllowed(c, body.data.requestId);
+  if (denied) return denied;
+  const { topic, videoQuery, modelQuery } = body.data;
+  return c.json(await visualExtras(topic, videoQuery, modelQuery, c.req.raw.signal));
+});
 
 /** Presentation draft: titles, bullets and speaker notes the student edits; the .pptx is built on the device. */
 app.post('/api/ai/presentation', requireAuth, jsonLimit, async (c) => {

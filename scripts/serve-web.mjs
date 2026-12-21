@@ -6,7 +6,8 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'mobile', 'dist');
+// WEB_ROOT serves another export (e.g. a preview copy) so rebuilding mobile/dist for tests never breaks it.
+const root = normalize(process.env.WEB_ROOT || join(dirname(fileURLToPath(import.meta.url)), '..', 'mobile', 'dist'));
 const port = Number(process.env.PORT) || 4173;
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.woff2': 'font/woff2' };
 

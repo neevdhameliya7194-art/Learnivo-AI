@@ -54,8 +54,10 @@ const DEFAULT_MODELS: Record<ProviderId, Record<ModelTier, string>> = {
     // Tested 2026-12-08 on all free models: the free Gemma models returned 429 on every try;
     // these three answered chat, JSON quiz and numerical checks correctly.
     fast: "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
-    general: "meta/muse-ember-1.1:free",
-    reasoning: "nvidia/nemotron-3-ultra-550b-a55b:free",
+    // Re-checked 2026-12-21: muse-ember stopped being free (404) and nemotron-3-ultra returned 400 on every
+    // request; GLM 5.3 and the Nemotron nano model answered (GLM is busy at times, so nano follows it).
+    general: "z-ai/glm-5.3:free",
+    reasoning: "z-ai/glm-5.3:free",
   },
 };
 
@@ -192,7 +194,7 @@ export function eligibleCandidates(
     tier,
     ...(["general", "reasoning", "fast"] as const).filter((t) => t !== tier),
   ];
-  return providers
+  const lists = providers
     .filter((p) => p.enabled && p.apiKey)
     // Gemini's free tier is for people aged 18+ and may use content, so only students who opted in (and confirmed 18+) reach it.
     .filter((p) => p.id !== "gemini" || opts.allowGemini === true)
@@ -202,9 +204,11 @@ export function eligibleCandidates(
       const tiers = order.map((t) => p.models[t]);
       // Whole documents: the preferred model, then the other long-context models, then the rest (the light model last).
       const models = opts.longContext ? [tiers[0]!, ...(p.longModels ?? []), ...tiers.slice(1)] : tiers;
-      return [...new Set(models)].map((model) => ({ provider: p, model }));
-    })
-    .filter(
-      (c) => c.provider.id !== "openrouter" || isFreeOpenRouterModel(c.model),
-    );
+      return [[...new Set(models)].map((model) => ({ provider: p, model })).filter((c) => c.provider.id !== "openrouter" || isFreeOpenRouterModel(c.model))];
+    });
+  // Providers take turns (Groq, OpenRouter, Groq, ...): a provider at its limit usually refuses all its
+  // models at once, and only a few attempts are made, so one busy provider must not use them all up.
+  const out: Candidate[] = [];
+  for (let i = 0; lists.some((l) => i < l.length); i++) for (const l of lists) if (l[i]) out.push(l[i]!);
+  return out;
 }

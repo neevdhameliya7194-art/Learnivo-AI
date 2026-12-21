@@ -107,7 +107,7 @@ export function completeQuiz(quiz: Quiz, answers: (number | null)[], durationSec
   if (score.percent >= 90) xp += awardXp('quiz_bonus', `quiz90:${attempt.id}`);
   quiz.questions.forEach((q, i) => {
     if (answers[i] === null || answers[i] === undefined) return;
-    xp += recordEvidence(key, score.perQuestion[i]!.correct, 'quiz', { difficulty: q.difficulty === 'easy' ? 1 : q.difficulty === 'hard' ? 3 : 2 });
+    xp += recordEvidence(q.topicKey ?? key, score.perQuestion[i]!.correct, 'quiz', { difficulty: q.difficulty === 'easy' ? 1 : q.difficulty === 'hard' ? 3 : 2 });
   });
   xp += logSession('quiz', durationSec / 60);
   xp += checkMissionReward();

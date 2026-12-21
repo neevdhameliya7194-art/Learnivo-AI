@@ -5,10 +5,12 @@ import { View } from 'react-native';
 import { FOCUS_LIMITS, FOCUS_PRESETS, clockLabel, focusSummary, focusClock, isPaused, minutesText, phaseProgress, remainingMs } from '@learnivo/shared';
 import { Badge, Button, Card, Chip, Input, ProgressBar, Row, Screen, Stack, T, haptic } from '@/components/ui/core';
 import { xpToast } from '@/components/ui/feedback';
+import { TryNext } from '@/components/TryNext';
 import { useToday } from '@/hooks/useToday';
 import { beginFocus, nextFocusRound, pauseFocus, resumeFocus, skipFocusBreak, stopFocus, syncFocus, type FocusResult } from '@/services/focus';
 import { dueCards, setTaskDone, weekProgress } from '@/services/learning';
 import { remindersSupported } from '@/services/notifications';
+import { markTried } from '@/services/toolUsage';
 import { live, useDb } from '@/stores/db';
 import { space } from '@/theme/tokens';
 
@@ -42,6 +44,7 @@ export default function FocusScreen() {
       const r = syncFocus(t);
       if (r) {
         setResult(r);
+        markTried('focus');
         haptic('success');
         xpToast(r.xp, 'focus session');
       }
@@ -81,6 +84,7 @@ export default function FocusScreen() {
   const stop = () => {
     const r = stopFocus();
     if (r) setResult(r);
+    if (r?.minutes) markTried('focus');
   };
   const markDone = () => {
     if (!resultTask) return;
@@ -117,6 +121,8 @@ export default function FocusScreen() {
             </Stack>
           </Card>
         ) : null}
+        {/* Suggestions only when the session was logged; the due-cards button above already covers revision. */}
+        {result?.minutes ? <TryNext feature="focus_done" topic={result.label || undefined} exclude={due ? ['flashcards'] : []} /> : null}
 
         {timer ? (
           <Card>

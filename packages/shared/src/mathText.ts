@@ -41,7 +41,7 @@ function environment(env: string, body: string): string {
   return rows.map((r) => r.join(' ').replace(/\s+/g, ' ').trim()).join('\n');
 }
 
-const SUP: Record<string, string> = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '+': '⁺', '-': '⁻', '=': '⁼', '(': '⁽', ')': '⁾', n: 'ⁿ', i: 'ⁱ', x: 'ˣ', k: 'ᵏ', T: 'ᵀ' };
+const SUP: Record<string, string> = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '+': '⁺', '-': '⁻', '=': '⁼', '(': '⁽', ')': '⁾', n: 'ⁿ', i: 'ⁱ', x: 'ˣ', y: 'ʸ', k: 'ᵏ', m: 'ᵐ', a: 'ᵃ', b: 'ᵇ', T: 'ᵀ' };
 const SUB: Record<string, string> = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉', '+': '₊', '-': '₋', '=': '₌', '(': '₍', ')': '₎', i: 'ᵢ', j: 'ⱼ', k: 'ₖ', n: 'ₙ', m: 'ₘ', x: 'ₓ', a: 'ₐ', e: 'ₑ', o: 'ₒ', t: 'ₜ' };
 
 function readGroup(s: string, i: number): [string, number] {
@@ -65,7 +65,11 @@ function readGroup(s: string, i: number): [string, number] {
 
 function script(text: string, map: Record<string, string>, marker: string): string {
   const conv = latexToText(text);
+  // Half-life and similar: t_{1/2} reads as t½, not t_(1/2).
+  if (marker === '_' && conv === '1/2') return '½';
   if ([...conv].every((c) => map[c])) return [...conv].map((c) => map[c]).join('');
+  // A word-like subscript reads better bare (K_eq, t_75%) than bracketed; anything else keeps its brackets.
+  if (marker === '_' && /^[\w%.,′']+$/.test(conv)) return `_${conv}`;
   return conv.length === 1 ? `${marker}${conv}` : `${marker}(${conv})`;
 }
 
@@ -116,6 +120,15 @@ function convert(src: string): string {
         const n = latexToText(num);
         const d = latexToText(den);
         out += cmd.endsWith('binom') ? `C(${n}, ${d})` : `${ATOMIC.test(n) ? n : `(${n})`}/${ATOMIC.test(d) ? d : `(${d})`}`;
+      } else if (cmd === 'xrightarrow' || cmd === 'xleftarrow') {
+        if (s[i] === '[') {
+          const end = s.indexOf(']', i);
+          if (end >= 0) i = end + 1;
+        }
+        const [body, a] = readGroup(s, i);
+        i = a;
+        const b = latexToText(body);
+        out += cmd === 'xrightarrow' ? (b ? ` —${b}→ ` : ' → ') : b ? ` ←${b}— ` : ' ← ';
       } else if (cmd === 'pmod') {
         const [body, a] = readGroup(s, i);
         i = a;

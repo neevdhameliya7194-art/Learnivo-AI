@@ -20,7 +20,7 @@ test('Free resources, study paths and why Learnivo', async ({ page }) => {
   await onboard(page);
 
   // The Study tab leads to the study path for each matching subject (sample: Computer Networks).
-  await page.goto('/study');
+  await page.goto('/study?tab=subjects');
   await page.getByTestId('study-path-cn').click();
   await expect(page).toHaveURL(/\/path\/cn$/);
   await expect(page.getByTestId('path-progress')).toContainText('Not measured yet');
@@ -68,7 +68,7 @@ test('Free resources, study paths and why Learnivo', async ({ page }) => {
   await expect(page.getByText('Study: Basic Thermodynamics (NPTEL (IITs and IISc))').first()).toBeVisible();
 
   // Study tab shows a path chip per matching subject.
-  await page.goto('/study');
+  await page.goto('/study?tab=subjects');
   await page.getByTestId('study-path-os').click();
   await expect(page).toHaveURL(/\/path\/os$/);
 

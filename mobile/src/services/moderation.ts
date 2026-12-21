@@ -19,6 +19,10 @@ export interface ModOverview {
   open_reports: number;
   open_appeals: number;
   suspended_accounts: number;
+  /** Students’ solutions (ADR-277); missing before that database change is applied. */
+  solutions?: number;
+  solutions_last_day?: number;
+  open_solution_reports?: number;
 }
 
 export interface ModReport {
@@ -36,6 +40,23 @@ export interface ModReport {
   reported_name: string;
   reported_suspended: boolean;
   reporter_name: string;
+  reports_against_user: number;
+}
+
+/** A report about a student's solution under an official question (ADR-277). */
+export interface ModSolutionReport {
+  id: string;
+  created_at: string;
+  status: 'open' | 'resolved';
+  reason: string;
+  excerpt: string;
+  question_key: string;
+  solution_id: string | null;
+  solution_hidden: boolean;
+  reports_on_solution: number;
+  reported_user: string | null;
+  reported_name: string;
+  reported_suspended: boolean;
   reports_against_user: number;
 }
 
@@ -67,6 +88,8 @@ export interface ModAppeal {
 export interface ModAlerts {
   open_reports: number;
   open_appeals: number;
+  /** Reported students’ solutions (ADR-277). */
+  open_solution_reports?: number;
   /** Feedback messages from students that nobody has closed yet. */
   open_feedback?: number;
   oldest_waiting: string | null;
@@ -82,7 +105,7 @@ export interface ModFrozenGroup {
 
 export interface ModAction {
   id: string;
-  action: 'remove_content' | 'resolve_report' | 'suspend_user' | 'lift_suspension' | 'freeze_group' | 'unfreeze_group' | 'accept_appeal' | 'decline_appeal';
+  action: 'remove_content' | 'resolve_report' | 'suspend_user' | 'lift_suspension' | 'freeze_group' | 'unfreeze_group' | 'accept_appeal' | 'decline_appeal' | 'remove_solution' | 'keep_solution';
   reason: string;
   created_at: string;
   group_name: string | null;
@@ -98,6 +121,8 @@ export const ACTION_LABEL: Record<ModAction['action'], string> = {
   unfreeze_group: 'Unfroze a group',
   accept_appeal: 'Accepted an appeal and lifted the suspension',
   decline_appeal: 'Declined an appeal',
+  remove_solution: 'Removed a reported solution',
+  keep_solution: 'Kept a reported solution',
 };
 
 function sb() {
@@ -138,6 +163,9 @@ export const removeReported = (id: string, reason: string) => call<void>('admin_
 export const suspendAccount = (userId: string, days: number | null, reason: string) => call<void>('admin_suspend_user', { p_user: userId, p_days: days, p_reason: reasonOf(reason) });
 export const liftSuspension = (userId: string, reason: string) => call<void>('admin_lift_suspension', { p_user: userId, p_reason: reasonOf(reason) });
 export const freezeGroup = (groupId: string, freeze: boolean, reason: string) => call<void>('admin_freeze_group', { p_group: groupId, p_freeze: freeze, p_reason: reasonOf(reason) });
+export const loadSolutionReports = (status: 'open' | 'resolved') => call<ModSolutionReport[]>('admin_solution_reports', { p_status: status });
+export const removeSolution = (id: string, reason: string) => call<void>('admin_remove_solution', { p_report: id, p_reason: reasonOf(reason) });
+export const keepSolution = (id: string, reason: string) => call<void>('admin_keep_solution', { p_report: id, p_reason: reasonOf(reason) });
 export const loadAppeals = (status: 'open' | 'decided') => call<ModAppeal[]>('admin_appeals', { p_status: status });
 export const decideAppeal = (id: string, accept: boolean, reply: string) => call<void>('admin_decide_appeal', { p_appeal: id, p_accept: accept, p_reply: reasonOf(reply) });
 
@@ -166,9 +194,10 @@ export async function refreshModAlerts(): Promise<void> {
 
 /** "2 reports and 1 appeal waiting", or null when nothing is waiting. */
 export function alertsText(a: ModAlerts | null): string | null {
-  if (!a || !groupsEnabled() || a.open_reports + a.open_appeals === 0) return null;
+  const reports = a ? a.open_reports + (a.open_solution_reports ?? 0) : 0;
+  if (!a || !groupsEnabled() || reports + a.open_appeals === 0) return null;
   const parts = [
-    a.open_reports ? `${a.open_reports} report${a.open_reports === 1 ? '' : 's'}` : null,
+    reports ? `${reports} report${reports === 1 ? '' : 's'}` : null,
     a.open_appeals ? `${a.open_appeals} appeal${a.open_appeals === 1 ? '' : 's'}` : null,
   ].filter(Boolean);
   return `${parts.join(' and ')} waiting`;

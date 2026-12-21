@@ -22,7 +22,7 @@ export function setupPwa() {
     head.appendChild(m);
   };
   meta('theme-color', '#0B1325');
-  meta('description', 'Learn Beyond Limits. Free AI learning companion for engineering & IT students.');
+  meta('description', 'Learn Beyond Limits. Free AI learning companion for school, JEE, NEET and college students.');
   meta('apple-mobile-web-app-capable', 'yes');
   meta('apple-mobile-web-app-title', 'Learnivo');
   if (!head.querySelector('link[rel="apple-touch-icon"]')) {

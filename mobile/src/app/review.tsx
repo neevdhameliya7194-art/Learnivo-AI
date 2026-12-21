@@ -8,7 +8,9 @@ import { toast, xpToast } from '@/components/ui/feedback';
 import { GradientFill } from '@/components/ui/Gradient';
 import { Celebrate, NATIVE_DRIVER } from '@/components/ui/motion';
 import { Markdown } from '@/components/ui/Markdown';
+import { TryNext } from '@/components/TryNext';
 import { dueCards, logSession, reviewCardAction, undoReview, type ReviewUndo } from '@/services/learning';
+import { markTried } from '@/services/toolUsage';
 import { getState, live, useDb } from '@/stores/db';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
@@ -50,6 +52,8 @@ export default function Review() {
   const [typed, setTyped] = useState('');
   const [typedResult, setTypedResult] = useState<TypedAnswerResult | null>(null);
   const relearned = useRef(new Set<string>());
+  // The first card rated Again or Hard: "Try next" offers to visualize its topic.
+  const [hardTopic, setHardTopic] = useState<string | null>(null);
   const started = useRef(0);
   const logged = useRef(false);
 
@@ -68,6 +72,7 @@ export default function Review() {
     setXp((x) => x + res.xp);
     xpToast(res.xp, 'review set');
     setStats((s) => ({ ...s, [rating]: s[rating] + 1 }));
+    if (rating === 'again' || rating === 'hard') setHardTopic((t) => t ?? fresh.front);
     const relearnAdded = rating === 'again' && !relearned.current.has(card.id);
     if (relearnAdded) {
       relearned.current.add(card.id);
@@ -104,6 +109,7 @@ export default function Review() {
   useEffect(() => {
     if (done && !logged.current) {
       logged.current = true;
+      markTried('flashcards');
       // Only log time if no review-set session was already logged by the 10-card rule.
       const minutes = (Date.now() - started.current) / 60000;
       if (minutes >= 1 && stats.again + stats.hard + stats.good + stats.easy < 10) logSession('review', minutes);
@@ -171,11 +177,13 @@ export default function Review() {
               setStats({ again: 0, hard: 0, good: 0, easy: 0 });
               setLast(null);
               relearned.current.clear();
+              setHardTopic(null);
               logged.current = false;
               started.current = Date.now();
             }}
           />
         </Row>
+        {total > 0 ? <TryNext feature="review_done" topic={hardTopic ?? getState().data.decks[queue[0]?.deckId ?? '']?.title} /> : null}
       </Screen>
     );
   }

@@ -75,3 +75,26 @@ describe('mistakeCards', () => {
     expect(mistakeCards([m(q('q1')), m(q('q1')), m(q('q3', 2))], ['Question q3'])).toHaveLength(1);
   });
 });
+
+describe('numerical-value questions in the mistake book', () => {
+  const num = { id: 'n1', prompt: 'Sum of the first 10 natural numbers?', options: [], answerIndex: -1, explanation: 'n(n + 1)/2 = 55.', kind: 'numeric' as const, answerValue: 55 };
+  const dec = { id: 'n2', prompt: 'Speed?', options: [], answerIndex: -1, explanation: 'd/t.', kind: 'numeric' as const, answerValue: 2.5, unit: 'm/s' };
+  const mixed: MistakeQuiz = { id: 'mix', title: 'Mixed', questions: [q('q1'), num, dec] };
+
+  it('a typed right answer is not a mistake; a typed wrong one is', () => {
+    const book = mistakeBook([mixed], [{ quizId: 'mix', answers: [0, 55, 3], at: '2026-12-01T10:00:00Z' }]);
+    expect(book.map((m) => m.question.id)).toEqual(['n2']);
+    expect(book[0]!.chosen).toBe(3);
+    // A value within the tolerance counts as right, and the placeholder answer index is never "right".
+    expect(mistakeBook([mixed], [{ quizId: 'mix', answers: [0, -1, 2.51], at: '2026-12-02T10:00:00Z' }]).map((m) => m.question.id)).toEqual(['n1']);
+  });
+
+  it('cards show the value with its unit, never an option letter', () => {
+    const book = mistakeBook([mixed], [{ quizId: 'mix', answers: [0, 54, 3], at: '2026-12-01T10:00:00Z' }]);
+    const cards = mistakeCards(book);
+    expect(cards).toHaveLength(2);
+    expect(cards.find((c) => c.front === 'Speed?')!.back).toBe('**2.5 m/s**\n\nd/t.');
+    expect(cards.find((c) => c.front.startsWith('Sum'))!.back).toMatch(/^\*\*55\*\*/);
+  });
+});
+

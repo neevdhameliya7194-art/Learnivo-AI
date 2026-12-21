@@ -232,13 +232,12 @@ describe('routing and fallback', () => {
   });
 
   it('falls back on 429 to the next eligible provider', async () => {
-    // Groq's models are all rate limited, so OpenRouter answers.
-    fetchMock.mockResolvedValueOnce(json({ error: 'rate' }, 429)).mockResolvedValueOnce(json({ error: 'rate' }, 429)).mockResolvedValueOnce(sse(['fallback answer']));
+    // Groq is rate limited, so OpenRouter answers next: providers take turns, so a busy one can't use up every try.
+    fetchMock.mockResolvedValueOnce(json({ error: 'rate' }, 429)).mockResolvedValueOnce(sse(['fallback answer']));
     const ev = await events(await post('/api/ai/chat', chatBody(), both()));
     expect(ev[0]).toMatchObject({ type: 'meta', provider: 'OpenRouter (free models)' });
     expect(fetchMock.mock.calls[0]![0]).toContain('api.groq.com');
-    expect(fetchMock.mock.calls[1]![0]).toContain('api.groq.com');
-    expect(fetchMock.mock.calls[2]![0]).toContain('openrouter.ai');
+    expect(fetchMock.mock.calls[1]![0]).toContain('openrouter.ai');
   });
 
   it('moves on to another model when a model has been retired (404 / decommissioned)', async () => {
@@ -249,6 +248,21 @@ describe('routing and fallback', () => {
     expect(ev.some((e) => e.type === 'delta')).toBe(true);
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(JSON.parse(String((fetchMock.mock.calls[0]![1] as RequestInit).body)).model).not.toBe(JSON.parse(String((fetchMock.mock.calls[1]![1] as RequestInit).body)).model);
+  });
+
+  it("moves on to another model when Groq's JSON mode fails to generate JSON (400 json_validate_failed)", async () => {
+    fetchMock
+      .mockResolvedValueOnce(json({ error: { message: 'Failed to generate JSON. Please adjust your prompt.', type: 'invalid_request_error', code: 'json_validate_failed' } }, 400))
+      .mockResolvedValueOnce(sse(['answer from backup model']));
+    const ev = await events(await post('/api/ai/chat', chatBody(), both()));
+    expect(ev.some((e) => e.type === 'delta')).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('a plain 400 bad request still stops at once', async () => {
+    fetchMock.mockResolvedValueOnce(json({ error: { message: 'messages: field required', type: 'invalid_request_error' } }, 400));
+    await events(await post('/api/ai/chat', chatBody(), both()));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it('falls back on 5xx and network timeouts', async () => {
@@ -357,8 +371,8 @@ describe('structured generation', () => {
 
   it('with consent, uses Groq first and Gemini only as the backup for normal-length sources', async () => {
     const e = env({ GROQ_API_KEY: 'g', OPENROUTER_API_KEY: 'o', GEMINI_API_KEY: 'm', GEMINI_TERMS_ACK: 'true' });
-    // Both Groq models are rate-limited, then Gemini answers.
-    fetchMock.mockResolvedValueOnce(json({ error: { message: 'rate limited' } }, 429)).mockResolvedValueOnce(json({ error: { message: 'rate limited' } }, 429)).mockResolvedValueOnce(completion(JSON.stringify(quiz)));
+    // Groq is rate-limited, then Gemini (the next provider in turn) answers.
+    fetchMock.mockResolvedValueOnce(json({ error: { message: 'rate limited' } }, 429)).mockResolvedValueOnce(completion(JSON.stringify(quiz)));
     const res = await post('/api/ai/generate', { requestId: rid(), kind: 'quiz', topic: 'Deadlocks', sourceText: 'Deadlock needs four conditions.', allowGemini: true }, e);
     expect(res.status).toBe(200);
     const hosts = fetchMock.mock.calls.map((c) => new URL(String(c[0])).host);
