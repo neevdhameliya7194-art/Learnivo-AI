@@ -19,7 +19,7 @@ test('Two-phase commit lab: commit, a NO vote, crashes, mistakes and practice', 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('coordinator');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 462');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 463');
   await page.getByTestId('lab-distributed').click();
   await expect(page).toHaveURL(/\/lab\/twopc$/);
 
