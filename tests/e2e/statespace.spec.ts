@@ -18,8 +18,8 @@ test('State-space lab: Kalman tests, transfer function, cancellation, mistakes a
   const findings: Finding[] = [];
   await onboard(page);
   await page.goto('/lab');
-  await page.getByTestId('labs-search').fill('kalman');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 456');
+  await page.getByTestId('labs-search').fill('kalman rank');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 457');
   await page.getByTestId('lab-state').click();
   await expect(page).toHaveURL(/\/lab\/statespace$/);
 
