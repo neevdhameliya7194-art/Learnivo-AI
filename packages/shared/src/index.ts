@@ -504,3 +504,4 @@ export * from './maintindex';
 export * from './planar';
 export * from './actrec';
 export * from './ricart';
+export * from './weld';
