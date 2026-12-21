@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-21 — Overfitting and cross-validation lab (local, waiting for approval)**
+- New AI / ML lab: overfitting and cross-validation. Type some points to see polynomials of higher and higher degree fit them: the training error always falls, but the cross-validation error shows which degree really predicts new points best, and where the curve starts chasing noise. Practice questions included. 468 labs.
+
 **2026-12-21 — Ricart–Agrawala, fillet weld and LZW labs (local, waiting for approval)**
 - New Operating systems lab: Ricart–Agrawala mutual exclusion. Type the processes' requests with their timestamps to see who enters the critical section in which order, which replies come at once and which are held back, and how many messages it all costs. Practice questions included.
 - New Mechanics and structures lab: fillet welded joints. Enter the load, weld size and allowable stress to get the weld length, and how to split it between the two edges of an angle so the joint does not twist. Practice questions included.

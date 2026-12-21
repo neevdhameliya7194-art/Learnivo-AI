@@ -1,6 +1,6 @@
 # Build state
 
-**Last updated:** 2026-12-21, scheduled run (**new visual labs: Ricart–Agrawala mutual exclusion, fillet welded joints and LZW compression** (ADR-317, TEST_REPORT §3ms), 467 labs; they and the labs of ADR-300 to ADR-316 are **committed locally and waiting for the owner's approval to go live**; `npm run check` passed after each lab (for LZW only after a re-run, because two unrelated wall-clock tests failed while the computer was overloaded) and the browser specs of the new labs and every spec whose count changed passed. Full browser suite at 467 labs: 558 passed, 1 skipped, 1 failed (mind maps offline, under 3 parallel workers), which passed 3 of 3 when re-run alone.)
+**Last updated:** 2026-12-21, scheduled run (**new visual lab: overfitting and k-fold cross-validation** (ADR-318, TEST_REPORT §3mt), 468 labs; it and the labs of ADR-300 to ADR-317 are **committed locally and waiting for the owner's approval to go live**; `npm run check` passed and the browser specs of the new lab and every spec whose count changed passed (8 of 8). Last full browser suite: at 467 labs (§3ms).)
 
 **Current milestone:** MVP (M0–M6) implemented and locally tested. M3 live AI verified with Groq. M2: Supabase project `learnivo` (Mumbai, free plan) created 2026-12-06, schema applied, RLS/auth/deletion live-tested; in-app email sign-in and two-browser sync tested in the web app. M7 started: timed mock exams done and locally tested (2026-12-06); their database migration was applied to the live project with the owner's approval the same day.
 
