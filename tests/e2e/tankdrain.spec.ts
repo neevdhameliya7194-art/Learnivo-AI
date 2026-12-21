@@ -19,7 +19,7 @@ test('Draining a tank lab: cylinder, hemisphere, two levels, mistakes and practi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('torricelli');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 482');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 483');
   await page.getByTestId('lab-draining').click();
   await expect(page).toHaveURL(/\/lab\/tankdrain$/);
 
