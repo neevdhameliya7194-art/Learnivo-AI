@@ -19,7 +19,7 @@ test('Control chart lab: limits, out-of-control points, a run, capability, mista
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('quality control');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 467');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 468');
   await page.getByTestId('lab-control').click();
   await expect(page).toHaveURL(/\/lab\/spc$/);
 
