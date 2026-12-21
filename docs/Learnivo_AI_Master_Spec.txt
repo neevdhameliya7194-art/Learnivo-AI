@@ -263,6 +263,10 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-21 — Common-emitter amplifier and Chidamber–Kemerer metrics labs (local, waiting for approval)**
+- New Circuits lab: the common-emitter amplifier. Enter the resistors, supply and β of a transistor stage to see its bias point, input and output impedance and voltage gain, with the emitter resistor bypassed or not, and the circuit drawn with its voltages. Practice questions included.
+- New Software engineering lab: Chidamber–Kemerer metrics. Type a small class design (each class, its parent, its method weight and the classes it uses) to get the depth of inheritance, number of children, weighted methods and coupling of every class, with the class tree drawn. Practice questions included. 473 labs.
+
 **2026-12-21 — Water hammer and max-min fair sharing labs (local, waiting for approval)**
 - New Thermodynamics and fluids lab: water hammer. Enter a pipe, its flow and how fast the valve shuts to see how fast the pressure wave travels, whether the closure counts as sudden or gradual, the pressure jump and the extra stress in the pipe wall. Practice questions included.
 - New Computer networks lab: max-min fair sharing. Enter a link's capacity and what each flow asks for (optionally with weights) to see the link shared out round by round, who is fully served, who is capped, and how fair the result is. Practice questions included. 471 labs.
