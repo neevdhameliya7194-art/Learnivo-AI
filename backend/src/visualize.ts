@@ -8,9 +8,9 @@ import { stripHtml, youtubeSearchUrl, type VisualModel, type VisualResearch, typ
 const UA = 'LearnivoAI/1.0 (educational app; https://github.com/neevdhameliya7194-art/Learnivo-AI)';
 const TIMEOUT_MS = 6000;
 
-async function getJson(url: string, signal?: AbortSignal): Promise<unknown> {
+async function getJson(url: string, signal?: AbortSignal, timeoutMs = TIMEOUT_MS): Promise<unknown> {
   const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), TIMEOUT_MS);
+  const t = setTimeout(() => ctl.abort(), timeoutMs);
   const onAbort = () => ctl.abort();
   signal?.addEventListener('abort', onAbort);
   try {
@@ -50,13 +50,14 @@ const MEDIA = /\b(film|novel|album|song|single|band|television|tv series|episode
 /** Up to 3 Wikipedia articles with their opening summary. Links are built from the page key, never copied. */
 export async function wikipediaSources(topic: string, signal?: AbortSignal): Promise<VisualSource[]> {
   try {
-    const search = rec(await getJson(`https://en.wikipedia.org/w/rest.php/v1/search/page?q=${encodeURIComponent(topic)}&limit=6`, signal));
+    // Short limits: these summaries are what the student reads while waiting, so a slow article is skipped, not waited for.
+    const search = rec(await getJson(`https://en.wikipedia.org/w/rest.php/v1/search/page?q=${encodeURIComponent(topic)}&limit=6`, signal, 4000));
     const pages = Array.isArray(search.pages) ? search.pages.map(rec) : [];
     const keys = pages.map((p) => (typeof p.key === 'string' ? p.key : '')).filter((k) => k && /^[^/?#]{1,200}$/.test(k));
     const out = await Promise.all(
       keys.map(async (key): Promise<VisualSource | null> => {
         try {
-          const s = rec(await getJson(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(key)}`, signal));
+          const s = rec(await getJson(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(key)}`, signal, 2500));
           if (s.type === 'disambiguation') return null;
           // Skip films, novels, songs and the like that only share the topic's name.
           if (MEDIA.test(str(s.description, 200))) return null;

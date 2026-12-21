@@ -44,7 +44,7 @@ describe('aiContext', () => {
 
 describe('pickShortcuts', () => {
   it('uses the stage defaults until something is used twice', () => {
-    expect(pickShortcuts('jee', {})).toEqual(['practice', 'mock', 'visualize']);
+    expect(pickShortcuts('jee', {})).toEqual(['pyq', 'practice', 'mock']);
     expect(pickShortcuts('school', { scan: 1 })).toEqual(['board', 'visualize', 'scan']);
   });
   it('moves the most-used tools to the front without repeats', () => {

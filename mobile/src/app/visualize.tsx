@@ -1,4 +1,4 @@
-import { mindNodesFromVisual, relatedByWords, sanitizeHref, type VisualizeRequest, type VisualModel, type VisualSection } from '@learnivo/shared';
+import { mindNodesFromVisual, relatedByWords, sanitizeHref, type VisualizeRequest, type VisualModel, type VisualSection, type VisualSource } from '@learnivo/shared';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import {
@@ -41,7 +41,7 @@ import { VisualChart } from '@/components/visualizer/VisualChart';
 import { ApiError } from '@/services/api';
 import { TryNext } from '@/components/TryNext';
 import { markTried } from '@/services/toolUsage';
-import { forgetVisual, loadRecentVisuals, SAMPLE_VISUALS, saveVisualAsNote, saveVisualMindMap, visualize, type SavedVisual } from '@/services/visualize';
+import { addVisualExtras, forgetVisual, loadRecentVisuals, SAMPLE_VISUALS, saveVisualAsNote, saveVisualMindMap, visualize, visualSources, type SavedVisual } from '@/services/visualize';
 import { useTheme } from '@/theme/ThemeProvider';
 import { GLASS_BLUR, radius, space, type } from '@/theme/tokens';
 import { SIMS } from './lab/index';
@@ -52,7 +52,6 @@ const LEVELS: { value: VisualizeRequest['level']; label: string }[] = [
   { value: 'exam', label: 'Exam' },
   { value: 'deep', label: 'Deep dive' },
 ];
-const STAGES = ['Researching the topic', 'Drafting the explanation', 'Drawing the visuals', 'Finding videos and 3D models'];
 const KIND: Record<VisualSection['kind'], LucideIcon> = { steps: ListOrdered, chart: BarChart3, compare: Table2, formula: Sigma };
 
 const open = (url: string) => {
@@ -68,7 +67,10 @@ export default function Visualizer() {
   const [result, setResult] = useState<SavedVisual | null>(null);
   const [recent, setRecent] = useState<SavedVisual[]>([]);
   const [busy, setBusy] = useState(false);
-  const [stage, setStage] = useState(0);
+  // Shown while the explanation is written: Wikipedia summaries (null = still looking).
+  const [sources, setSources] = useState<VisualSource[] | null>(null);
+  // Videos and 3D models load after the explanation is on screen.
+  const [extrasLoading, setExtrasLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null);
 
@@ -76,11 +78,6 @@ export default function Visualizer() {
     void loadRecentVisuals().then(setRecent);
     return () => abort.current?.abort();
   }, []);
-  useEffect(() => {
-    if (!busy) return;
-    const t = setInterval(() => setStage((s) => Math.min(STAGES.length - 1, s + 1)), 3200);
-    return () => clearInterval(t);
-  }, [busy]);
 
   const run = async (t = topic) => {
     const q = t.trim();
@@ -88,20 +85,32 @@ export default function Visualizer() {
     setTopic(q);
     setError(null);
     setResult(null);
-    setStage(0);
+    setSources(null);
+    setExtrasLoading(false);
     setBusy(true);
-    abort.current = new AbortController();
+    const ctl = new AbortController();
+    abort.current = ctl;
+    // Three steps, each shown as soon as it lands: Wikipedia (seconds), the explanation, then videos and 3D.
+    void visualSources(q, ctl.signal).then((s) => !ctl.signal.aborted && setSources(s));
+    let v: SavedVisual;
     try {
-      const v = await visualize(q, level, abort.current.signal);
-      setResult(v);
-      markTried('visualize');
-      setRecent(await loadRecentVisuals());
+      v = await visualize(q, level, ctl.signal);
     } catch (e) {
-      if (abort.current?.signal.aborted) return;
+      if (ctl.signal.aborted) return;
       setError(e instanceof ApiError || e instanceof Error ? e.message : 'Something went wrong. Please try again.');
-    } finally {
       setBusy(false);
+      return;
     }
+    if (ctl.signal.aborted) return;
+    setResult(v);
+    setBusy(false);
+    markTried('visualize');
+    setExtrasLoading(true);
+    const full = await addVisualExtras(v, ctl.signal);
+    if (ctl.signal.aborted) return;
+    setResult((cur) => (cur?.id === v.id ? full : cur));
+    setExtrasLoading(false);
+    setRecent(await loadRecentVisuals());
   };
 
   return (
@@ -147,7 +156,7 @@ export default function Visualizer() {
         </View>
       </FadeIn>
 
-      {busy ? <Loading stage={stage} /> : null}
+      {busy ? <Loading sources={sources} /> : null}
 
       {error && !busy ? (
         <Card>
@@ -220,38 +229,64 @@ export default function Visualizer() {
         </Stack>
       ) : null}
 
-      {result && !busy ? <Result v={result} onClose={() => setResult(null)} /> : null}
+      {result && !busy ? <Result v={result} extrasLoading={extrasLoading} onClose={() => (abort.current?.abort(), setExtrasLoading(false), setResult(null))} /> : null}
       {result && !busy ? <TryNext feature="visualized" topic={result.data.title} /> : null}
     </Screen>
   );
 }
 
-function Loading({ stage }: { stage: number }) {
+const STEPS = ['Reading Wikipedia', 'Writing your visual explanation', 'Then: videos and 3D models'];
+
+/** Real progress, plus the Wikipedia summaries to read while the AI writes (they arrive in a second or two). */
+function Loading({ sources }: { sources: VisualSource[] | null }) {
   const { c } = useTheme();
+  const at = sources === null ? 0 : 1;
   return (
     <FadeIn offset={8}>
       <Card>
         <Stack gap={10}>
-          {STAGES.map((s, i) => (
+          {STEPS.map((s, i) => (
             <Row key={s} gap={10}>
-              {i < stage ? (
+              {i < at ? (
                 <View style={[styles.tick, { backgroundColor: c.accent }]} />
-              ) : i === stage ? (
-                <ActivityIndicator size="small" color={c.accent} />
+              ) : i === at ? (
+                <ActivityIndicator size="small" color={c.accent} accessibilityLabel={`${s}: in progress`} />
               ) : (
                 <View style={[styles.tick, { backgroundColor: c.border }]} />
               )}
-              <T variant="small" tone={i <= stage ? 'default' : 'faint'}>
+              <T variant="small" tone={i <= at ? 'default' : 'faint'}>
                 {s}
               </T>
             </Row>
           ))}
         </Stack>
       </Card>
-      <Stack gap={10} style={{ marginTop: space.md }}>
-        <Skeleton height={120} />
-        <Skeleton height={200} />
-      </Stack>
+      {sources?.length ? (
+        <Stack gap={10} style={{ marginTop: space.md }} testID="viz-early-sources">
+          <T variant="smallStrong" tone="muted">
+            While you wait: a quick overview
+          </T>
+          {sources.map((s) => (
+            <Pressable key={s.url} accessibilityRole="link" accessibilityHint="Opens the article on Wikipedia" onPress={() => open(s.url)} style={({ pressed }) => [styles.source, { borderColor: c.glassBorder, backgroundColor: c.glass }, pressed && { opacity: 0.8 }]}>
+              {s.thumbnail ? <Image source={{ uri: s.thumbnail }} style={styles.thumb} /> : null}
+              <View style={{ flex: 1, gap: 2 }}>
+                <T variant="bodyStrong">{s.title}</T>
+                <T variant="small" tone="muted" numberOfLines={5}>
+                  {s.extract}
+                </T>
+                <T variant="caption" style={{ color: c.accent }}>
+                  Wikipedia ↗
+                </T>
+              </View>
+            </Pressable>
+          ))}
+        </Stack>
+      ) : (
+        <Stack gap={10} style={{ marginTop: space.md }}>
+          <Skeleton height={120} />
+          <Skeleton height={200} />
+        </Stack>
+      )}
     </FadeIn>
   );
 }
@@ -274,7 +309,7 @@ function Panel({ icon: Icon, title, children, right, testID }: { icon: LucideIco
   );
 }
 
-function Result({ v, onClose }: { v: SavedVisual; onClose: () => void }) {
+function Result({ v, onClose, extrasLoading }: { v: SavedVisual; onClose: () => void; extrasLoading?: boolean }) {
   const { c } = useTheme();
   const d = v.data;
   const nodes = useMemo(() => mindNodesFromVisual(d), [d]);
@@ -366,7 +401,15 @@ function Result({ v, onClose }: { v: SavedVisual; onClose: () => void }) {
             </T>
           </View>
         ))}
-        {!r.videos.length ? (
+        {extrasLoading ? (
+          <Row gap={10} testID="viz-extras-loading">
+            <ActivityIndicator size="small" color={c.accent} accessibilityLabel="Finding videos and 3D models" />
+            <T variant="small" tone="muted">
+              Finding videos and 3D models…
+            </T>
+          </Row>
+        ) : null}
+        {!r.videos.length && !extrasLoading ? (
           <T variant="small" tone="faint">
             No freely licensed video found for this topic. These searches open YouTube:
           </T>

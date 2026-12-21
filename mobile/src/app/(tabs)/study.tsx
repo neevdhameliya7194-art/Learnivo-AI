@@ -1,11 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { BookMarked, Route, FileQuestion, FileText, FolderPlus, GitFork, Layers, Library, ListChecks, NotebookPen, Plus, Search, Sparkles, Timer, Trash2 } from 'lucide-react-native';
+import { BookMarked, Compass, Route, FileQuestion, FileText, FolderPlus, GitFork, Layers, Library, ListChecks, NotebookPen, Plus, Search, Sparkles, Timer, Trash2 } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import { computeMastery, isDueOn, notePreview } from '@learnivo/shared';
+import { computeMastery, isDueOn, notePreview, stageOf } from '@learnivo/shared';
+import { ExploreHub } from '@/components/ExploreHub';
 import { OriginBadge } from '@/components/OriginBadge';
 import { StudyPathChips } from '@/components/StudyPathCard';
-import { Badge, Button, Card, Chip, EmptyState, IconButton, Input, ProgressBar, Row, Screen, Stack, T } from '@/components/ui/core';
+import { Badge, Button, Card, Chip, EmptyState, IconButton, Input, ProgressBar, Row, Screen, Segmented, Stack, T } from '@/components/ui/core';
 import { confirm, toast } from '@/components/ui/feedback';
 import { HeroStat, PageHero } from '@/components/ui/PageHero';
 import { Sheet } from '@/components/ui/Sheet';
@@ -32,6 +33,9 @@ export default function Study() {
   const { c } = useTheme();
   const params = useLocalSearchParams<{ tab?: Tab }>();
   const [tab, setTab] = useState<Tab>(params.tab && TABS.some((t) => t.value === params.tab) ? params.tab : 'subjects');
+  // Explore (the best ready-made features for this student) comes first; their own saved work is one tap away.
+  const [area, setArea] = useState<'explore' | 'library'>(params.tab ? 'library' : 'explore');
+  const stage = useDb((s) => stageOf(s.profile));
   const [q, setQ] = useState('');
   const [subjectFilter, setSubjectFilter] = useState<string | null>(null);
   const [newSubject, setNewSubject] = useState<string | null>(null);
@@ -81,7 +85,7 @@ export default function Study() {
       {/* Sections build up one after another. */}
       <Stagger>
       <PageHero
-        eyebrow="Your library"
+        eyebrow="Learn and revise"
         title="Study"
         subtitle={session ? `Works offline · synced${lastSyncAt ? ` ${relativeTime(lastSyncAt)}` : ''}${outboxCount ? ` · ${outboxCount} waiting` : ''}` : 'Works offline · sign in to sync'}
         icon={BookMarked}>
@@ -91,6 +95,20 @@ export default function Study() {
           <HeroStat value={totalDue} label="cards due" />
         </Row>
       </PageHero>
+
+      <Segmented
+        options={[
+          { value: 'explore', label: 'Explore', icon: Compass },
+          { value: 'library', label: 'My library', icon: BookMarked },
+        ]}
+        value={area}
+        onChange={setArea}
+      />
+
+      {area === 'explore' ? (
+        <ExploreHub stage={stage} />
+      ) : (
+      <>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, borderWidth: 1, borderColor: c.glassBorder, borderRadius: radius.xl, paddingHorizontal: space.md, backgroundColor: c.glass }}>
         <Search size={18} color={c.textFaint} />
@@ -295,6 +313,9 @@ export default function Study() {
           })}
           {!decks.length ? <EmptyState icon={Layers} title="No flashcards yet" body="Create a deck by hand, import “term: definition” lines, generate cards from your notes, or add a ready-made deck." /> : null}
         </Stack>
+      )}
+
+      </>
       )}
 
       <Sheet visible={newSubject !== null} title="Add subject" onClose={() => setNewSubject(null)}>

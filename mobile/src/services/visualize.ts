@@ -3,7 +3,7 @@
  * few on this device (offline re-reading), and turns one into a note or a mind map.
  * Every link shown comes from the server's searches (Wikipedia, Wikimedia Commons, Sketchfab).
  */
-import { mindNodesFromVisual, youtubeSearchUrl, type AiVisual, type VisualResearch, type VisualizeRequest, type VisualizeResponse } from '@learnivo/shared';
+import { mindNodesFromVisual, youtubeSearchUrl, type AiVisual, type VisualResearch, type VisualSource, type VisualizeRequest, type VisualizeResponse } from '@learnivo/shared';
 import type { MindMapRec, Note } from '@/types/models';
 import { storage } from '@/storage/backend';
 import { getState } from '@/stores/db';
@@ -46,9 +46,22 @@ export async function forgetVisual(id: string) {
   await storage.setMeta(KEY, JSON.stringify((await loadRecentVisuals()).filter((x) => x.id !== id)));
 }
 
-/** One request from the daily AI allowance. */
+/**
+ * Step 1 (a second or two, no AI): Wikipedia summaries to read while the explanation is written.
+ * Any failure just means nothing to show early, never an error.
+ */
+export async function visualSources(topic: string, signal?: AbortSignal): Promise<VisualSource[]> {
+  try {
+    const res = await postJson<{ sources: VisualSource[] }>('/api/visualize/sources', { requestId: uuid(), topic: topic.trim().slice(0, 200) }, signal, 20_000);
+    return Array.isArray(res.sources) ? res.sources : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Step 2: the explanation itself (one request from the daily AI allowance). Videos and 3D models come in step 3. */
 export async function visualize(topic: string, level: VisualizeRequest['level'], signal?: AbortSignal): Promise<SavedVisual> {
-  const req: VisualizeRequest = { requestId: uuid(), topic: topic.trim().slice(0, 200), level };
+  const req: VisualizeRequest = { requestId: uuid(), topic: topic.trim().slice(0, 200), level, extras: false };
   let res: VisualizeResponse;
   try {
     res = await postJson<VisualizeResponse>('/api/ai/visualize', req, signal, 150_000);
@@ -62,6 +75,20 @@ export async function visualize(topic: string, level: VisualizeRequest['level'],
   await remember(v);
   logSession('notes', 2);
   return v;
+}
+
+/** Step 3 (no AI): videos and 3D models for an explanation already on screen. On failure the explanation stays as it is. */
+export async function addVisualExtras(v: SavedVisual, signal?: AbortSignal): Promise<SavedVisual> {
+  try {
+    const extras = await postJson<Omit<VisualResearch, 'sources'>>('/api/visualize/extras', { requestId: uuid(), topic: v.topic, videoQuery: v.data.videoQuery, modelQuery: v.data.modelQuery }, signal, 30_000);
+    const next: SavedVisual = { ...v, research: { ...v.research, videos: extras.videos ?? [], models: extras.models ?? [], videoSearches: extras.videoSearches ?? [] } };
+    await remember(next);
+    return next;
+  } catch {
+    // Searches that open YouTube need no server, so there is always something to watch.
+    const q = v.data.videoQuery || v.topic;
+    return { ...v, research: { ...v.research, videoSearches: v.research.videoSearches.length ? v.research.videoSearches : [{ label: `${q} explained`, url: youtubeSearchUrl(`${q} explained`) }] } };
+  }
 }
 
 /** The explanation as a Markdown note (sources listed as links). */

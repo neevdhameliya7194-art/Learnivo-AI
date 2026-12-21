@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { audit, type Finding } from './helpers';
+import { audit, auditBoth, type Finding } from './helpers';
 
 /** Sign-up as a school / JEE / NEET student (ADR-273): stage and class shape Home, Profile and practice. */
 async function onboardAs(page: Page, stage: 'school' | 'jee' | 'neet', grade: string) {
@@ -36,6 +36,16 @@ test('NEET student: practice shortcuts on Home, NEET chapters, a practice set an
   await expect(page).toHaveURL(/\/mock\//);
   await expect(page.getByRole('heading', { name: 'Question 1 of 30' })).toBeVisible();
 
+  // Chapter-wise PYQs for NEET: a Home tile, and the big card on Study → Explore.
+  await page.goto('/');
+  // (PYQ practice, used twice above, may now come first: most-used tools lead.)
+  await expect(page.getByTestId('home-tools').getByRole('button', { name: /^Chapter PYQs/ })).toBeVisible();
+  await page.goto('/study');
+  await expect(page.getByTestId('explore-lead')).toContainText('Chapter-wise PYQs and notes');
+  await auditBoth(page, '/study (explore)', findings);
+  await page.getByTestId('explore-lead').click();
+  await expect(page).toHaveURL(/\/pyq/);
+
   await page.goto('/profile');
   await expect(page.getByText('NEET prep · Class 12')).toBeVisible();
   expect(findings).toEqual([]);
@@ -47,7 +57,10 @@ test('school student in Class 9: school subjects and school shortcuts, no entran
   await expect(page.getByTestId('home-visualize')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Visualize: see a topic explained' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'PYQ practice: JEE and NEET questions by chapter' })).toHaveCount(0);
+  // Study opens on Explore with the stage's main feature; their own subjects are under My library.
   await page.goto('/study');
+  await expect(page.getByTestId('explore-lead')).toContainText('Board exam prep');
+  await page.getByRole('tab', { name: 'My library' }).click();
   for (const s of ['Mathematics', 'Science', 'English', 'Social Science']) await expect(page.getByText(s, { exact: true }).first()).toBeVisible();
 });
 

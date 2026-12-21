@@ -57,17 +57,27 @@ test('visualizer: built-in sample works without AI, and saves to notes', async (
 test('visualizer: AI answer with sources and a 3D model, kept for offline re-reading', async ({ page }) => {
   const findings: Finding[] = [];
   const sent: unknown[] = [];
+  // Three steps (ADR-283): Wikipedia first, then the AI explanation (held back here so the overview shows), then videos and 3D.
+  let release: () => void = () => {};
+  const held = new Promise<void>((r) => (release = r));
+  await page.route('**/api/visualize/sources', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ sources: answer.research.sources }) }));
   await page.route('**/api/ai/visualize', async (r) => {
     sent.push(JSON.parse(r.request().postData() ?? '{}'));
-    await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(answer) });
+    await held;
+    await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ...answer, research: { sources: answer.research.sources, videos: [], models: [], videoSearches: [] } }) });
   });
+  await page.route('**/api/visualize/extras', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ videos: [], models: answer.research.models, videoSearches: answer.research.videoSearches }) }));
   await page.route('https://sketchfab.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<html><body>viewer</body></html>' }));
   await onboard(page);
   await page.goto('/visualize');
   await page.getByTestId('viz-topic').fill('four stroke engine');
   await page.getByTestId('viz-go').click();
+  // While the AI writes: the Wikipedia overview is already readable.
+  await expect(page.getByTestId('viz-early-sources')).toContainText('A four-stroke engine completes four separate strokes');
+  await audit(page, '/visualize (waiting)', 'light', findings);
+  release();
   await expect(page.getByTestId('viz-result')).toBeVisible();
-  expect(sent).toEqual([expect.objectContaining({ topic: 'four stroke engine', level: 'exam' })]);
+  expect(sent).toEqual([expect.objectContaining({ topic: 'four stroke engine', level: 'exam', extras: false })]);
   await expect(page.getByText('AI · Groq')).toBeVisible();
   await expect(page.getByTestId('viz-section-compare')).toContainText('Every second turn');
   await expect(page.getByRole('link', { name: 'Four-stroke engine on Wikipedia' })).toBeVisible();
