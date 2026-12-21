@@ -501,3 +501,4 @@ export * from './bootstrap';
 export * from './semijoin';
 export * from './busarb';
 export * from './maintindex';
+export * from './planar';
