@@ -19,7 +19,7 @@ test('Defect removal efficiency lab: overall and per-step DRE, density, mistakes
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('escaped');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 475');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 476');
   await page.getByTestId('lab-defect').click();
   await expect(page).toHaveURL(/\/lab\/dre$/);
 
