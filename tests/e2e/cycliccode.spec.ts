@@ -18,8 +18,8 @@ test('Cyclic codes lab: systematic encoding, syndrome decoding, two errors, d_mi
   const findings: Finding[] = [];
   await onboard(page);
   await page.goto('/lab');
-  await page.getByTestId('labs-search').fill('syndrome');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 475');
+  await page.getByTestId('labs-search').fill('syndrome cyclic');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 476');
   await page.getByTestId('lab-cyclic').click();
   await expect(page).toHaveURL(/\/lab\/cycliccode$/);
 
