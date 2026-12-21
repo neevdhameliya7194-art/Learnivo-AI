@@ -263,6 +263,9 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-21 — Kolmogorov–Smirnov test lab (local, waiting for approval)**
+- New Probability and statistics lab: the Kolmogorov–Smirnov test. Type some data and a normal, uniform or exponential model to see the data's step curve against the model's curve, the biggest gap between them and whether it is big enough to reject the model. Practice questions included. 469 labs.
+
 **2026-12-21 — Overfitting and cross-validation lab (local, waiting for approval)**
 - New AI / ML lab: overfitting and cross-validation. Type some points to see polynomials of higher and higher degree fit them: the training error always falls, but the cross-validation error shows which degree really predicts new points best, and where the curve starts chasing noise. Practice questions included. 468 labs.
 
