@@ -512,3 +512,4 @@ export * from './waterhammer';
 export * from './maxmin';
 export * from './ceamp';
 export * from './ckmetrics';
+export * from './impinv';
