@@ -432,8 +432,10 @@ import { solveFfWave, type FfWaveKind } from './ffwave';
 import { solveSplay, splayLevels, type SplayOp } from './splay';
 import { failPrincipal, showFail, solveFailTheory } from './failtheory';
 import { syncGenEmf } from './syncgen';
+import { solvePlayfair } from './playfair';
+import { convPipeNu } from './convpipe';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6' | 'stable' | 'ode2' | 'moments' | 'friction' | 'mutual' | 'engine' | 'roc' | 'segmem' | 'prienc' | 'sigops' | 'mutation' | 'nat' | 'mesi' | 'spantree' | 'extsort' | 'mreg' | 'mealymoore' | 'quadform' | 'forktree' | 'clutch' | 'pagerank' | 'fftiming' | 'nodal' | 'nyquist' | 'cpump' | 'merge3' | 'contrv' | 'mvt' | 'switching' | 'fdequiv' | 'havel' | 'ambiguity' | 'bitpair' | 'rbtree' | 'balancing' | 'magcircuit' | 'sevenseg' | 'softmax' | 'xcorr' | 'ptlevels' | 'bplus' | 'codedist' | 'metacentre' | 'betagamma' | 'catalan' | 'wallace' | 'apfd' | 'reachdef' | 'contab' | 'skiplist' | 'thickcyl' | 'jury' | 'blayer' | 'genetic' | 'priinv' | 'timer555' | 'chebyshev' | 'magcomp' | 'genfunc' | 'countinf' | 'occ' | 'heateq' | 'availexpr' | 'sttest' | 'restable' | 'rabinkarp' | 'governor' | 'cyclic' | 'boyermoore' | 'poleplace' | 'tankdrain' | 'fisherlda' | 'lcom' | 'bully' | 'romberg' | 'birthday' | 'chrompoly' | 'schmitt' | 'pla' | 'renaming' | 'sethi' | 'nulls' | 'mosfet' | 'philosophers' | 'adaboost' | 'momentdist' | 'ammod' | 'mcdc' | 'shock' | 'mle' | 'gaussquad' | 'bytestuff' | 'decoderfn' | 'pigeonhole' | 'bitmapidx' | 'sdt' | 'basiccomp' | 'flywheel' | 'fmmod' | 'maxsub' | 'settling' | 'barber' | 'fuzzy' | 'mannwhitney' | 'recapture' | 'josephus' | 'fixedpt' | 'pathvec' | 'blockopt' | 'barrel' | 'wattmeter' | 'superkey' | 'interrupts' | 'bearing' | 'nqueens' | 'doubleint' | 'filealloc' | 'cutvertex' | 'lumped' | 'deltamod' | 'bilinear' | 'svm' | 'wilcoxon' | 'txline' | 'pcp' | 'mvd' | 'kanban' | 'tcpwin' | 'dram' | 'nandnor' | 'impactload' | 'predcorr' | 'burstpred' | 'hopfield' | 'histsel' | 'linkbudget' | 'burnside' | 'ruin' | 'exergy' | 'hull' | 'netgraph' | 'peephole' | 'dataflow' | 'omega' | 'fastadd' | 'optbst' | 'ac3' | 'hungarian' | 'openchannel' | 'digimod' | 'stride' | 'rivet' | 'kruskal' | 'hill' | 'acbridge' | 'scoreboard' | 'arden' | 'jmgo' | 'joinorder' | 'hall' | 'ffwave' | 'splay' | 'failtheory' | 'cfs' | 'residue' | 'qlearn' | 'syncgen';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6' | 'stable' | 'ode2' | 'moments' | 'friction' | 'mutual' | 'engine' | 'roc' | 'segmem' | 'prienc' | 'sigops' | 'mutation' | 'nat' | 'mesi' | 'spantree' | 'extsort' | 'mreg' | 'mealymoore' | 'quadform' | 'forktree' | 'clutch' | 'pagerank' | 'fftiming' | 'nodal' | 'nyquist' | 'cpump' | 'merge3' | 'contrv' | 'mvt' | 'switching' | 'fdequiv' | 'havel' | 'ambiguity' | 'bitpair' | 'rbtree' | 'balancing' | 'magcircuit' | 'sevenseg' | 'softmax' | 'xcorr' | 'ptlevels' | 'bplus' | 'codedist' | 'metacentre' | 'betagamma' | 'catalan' | 'wallace' | 'apfd' | 'reachdef' | 'contab' | 'skiplist' | 'thickcyl' | 'jury' | 'blayer' | 'genetic' | 'priinv' | 'timer555' | 'chebyshev' | 'magcomp' | 'genfunc' | 'countinf' | 'occ' | 'heateq' | 'availexpr' | 'sttest' | 'restable' | 'rabinkarp' | 'governor' | 'cyclic' | 'boyermoore' | 'poleplace' | 'tankdrain' | 'fisherlda' | 'lcom' | 'bully' | 'romberg' | 'birthday' | 'chrompoly' | 'schmitt' | 'pla' | 'renaming' | 'sethi' | 'nulls' | 'mosfet' | 'philosophers' | 'adaboost' | 'momentdist' | 'ammod' | 'mcdc' | 'shock' | 'mle' | 'gaussquad' | 'bytestuff' | 'decoderfn' | 'pigeonhole' | 'bitmapidx' | 'sdt' | 'basiccomp' | 'flywheel' | 'fmmod' | 'maxsub' | 'settling' | 'barber' | 'fuzzy' | 'mannwhitney' | 'recapture' | 'josephus' | 'fixedpt' | 'pathvec' | 'blockopt' | 'barrel' | 'wattmeter' | 'superkey' | 'interrupts' | 'bearing' | 'nqueens' | 'doubleint' | 'filealloc' | 'cutvertex' | 'lumped' | 'deltamod' | 'bilinear' | 'svm' | 'wilcoxon' | 'txline' | 'pcp' | 'mvd' | 'kanban' | 'tcpwin' | 'dram' | 'nandnor' | 'impactload' | 'predcorr' | 'burstpred' | 'hopfield' | 'histsel' | 'linkbudget' | 'burnside' | 'ruin' | 'exergy' | 'hull' | 'netgraph' | 'peephole' | 'dataflow' | 'omega' | 'fastadd' | 'optbst' | 'ac3' | 'hungarian' | 'openchannel' | 'digimod' | 'stride' | 'rivet' | 'kruskal' | 'hill' | 'acbridge' | 'scoreboard' | 'arden' | 'jmgo' | 'joinorder' | 'hall' | 'ffwave' | 'splay' | 'failtheory' | 'cfs' | 'residue' | 'qlearn' | 'syncgen' | 'playfair' | 'convpipe';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -867,6 +869,8 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'residue', name: 'Residue theorem', subject: 'Engineering Mathematics', href: '/lab/residue', difficulty: 3 },
   { id: 'qlearn', name: 'Q-learning update', subject: 'Machine Learning', href: '/lab/qlearn', difficulty: 2 },
   { id: 'syncgen', name: 'Alternator regulation (EMF method)', subject: 'Basic Electrical Engineering', href: '/lab/syncgen', difficulty: 2 },
+  { id: 'playfair', name: 'Playfair cipher', subject: 'Computer Networks', href: '/lab/playfair', difficulty: 2 },
+  { id: 'convpipe', name: 'Forced convection in a pipe', subject: 'Thermodynamics', href: '/lab/convpipe', difficulty: 2 },
   { id: 'kanban', name: 'Cumulative flow and Little’s law', subject: 'Software Engineering', href: '/lab/kanban', difficulty: 1 },
   { id: 'recapture', name: 'Capture–recapture defect estimate', subject: 'Software Engineering', href: '/lab/recapture', difficulty: 1 },
   { id: 'josephus', name: 'Josephus problem', subject: 'Discrete Mathematics', href: '/lab/josephus', difficulty: 2 },
@@ -13922,6 +13926,58 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
         `V cos φ + I·Ra = ${showFail(Number((v * pf + i * ra).toPrecision(4)))}; V sin φ ${kind === 'lag' ? '+' : '−'} I·Xs = ${showFail(Number((v * s + (kind === 'lag' ? 1 : -1) * i * xs).toPrecision(4)))}.`,
         `E = ${showFail(Number(e.toPrecision(4)))} V per phase, so regulation = (${showFail(Number(e.toPrecision(4)))} − ${v}) ÷ ${v} × 100 = ${showFail(value)} %.`,
       ],
+    };
+  },
+  playfair(r) {
+    const key = pick(r, ['MONARCHY', 'KEYWORD', 'SECURITY', 'NETWORK', 'CIPHER', 'PLAYFAIR', 'ROUTER', 'PACKET'] as const);
+    const word = pick(r, ['HELP', 'CODE', 'DATA', 'BYTE', 'LINK', 'NODE', 'PORT', 'MAIL', 'SEND', 'HASH', 'GATE', 'WIRE', 'SAFE', 'LOCK'] as const);
+    const enc = solvePlayfair({ key, text: word, mode: 'encrypt' });
+    const dec = r() < 0.35;
+    const rows = enc.square.map((row) => row.join(' '));
+    if (dec)
+      return {
+        prompt: [`A Playfair cipher uses the key word ${key} (I and J share a cell).`, `Decrypt the ciphertext ${enc.output}.`],
+        ask: 'Plaintext',
+        kind: 'text',
+        answer: word,
+        hint: 'Build the 5 × 5 square from the key, then for each pair: same row → move left, same column → move up, otherwise take the other corners of the rectangle.',
+        working: [`Key square rows: ${rows.join(' / ')}.`, ...solvePlayfair({ key, text: enc.output, mode: 'decrypt' }).steps.map((s) => s.note)],
+      };
+    return {
+      prompt: [`A Playfair cipher uses the key word ${key} (I and J share a cell).`, `Encrypt the plaintext ${word}.`],
+      ask: 'Ciphertext',
+      kind: 'text',
+      answer: enc.output,
+      hint: 'Build the 5 × 5 square from the key, split the word into pairs, then: same row → move right, same column → move down, otherwise take the other corners of the rectangle.',
+      working: [`Key square rows: ${rows.join(' / ')}.`, ...enc.steps.map((s) => s.note)],
+    };
+  },
+  convpipe(r) {
+    const fluid = pick(r, [
+      { name: 'Water', rho: 997, mu: 8.9e-4, k: 0.607, cp: 4180 },
+      { name: 'Air', rho: 1.164, mu: 1.872e-5, k: 0.02588, cp: 1007 },
+    ] as const);
+    const d = pick(r, [0.01, 0.02, 0.025, 0.04, 0.05] as const);
+    const v = fluid.name === 'Water' ? pick(r, [0.5, 1, 1.5, 2] as const) : pick(r, [10, 15, 20, 30] as const);
+    const heating = r() < 0.5;
+    const re = (fluid.rho * v * d) / fluid.mu;
+    const pr = (fluid.mu * fluid.cp) / fluid.k;
+    const nu = convPipeNu(re, pr, heating);
+    const h = (nu * fluid.k) / d;
+    const ask = pick(r, ['nu', 'h'] as const);
+    const value = Number((ask === 'nu' ? nu : h).toPrecision(4));
+    return {
+      prompt: [
+        `${fluid.name} (ρ = ${fluid.rho} kg/m³, μ = ${fluid.mu} Pa·s, k = ${fluid.k} W/m·K, cp = ${fluid.cp} J/kg·K) flows at ${v} m/s through a ${d * 1000} mm tube and is being ${heating ? 'heated' : 'cooled'}.`,
+        'Use Dittus–Boelter: Nu = 0.023 Re^0.8 Pr^n.',
+      ],
+      ask: ask === 'nu' ? 'Nusselt number Nu' : 'Heat transfer coefficient h (W/m²·K)',
+      kind: 'number',
+      value,
+      tolerance: Math.abs(value) * 0.01,
+      answer: showFail(value),
+      hint: `Re = ρVD/μ, Pr = μcp/k, n = ${heating ? '0.4 when heating' : '0.3 when cooling'}, then h = Nu·k/D.`,
+      working: [`Re = ${showFail(Number(re.toPrecision(4)))}, Pr = ${showFail(Number(pr.toPrecision(4)))}.`, `Nu = 0.023 × Re^0.8 × Pr^${heating ? 0.4 : 0.3} = ${showFail(Number(nu.toPrecision(4)))}; h = Nu·k/D = ${showFail(Number(h.toPrecision(4)))} W/m²·K.`],
     };
   },
   conv(r) {
