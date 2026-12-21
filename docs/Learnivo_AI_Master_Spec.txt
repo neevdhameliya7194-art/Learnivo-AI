@@ -263,6 +263,10 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-21 — ARIES recovery and forward/backward chaining labs (local, waiting for approval)**
+- New DBMS lab: ARIES recovery. Type a log and which pages reached the disk, and see the analysis, redo and undo passes: the transaction and dirty page tables, which updates are redone or skipped and why, and the compensation records that roll back the losers. Practice questions included.
+- New AI / ML lab: forward and backward chaining. Type facts and if-then rules and a query, step through forward chaining, read the backward-chaining trace, and see the proof tree. Practice questions included. 481 labs in all.
+
 **2026-12-21 — BCD adder and LALR parsing labs (local, waiting for approval)**
 - New Digital logic lab: decimal (BCD) adder. Type two decimal numbers and watch each digit stage add in binary, check whether the sum is above 9, add 0110 and pass the decimal carry on. Practice questions included.
 - New Automata and compilers lab: CLR(1) and LALR(1) parsing. Type a grammar and see the LR(1) item sets with lookaheads, which sets merge into LALR(1) states, both parsing tables, and any conflicts merging adds, compared with SLR(1). Practice questions included. 479 labs in all.
