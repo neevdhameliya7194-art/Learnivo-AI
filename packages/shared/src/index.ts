@@ -506,3 +506,4 @@ export * from './actrec';
 export * from './ricart';
 export * from './weld';
 export * from './lzw';
+export * from './overfit';
