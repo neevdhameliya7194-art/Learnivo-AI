@@ -493,3 +493,5 @@ export * from './cfs';
 export * from './residue';
 export * from './qlearn';
 export * from './syncgen';
+export * from './playfair';
+export * from './convpipe';
