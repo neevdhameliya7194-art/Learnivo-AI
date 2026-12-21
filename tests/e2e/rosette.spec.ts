@@ -20,7 +20,7 @@ test('Strain rosette lab: rectangular and delta rosettes, principal strains and 
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('rosette');
   await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 483');
-  await page.getByTestId('lab-strain').click();
+  await page.getByTestId('lab-rosette').click();
   await expect(page).toHaveURL(/\/lab\/rosette$/);
 
   // The textbook rectangular rosette: 60, 135, 264 µε on steel.
