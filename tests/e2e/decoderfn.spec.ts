@@ -19,7 +19,7 @@ test('Decoder implementation lab: OR and NOR gates, the high output, mistakes an
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('decoder nor');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 481');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 482');
   await page.getByTestId('lab-decoder').click();
   await expect(page).toHaveURL(/\/lab\/decoderfn$/);
 
