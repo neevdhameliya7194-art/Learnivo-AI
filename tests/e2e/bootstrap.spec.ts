@@ -19,7 +19,7 @@ test('bootstrap lab: mean and median intervals, seeds, the t interval, mistakes 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('bootstrap');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 524');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 525');
   await page.getByTestId('lab-bootstrap').click();
   await expect(page).toHaveURL(/\/lab\/bootstrap$/);
 

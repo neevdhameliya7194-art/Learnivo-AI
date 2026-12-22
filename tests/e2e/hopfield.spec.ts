@@ -19,7 +19,7 @@ test('Hopfield lab: recall, spurious state, complement, overload, stepping, mist
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('hopfield');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 524');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 525');
   await page.getByTestId('lab-hopfield').click();
   await expect(page).toHaveURL(/\/lab\/hopfield$/);
 
