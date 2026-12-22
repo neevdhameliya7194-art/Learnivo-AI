@@ -19,7 +19,7 @@ test('Q-learning lab: episodes, the TD update, exploring or not, mistakes and pr
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('q-learning');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 515');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 516');
   await page.getByTestId('lab-q-learning').click();
   await expect(page).toHaveURL(/\/lab\/qlearn$/);
 

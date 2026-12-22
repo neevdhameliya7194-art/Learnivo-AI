@@ -19,7 +19,7 @@ test('I/O transfer lab: polling, interrupts and DMA, a device too fast, mistakes
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('interrupts');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 515');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 516');
   await page.getByTestId('lab-programmed').click();
   await expect(page).toHaveURL(/\/lab\/iotransfer$/);
 

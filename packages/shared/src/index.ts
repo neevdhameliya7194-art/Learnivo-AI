@@ -570,3 +570,4 @@ export * from './greibach';
 export * from './influence';
 export * from './optimisers';
 export * from './cellular';
+export * from './weibull';
