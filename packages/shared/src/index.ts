@@ -599,3 +599,4 @@ export * from './clocksync';
 export * from './chomsky';
 export * from './exactode';
 export * from './plateflow';
+export * from './suffixarr';

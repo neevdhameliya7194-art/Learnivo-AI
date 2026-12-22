@@ -19,7 +19,7 @@ test("Student's t-test lab: one-sample, pooled, Welch, paired, mistakes and prac
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('welch');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 544');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 545');
   await page.getByTestId('lab-student').click();
   await expect(page).toHaveURL(/\/lab\/ttest$/);
 

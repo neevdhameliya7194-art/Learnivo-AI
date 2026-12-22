@@ -19,11 +19,11 @@ test('Plate flow lab: moving plate, pressure, back flow, mistakes and practice',
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('couette');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 544');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 545');
   await page.getByTestId('lab-flow').click();
   await expect(page).toHaveURL(/\/lab\/plateflow$/);
 
-  await expect(page.getByTestId('pf-answer')).toHaveText('Each metre of width carries 1 litres a second at a mean speed of 0.5 m/s.');
+  await expect(page.getByTestId('pf-answer')).toHaveText('Each metre of width carries 1 litre a second at a mean speed of 0.5 m/s.');
   await both(page, '/lab/plateflow moving plate', findings);
   await page.getByTestId('pf-example-1').click();
   await expect(page.getByTestId('pf-line').nth(2)).toHaveText('du/dy = 0 at y = h/2 + μU/((−dp/dx)·h) = 1 mm, where the speed is 0.03 m/s.');
