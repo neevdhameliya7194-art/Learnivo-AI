@@ -19,7 +19,7 @@ test('IPv6 lab: compression, address types, prefixes, EUI-64, mistakes and pract
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('eui-64');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 506');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 507');
   await page.getByTestId('lab-ipv6').click();
   await expect(page).toHaveURL(/\/lab\/ipv6$/);
 
