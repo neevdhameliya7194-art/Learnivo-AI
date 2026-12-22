@@ -606,3 +606,4 @@ export * from './cowfork';
 export * from './coupon';
 export * from './stepmotor';
 export * from './siphon';
+export * from './bayesnet';
