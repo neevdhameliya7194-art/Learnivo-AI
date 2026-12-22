@@ -19,7 +19,7 @@ test('PCA lab: covariance, eigenvalues, scaling, mistakes and practice', async (
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('pca');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 501');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 502');
   await page.getByTestId('lab-principal').click();
   await expect(page).toHaveURL(/\/lab\/pca$/);
 
