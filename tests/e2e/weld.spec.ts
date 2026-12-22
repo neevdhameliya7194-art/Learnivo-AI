@@ -19,7 +19,7 @@ test('Fillet weld lab: throat, total length, balanced edge welds, mistakes and p
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('fillet');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 509');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 510');
   await page.getByTestId('lab-fillet').click();
   await expect(page).toHaveURL(/\/lab\/weld$/);
 
