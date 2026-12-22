@@ -19,7 +19,7 @@ test('Splay tree lab: zig-zig on a path, zig-zag, delete and join, mistakes and 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('zig-zig');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 523');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 524');
   await page.getByTestId('lab-splay').click();
   await expect(page).toHaveURL(/\/lab\/splay$/);
 
