@@ -591,3 +591,4 @@ export * from './faulttree';
 export * from './partitions';
 export * from './stuckat';
 export * from './haar';
+export * from './firing';
