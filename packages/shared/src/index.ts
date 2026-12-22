@@ -573,3 +573,4 @@ export * from './cellular';
 export * from './weibull';
 export * from './jobseq';
 export * from './dispatch';
+export * from './followpos';
