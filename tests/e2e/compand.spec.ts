@@ -19,7 +19,7 @@ test('Companding lab: μ-law, A-law, few bits, SNR, mistakes and practice', asyn
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('companding');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 544');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 545');
   await page.getByTestId('lab-companding').click();
   await expect(page).toHaveURL(/\/lab\/compand$/);
 

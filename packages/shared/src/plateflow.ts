@@ -116,6 +116,6 @@ export function solvePlate(input: PlateInput): PlateResult {
     laminar,
     profile: Array.from({ length: 41 }, (_, i) => ({ y: (i * h) / 40, u: speed((i * h) / 40) })),
     lines,
-    answer: `Each metre of width carries ${s4(q * 1000)} litres a second at a mean speed of ${s4(mean)} m/s${backTo === null ? '' : ', with back flow near the fixed plate'}.${laminar ? '' : ' Too fast for laminar flow: do not trust these numbers.'}`,
+    answer: `Each metre of width carries ${s4(q * 1000)} ${s4(q * 1000) === '1' ? 'litre' : 'litres'} a second at a mean speed of ${s4(mean)} m/s${backTo === null ? '' : ', with back flow near the fixed plate'}.${laminar ? '' : ' Too fast for laminar flow: do not trust these numbers.'}`,
   };
 }
