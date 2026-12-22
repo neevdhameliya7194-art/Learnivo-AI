@@ -562,3 +562,4 @@ export * from './racecond';
 export * from './svd';
 export * from './winfn';
 export * from './pkgmetrics';
+export * from './rvencode';
