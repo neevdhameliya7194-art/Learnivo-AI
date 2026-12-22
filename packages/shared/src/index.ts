@@ -575,3 +575,4 @@ export * from './jobseq';
 export * from './dispatch';
 export * from './followpos';
 export * from './datacube';
+export * from './metastab';
