@@ -19,7 +19,7 @@ test('Latin square lab: means, F tests, wrong squares and practice', async ({ pa
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('latin');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 549');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 550');
   await page.getByTestId('lab-latin').click();
   await expect(page).toHaveURL(/\/lab\/latinsq$/);
 

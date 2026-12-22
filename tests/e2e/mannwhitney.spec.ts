@@ -19,7 +19,7 @@ test('Mann–Whitney lab: ranks, U, exact and normal p, ties, mistakes and pract
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('whitney');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 549');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 550');
   await page.getByTestId('lab-mann–whitney').click();
   await expect(page).toHaveURL(/\/lab\/mannwhitney$/);
 
