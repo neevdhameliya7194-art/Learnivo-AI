@@ -564,3 +564,4 @@ export * from './winfn';
 export * from './pkgmetrics';
 export * from './rvencode';
 export * from './cmosgate';
+export * from './nim';
