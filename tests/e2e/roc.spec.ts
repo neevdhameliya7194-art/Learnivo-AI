@@ -19,7 +19,7 @@ test('ROC lab: AUC, pairs check, Youden, a threshold, ties, mistakes and practic
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('auc');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 500');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 501');
   await page.getByTestId('lab-roc').click();
   await expect(page).toHaveURL(/\/lab\/roc$/);
 

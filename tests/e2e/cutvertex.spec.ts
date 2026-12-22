@@ -19,7 +19,7 @@ test('Cut vertices lab: disc and low values, cut vertices, bridges, blocks, step
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('articulation');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 500');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 501');
   await page.getByTestId('lab-cut').click();
   await expect(page).toHaveURL(/\/lab\/cutvertex$/);
 
