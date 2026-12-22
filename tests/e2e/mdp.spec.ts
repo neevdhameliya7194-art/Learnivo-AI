@@ -19,7 +19,7 @@ test('Value iteration lab: the classic 4 × 3 world, sweeps, a cliff detour, mis
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('bellman update');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 506');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 507');
   await page.getByTestId('lab-value').click();
   await expect(page).toHaveURL(/\/lab\/mdp$/);
 

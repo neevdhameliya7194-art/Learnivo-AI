@@ -19,7 +19,7 @@ test('Mean value theorem lab: Rolle, Lagrange, the working, mistakes and practic
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('parallel tangent');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 506');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 507');
   await page.getByTestId('lab-mean').click();
   await expect(page).toHaveURL(/\/lab\/mvt$/);
 

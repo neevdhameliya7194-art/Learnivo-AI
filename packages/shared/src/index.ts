@@ -561,3 +561,4 @@ export * from './symcomp';
 export * from './racecond';
 export * from './svd';
 export * from './winfn';
+export * from './pkgmetrics';
