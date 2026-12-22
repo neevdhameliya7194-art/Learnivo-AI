@@ -66,14 +66,14 @@ function Average({ r, width }: { r: ClockSyncResult; width: number }) {
   const times = r.adjust.map((d) => d.time);
   const [lo, hi] = [Math.min(...times), Math.max(...times)];
   const span = hi - lo || 1;
-  const X = (t: number) => 76 + ((t - lo) / span) * (width - 76 - 40);
+  const X = (t: number) => 92 + ((t - lo) / span) * (width - 92 - 16);
   const avg = X(r.average ?? 0);
   const row = 34;
   const h = 34 + r.adjust.length * row + 8;
   return (
     <Svg width={width} height={h}>
       <Line x1={avg} y1={22} x2={avg} y2={h - 4} stroke={c.accent} strokeWidth={2.4} strokeDasharray="6 4" />
-      <SvgText x={Math.min(avg, width - 50)} y={14} fontSize={13} fontWeight="700" textAnchor="middle" fill={c.text}>
+      <SvgText x={Math.max(60, Math.min(avg, width - 50))} y={14} fontSize={13} fontWeight="700" textAnchor="middle" fill={c.text}>
         {`agreed ${clockTime(r.average ?? 0)}`}
       </SvgText>
       {r.adjust.map((d, i) => {
@@ -86,7 +86,7 @@ function Average({ r, width }: { r: ClockSyncResult; width: number }) {
             <SvgText x={2} y={y + 5} fontSize={13} fontWeight="700" fill={c.text}>
               {d.name}
             </SvgText>
-            <Line x1={56} y1={y} x2={width - 6} y2={y} stroke={c.border} strokeWidth={1} />
+            <Line x1={80} y1={y} x2={width - 6} y2={y} stroke={c.border} strokeWidth={1} />
             {Math.abs(avg - x) > 20 ? (
               <G>
                 <Line x1={x} y1={y} x2={avg - dir * 10} y2={y} stroke={col} strokeWidth={2.4} />
@@ -94,7 +94,7 @@ function Average({ r, width }: { r: ClockSyncResult; width: number }) {
               </G>
             ) : null}
             <Circle cx={x} cy={y} r={6} fill={col} />
-            <SvgText x={x} y={y - 9} fontSize={12} textAnchor="middle" fill={c.text}>
+            <SvgText x={72} y={y + 5} fontSize={13} textAnchor="end" fill={c.text}>
               {clockTime(d.time)}
             </SvgText>
           </G>
