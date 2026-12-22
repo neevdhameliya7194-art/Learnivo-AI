@@ -593,3 +593,4 @@ export * from './stuckat';
 export * from './haar';
 export * from './firing';
 export * from './earthpress';
+export * from './latinsq';

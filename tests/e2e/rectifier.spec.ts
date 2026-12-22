@@ -18,7 +18,7 @@ test('rectifier lab: half-wave, centre-tap and bridge, diode drops, mistakes and
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('rectifier');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 538');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 539');
   await page.getByTestId('lab-rectifiers').click();
   await expect(page).toHaveURL(/\/lab\/rectifier$/);
 
