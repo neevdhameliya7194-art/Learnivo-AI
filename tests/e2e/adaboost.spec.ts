@@ -19,7 +19,7 @@ test('AdaBoost lab: stumps, weights, alpha, the vote, mistakes and practice', as
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('adaboost');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 534');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 535');
   await page.getByTestId('lab-adaboost').click();
   await expect(page).toHaveURL(/\/lab\/adaboost$/);
 
