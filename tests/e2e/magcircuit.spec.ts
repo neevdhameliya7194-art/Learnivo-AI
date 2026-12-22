@@ -19,7 +19,7 @@ test('Magnetic circuit lab: reluctance, MMF, flux from a current, mistakes and p
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('reluctance');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 546');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 547');
   await page.getByTestId('lab-magnetic').click();
   await expect(page).toHaveURL(/\/lab\/magcircuit$/);
 
