@@ -19,7 +19,7 @@ test('AC-3 lab: arc revisions, a wiped domain, an unsolvable consistent problem,
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('arc consistency');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 554');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 555');
   await page.getByTestId('lab-ac-3').click();
   await expect(page).toHaveURL(/\/lab\/arcconsistency$/);
 

@@ -19,7 +19,7 @@ test('SSD lab: writes, garbage collection, write amplification, mistakes and pra
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('ssd stale');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 554');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 555');
   await page.getByTestId('lab-ssd').click();
   await expect(page).toHaveURL(/\/lab\/ssdgc$/);
 

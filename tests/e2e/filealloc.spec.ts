@@ -19,7 +19,7 @@ test('File allocation lab: contiguous, linked and indexed, disk reads, mistakes 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('file allocation');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 554');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 555');
   await page.getByTestId('lab-file').click();
   await expect(page).toHaveURL(/\/lab\/filealloc$/);
 

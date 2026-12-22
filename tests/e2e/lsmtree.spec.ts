@@ -19,7 +19,7 @@ test('LSM tree lab: tiering, leveling, tombstones, mistakes and practice', async
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('tombstones');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 554');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 555');
   await page.getByTestId('lab-lsm').click();
   await expect(page).toHaveURL(/\/lab\/lsmtree$/);
 

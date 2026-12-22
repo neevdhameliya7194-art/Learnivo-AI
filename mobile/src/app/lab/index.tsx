@@ -562,6 +562,7 @@ export const SIMS: { title: string; desc: string; icon: LucideIcon; href: Href; 
   { title: 'Three-way merge', desc: 'Merge two branches line by line as Git does: each side diffed against the common ancestor, stable and changed chunks, changes taken from one side or both, and conflicts with <<<<<<< ======= >>>>>>> markers', icon: GitBranch, href: '/lab/merge3', tags: 'Software engineering' },
   { title: 'Data-flow testing: du-pairs', desc: 'White-box tests from definitions and uses of variables: every def-use pair along a definition-clear path, c-uses and p-uses, and the all-defs, all-c-uses, all-p-uses and all-uses coverage of your own test paths through three small programs with loops', icon: Workflow, href: '/lab/dataflow', tags: 'Software engineering' },
   { title: 'Fault tree analysis', desc: 'What brings a system down: AND, OR and voting gates over basic events, the minimal cut sets, single points of failure, the exact chance of the top event against the hand estimate, and which event is most worth fixing', icon: ListTree, href: '/lab/faulttree', tags: 'Software engineering' },
+  { title: 'Crashing a project: time–cost trade-off', desc: 'Shorten a project day by day at the least extra cost: cost slopes, which critical activities to cut, several critical paths at once, a day given back, and the length with the lowest direct plus indirect cost', icon: TrendingDown, href: '/lab/crashing', tags: 'Software engineering' },
 ];
 
 // Subjects in the order they first appear; simulations of one subject are shown together.
