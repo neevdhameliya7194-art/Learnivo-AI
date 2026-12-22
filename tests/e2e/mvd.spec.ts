@@ -19,7 +19,7 @@ test('Multivalued dependency lab: groups, missing rows, 4NF split, mistakes and 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('multivalued');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 492');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 493');
   await page.getByTestId('lab-multivalued').click();
   await expect(page).toHaveURL(/\/lab\/mvd$/);
 
