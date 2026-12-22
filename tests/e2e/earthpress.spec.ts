@@ -19,7 +19,7 @@ test('Earth pressure lab: states, water, surface load, mistakes and practice', a
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('retaining wall');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 543');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 544');
   await page.getByTestId('lab-earth').click();
   await expect(page).toHaveURL(/\/lab\/earthpress$/);
 
