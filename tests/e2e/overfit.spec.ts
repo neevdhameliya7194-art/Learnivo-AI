@@ -19,7 +19,7 @@ test('Overfitting lab: training against cross-validation error, the degree to pi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('leave-one-out');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 484');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 485');
   await page.getByTestId('lab-overfitting').click();
   await expect(page).toHaveURL(/\/lab\/overfit$/);
 
