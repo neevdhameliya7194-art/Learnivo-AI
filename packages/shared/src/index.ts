@@ -585,3 +585,4 @@ export * from './ssdgc';
 export * from './wavestring';
 export * from './tfidf';
 export * from './wfq';
+export * from './karatsuba';
