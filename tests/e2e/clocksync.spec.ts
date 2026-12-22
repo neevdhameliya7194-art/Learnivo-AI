@@ -19,7 +19,7 @@ test('Clock synchronisation lab: Cristian, NTP, Berkeley, mistakes and practice'
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('berkeley');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 546');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 547');
   await page.getByTestId('lab-clock').click();
   await expect(page).toHaveURL(/\/lab\/clocksync$/);
 

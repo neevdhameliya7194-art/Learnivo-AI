@@ -19,7 +19,7 @@ test('SQL isolation lab: dirty, non-repeatable and phantom reads at four levels,
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('isolation');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 546');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 547');
   await page.getByTestId('lab-isolation').click();
   await expect(page).toHaveURL(/\/lab\/isolation$/);
 

@@ -601,3 +601,4 @@ export * from './exactode';
 export * from './plateflow';
 export * from './suffixarr';
 export * from './slidercrank';
+export * from './quorum';
