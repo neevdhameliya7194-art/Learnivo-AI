@@ -19,7 +19,7 @@ test('Predictor–corrector lab: Adams and Milne, error estimates, repeated corr
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('milne');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 533');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 534');
   await page.getByTestId('lab-predictor–corrector').click();
   await expect(page).toHaveURL(/\/lab\/predcorr$/);
 
