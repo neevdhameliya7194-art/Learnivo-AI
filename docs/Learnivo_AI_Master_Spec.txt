@@ -263,6 +263,16 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-22 — Eight more visual labs (local, waiting for approval)**
+- Operating systems: race condition. Two threads change one number at once, and one of the changes disappears.
+- Maths: singular value decomposition. What any small matrix does to a circle, and its closest simpler copy.
+- DBMS: SQL window functions. RANK, DENSE_RANK and ROW_NUMBER side by side on ties, and running totals.
+- Software engineering: package coupling. Which parts of a program are hard to change, and which depend on each other in a circle.
+- Computer organisation: RISC-V instruction encoding. One line of assembly packed into 32 bits, and back again.
+- Digital logic: CMOS complex gates. A gate drawn as switches that you can turn on and off.
+- Discrete maths: Nim and Grundy numbers. Who wins, which move wins, and why.
+- Signals and control: superheterodyne receiver. How a radio picks one station, and the unwanted one that can slip in.
+
 **2026-12-22 — Six more visual labs (local, waiting for approval)**
 - Maths: cubic splines. A smooth curve through your points, next to the wiggle of a single polynomial.
 - DSA: maximum flow. Send flow path by path through a network of pipes, and see the cut that proves no more will fit.
