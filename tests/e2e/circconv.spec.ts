@@ -19,7 +19,7 @@ test('Circular convolution lab: wrap-round, zero padding, concentric circles, ci
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('circulant');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 555');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 556');
   await page.getByTestId('lab-circular').click();
   await expect(page).toHaveURL(/\/lab\/circconv$/);
 
