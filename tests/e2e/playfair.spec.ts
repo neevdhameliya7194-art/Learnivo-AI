@@ -19,7 +19,7 @@ test('Playfair lab: the key square, the three rules, fillers, decrypting, mistak
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('playfair');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 495');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 496');
   await page.getByTestId('lab-playfair').click();
   await expect(page).toHaveURL(/\/lab\/playfair$/);
 

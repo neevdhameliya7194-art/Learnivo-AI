@@ -19,7 +19,7 @@ test('Chromatic polynomial lab: splits into colour classes, checks, mistakes and
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('colourings');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 495');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 496');
   await page.getByTestId('lab-chromatic').click();
   await expect(page).toHaveURL(/\/lab\/chrompoly$/);
 
