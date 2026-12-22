@@ -600,3 +600,4 @@ export * from './chomsky';
 export * from './exactode';
 export * from './plateflow';
 export * from './suffixarr';
+export * from './slidercrank';

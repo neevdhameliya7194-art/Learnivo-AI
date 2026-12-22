@@ -19,7 +19,7 @@ test('Working-set lab: the window, sizes, faults, thrashing, tapping a time, mis
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('thrashing');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 545');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 546');
   await page.getByTestId('lab-working-set').click();
   await expect(page).toHaveURL(/\/lab\/workingset$/);
 
