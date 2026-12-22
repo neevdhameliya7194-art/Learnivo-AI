@@ -583,3 +583,4 @@ export * from './vanderwaals';
 export * from './debruijn';
 export * from './ssdgc';
 export * from './wavestring';
+export * from './tfidf';
