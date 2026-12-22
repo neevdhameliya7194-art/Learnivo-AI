@@ -605,3 +605,4 @@ export * from './quorum';
 export * from './cowfork';
 export * from './coupon';
 export * from './stepmotor';
+export * from './siphon';

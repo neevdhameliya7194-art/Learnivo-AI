@@ -19,7 +19,7 @@ test('MOSFET lab: regions, Q-point, small-signal gain, mistakes and practice', a
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('mosfet');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 550');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 551');
   await page.getByTestId('lab-mosfet').click();
   await expect(page).toHaveURL(/\/lab\/mosfet$/);
 
