@@ -553,3 +553,4 @@ export * from './anova2';
 export * from './compand';
 export * from './backpatch';
 export * from './spline';
+export * from './maxflow';
