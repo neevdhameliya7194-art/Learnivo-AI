@@ -19,7 +19,7 @@ test('Gambler’s ruin lab: fair and unfair games, roulette as a fraction, the e
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('gambler');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 531');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 532');
   await page.getByTestId('lab-gambler’s').click();
   await expect(page).toHaveURL(/\/lab\/ruin$/);
 

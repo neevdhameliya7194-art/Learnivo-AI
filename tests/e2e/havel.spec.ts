@@ -19,7 +19,7 @@ test('Havel–Hakimi lab: graphic sequences, the graph built, failures, mistakes
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('havel');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 531');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 532');
   await page.getByTestId('lab-graphic').click();
   await expect(page).toHaveURL(/\/lab\/havel$/);
 
