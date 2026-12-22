@@ -19,7 +19,7 @@ test('Inclusion–exclusion lab: multiples, terms, Venn regions, mistakes and pr
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('multiples');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 512');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 513');
   await page.getByTestId('lab-inclusion–exclusion').click();
   await expect(page).toHaveURL(/\/lab\/incexc$/);
 
