@@ -578,3 +578,4 @@ export * from './datacube';
 export * from './metastab';
 export * from './vectorproc';
 export * from './noisefig';
+export * from './ahp';
