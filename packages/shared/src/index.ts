@@ -611,3 +611,4 @@ export * from './systolic';
 export * from './plate';
 export * from './crashing';
 export * from './dualslope';
+export * from './contfrac';

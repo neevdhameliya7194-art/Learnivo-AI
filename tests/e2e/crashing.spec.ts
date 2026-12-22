@@ -19,7 +19,7 @@ test('Crashing a project lab: cost slopes, day by day, a day given back, mistake
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('crashing slopes');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 556');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 557');
   await page.getByTestId('lab-crashing').click();
   await expect(page).toHaveURL(/\/lab\/crashing$/);
 
@@ -32,7 +32,6 @@ test('Crashing a project lab: cost slopes, day by day, a day given back, mistake
   await page.getByTestId('lab-end').click();
   await expect(page.getByTestId('lab-note')).toContainText('Cut B and C by 1 day');
   await both(page, '/lab/crashing shortest', findings);
-  await page.screenshot({ path: 'test-results/shot-crashing.png', fullPage: true });
 
   await page.getByTestId('cr-example-2').click();
   await page.getByTestId('lab-next').click();

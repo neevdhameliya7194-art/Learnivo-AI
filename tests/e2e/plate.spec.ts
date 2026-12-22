@@ -19,7 +19,7 @@ test('Laplace equation on a plate lab: sweeps, heat map, best factor, mistakes a
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('over-relaxation');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 556');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 557');
   await page.getByTestId('lab-laplace').click();
   await expect(page).toHaveURL(/\/lab\/plate$/);
 
@@ -31,7 +31,6 @@ test('Laplace equation on a plate lab: sweeps, heat map, best factor, mistakes a
   await page.getByTestId('lab-end').click();
   await expect(page.getByTestId('lab-note')).toContainText('That is below 0.0001, so stop.');
   await both(page, '/lab/plate settled', findings);
-  await page.screenshot({ path: 'test-results/shot-plate.png', fullPage: true });
 
   // The best factor saves most of the sweeps on a finer grid.
   await page.getByTestId('pl-example-2').click();

@@ -19,14 +19,13 @@ test('Dual-slope ADC lab: count, hum, saturation, mistakes and practice', async 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('dual-slope');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 556');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 557');
   await page.getByTestId('lab-dual-slope').click();
   await expect(page).toHaveURL(/\/lab\/dualslope$/);
 
   await expect(page.getByTestId('ds-answer')).toHaveText('The counter stops at 1200 and shows 1.2 V. One conversion takes 44 ms.');
   await expect(page.getByTestId('ds-line').nth(5)).toHaveText('The first slope holds exactly 1 period of the 50 Hz hum, so it averages to zero.');
   await both(page, '/lab/dualslope multimeter', findings);
-  await page.screenshot({ path: 'test-results/shot-dualslope.png', fullPage: true });
 
   // Another RC changes the picture but not the count.
   await page.getByTestId('ds-rc').fill('40');
