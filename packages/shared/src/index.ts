@@ -610,3 +610,4 @@ export * from './bayesnet';
 export * from './systolic';
 export * from './plate';
 export * from './crashing';
+export * from './dualslope';
