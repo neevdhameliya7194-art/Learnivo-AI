@@ -550,3 +550,4 @@ export * from './bdd';
 export * from './fileperm';
 export * from './permcycle';
 export * from './anova2';
+export * from './compand';
