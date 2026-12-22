@@ -19,7 +19,7 @@ test('ARIES lab: analysis, redo, undo with CLRs, flushed pages, mistakes and pra
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('aries recovery');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 541');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 542');
   await page.getByTestId('lab-aries').click();
   await expect(page).toHaveURL(/\/lab\/aries$/);
 

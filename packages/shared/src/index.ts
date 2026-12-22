@@ -596,3 +596,4 @@ export * from './earthpress';
 export * from './latinsq';
 export * from './lsmtree';
 export * from './clocksync';
+export * from './chomsky';
