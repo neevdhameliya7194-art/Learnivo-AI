@@ -548,3 +548,4 @@ export * from './dcdc';
 export * from './tomasulo';
 export * from './bdd';
 export * from './fileperm';
+export * from './permcycle';
