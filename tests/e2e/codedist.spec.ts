@@ -19,7 +19,7 @@ test('Hamming distance lab: pair distances, d_min, decoding, ties, mistakes and 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('minimum distance');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 532');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 533');
   await page.getByTestId('lab-hamming').click();
   await expect(page).toHaveURL(/\/lab\/codedist$/);
 
