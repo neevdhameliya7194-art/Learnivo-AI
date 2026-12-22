@@ -19,7 +19,7 @@ test('Wait-die and wound-wait lab: deadlock broken, both schemes, stepping, mist
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('wound');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 489');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 490');
   await page.getByTestId('lab-wait-die').click();
   await expect(page).toHaveURL(/\/lab\/deadprev$/);
 
