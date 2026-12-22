@@ -263,6 +263,15 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-23 — Six visual labs: engines, copies, stickers and siphons (local, waiting for approval)**
+- Mechanics and structures: slider-crank mechanism. How a piston moves and how its push turns the crank.
+- DBMS: quorum replication. How many copies must answer before a read is sure to be up to date.
+- Operating systems: copy-on-write fork. Why starting a new process does not copy its memory.
+- Probability and statistics: coupon collector. How many packets it takes to complete a set.
+- Circuits: stepper motor. One exact angle for each pulse, with half steps and microsteps.
+- Thermodynamics and fluids: siphon. How water climbs over a wall, and when it stops.
+- 551 labs and 547 practice topics in all. Committed locally; not yet on the website.
+
 **2026-12-23 — Six more visual labs (local, waiting for approval)**
 - DBMS: LSM tree. How write-heavy databases store data in sorted runs and merge them.
 - Operating systems: clock synchronisation. How computers agree on the time although messages take time.
