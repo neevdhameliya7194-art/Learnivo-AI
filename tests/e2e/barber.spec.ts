@@ -19,7 +19,7 @@ test('Sleeping barber lab: waking, waiting, leaving, step by step, mistakes and 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('barber');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 493');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 494');
   await page.getByTestId('lab-sleeping').click();
   await expect(page).toHaveURL(/\/lab\/barber$/);
 
