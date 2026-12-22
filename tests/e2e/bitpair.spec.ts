@@ -19,7 +19,7 @@ test('Bit-pair recoding lab: groups, digits, partial products, mistakes and prac
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('radix-4');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 545');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 546');
   await page.getByTestId('lab-bit-pair').click();
   await expect(page).toHaveURL(/\/lab\/bitpair$/);
 
