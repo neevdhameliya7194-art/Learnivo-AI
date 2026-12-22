@@ -588,3 +588,4 @@ export * from './wfq';
 export * from './karatsuba';
 export * from './roofline';
 export * from './faulttree';
+export * from './partitions';
