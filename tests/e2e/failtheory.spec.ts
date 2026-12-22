@@ -19,7 +19,7 @@ test('Theories of failure lab: five theories, pure shear, a shaft, mistakes and 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('tresca');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 494');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 495');
   await page.getByTestId('lab-theories').click();
   await expect(page).toHaveURL(/\/lab\/failtheory$/);
 
