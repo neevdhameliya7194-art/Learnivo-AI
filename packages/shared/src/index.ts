@@ -580,3 +580,4 @@ export * from './vectorproc';
 export * from './noisefig';
 export * from './ahp';
 export * from './vanderwaals';
+export * from './debruijn';
