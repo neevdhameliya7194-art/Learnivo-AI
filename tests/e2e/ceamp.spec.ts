@@ -19,7 +19,7 @@ test('Common-emitter amplifier lab: bypassed and unbypassed RE, exact DC, source
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('bypassed');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 494');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 495');
   await page.getByTestId('lab-common-emitter').click();
   await expect(page).toHaveURL(/\/lab\/ceamp$/);
 
