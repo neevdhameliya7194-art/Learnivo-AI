@@ -19,7 +19,7 @@ test('Programmable logic lab: shared PLA terms, PAL and PROM sizes, mistakes and
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('programmable');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 516');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 517');
   await page.getByTestId('lab-programmable').click();
   await expect(page).toHaveURL(/\/lab\/pla$/);
 
