@@ -263,6 +263,16 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-23 — Another eight visual labs (local, waiting for approval)**
+- Computer organisation: the roofline model. Whether a loop is held back by the processor or by memory.
+- Software engineering: fault tree analysis. Which failures bring a system down, and how likely that is.
+- Discrete maths: integer partitions. Every way to split a number, drawn as rows of dots.
+- Digital logic: stuck-at faults. The fewest input patterns that prove a circuit has no stuck line.
+- Signals and control: the Haar wavelet transform. Averages and differences that show where a signal jumps.
+- Circuits: controlled rectifiers. How the firing angle of a thyristor sets the DC voltage.
+- Mechanics and structures: earth pressure on a wall. What soil and trapped water do to a retaining wall.
+- Probability and statistics: Latin square design. A fair test when rows and columns also matter.
+
 **2026-12-23 — Another six visual labs (local, waiting for approval)**
 - Discrete maths: De Bruijn sequences. Every word of n letters, once each, in the shortest ring.
 - Operating systems: SSD garbage collection. Why flash cannot overwrite a page, and what the extra copying costs.
