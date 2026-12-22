@@ -19,7 +19,7 @@ test('Signal operations lab: fold and shift, compression, even and odd parts, mi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('reversal');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 492');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 493');
   await page.getByTestId('lab-signal').click();
   await expect(page).toHaveURL(/\/lab\/sigops$/);
 
