@@ -263,6 +263,17 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-22 — Eight more visual labs (local, waiting for approval)**
+- Circuits: DC–DC converters. Buck, boost and buck–boost: see the inductor voltage and current over two switching periods and why a light load changes the output.
+- Computer organisation: Tomasulo's algorithm. Follow your own code through reservation stations and the common data bus, one cycle at a time.
+- Digital logic: binary decision diagrams. A truth table as a small graph, and how the order of the variables changes its size.
+- Operating systems: UNIX file permissions. chmod, umask, special bits, and which rule decides what each user may do.
+- Discrete maths: permutations and cycles, drawn as rings, with order, sign, inverse, powers and products.
+- Probability and statistics: two-way ANOVA for a randomised block design.
+- Signals and control: companding with the μ-law and A-law, and why telephones use it.
+- Automata and compilers: backpatching. Watch a compiler fill in jump targets it did not know yet.
+- Practice questions included for each. 497 labs in all.
+
 **2026-12-22 — Six new visual labs (local, waiting for approval)**
 - Computer networks: elliptic curves and ECDH. See every point of a curve over a small prime, add points, multiply by a private key bit by bit, and watch two people reach the same secret.
 - DSA: arithmetic coding. A whole message becomes one interval between 0 and 1; see the shortest safe code and decode it back.
