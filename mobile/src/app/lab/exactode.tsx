@@ -84,9 +84,11 @@ function Curves({ r, width }: { r: ExactResult; width: number }) {
         {path ? <Path d={path} stroke={c.accent} strokeWidth={3} fill="none" /> : null}
         <Circle cx={X(x0)} cy={Y(y0)} r={6} fill={c.warning} stroke={c.text} strokeWidth={1.5} />
       </G>
+      <Rect x={left + size - 46} y={Y(0) - 20} width={44} height={18} rx={4} fill={c.card} />
       <SvgText x={left + size - 6} y={Y(0) - 6} fontSize={12} textAnchor="end" fill={c.text}>
         {`x = ${half}`}
       </SvgText>
+      <Rect x={X(0) + 3} y={2} width={44} height={18} rx={4} fill={c.card} />
       <SvgText x={X(0) + 6} y={14} fontSize={12} fill={c.text}>
         {`y = ${half}`}
       </SvgText>
