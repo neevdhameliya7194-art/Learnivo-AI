@@ -19,7 +19,7 @@ test('Switching lab: circuit, message and packet times, the pipeline, mistakes a
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('store-and-forward');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 535');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 536');
   await page.getByTestId('lab-switching').click();
   await expect(page).toHaveURL(/\/lab\/switching$/);
 
