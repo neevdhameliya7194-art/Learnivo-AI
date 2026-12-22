@@ -19,7 +19,7 @@ test('Mealy and Moore lab: split states, outputs on transitions, both runs, mist
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('splitting states');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 513');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 514');
   await page.getByTestId('lab-mealy').click();
   await expect(page).toHaveURL(/\/lab\/mealymoore$/);
 
