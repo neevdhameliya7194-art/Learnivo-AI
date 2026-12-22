@@ -19,7 +19,7 @@ test('Decision diagram lab: majority, variable order, following a path, a consta
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('bdd');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 520');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 521');
   await page.getByTestId('lab-binary').click();
   await expect(page).toHaveURL(/\/lab\/bdd$/);
 

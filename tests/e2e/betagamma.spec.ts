@@ -19,7 +19,7 @@ test('Beta and gamma lab: gamma recurrence, negative x, beta, Wallis, mistakes a
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('wallis');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 520');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 521');
   await page.getByTestId('lab-beta').click();
   await expect(page).toHaveURL(/\/lab\/betagamma$/);
 

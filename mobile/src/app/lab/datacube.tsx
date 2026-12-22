@@ -42,7 +42,7 @@ function Lattice({ r, width }: { r: DatacubeResult; width: number }) {
         <G key={g.name}>
           <Rect x={at[i]!.x - box / 2} y={at[i]!.y - 20} width={box} height={40} rx={8} fill={c.bgElevated} />
           <Rect x={at[i]!.x - box / 2} y={at[i]!.y - 20} width={box} height={40} rx={8} fill={c.accent} fillOpacity={g.used ? 0.18 : 0} stroke={g.used ? c.accent : c.textMuted} strokeWidth={g.used ? 2 : 1} strokeDasharray={g.used ? undefined : '4 4'} />
-          <SvgText x={at[i]!.x} y={at[i]!.y - 2} fontSize={g.name.length > 16 ? 9.5 : 11.5} fontWeight="700" textAnchor="middle" fill={c.text}>
+          <SvgText x={at[i]!.x} y={at[i]!.y - 2} fontSize={Math.max(7, Math.min(11.5, (box * 1.95) / g.name.length))} fontWeight="700" textAnchor="middle" fill={c.text}>
             {g.name}
           </SvgText>
           <SvgText x={at[i]!.x} y={at[i]!.y + 13} fontSize={11} textAnchor="middle" fill={c.text}>
