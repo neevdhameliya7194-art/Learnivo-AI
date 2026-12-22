@@ -19,7 +19,7 @@ test('Omega network lab: destination-tag routing, blocking, passes, mistakes and
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('perfect shuffles');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 547');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 548');
   await page.getByTestId('lab-omega').click();
   await expect(page).toHaveURL(/\/lab\/omega$/);
 
