@@ -546,3 +546,4 @@ export * from './npv';
 export * from './isolation';
 export * from './dcdc';
 export * from './tomasulo';
+export * from './bdd';

@@ -123,13 +123,13 @@ function evalNode(n: Node, env: Record<string, number>): number {
 }
 
 /** Reads an expression such as A'B + AC or (A + B)(A' + C) into its truth table. */
-export function parseBoolExpr(text: string): { fn?: BoolFunction; error?: string } {
+export function parseBoolExpr(text: string, maxVars: number = BOOL_MAX_VARS): { fn?: BoolFunction; error?: string } {
   if (!text.trim()) return { error: "Write an expression such as A'B + AC." };
   const t = tokenize(text);
   if (!t.toks) return { error: t.error };
   const vars = [...new Set(t.toks.flatMap((x) => (x.t === 'var' ? [x.v] : [])))].sort();
   if (!vars.length) return { error: 'Use at least one variable (a letter).' };
-  if (vars.length > BOOL_MAX_VARS) return { error: `Use at most ${BOOL_MAX_VARS} different variables (found ${vars.join(', ')}).` };
+  if (vars.length > maxVars) return { error: `Use at most ${maxVars} different variables (found ${vars.join(', ')}).` };
   const p = parseNodes(t.toks);
   if (!p.node) return { error: p.error };
   const n = vars.length;
