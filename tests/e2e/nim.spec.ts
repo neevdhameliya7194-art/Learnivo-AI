@@ -19,7 +19,7 @@ test('Nim lab: Grundy numbers, XOR, winning moves, a game played out, mistakes a
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('grundy');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 518');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 519');
   await page.getByTestId('lab-nim').click();
   await expect(page).toHaveURL(/\/lab\/nim$/);
 
