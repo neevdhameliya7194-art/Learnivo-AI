@@ -505,8 +505,9 @@ import { VDW_GASES, showVdw, solveVdw, type VdwGas } from './vanderwaals';
 import { countDebruijnRings, solveDebruijn } from './debruijn';
 import { showSsd, solveSsd } from './ssdgc';
 import { showString, stringCoefficient } from './wavestring';
+import { showTfidf, solveTfidf } from './tfidf';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6' | 'stable' | 'ode2' | 'moments' | 'friction' | 'mutual' | 'engine' | 'roc' | 'segmem' | 'prienc' | 'sigops' | 'mutation' | 'nat' | 'mesi' | 'spantree' | 'extsort' | 'mreg' | 'mealymoore' | 'quadform' | 'forktree' | 'clutch' | 'pagerank' | 'fftiming' | 'nodal' | 'nyquist' | 'cpump' | 'merge3' | 'contrv' | 'mvt' | 'switching' | 'fdequiv' | 'havel' | 'ambiguity' | 'bitpair' | 'rbtree' | 'balancing' | 'magcircuit' | 'sevenseg' | 'softmax' | 'xcorr' | 'ptlevels' | 'bplus' | 'codedist' | 'metacentre' | 'betagamma' | 'catalan' | 'wallace' | 'apfd' | 'reachdef' | 'contab' | 'skiplist' | 'thickcyl' | 'jury' | 'blayer' | 'genetic' | 'priinv' | 'timer555' | 'chebyshev' | 'magcomp' | 'genfunc' | 'countinf' | 'occ' | 'heateq' | 'availexpr' | 'sttest' | 'restable' | 'rabinkarp' | 'governor' | 'cyclic' | 'boyermoore' | 'poleplace' | 'tankdrain' | 'fisherlda' | 'lcom' | 'bully' | 'romberg' | 'birthday' | 'chrompoly' | 'schmitt' | 'pla' | 'renaming' | 'sethi' | 'nulls' | 'mosfet' | 'philosophers' | 'adaboost' | 'momentdist' | 'ammod' | 'mcdc' | 'shock' | 'mle' | 'gaussquad' | 'bytestuff' | 'decoderfn' | 'pigeonhole' | 'bitmapidx' | 'sdt' | 'basiccomp' | 'flywheel' | 'fmmod' | 'maxsub' | 'settling' | 'barber' | 'fuzzy' | 'mannwhitney' | 'recapture' | 'josephus' | 'fixedpt' | 'pathvec' | 'blockopt' | 'barrel' | 'wattmeter' | 'superkey' | 'interrupts' | 'bearing' | 'nqueens' | 'doubleint' | 'filealloc' | 'cutvertex' | 'lumped' | 'deltamod' | 'bilinear' | 'svm' | 'wilcoxon' | 'txline' | 'pcp' | 'mvd' | 'kanban' | 'tcpwin' | 'dram' | 'nandnor' | 'impactload' | 'predcorr' | 'burstpred' | 'hopfield' | 'histsel' | 'linkbudget' | 'burnside' | 'ruin' | 'exergy' | 'hull' | 'netgraph' | 'peephole' | 'dataflow' | 'omega' | 'fastadd' | 'optbst' | 'ac3' | 'hungarian' | 'openchannel' | 'digimod' | 'stride' | 'rivet' | 'kruskal' | 'hill' | 'acbridge' | 'scoreboard' | 'arden' | 'jmgo' | 'joinorder' | 'hall' | 'ffwave' | 'splay' | 'failtheory' | 'cfs' | 'residue' | 'qlearn' | 'syncgen' | 'playfair' | 'convpipe' | 'kalman' | 'dabble' | 'bootstrap' | 'semijoin' | 'busarb' | 'maintindex' | 'planar' | 'actrec' | 'ricart' | 'weld' | 'lzw' | 'overfit' | 'kstest' | 'waterhammer' | 'maxmin' | 'ceamp' | 'ckmetrics' | 'impinv' | 'revolve' | 'secded' | 'primality' | 'bcdadder' | 'lalr' | 'aries' | 'chaining' | 'rosette' | 'insulation' | 'ecc' | 'arithcode' | 'attention' | 'epicyclic' | 'npv' | 'isolation' | 'dcdc' | 'tomasulo' | 'bdd' | 'fileperm' | 'permcycle' | 'anova2' | 'compand' | 'backpatch' | 'spline' | 'maxflow' | 'cdma' | 'accsamp' | 'combust' | 'symcomp' | 'racecond' | 'svd' | 'winfn' | 'pkgmetrics' | 'rvencode' | 'cmosgate' | 'nim' | 'superhet' | 'greibach' | 'influence' | 'optimisers' | 'cellular' | 'weibull' | 'jobseq' | 'dispatch' | 'followpos' | 'datacube' | 'metastab' | 'vectorproc' | 'noisefig' | 'ahp' | 'vanderwaals' | 'debruijn' | 'ssdgc' | 'wavestring';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6' | 'stable' | 'ode2' | 'moments' | 'friction' | 'mutual' | 'engine' | 'roc' | 'segmem' | 'prienc' | 'sigops' | 'mutation' | 'nat' | 'mesi' | 'spantree' | 'extsort' | 'mreg' | 'mealymoore' | 'quadform' | 'forktree' | 'clutch' | 'pagerank' | 'fftiming' | 'nodal' | 'nyquist' | 'cpump' | 'merge3' | 'contrv' | 'mvt' | 'switching' | 'fdequiv' | 'havel' | 'ambiguity' | 'bitpair' | 'rbtree' | 'balancing' | 'magcircuit' | 'sevenseg' | 'softmax' | 'xcorr' | 'ptlevels' | 'bplus' | 'codedist' | 'metacentre' | 'betagamma' | 'catalan' | 'wallace' | 'apfd' | 'reachdef' | 'contab' | 'skiplist' | 'thickcyl' | 'jury' | 'blayer' | 'genetic' | 'priinv' | 'timer555' | 'chebyshev' | 'magcomp' | 'genfunc' | 'countinf' | 'occ' | 'heateq' | 'availexpr' | 'sttest' | 'restable' | 'rabinkarp' | 'governor' | 'cyclic' | 'boyermoore' | 'poleplace' | 'tankdrain' | 'fisherlda' | 'lcom' | 'bully' | 'romberg' | 'birthday' | 'chrompoly' | 'schmitt' | 'pla' | 'renaming' | 'sethi' | 'nulls' | 'mosfet' | 'philosophers' | 'adaboost' | 'momentdist' | 'ammod' | 'mcdc' | 'shock' | 'mle' | 'gaussquad' | 'bytestuff' | 'decoderfn' | 'pigeonhole' | 'bitmapidx' | 'sdt' | 'basiccomp' | 'flywheel' | 'fmmod' | 'maxsub' | 'settling' | 'barber' | 'fuzzy' | 'mannwhitney' | 'recapture' | 'josephus' | 'fixedpt' | 'pathvec' | 'blockopt' | 'barrel' | 'wattmeter' | 'superkey' | 'interrupts' | 'bearing' | 'nqueens' | 'doubleint' | 'filealloc' | 'cutvertex' | 'lumped' | 'deltamod' | 'bilinear' | 'svm' | 'wilcoxon' | 'txline' | 'pcp' | 'mvd' | 'kanban' | 'tcpwin' | 'dram' | 'nandnor' | 'impactload' | 'predcorr' | 'burstpred' | 'hopfield' | 'histsel' | 'linkbudget' | 'burnside' | 'ruin' | 'exergy' | 'hull' | 'netgraph' | 'peephole' | 'dataflow' | 'omega' | 'fastadd' | 'optbst' | 'ac3' | 'hungarian' | 'openchannel' | 'digimod' | 'stride' | 'rivet' | 'kruskal' | 'hill' | 'acbridge' | 'scoreboard' | 'arden' | 'jmgo' | 'joinorder' | 'hall' | 'ffwave' | 'splay' | 'failtheory' | 'cfs' | 'residue' | 'qlearn' | 'syncgen' | 'playfair' | 'convpipe' | 'kalman' | 'dabble' | 'bootstrap' | 'semijoin' | 'busarb' | 'maintindex' | 'planar' | 'actrec' | 'ricart' | 'weld' | 'lzw' | 'overfit' | 'kstest' | 'waterhammer' | 'maxmin' | 'ceamp' | 'ckmetrics' | 'impinv' | 'revolve' | 'secded' | 'primality' | 'bcdadder' | 'lalr' | 'aries' | 'chaining' | 'rosette' | 'insulation' | 'ecc' | 'arithcode' | 'attention' | 'epicyclic' | 'npv' | 'isolation' | 'dcdc' | 'tomasulo' | 'bdd' | 'fileperm' | 'permcycle' | 'anova2' | 'compand' | 'backpatch' | 'spline' | 'maxflow' | 'cdma' | 'accsamp' | 'combust' | 'symcomp' | 'racecond' | 'svd' | 'winfn' | 'pkgmetrics' | 'rvencode' | 'cmosgate' | 'nim' | 'superhet' | 'greibach' | 'influence' | 'optimisers' | 'cellular' | 'weibull' | 'jobseq' | 'dispatch' | 'followpos' | 'datacube' | 'metastab' | 'vectorproc' | 'noisefig' | 'ahp' | 'vanderwaals' | 'debruijn' | 'ssdgc' | 'wavestring' | 'tfidf';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -1033,6 +1034,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'debruijn', name: 'De Bruijn sequences', subject: 'Discrete Mathematics', href: '/lab/debruijn', difficulty: 2 },
   { id: 'ssdgc', name: 'SSD write amplification', subject: 'Operating Systems', href: '/lab/ssdgc', difficulty: 2 },
   { id: 'wavestring', name: 'Wave equation on a string', subject: 'Engineering Mathematics', href: '/lab/wavestring', difficulty: 3 },
+  { id: 'tfidf', name: 'TF-IDF and cosine similarity', subject: 'Machine Learning', href: '/lab/tfidf', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -16263,6 +16265,65 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: showString(value),
       hint: 'bₙ is proportional to sin(nπp/L)/n².',
       working: [`|sin(${n}π/${bottom})|/(${n}² × sin(π/${bottom})) = ${showString(value / 100)}, which is ${showString(value)}%.`],
+    };
+  },
+  tfidf(r) {
+    const ask = pick(r, ['idf', 'weight', 'cos', 'rank'] as const);
+    if (ask === 'idf' || ask === 'weight') {
+      const [N, df] = pick(r, [[1000, 10], [1000, 50], [10000, 100], [5000, 25], [800, 40], [2000, 500], [100, 20]] as const);
+      const count = int(r, 2, 9);
+      const idf = Math.log10(N / df);
+      const value = Number((ask === 'idf' ? idf : count * idf).toPrecision(6));
+      return {
+        prompt: [`A collection has ${N} documents, and ${df} of them contain the word "kernel".`, ...(ask === 'weight' ? [`One document uses it ${count} times. Take tf as the count.`] : []), 'Use idf = log₁₀(N/df).'],
+        ask: ask === 'idf' ? 'idf of "kernel"' : 'TF-IDF weight of "kernel" in that document',
+        kind: 'number',
+        value,
+        tolerance: 0.006,
+        answer: showTfidf(value),
+        hint: ask === 'idf' ? 'Divide first, then take the logarithm to base 10.' : 'Multiply the count by the idf.',
+        working: [`idf = log₁₀(${N}/${df}) = log₁₀ ${showTfidf(N / df)} = ${showTfidf(idf)}.`, ...(ask === 'weight' ? [`Weight = ${count} × ${showTfidf(idf)} = ${showTfidf(value)}.`] : [])],
+      };
+    }
+    if (ask === 'cos') {
+      const v = () => Array.from({ length: 3 }, () => int(r, 0, 4));
+      const q = v();
+      const d = v();
+      q[0]! += 1;
+      d[0]! += 1;
+      const dot = q.reduce((t, x, i) => t + x * d[i]!, 0);
+      const sq = (a: number[]) => a.reduce((t, x) => t + x * x, 0);
+      const value = Number((dot / Math.sqrt(sq(q) * sq(d))).toPrecision(6));
+      return {
+        prompt: [`A query has the weights q = (${q.join(', ')}) and a document has d = (${d.join(', ')}).`],
+        ask: 'Cosine similarity',
+        kind: 'number',
+        value,
+        tolerance: 0.006,
+        answer: showTfidf(value),
+        hint: 'q·d divided by both lengths.',
+        working: [`q·d = ${q.map((x, i) => `${x}×${d[i]}`).join(' + ')} = ${dot}.`, `|q| = √${sq(q)}, |d| = √${sq(d)}. cos = ${dot}/√${sq(q) * sq(d)} = ${showTfidf(value)}.`],
+      };
+    }
+    const words = ['cache', 'disk', 'page', 'lock'];
+    let docs: string[][] = [];
+    let out = solveTfidf({ docs: [['cache'], ['disk'], ['page']], query: ['cache'], scale: 'raw' });
+    // Draw again until one document clearly wins.
+    for (let t = 0; t < 40; t++) {
+      docs = Array.from({ length: 3 }, () => Array.from({ length: int(r, 2, 4) }, () => pick(r, words)));
+      out = solveTfidf({ docs, query: [pick(r, words), pick(r, words)], scale: 'raw' });
+      if (out.cosine[out.ranking[0]!]! > out.cosine[out.ranking[1]!]! + 0.02) break;
+    }
+    const best = out.ranking[0]!;
+    return {
+      prompt: [...out.input.docs.map((d, i) => `Document ${i + 1}: ${d.join(' ')}`), `Search: ${out.input.query.join(' ')}`, 'Weights are count × log₁₀(N/df), and documents are ranked by cosine.'],
+      ask: 'Number of the document that comes first',
+      kind: 'number',
+      value: best + 1,
+      tolerance: 0,
+      answer: String(best + 1),
+      hint: 'A word that is in all three documents has idf 0 and can be ignored.',
+      working: [...out.lines, `Cosines: ${out.cosine.map((x, i) => `document ${i + 1} ${showTfidf(x)}`).join(', ')}.`],
     };
   },
   conv(r) {
