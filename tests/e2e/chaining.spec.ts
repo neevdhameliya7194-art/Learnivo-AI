@@ -19,7 +19,7 @@ test('Chaining lab: forward chaining pop by pop, backward chaining with loop che
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('backward chaining');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 515');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 516');
   await page.getByTestId('lab-forward').click();
   await expect(page).toHaveURL(/\/lab\/chaining$/);
 
