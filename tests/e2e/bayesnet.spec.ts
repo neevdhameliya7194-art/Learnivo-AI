@@ -19,7 +19,7 @@ test('Bayesian network lab: burglar alarm, facts, explaining away, blocked paths
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('explaining away');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 556');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 557');
   await page.getByTestId('lab-bayesian').click();
   await expect(page).toHaveURL(/\/lab\/bayesnet$/);
 
@@ -52,7 +52,6 @@ test('Bayesian network lab: burglar alarm, facts, explaining away, blocked paths
   await expect(page.getByTestId('bn-error')).toHaveCount(0);
   await page.getByTestId('bn-ask-Study').click();
   await expect(page.getByTestId('bn-answer')).toHaveText('P(Study | Grasp) = 0.8. Without the facts it was 0.6.');
-  await page.screenshot({ path: 'test-results/bayesnet.png', fullPage: true });
 
   await page.getByTestId('practise-link').click();
   await expect(page.getByTestId('practice-choice')).toHaveText('1 topic chosen.');

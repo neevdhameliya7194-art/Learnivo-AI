@@ -19,7 +19,7 @@ test('Systolic array lab: beats, sums, other shapes, mistakes and practice', asy
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('systolic');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 556');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 557');
   await page.getByTestId('lab-systolic').click();
   await expect(page).toHaveURL(/\/lab\/systolic$/);
 
@@ -32,7 +32,6 @@ test('Systolic array lab: beats, sums, other shapes, mistakes and practice', asy
   await page.getByTestId('lab-next').click();
   await expect(page.getByTestId('lab-note')).toHaveText('Beat 3: 6 of 9 cells multiply. One of them is cell 1,1: 3 × 2 = 6, sum 7. Finished: C11 = 7.');
   await both(page, '/lab/systolic middle', findings);
-  await page.screenshot({ path: 'test-results/shot-systolic.png', fullPage: true });
   await page.getByTestId('lab-end').click();
   await expect(page.getByTestId('lab-note')).toContainText('Finished: C33 = 22.');
   await page.getByTestId('sy-example-2').click();
