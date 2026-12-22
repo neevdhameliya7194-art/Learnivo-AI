@@ -19,7 +19,7 @@ test('Disk access lab: capacity, latency, transfer, random against contiguous, m
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('rotational');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 527');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 528');
   await page.getByTestId('lab-hard').click();
   await expect(page).toHaveURL(/\/lab\/diskaccess$/);
 
