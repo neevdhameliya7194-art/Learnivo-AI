@@ -545,3 +545,4 @@ export * from './epicyclic';
 export * from './npv';
 export * from './isolation';
 export * from './dcdc';
+export * from './tomasulo';
