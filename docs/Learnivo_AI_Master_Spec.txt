@@ -263,6 +263,16 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-22 — Six more visual labs (local, waiting for approval)**
+- Maths: cubic splines. A smooth curve through your points, next to the wiggle of a single polynomial.
+- DSA: maximum flow. Send flow path by path through a network of pipes, and see the cut that proves no more will fit.
+- Computer networks: CDMA. Several stations share one channel at once, and each bit is pulled back out with a chip code.
+- Probability and statistics: acceptance sampling. How often a sampling plan passes bad lots or rejects good ones.
+- Thermodynamics and fluids: combustion. The air a fuel needs, and what a flue-gas test tells you.
+- Circuits: symmetrical components. An unbalanced three-phase set split into three balanced ones.
+- Fixed a few rare faults in older practice questions, such as an answer of 0 shown as −3.553e-15.
+- Practice questions included for each. 503 labs in all.
+
 **2026-12-22 — Eight more visual labs (local, waiting for approval)**
 - Circuits: DC–DC converters. Buck, boost and buck–boost: see the inductor voltage and current over two switching periods and why a light load changes the output.
 - Computer organisation: Tomasulo's algorithm. Follow your own code through reservation stations and the common data bus, one cycle at a time.
