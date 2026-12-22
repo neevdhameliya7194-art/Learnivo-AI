@@ -19,7 +19,7 @@ test('Open channel lab: Manning and Chézy, normal and critical depth, best sect
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('manning');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 532');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 533');
   await page.getByTestId('lab-open').click();
   await expect(page).toHaveURL(/\/lab\/openchannel$/);
 
