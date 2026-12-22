@@ -19,7 +19,7 @@ test('Bitmap index lab: value bitmaps, AND/OR/NOT steps, size, mistakes and prac
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('bitmap');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 524');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 525');
   await page.getByTestId('lab-bitmap').click();
   await expect(page).toHaveURL(/\/lab\/bitmapidx$/);
 

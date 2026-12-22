@@ -19,7 +19,7 @@ test('Support vector machine lab: widest margin, support vectors, a new point, m
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('widest street');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 524');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 525');
   await page.getByTestId('lab-support').click();
   await expect(page).toHaveURL(/\/lab\/svm$/);
 

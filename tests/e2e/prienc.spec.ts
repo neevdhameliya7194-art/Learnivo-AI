@@ -19,7 +19,7 @@ test('Priority encoder lab: highest and lowest wins, toggles, nothing on, mistak
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('encoder');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 524');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 525');
   await page.getByTestId('lab-priority').click();
   await expect(page).toHaveURL(/\/lab\/prienc$/);
 
