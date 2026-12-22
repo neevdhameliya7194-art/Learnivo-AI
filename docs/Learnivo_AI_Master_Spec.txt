@@ -263,6 +263,15 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-23 — Six more visual labs (local, waiting for approval)**
+- DBMS: LSM tree. How write-heavy databases store data in sorted runs and merge them.
+- Operating systems: clock synchronisation. How computers agree on the time although messages take time.
+- Automata and compilers: the Chomsky hierarchy. Which type a grammar is, and the rule that decides it.
+- Maths: exact differential equations. The test, the integrating factor and the solution curve.
+- Thermodynamics and fluids: flow between parallel plates. A moving plate, a pressure drop, or both.
+- DSA: suffix array. Sort every ending of a word, then find any pattern quickly.
+- 545 labs and 541 practice topics in all. Committed locally; not yet on the website.
+
 **2026-12-23 — Another eight visual labs (local, waiting for approval)**
 - Computer organisation: the roofline model. Whether a loop is held back by the processor or by memory.
 - Software engineering: fault tree analysis. Which failures bring a system down, and how likely that is.
