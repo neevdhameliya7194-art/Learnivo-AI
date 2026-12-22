@@ -19,7 +19,7 @@ test('Two-way ANOVA lab: both factors, levels, blocking, rows only, mistakes and
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('randomised block');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 539');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 540');
   await page.getByTestId('lab-two-way').click();
   await expect(page).toHaveURL(/\/lab\/anova2$/);
 
