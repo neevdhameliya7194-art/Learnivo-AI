@@ -17,8 +17,8 @@ test('binary codes lab: Gray, BCD, excess-3, Gray to binary, BCD addition, mista
   const findings: Finding[] = [];
   await onboard(page);
   await page.goto('/lab');
-  await page.getByTestId('labs-search').fill('excess');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 501');
+  await page.getByTestId('labs-search').fill('excess-3');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 502');
   await page.getByTestId('lab-bcd').click();
   await expect(page).toHaveURL(/\/lab\/bincodes$/);
 
