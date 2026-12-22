@@ -19,7 +19,7 @@ test('CMOS complex gate lab: pull-up and pull-down networks, switches, widths, m
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('aoi');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 521');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 522');
   await page.getByTestId('lab-cmos').click();
   await expect(page).toHaveURL(/\/lab\/cmosgate$/);
 

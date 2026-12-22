@@ -116,7 +116,7 @@ export function solveVector(input: VectorInput): VectorResult {
     cycles,
     lines: [
       ...convoys.map((c, i) => `Convoy ${i + 1}: ${c.items.map((k) => code[k]!.text).join('; ')}. ${i ? `It starts here because ${c.why}. ` : ''}Start-up ${c.startup} cycles.`),
-      `${chimes} convoy${chimes === 1 ? '' : 's'} = ${chimes} chime${chimes === 1 ? '' : 's'}, so about ${chimes} cycle${chimes === 1 ? '' : 's'} for each element. Start-up together: ${convoys.map((c) => c.startup).join(' + ')} = ${startup}.`,
+      `${chimes} convoy${chimes === 1 ? '' : 's'} = ${chimes} chime${chimes === 1 ? '' : 's'}, so about ${chimes} cycle${chimes === 1 ? '' : 's'} for each element. ${chimes === 1 ? `Start-up ${startup}.` : `Start-up together: ${convoys.map((c) => c.startup).join(' + ')} = ${startup}.`}`,
       `Strip mining: ⌈${n}/${mvl}⌉ = ${strips} strip${strips === 1 ? '' : 's'}.`,
       `T = ${strips} × (${overhead} + ${startup}) + ${n} × ${chimes} = ${cycles} cycles, or ${per} an element.`,
     ],

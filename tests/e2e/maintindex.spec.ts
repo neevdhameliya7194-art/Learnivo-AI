@@ -19,7 +19,7 @@ test('maintainability index lab: three modules, the length targets, mistakes and
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('maintainability');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 521');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 522');
   await page.getByTestId('lab-maintainability').click();
   await expect(page).toHaveURL(/\/lab\/maintindex$/);
 

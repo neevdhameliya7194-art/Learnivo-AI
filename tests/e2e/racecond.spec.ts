@@ -19,7 +19,7 @@ test('Race condition lab: interleavings, lost update, lock, mistakes and practic
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('lost update');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 521');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 522');
   await page.getByTestId('lab-race').click();
   await expect(page).toHaveURL(/\/lab\/racecond$/);
 
