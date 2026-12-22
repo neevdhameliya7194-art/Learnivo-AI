@@ -263,6 +263,14 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-23 — Another six visual labs (local, waiting for approval)**
+- Discrete maths: De Bruijn sequences. Every word of n letters, once each, in the shortest ring.
+- Operating systems: SSD garbage collection. Why flash cannot overwrite a page, and what the extra copying costs.
+- Maths: the wave equation. Pull a string, let go, and split its motion into harmonics.
+- AI / ML: TF-IDF and cosine similarity. How a search engine without AI ranks documents.
+- Computer networks: weighted fair queuing. How a router keeps one greedy flow from starving the others.
+- DSA: Karatsuba multiplication. Three smaller products instead of four.
+
 **2026-12-23 — Another seven visual labs (local, waiting for approval)**
 - Automata and compilers: regular expression straight to a DFA. Number the letters, see which can follow which, and read off the states.
 - DBMS: ROLLUP and CUBE. Details, subtotals and the grand total from one query.
