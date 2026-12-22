@@ -541,3 +541,4 @@ export * from './insulation';
 export * from './ecc';
 export * from './arithcode';
 export * from './attention';
+export * from './epicyclic';
