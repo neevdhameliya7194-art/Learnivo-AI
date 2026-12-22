@@ -19,7 +19,7 @@ test('Memory layout lab: struct padding, smallest order, byte order, mistakes an
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('endian');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 542');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 543');
   await page.getByTestId('lab-memory').click();
   await expect(page).toHaveURL(/\/lab\/memlayout$/);
 

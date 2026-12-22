@@ -597,3 +597,4 @@ export * from './latinsq';
 export * from './lsmtree';
 export * from './clocksync';
 export * from './chomsky';
+export * from './exactode';
