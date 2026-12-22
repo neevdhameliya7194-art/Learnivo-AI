@@ -551,3 +551,4 @@ export * from './fileperm';
 export * from './permcycle';
 export * from './anova2';
 export * from './compand';
+export * from './backpatch';
