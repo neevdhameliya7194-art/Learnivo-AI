@@ -304,7 +304,7 @@ $$;
 -- The students this student has blocked (from solutions or a group), so they can unblock them later.
 -- Names: their community name, else the name they use in a group both are in, else 'A student'.
 create or replace function public.my_blocked_students() returns jsonb
-language sql stable security definer set search_path = public as $
+language sql stable security definer set search_path = public as $$
   select coalesce(jsonb_agg(jsonb_build_object(
       'user_id', b.blocked_id,
       'name', coalesce(
@@ -315,7 +315,7 @@ language sql stable security definer set search_path = public as $
     ) order by b.created_at desc), '[]'::jsonb)
   from public.user_blocks b
   where b.blocker_id = auth.uid();
-$;
+$$;
 
 -- ---------- Moderators ----------
 
