@@ -69,7 +69,7 @@ function Diagram({ r, pos, kind, width }: { r: InfluenceResult; pos: InfluencePo
       {line
         .filter(([, y]) => y !== 0)
         .map(([x, y]) => (
-          <SvgText key={y} x={X(x!) + (x === 0 ? 4 : 0)} y={Y(y!) + (y! < 0 ? 15 : -7)} fontSize={11} fontWeight="700" textAnchor={x === 0 ? 'start' : 'middle'} fill={c.text}>
+          <SvgText key={y} x={X(x!) + 5} y={Y(y!) + (y! < 0 ? 15 : -7)} fontSize={11} fontWeight="700" fill={c.text}>
             {showInfluence(y!)}
           </SvgText>
         ))}

@@ -61,7 +61,7 @@ export default function GreibachLab() {
   const stage = r.stages[s.index]!;
 
   return (
-    <Screen title="Greibach normal form" subtitle="Rewrite a grammar so that every rule starts with a letter. Each step of a derivation then reads one letter." back>
+    <Screen title="Greibach normal form" subtitle="Every rule starts with a letter, so each step of a derivation reads one letter." back>
       <Stack gap={space.md}>
         <Card>
           <Stack gap={space.sm}>
