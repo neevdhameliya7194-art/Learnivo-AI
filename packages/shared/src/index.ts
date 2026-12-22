@@ -572,3 +572,4 @@ export * from './optimisers';
 export * from './cellular';
 export * from './weibull';
 export * from './jobseq';
+export * from './dispatch';
