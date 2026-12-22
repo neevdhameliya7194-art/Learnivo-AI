@@ -1694,7 +1694,7 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - Search-rule script at 511 labs: 0 mismatches in 465 count checks. Expected counts changed in `lab`, `coa`, `fpoints` and `swmetrics`, because their subjects grew.
 - After each lab: type checks, lint, all unit tests and the web export side by side with capped workers, then the new spec, practice, lab and every spec whose count changed. The three shared test files with time limits (`momentdist`, `markdownSpeed`, `boardGen`) ran by themselves afterwards. No test failed in any of these runs. Last run: typecheck clean, lint 0 errors and 10 old warnings, backend 135 + 4 skipped, app 290, shared 3852 passed.
 - Screenshots at 400 px led to two fixes: a label on the main-sequence line of the package chart, and the rd and opcode fields of the RISC-V strip having nearly the same colour.
-- **Full browser suite:** PENDING-FULL-SUITE: still running when this was written.
+- **Full browser suite:** `npx playwright test --fully-parallel --workers=7` (629 tests, 16.6 min): 626 passed, 3 skipped, 0 failed. The skipped tests are `groups`, `officialPapers` and `pyq`.
 
 ## 3nc. Cubic spline, maximum flow, CDMA, acceptance sampling, combustion and symmetrical components labs; full browser suite at 503 labs (2026-12-22, ADR-327)
 - Scheduled run (no lock was present). Solver tests, all passing at the end: `spline` 6, `maxflow` 5, `cdma` 5, `accsamp` 6, `combust` 6, `symcomp` 5. Two failed at first, both in the test's own expectation: −0 against 0 (maximum flow), and an AOQL of 0.0155 remembered from a textbook graph where the exact value is 0.01525. The AOQL is now checked against the published factors y = 0.3679, 0.84 and 1.371.
