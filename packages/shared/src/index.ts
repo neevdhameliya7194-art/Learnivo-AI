@@ -560,3 +560,4 @@ export * from './combust';
 export * from './symcomp';
 export * from './racecond';
 export * from './svd';
+export * from './winfn';
