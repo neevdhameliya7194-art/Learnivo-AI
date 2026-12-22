@@ -19,7 +19,7 @@ test('Chomsky normal form lab: every stage, the final grammar, mistakes and prac
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('nullable');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 551');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 552');
   await page.getByTestId('lab-chomsky').click();
   await expect(page).toHaveURL(/\/lab\/tocnf$/);
 
