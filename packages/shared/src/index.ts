@@ -604,3 +604,4 @@ export * from './slidercrank';
 export * from './quorum';
 export * from './cowfork';
 export * from './coupon';
+export * from './stepmotor';

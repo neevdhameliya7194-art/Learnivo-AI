@@ -19,7 +19,7 @@ test('Activation records lab: control and access links, recursion, mistakes and 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('nested procedures');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 549');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 550');
   await page.getByTestId('lab-activation').click();
   await expect(page).toHaveURL(/\/lab\/actrec$/);
 
