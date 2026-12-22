@@ -19,7 +19,7 @@ test('AHP lab: weights, consistency, ranking, mistakes and practice', async ({ p
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('hierarchy criteria');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 526');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 527');
   await page.getByTestId('lab-choosing').click();
   await expect(page).toHaveURL(/\/lab\/ahp$/);
 

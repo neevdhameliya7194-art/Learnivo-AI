@@ -503,8 +503,9 @@ import { friisFactor, showNoise } from './noisefig';
 import { AHP_RANDOM_INDEX, showAhp, solveAhp } from './ahp';
 import { VDW_GASES, showVdw, solveVdw, type VdwGas } from './vanderwaals';
 import { countDebruijnRings, solveDebruijn } from './debruijn';
+import { showSsd, solveSsd } from './ssdgc';
 
-export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6' | 'stable' | 'ode2' | 'moments' | 'friction' | 'mutual' | 'engine' | 'roc' | 'segmem' | 'prienc' | 'sigops' | 'mutation' | 'nat' | 'mesi' | 'spantree' | 'extsort' | 'mreg' | 'mealymoore' | 'quadform' | 'forktree' | 'clutch' | 'pagerank' | 'fftiming' | 'nodal' | 'nyquist' | 'cpump' | 'merge3' | 'contrv' | 'mvt' | 'switching' | 'fdequiv' | 'havel' | 'ambiguity' | 'bitpair' | 'rbtree' | 'balancing' | 'magcircuit' | 'sevenseg' | 'softmax' | 'xcorr' | 'ptlevels' | 'bplus' | 'codedist' | 'metacentre' | 'betagamma' | 'catalan' | 'wallace' | 'apfd' | 'reachdef' | 'contab' | 'skiplist' | 'thickcyl' | 'jury' | 'blayer' | 'genetic' | 'priinv' | 'timer555' | 'chebyshev' | 'magcomp' | 'genfunc' | 'countinf' | 'occ' | 'heateq' | 'availexpr' | 'sttest' | 'restable' | 'rabinkarp' | 'governor' | 'cyclic' | 'boyermoore' | 'poleplace' | 'tankdrain' | 'fisherlda' | 'lcom' | 'bully' | 'romberg' | 'birthday' | 'chrompoly' | 'schmitt' | 'pla' | 'renaming' | 'sethi' | 'nulls' | 'mosfet' | 'philosophers' | 'adaboost' | 'momentdist' | 'ammod' | 'mcdc' | 'shock' | 'mle' | 'gaussquad' | 'bytestuff' | 'decoderfn' | 'pigeonhole' | 'bitmapidx' | 'sdt' | 'basiccomp' | 'flywheel' | 'fmmod' | 'maxsub' | 'settling' | 'barber' | 'fuzzy' | 'mannwhitney' | 'recapture' | 'josephus' | 'fixedpt' | 'pathvec' | 'blockopt' | 'barrel' | 'wattmeter' | 'superkey' | 'interrupts' | 'bearing' | 'nqueens' | 'doubleint' | 'filealloc' | 'cutvertex' | 'lumped' | 'deltamod' | 'bilinear' | 'svm' | 'wilcoxon' | 'txline' | 'pcp' | 'mvd' | 'kanban' | 'tcpwin' | 'dram' | 'nandnor' | 'impactload' | 'predcorr' | 'burstpred' | 'hopfield' | 'histsel' | 'linkbudget' | 'burnside' | 'ruin' | 'exergy' | 'hull' | 'netgraph' | 'peephole' | 'dataflow' | 'omega' | 'fastadd' | 'optbst' | 'ac3' | 'hungarian' | 'openchannel' | 'digimod' | 'stride' | 'rivet' | 'kruskal' | 'hill' | 'acbridge' | 'scoreboard' | 'arden' | 'jmgo' | 'joinorder' | 'hall' | 'ffwave' | 'splay' | 'failtheory' | 'cfs' | 'residue' | 'qlearn' | 'syncgen' | 'playfair' | 'convpipe' | 'kalman' | 'dabble' | 'bootstrap' | 'semijoin' | 'busarb' | 'maintindex' | 'planar' | 'actrec' | 'ricart' | 'weld' | 'lzw' | 'overfit' | 'kstest' | 'waterhammer' | 'maxmin' | 'ceamp' | 'ckmetrics' | 'impinv' | 'revolve' | 'secded' | 'primality' | 'bcdadder' | 'lalr' | 'aries' | 'chaining' | 'rosette' | 'insulation' | 'ecc' | 'arithcode' | 'attention' | 'epicyclic' | 'npv' | 'isolation' | 'dcdc' | 'tomasulo' | 'bdd' | 'fileperm' | 'permcycle' | 'anova2' | 'compand' | 'backpatch' | 'spline' | 'maxflow' | 'cdma' | 'accsamp' | 'combust' | 'symcomp' | 'racecond' | 'svd' | 'winfn' | 'pkgmetrics' | 'rvencode' | 'cmosgate' | 'nim' | 'superhet' | 'greibach' | 'influence' | 'optimisers' | 'cellular' | 'weibull' | 'jobseq' | 'dispatch' | 'followpos' | 'datacube' | 'metastab' | 'vectorproc' | 'noisefig' | 'ahp' | 'vanderwaals' | 'debruijn';
+export type PracticeTopic = 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6' | 'stable' | 'ode2' | 'moments' | 'friction' | 'mutual' | 'engine' | 'roc' | 'segmem' | 'prienc' | 'sigops' | 'mutation' | 'nat' | 'mesi' | 'spantree' | 'extsort' | 'mreg' | 'mealymoore' | 'quadform' | 'forktree' | 'clutch' | 'pagerank' | 'fftiming' | 'nodal' | 'nyquist' | 'cpump' | 'merge3' | 'contrv' | 'mvt' | 'switching' | 'fdequiv' | 'havel' | 'ambiguity' | 'bitpair' | 'rbtree' | 'balancing' | 'magcircuit' | 'sevenseg' | 'softmax' | 'xcorr' | 'ptlevels' | 'bplus' | 'codedist' | 'metacentre' | 'betagamma' | 'catalan' | 'wallace' | 'apfd' | 'reachdef' | 'contab' | 'skiplist' | 'thickcyl' | 'jury' | 'blayer' | 'genetic' | 'priinv' | 'timer555' | 'chebyshev' | 'magcomp' | 'genfunc' | 'countinf' | 'occ' | 'heateq' | 'availexpr' | 'sttest' | 'restable' | 'rabinkarp' | 'governor' | 'cyclic' | 'boyermoore' | 'poleplace' | 'tankdrain' | 'fisherlda' | 'lcom' | 'bully' | 'romberg' | 'birthday' | 'chrompoly' | 'schmitt' | 'pla' | 'renaming' | 'sethi' | 'nulls' | 'mosfet' | 'philosophers' | 'adaboost' | 'momentdist' | 'ammod' | 'mcdc' | 'shock' | 'mle' | 'gaussquad' | 'bytestuff' | 'decoderfn' | 'pigeonhole' | 'bitmapidx' | 'sdt' | 'basiccomp' | 'flywheel' | 'fmmod' | 'maxsub' | 'settling' | 'barber' | 'fuzzy' | 'mannwhitney' | 'recapture' | 'josephus' | 'fixedpt' | 'pathvec' | 'blockopt' | 'barrel' | 'wattmeter' | 'superkey' | 'interrupts' | 'bearing' | 'nqueens' | 'doubleint' | 'filealloc' | 'cutvertex' | 'lumped' | 'deltamod' | 'bilinear' | 'svm' | 'wilcoxon' | 'txline' | 'pcp' | 'mvd' | 'kanban' | 'tcpwin' | 'dram' | 'nandnor' | 'impactload' | 'predcorr' | 'burstpred' | 'hopfield' | 'histsel' | 'linkbudget' | 'burnside' | 'ruin' | 'exergy' | 'hull' | 'netgraph' | 'peephole' | 'dataflow' | 'omega' | 'fastadd' | 'optbst' | 'ac3' | 'hungarian' | 'openchannel' | 'digimod' | 'stride' | 'rivet' | 'kruskal' | 'hill' | 'acbridge' | 'scoreboard' | 'arden' | 'jmgo' | 'joinorder' | 'hall' | 'ffwave' | 'splay' | 'failtheory' | 'cfs' | 'residue' | 'qlearn' | 'syncgen' | 'playfair' | 'convpipe' | 'kalman' | 'dabble' | 'bootstrap' | 'semijoin' | 'busarb' | 'maintindex' | 'planar' | 'actrec' | 'ricart' | 'weld' | 'lzw' | 'overfit' | 'kstest' | 'waterhammer' | 'maxmin' | 'ceamp' | 'ckmetrics' | 'impinv' | 'revolve' | 'secded' | 'primality' | 'bcdadder' | 'lalr' | 'aries' | 'chaining' | 'rosette' | 'insulation' | 'ecc' | 'arithcode' | 'attention' | 'epicyclic' | 'npv' | 'isolation' | 'dcdc' | 'tomasulo' | 'bdd' | 'fileperm' | 'permcycle' | 'anova2' | 'compand' | 'backpatch' | 'spline' | 'maxflow' | 'cdma' | 'accsamp' | 'combust' | 'symcomp' | 'racecond' | 'svd' | 'winfn' | 'pkgmetrics' | 'rvencode' | 'cmosgate' | 'nim' | 'superhet' | 'greibach' | 'influence' | 'optimisers' | 'cellular' | 'weibull' | 'jobseq' | 'dispatch' | 'followpos' | 'datacube' | 'metastab' | 'vectorproc' | 'noisefig' | 'ahp' | 'vanderwaals' | 'debruijn' | 'ssdgc';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -1029,6 +1030,7 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'ahp', name: 'Analytic hierarchy process', subject: 'Software Engineering', href: '/lab/ahp', difficulty: 2 },
   { id: 'vanderwaals', name: 'Van der Waals gas', subject: 'Thermodynamics', href: '/lab/vanderwaals', difficulty: 2 },
   { id: 'debruijn', name: 'De Bruijn sequences', subject: 'Discrete Mathematics', href: '/lab/debruijn', difficulty: 2 },
+  { id: 'ssdgc', name: 'SSD write amplification', subject: 'Operating Systems', href: '/lab/ssdgc', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -16146,6 +16148,71 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
       answer: String(value),
       hint: ask === 'line' ? 'Each press after the first few finishes one new word. How many words are there?' : 'Every arrow is one word of n letters.',
       working: ask === 'line' ? [`There are ${k}^${n} = ${words} codes.`, `The first ${n - 1} press${n === 2 ? ' finishes' : 'es finish'} no code, so ${words} + ${n - 1} = ${value}.`] : [`There are ${k}^${n - 1} = ${k ** (n - 1)} points, each with ${k} arrows out.`, `${k ** (n - 1)} × ${k} = ${value}.`],
+    };
+  },
+  ssdgc(r) {
+    const ask = pick(r, ['wa', 'life', 'over', 'copies'] as const);
+    if (ask === 'copies') {
+      const names = ['A', 'B', 'C', 'D', 'E', 'F'];
+      const again = Array.from({ length: 7 }, () => pick(r, names));
+      const out = solveSsd({ blocks: 4, pages: 3, writes: [...names, ...again] });
+      return {
+        prompt: [
+          'An SSD has 4 blocks of 3 pages and starts empty. Block 4 is the spare. Pages are written in order into blocks 1, 2 and 3.',
+          'When no free page is left, it takes the block with the most stale pages (then the fewest erases, then the lowest number), copies its live pages to the spare, erases it and makes it the new spare. The old copy of a page is stale as soon as the page is written again.',
+          `The computer writes: ${[...names, ...again].join(' ')}`,
+        ],
+        ask: 'Pages copied by garbage collection',
+        kind: 'number',
+        value: out.copied,
+        tolerance: 0,
+        answer: String(out.copied),
+        hint: 'The first 9 writes fill blocks 1 to 3. Mark every old copy as stale, then see which block the tenth write empties.',
+        working: [...out.steps.filter((s) => s.kind === 'collect').map((s) => s.note), `Copied in all: ${out.copied}.`],
+      };
+    }
+    if (ask === 'over') {
+      const data = pick(r, [100, 200, 240, 400, 480, 500, 800]);
+      const flash = data + pick(r, [12, 20, 28, 40, 56, 80]);
+      const value = Number((((flash - data) / data) * 100).toPrecision(6));
+      return {
+        prompt: [`An SSD contains ${flash} GB of flash but offers ${data} GB to the user.`],
+        ask: 'Over-provisioning in %',
+        kind: 'number',
+        value,
+        tolerance: 0.06,
+        answer: showSsd(value),
+        hint: 'Divide the hidden space by the space the user sees.',
+        working: [`(${flash} − ${data})/${data} = ${showSsd(value)}%.`],
+      };
+    }
+    const host = int(r, 4, 20) * 10;
+    const copied = int(r, 2, 30) * 5;
+    const wa = (host + copied) / host;
+    if (ask === 'wa') {
+      const value = Number(wa.toPrecision(6));
+      return {
+        prompt: [`A computer writes ${host} GB to an SSD. Garbage collection copies another ${copied} GB inside the drive.`],
+        ask: 'Write amplification',
+        kind: 'number',
+        value,
+        tolerance: 0.006,
+        answer: showSsd(value),
+        hint: 'Divide everything written to the flash by what the computer wrote.',
+        working: [`(${host} + ${copied})/${host} = ${showSsd(value)}.`],
+      };
+    }
+    const [cap, cycles, amp] = [pick(r, [250, 500, 1000, 2000]), pick(r, [600, 1000, 1500, 3000]), pick(r, [1.25, 1.5, 2, 2.5, 4])];
+    const value = Number(((cap * cycles) / amp / 1000).toPrecision(6));
+    return {
+      prompt: [`A ${cap} GB SSD can erase each cell ${cycles} times. Its write amplification is ${amp}, and wear is spread evenly.`],
+      ask: 'Data the computer can write in its lifetime, in TB (1 TB = 1000 GB)',
+      kind: 'number',
+      value,
+      tolerance: Math.max(0.5, value * 0.002),
+      answer: showSsd(value),
+      hint: 'The flash can take capacity × cycles. Only 1/WA of that is data from the computer.',
+      working: [`Flash writes: ${cap} × ${cycles} = ${cap * cycles} GB = ${(cap * cycles) / 1000} TB.`, `Divide by ${amp}: ${showSsd(value)} TB.`],
     };
   },
   conv(r) {
