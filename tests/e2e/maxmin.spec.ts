@@ -19,7 +19,7 @@ test('Max-min fairness lab: progressive filling, weights, everything fitting, mi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('progressive');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 542');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 543');
   await page.getByTestId('lab-max-min').click();
   await expect(page).toHaveURL(/\/lab\/maxmin$/);
 
