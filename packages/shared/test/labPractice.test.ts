@@ -71,6 +71,29 @@ describe('lab practice marking', () => {
     expect(checkPractice(q, 'about four')).toEqual({ correct: false, problem: 'Type a number, such as 12 or 4.25.' });
     expect(checkPractice(q, '  ')).toEqual({ correct: false, problem: 'Type your answer first.' });
   });
+  it('numbers: scientific notation, as shown in very small answers', () => {
+    const small = number(4.53999e-5, 1e-7);
+    for (const s of ['4.540e-5', '4.54e−5', '4.54E-5', '0.0000454']) expect(checkPractice(small, s).correct, s).toBe(true);
+    expect(checkPractice(small, '4.54e-4').correct).toBe(false);
+    for (const s of ['e5', '4e', '4e5.5']) expect(checkPractice(small, s).problem, s).toBe('Type a number, such as 12 or 4.25.');
+  });
+  it('seeds that used to fail: rounding noise reads as 0, and no crash or infinite lcm', () => {
+    const topics = PRACTICE_TOPICS.map((t) => t.id);
+    let zero = 0;
+    for (const id of ['burndown', 'randvar', 'spline'] as const) {
+      expect(topics).toContain(id);
+      for (let s = 1; s <= 1500; s++) {
+        const q = practiceQuestion(id, s);
+        expect(q.answer, `${id} ${s}`).not.toMatch(/e[-−]1\d/);
+        if (q.answer === '0') zero++;
+      }
+    }
+    expect(zero).toBeGreaterThan(0);
+    for (let s = 1; s <= 1500; s++) {
+      expect(practiceQuestion('incexc', s).working.join(' ')).not.toContain('Infinity');
+      expect(practiceQuestion('fdequiv', s).prompt.join(' ')).not.toContain('undefined');
+    }
+  }, 30000);
   it('text: spacing and case do not matter, but the bits do', () => {
     expect(checkPractice(text('booth', '1110 1011'), '11101011').correct).toBe(true);
     expect(checkPractice(text('booth', '1110 1011'), '1110 1010').correct).toBe(false);
