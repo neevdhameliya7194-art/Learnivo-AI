@@ -19,7 +19,7 @@ test('Buckingham π lab: rank, repeating variables, groups, automatic choice, mi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('dimensional analysis');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 529');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 530');
   await page.getByTestId('lab-buckingham').click();
   await expect(page).toHaveURL(/\/lab\/buckingham$/);
 
