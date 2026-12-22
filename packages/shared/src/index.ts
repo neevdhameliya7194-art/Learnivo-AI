@@ -542,3 +542,4 @@ export * from './ecc';
 export * from './arithcode';
 export * from './attention';
 export * from './epicyclic';
+export * from './npv';
