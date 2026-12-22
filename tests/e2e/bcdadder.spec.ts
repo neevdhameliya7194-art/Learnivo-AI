@@ -19,7 +19,7 @@ test('BCD adder lab: digit stages, the +0110 correction, carries, mistakes and p
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('bcd adder');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 552');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 553');
   await page.getByTestId('lab-decimal').click();
   await expect(page).toHaveURL(/\/lab\/bcdadder$/);
 

@@ -19,7 +19,7 @@ test('Exact equations lab: the test, integrating factors, mistakes and practice'
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('integrating factor');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 552');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 553');
   await page.getByTestId('lab-exact').click();
   await expect(page).toHaveURL(/\/lab\/exactode$/);
 
