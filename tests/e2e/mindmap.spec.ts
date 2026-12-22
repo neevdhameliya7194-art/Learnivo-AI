@@ -102,6 +102,9 @@ test('mind maps open and can be edited offline', async ({ page, context }) => {
   await mapFromSampleNote(page);
   const url = page.url();
   await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistration())?.active?.state === 'activated');
+  // The first page load happens before the worker exists; reload so it controls the page.
+  await page.reload();
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await context.setOffline(true);
   await page.goto(url);
   await expect(node(page, /Coffman conditions/)).toBeVisible();

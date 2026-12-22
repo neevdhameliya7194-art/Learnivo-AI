@@ -263,6 +263,15 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-22 — Six new visual labs (local, waiting for approval)**
+- Computer networks: elliptic curves and ECDH. See every point of a curve over a small prime, add points, multiply by a private key bit by bit, and watch two people reach the same secret.
+- DSA: arithmetic coding. A whole message becomes one interval between 0 and 1; see the shortest safe code and decode it back.
+- AI / ML: self-attention. The scores, scaling, softmax weights and causal mask at the heart of large language models, one token at a time.
+- Mechanics: epicyclic gear train. Hold the sun, ring or arm, drive another, and find the third with the table of motions, torques and planet spacing.
+- Software engineering: project selection by NPV and IRR, with payback and return on investment, for one project or two.
+- DBMS: SQL isolation levels. One schedule at all four levels, showing dirty reads, non-repeatable reads and phantoms.
+- Practice questions included for each. 489 labs in all.
+
 **2026-12-21 — Strain rosette and critical radius of insulation labs (local, waiting for approval)**
 - New Mechanics lab: rosette strain gauges. Type three gauge readings from a 0/45/90° or 0/60/120° rosette and see the principal strains, their direction, the largest shear strain and the principal stresses, with the rosette and Mohr's circle of strain drawn. Practice questions included.
 - New Thermodynamics and fluids lab: insulation and the critical radius. See why lagging a thin wire raises its heat loss, the critical radius k/h (or 2k/h for a sphere), the heat flow as the layer thickens and how thick it must be to save heat. Practice questions included. 483 labs in all.
