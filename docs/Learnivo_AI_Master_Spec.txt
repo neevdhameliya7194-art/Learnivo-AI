@@ -263,6 +263,15 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-23 — Seven more visual labs (local, waiting for approval)**
+- Automata and compilers: Greibach normal form. A grammar rewritten so that every step reads one letter.
+- Mechanics and structures: influence lines. Where a lorry must stand on a bridge to strain it the most.
+- AI / ML: optimisers. Gradient descent, momentum, RMSProp and Adam walking downhill from the same point.
+- Computer networks: cellular frequency reuse. How soon the same phone channels can be used again.
+- Probability and statistics: Weibull life analysis. From a few failures to the chance that the next part lasts.
+- DSA: job sequencing with deadlines. Which jobs to take, and when, to earn the most.
+- Circuits: economic load dispatch. How power stations share a demand to burn the least fuel.
+
 **2026-12-22 — Eight more visual labs (local, waiting for approval)**
 - Operating systems: race condition. Two threads change one number at once, and one of the changes disappears.
 - Maths: singular value decomposition. What any small matrix does to a circle, and its closest simpler copy.
