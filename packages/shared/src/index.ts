@@ -557,3 +557,4 @@ export * from './maxflow';
 export * from './cdma';
 export * from './accsamp';
 export * from './combust';
+export * from './symcomp';
