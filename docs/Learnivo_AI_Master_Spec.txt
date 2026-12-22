@@ -263,6 +263,15 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-23 — Another seven visual labs (local, waiting for approval)**
+- Automata and compilers: regular expression straight to a DFA. Number the letters, see which can follow which, and read off the states.
+- DBMS: ROLLUP and CUBE. Details, subtotals and the grand total from one query.
+- Digital logic: synchronisers and metastability. How many flip-flops make an outside signal safe to use.
+- Computer organisation: vector processor. Which instructions run side by side, and how long a whole array takes.
+- Signals and control: noise figure of a receiver chain. Why the first amplifier sits right behind the antenna.
+- Software engineering: AHP. Turning pairwise judgements into weights, and weights into a choice.
+- Thermodynamics and fluids: van der Waals gases. How far a real gas strays from pV = nRT.
+
 **2026-12-23 — Seven more visual labs (local, waiting for approval)**
 - Automata and compilers: Greibach normal form. A grammar rewritten so that every step reads one letter.
 - Mechanics and structures: influence lines. Where a lorry must stand on a bridge to strain it the most.
