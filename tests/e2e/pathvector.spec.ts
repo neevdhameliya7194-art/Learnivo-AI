@@ -19,7 +19,7 @@ test('Path-vector routing lab: path exploration, a new link, mistakes and practi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('bgp');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 554');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 555');
   await page.getByTestId('lab-path-vector').click();
   await expect(page).toHaveURL(/\/lab\/pathvector$/);
 
