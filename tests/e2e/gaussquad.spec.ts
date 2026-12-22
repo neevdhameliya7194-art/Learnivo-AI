@@ -19,7 +19,7 @@ test('Gaussian quadrature lab: nodes, weights, bars, Newton–Cotes comparison, 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('quadrature');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 548');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 549');
   await page.getByTestId('lab-gaussian').click();
   await expect(page).toHaveURL(/\/lab\/gaussquad$/);
 
