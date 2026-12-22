@@ -577,3 +577,4 @@ export * from './followpos';
 export * from './datacube';
 export * from './metastab';
 export * from './vectorproc';
+export * from './noisefig';
