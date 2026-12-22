@@ -554,3 +554,4 @@ export * from './compand';
 export * from './backpatch';
 export * from './spline';
 export * from './maxflow';
+export * from './cdma';
