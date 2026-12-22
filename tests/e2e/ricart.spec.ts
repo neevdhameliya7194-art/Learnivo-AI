@@ -19,7 +19,7 @@ test('Ricart–Agrawala lab: order, deferred replies, message counts, mistakes a
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('ricart');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 512');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 513');
   await page.getByTestId('lab-ricart–agrawala').click();
   await expect(page).toHaveURL(/\/lab\/ricart$/);
 
