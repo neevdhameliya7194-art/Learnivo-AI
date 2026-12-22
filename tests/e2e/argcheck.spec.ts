@@ -19,7 +19,7 @@ test('Validity of arguments lab: rules, a fallacy, inconsistent premises, mistak
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('modus');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 486');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 487');
   await page.getByTestId('lab-validity').click();
   await expect(page).toHaveURL(/\/lab\/argcheck$/);
 

@@ -19,7 +19,7 @@ test('555 timer lab: astable, diode, monostable, mistakes and practice', async (
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('monostable');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 486');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 487');
   await page.getByTestId('lab-555').click();
   await expect(page).toHaveURL(/\/lab\/timer555$/);
 
