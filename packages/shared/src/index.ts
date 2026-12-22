@@ -539,3 +539,4 @@ export * from './progressReport';
 export * from './deckLibrary';
 export * from './insulation';
 export * from './ecc';
+export * from './arithcode';
