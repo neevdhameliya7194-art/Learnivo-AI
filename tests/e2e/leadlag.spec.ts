@@ -19,7 +19,7 @@ test('Lead and lag lab: phase lead, lag, design, mistakes and practice', async (
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('compensator');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 538');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 539');
   await page.getByTestId('lab-lead').click();
   await expect(page).toHaveURL(/\/lab\/leadlag$/);
 
