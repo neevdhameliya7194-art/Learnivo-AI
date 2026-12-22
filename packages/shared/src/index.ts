@@ -559,3 +559,4 @@ export * from './accsamp';
 export * from './combust';
 export * from './symcomp';
 export * from './racecond';
+export * from './svd';

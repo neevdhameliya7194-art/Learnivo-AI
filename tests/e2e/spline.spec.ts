@@ -19,7 +19,7 @@ test('Cubic spline lab: natural, clamped, Runge, mistakes and practice', async (
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('spline');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 504');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 505');
   await page.getByTestId('lab-cubic').click();
   await expect(page).toHaveURL(/\/lab\/spline$/);
 
