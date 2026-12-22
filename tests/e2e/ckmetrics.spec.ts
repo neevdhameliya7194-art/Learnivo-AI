@@ -19,7 +19,7 @@ test('Chidamber–Kemerer lab: DIT, NOC, WMC and CBO, a deep tree, a god class, 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('weighted methods');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 505');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 506');
   await page.getByTestId('lab-chidamber–kemerer').click();
   await expect(page).toHaveURL(/\/lab\/ckmetrics$/);
 
