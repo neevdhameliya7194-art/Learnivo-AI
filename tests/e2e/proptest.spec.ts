@@ -19,7 +19,7 @@ test('Proportion test lab: z, exact p-value, interval, sample size, mistakes and
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('binomial p-value');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 534');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 535');
   await page.getByTestId('lab-test').click();
   await expect(page).toHaveURL(/\/lab\/proptest$/);
 

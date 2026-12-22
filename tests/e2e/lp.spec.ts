@@ -18,7 +18,7 @@ test('linear programming lab: maximum, minimum, many optima, unbounded, infeasib
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('feasible');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 534');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 535');
   await page.getByTestId('lab-optimisation').click();
   await expect(page).toHaveURL(/\/lab\/lp$/);
 

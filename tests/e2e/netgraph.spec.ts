@@ -19,7 +19,7 @@ test('Tie-set and cut-set lab: incidence, loop and cut-set matrices, another tre
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('tie-set');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 534');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 535');
   await page.getByTestId('lab-tie-set').click();
   await expect(page).toHaveURL(/\/lab\/netgraph$/);
 
