@@ -19,7 +19,7 @@ test('FD equivalence lab: closures both ways, covers, mistakes and practice', as
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('fd sets');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 526');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 527');
   await page.getByTestId('lab-equivalent').click();
   await expect(page).toHaveURL(/\/lab\/fdequiv$/);
 
