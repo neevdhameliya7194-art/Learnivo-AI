@@ -700,3 +700,4 @@ export * from './eccload';
 export * from './macswitch';
 export * from './prefixadd';
 export * from './mcint';
+export * from './equalarea';
