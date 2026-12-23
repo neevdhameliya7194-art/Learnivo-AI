@@ -612,3 +612,4 @@ export * from './plate';
 export * from './crashing';
 export * from './dualslope';
 export * from './contfrac';
+export * from './peerdist';
