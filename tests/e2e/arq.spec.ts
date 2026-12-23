@@ -19,7 +19,7 @@ test('Go-Back-N and Selective Repeat lab: lost frames, resends, a never-ending c
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('resends thrown');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 656');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 657');
   await page.getByTestId('lab-go-back-n').click();
   await expect(page).toHaveURL(/\/lab\/arq$/);
 

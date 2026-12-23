@@ -19,7 +19,7 @@ test('Power method lab: iterations, a negative eigenvalue, a failing case, mista
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('dominant eigenvalue');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 656');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 657');
   await page.getByTestId('lab-dominant').click();
   await expect(page).toHaveURL(/\/lab\/powermethod$/);
 

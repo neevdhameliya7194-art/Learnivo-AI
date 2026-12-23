@@ -19,7 +19,7 @@ test('Nagle lab: collected letters, delayed ACK, mistakes and practice', async (
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('nagle');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 656');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 657');
   await page.getByTestId('lab-nagle’s').click();
   await expect(page).toHaveURL(/\/lab\/nagle$/);
 

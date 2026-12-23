@@ -711,3 +711,4 @@ export * from './ramsey';
 export * from './recdesc';
 export * from './fpmul';
 export * from './numdiff';
+export * from './sparsetab';

@@ -19,7 +19,7 @@ test('Composite section lab: T-section, angle principal axes, mistakes and pract
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('parallel axis');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 656');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 657');
   await page.getByTestId('lab-moment').click();
   await expect(page).toHaveURL(/\/lab\/inertia$/);
 
