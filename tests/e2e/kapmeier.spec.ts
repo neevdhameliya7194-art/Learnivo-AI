@@ -19,7 +19,7 @@ test('Kaplan–Meier lab: censored times, the curve, the log-rank test, mistakes
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('kaplan');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 660');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 661');
   await page.getByTestId('lab-kaplan–meier').click();
   await expect(page).toHaveURL(/\/lab\/kapmeier$/);
 
