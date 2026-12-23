@@ -19,7 +19,7 @@ test('Journaling lab: crash points, recovery, modes, mistakes and practice', asy
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('journaling');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 580');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 581');
   await page.getByTestId('lab-journaling').click();
   await expect(page).toHaveURL(/\/lab\/fsjournal$/);
 

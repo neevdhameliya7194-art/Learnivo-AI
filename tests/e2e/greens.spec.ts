@@ -19,7 +19,7 @@ test('Line integral lab: pieces, Green’s theorem, direction, path independence
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('green’s theorem line integrals');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 580');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 581');
   await page.getByTestId('lab-line').click();
   await expect(page).toHaveURL(/\/lab\/greens$/);
 
