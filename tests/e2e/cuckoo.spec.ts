@@ -19,7 +19,7 @@ test('Cuckoo hashing lab: pushes, the search, an endless circle, mistakes and pr
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('cuckoo');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 612');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 613');
   await page.getByTestId('lab-cuckoo').click();
   await expect(page).toHaveURL(/\/lab\/cuckoo$/);
 

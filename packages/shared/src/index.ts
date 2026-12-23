@@ -667,3 +667,4 @@ export * from './closestpair';
 export * from './gccollect';
 export * from './bezier';
 export * from './lstm';
+export * from './lmsfilter';
