@@ -681,3 +681,4 @@ export * from './pelton';
 export * from './hwthreads';
 export * from './fifodepth';
 export * from './ahocorasick';
+export * from './kohonen';
