@@ -19,7 +19,7 @@ test('Band brake lab: force and torque, both directions, locking, mistakes and p
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('self-locking differential');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 628');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 629');
   await page.getByTestId('lab-band').click();
   await expect(page).toHaveURL(/\/lab\/bandbrake$/);
 
