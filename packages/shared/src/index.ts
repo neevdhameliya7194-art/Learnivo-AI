@@ -704,3 +704,4 @@ export * from './equalarea';
 export * from './hardycross';
 export * from './byzantine';
 export * from './gradboost';
+export * from './descfn';

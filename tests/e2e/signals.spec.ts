@@ -18,7 +18,7 @@ test('Routh–Hurwitz lab: the array, both special cases and the roots', async (
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-tag-signals-and-control').click();
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 40 of 649');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 41 of 650');
   await page.getByTestId('lab-routh–hurwitz').click();
   await expect(page).toHaveURL(/\/lab\/routh$/);
 
