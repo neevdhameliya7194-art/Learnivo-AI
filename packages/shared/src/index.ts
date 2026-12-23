@@ -685,3 +685,4 @@ export * from './kohonen';
 export * from './errbudget';
 export * from './testpower';
 export * from './redqueue';
+export * from './fatigue';
