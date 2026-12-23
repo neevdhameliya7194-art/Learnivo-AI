@@ -635,3 +635,4 @@ export * from './bpe';
 export * from './cuckoo';
 export * from './cable';
 export * from './greens';
+export * from './dnscache';
