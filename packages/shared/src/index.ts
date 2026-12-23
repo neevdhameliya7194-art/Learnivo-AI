@@ -664,3 +664,4 @@ export * from './rtree';
 export * from './bsgs';
 export * from './semverlab';
 export * from './closestpair';
+export * from './gccollect';
