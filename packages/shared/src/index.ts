@@ -668,3 +668,4 @@ export * from './gccollect';
 export * from './bezier';
 export * from './lstm';
 export * from './lmsfilter';
+export * from './restitution';
