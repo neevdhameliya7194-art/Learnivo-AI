@@ -19,7 +19,7 @@ test('Stepper motor lab: reluctance and hybrid motors, half and microsteps, mist
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('microsteps');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 571');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 572');
   await page.getByTestId('lab-stepper').click();
   await expect(page).toHaveURL(/\/lab\/stepmotor$/);
 
