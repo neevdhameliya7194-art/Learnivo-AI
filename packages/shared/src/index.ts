@@ -705,3 +705,4 @@ export * from './hardycross';
 export * from './byzantine';
 export * from './gradboost';
 export * from './descfn';
+export * from './hfrag';
