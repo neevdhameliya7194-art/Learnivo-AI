@@ -713,3 +713,4 @@ export * from './fpmul';
 export * from './numdiff';
 export * from './sparsetab';
 export * from './goertzel';
+export * from './gasmix';
