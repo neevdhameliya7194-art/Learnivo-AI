@@ -19,7 +19,7 @@ test('Discrete logarithm lab: table, giant steps, no answer, mistakes and practi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('discrete logarithm');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 644');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 645');
   await page.getByTestId('lab-baby-step').click();
   await expect(page).toHaveURL(/\/lab\/bsgs$/);
 
