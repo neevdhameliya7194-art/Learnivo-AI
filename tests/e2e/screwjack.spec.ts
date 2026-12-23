@@ -19,7 +19,7 @@ test('Screw jack lab: torque, efficiency, collar, overhauling, thread forms, mis
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('screw');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 574');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 575');
   await page.getByTestId('lab-screw').click();
   await expect(page).toHaveURL(/\/lab\/screwjack$/);
 

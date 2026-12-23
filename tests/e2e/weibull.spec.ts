@@ -19,7 +19,7 @@ test('Weibull life analysis lab: fit, reliability, early failures and wear-out, 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('weibull');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 574');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 575');
   await page.getByTestId('lab-weibull').click();
   await expect(page).toHaveURL(/\/lab\/weibull$/);
 

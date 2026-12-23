@@ -19,7 +19,7 @@ test('A* search lab: stepping, the path, uniform-cost comparison, no path, mista
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('heuristic');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 574');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 575');
   await page.getByTestId('lab-a*').click();
   await expect(page).toHaveURL(/\/lab\/astar$/);
 

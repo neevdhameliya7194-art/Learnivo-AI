@@ -19,7 +19,7 @@ test('Three Cs lab: conflict, capacity, lucky hits, mistakes and practice', asyn
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('compulsory capacity');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 574');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 575');
   await page.getByTestId('lab-three').click();
   await expect(page).toHaveURL(/\/lab\/misskinds$/);
 

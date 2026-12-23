@@ -19,7 +19,7 @@ test('Petri nets lab: firing, deadlock, growth, mistakes and practice', async ({
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('petri nets');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 574');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 575');
   await page.getByTestId('lab-petri').click();
   await expect(page).toHaveURL(/\/lab\/petri$/);
 
