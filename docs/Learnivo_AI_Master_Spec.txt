@@ -263,6 +263,15 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-23 — Six visual labs: shifting, looping queries, random order and what to build first (local, waiting for approval)**
+- Computer organisation: CORDIC. How a chip without a multiplier finds sine and cosine.
+- DBMS: recursive SQL. A query that follows a tree or a network, and why a loop can keep it running for ever.
+- Probability and statistics: runs test. Did these values come in a random order, or is there a pattern?
+- Circuits: short-circuit fault level. How large the current of a fault gets at each point of a power system.
+- Software engineering: cost of delay. Which feature should a team build first?
+- Automata and compilers: SSA form. The form in which modern compilers improve a program.
+- 588 labs and 584 practice topics in all. Committed locally; not yet on the website.
+
 **2026-12-23 — Thirteen visual labs: pieces of words, two homes, hanging cables and names (local, waiting for approval)**
 - AI / ML: byte-pair encoding. How a language model cuts text into tokens. Also Gaussian mixture: groups with soft borders.
 - DSA: cuckoo hashing. A table in which any search takes at most two looks.
