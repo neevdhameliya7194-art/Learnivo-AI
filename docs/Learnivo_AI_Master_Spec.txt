@@ -263,6 +263,16 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-23 — Thirteen visual labs: pieces of words, two homes, hanging cables and names (local, waiting for approval)**
+- AI / ML: byte-pair encoding. How a language model cuts text into tokens. Also Gaussian mixture: groups with soft borders.
+- DSA: cuckoo hashing. A table in which any search takes at most two looks.
+- Mechanics and structures: hanging cable. How hard a bridge cable or a power line pulls on its supports.
+- Maths: line integrals. Adding up a field along a path, checked with Green's theorem.
+- Computer networks: DNS lookups. From a name to an address, and why a moved site can be missed for a while. Also Chord: finding a key without a server.
+- Thermodynamics and fluids: capillary rise. Why water climbs in a thin tube and mercury sinks.
+- Computer organisation: three kinds of cache miss. DBMS: multiversion timestamp ordering. Discrete maths: Tower of Hanoi. Signals and control: discrete cosine transform. Automata and compilers: Earley parsing.
+- 582 labs and 578 practice topics in all. Committed locally; not yet on the website.
+
 **2026-12-23 — Six visual labs: tokens, beliefs, bowls and crashes (local, waiting for approval)**
 - Software engineering: Petri nets. How to model work that runs side by side, and see whether it can get stuck.
 - Probability and statistics: Bayesian updating. How a first guess changes as results come in, and how sure you can be.
