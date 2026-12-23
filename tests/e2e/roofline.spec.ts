@@ -19,7 +19,7 @@ test('Roofline lab: ridge, memory and processor limits, mistakes and practice', 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('roofline');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 575');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 576');
   await page.getByTestId('lab-roofline').click();
   await expect(page).toHaveURL(/\/lab\/roofline$/);
 
