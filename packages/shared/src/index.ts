@@ -652,3 +652,4 @@ export * from './manacher';
 export * from './suzuki';
 export * from './kapmeier';
 export * from './bandbrake';
+export * from './brzo';
