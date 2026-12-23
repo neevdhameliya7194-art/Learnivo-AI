@@ -19,7 +19,7 @@ test('palindrome lab: radii, mirror, comparisons, mistakes and practice', async 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('palindromic');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 657');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 658');
   await page.getByTestId('lab-palindromic').click();
   await expect(page).toHaveURL(/\/lab\/manacher$/);
 
