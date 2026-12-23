@@ -263,6 +263,15 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-23 — Six visual labs: tokens, beliefs, bowls and crashes (local, waiting for approval)**
+- Software engineering: Petri nets. How to model work that runs side by side, and see whether it can get stuck.
+- Probability and statistics: Bayesian updating. How a first guess changes as results come in, and how sure you can be.
+- Thermodynamics and fluids: spinning tank. Why the surface of a turning liquid becomes a bowl, and when it spills.
+- Maths: phase portrait. Where every starting point of two linked equations goes.
+- Digital logic: logical effort. How big each gate should be so that a signal gets through soonest.
+- Operating systems: journaling file system. What survives when the power fails in the middle of a write.
+- 569 labs and 565 practice topics in all. Committed locally; not yet on the website.
+
 **2026-12-23 — Six visual labs: sharing, repairing, reordering and round trips (local, waiting for approval)**
 - Computer networks: peer-to-peer file sharing. Why a crowd that shares gets a big file sooner.
 - Signals and control: convolutional code. How a receiver repairs wrong bits by finding the most likely path.
