@@ -709,3 +709,4 @@ export * from './hfrag';
 export * from './dsm';
 export * from './ramsey';
 export * from './recdesc';
+export * from './fpmul';
