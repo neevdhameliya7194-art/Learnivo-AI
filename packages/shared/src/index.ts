@@ -622,3 +622,4 @@ export * from './petri';
 export * from './betaprior';
 export * from './vortex';
 export * from './phaseport';
+export * from './logeffort';
