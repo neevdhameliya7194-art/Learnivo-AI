@@ -20,7 +20,7 @@ test('NULLs lab: three-valued WHERE, the NOT IN trap, mistakes and practice', as
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('three-valued');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 600');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 601');
   await page.getByTestId('lab-nulls').click();
   await expect(page).toHaveURL(/\/lab\/nulls$/);
 

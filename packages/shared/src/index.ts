@@ -655,3 +655,4 @@ export * from './bandbrake';
 export * from './brzo';
 export * from './matchfilt';
 export * from './syncmotor';
+export * from './rankine';
