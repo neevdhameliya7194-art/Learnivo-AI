@@ -698,3 +698,4 @@ export * from './blockconv';
 export * from './lis';
 export * from './eccload';
 export * from './macswitch';
+export * from './prefixadd';
