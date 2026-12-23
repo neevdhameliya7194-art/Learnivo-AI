@@ -19,7 +19,7 @@ test('Logical effort lab: delays, sizes, extra inverters, mistakes and practice'
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('logical effort');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 585');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 586');
   await page.getByTestId('lab-logical').click();
   await expect(page).toHaveURL(/\/lab\/logeffort$/);
 

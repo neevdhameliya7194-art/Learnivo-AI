@@ -19,7 +19,7 @@ test('DCT lab: coefficients, rounding, rebuilding, mistakes and practice', async
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('jpeg');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 585');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 586');
   await page.getByTestId('lab-dct').click();
   await expect(page).toHaveURL(/\/lab\/dct$/);
 

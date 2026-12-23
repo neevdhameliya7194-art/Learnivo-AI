@@ -640,3 +640,4 @@ export * from './capillary';
 export * from './cordic';
 export * from './recursql';
 export * from './runstest';
+export * from './faultlevel';
