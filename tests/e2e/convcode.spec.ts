@@ -46,7 +46,11 @@ test('Convolutional code lab: encoding, trellis, repair, failure, mistakes and p
   await page.getByTestId('cv-gens').fill('7 5');
   await page.getByTestId('cv-flips').fill('99');
   await expect(page.getByTestId('cv-error')).toHaveText('The wrong positions must be whole numbers from 1 to 14, the number of bits sent. Showing the last answer that worked.');
-  await page.getByTestId('cv-flips').fill('');
+  // Playwright empties a field with a separate Delete key. On a busy computer the field can lose the focus before it arrives.
+  await expect(async () => {
+    await page.getByTestId('cv-flips').fill('');
+    await expect(page.getByTestId('cv-flips')).toHaveValue('', { timeout: 1000 });
+  }).toPass();
   await expect(page.getByTestId('cv-error')).toHaveCount(0);
   await expect(page.getByTestId('cv-answer')).toHaveText('Decoded 11010, which is the message. Nothing was damaged on the way.');
 
