@@ -710,3 +710,4 @@ export * from './dsm';
 export * from './ramsey';
 export * from './recdesc';
 export * from './fpmul';
+export * from './numdiff';
