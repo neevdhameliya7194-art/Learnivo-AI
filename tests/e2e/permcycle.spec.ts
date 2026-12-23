@@ -19,7 +19,7 @@ test('Permutation cycles lab: cycles, order, powers, products, identity, mistake
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('disjoint cycles');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 573');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 574');
   await page.getByTestId('lab-permutations').click();
   await expect(page).toHaveURL(/\/lab\/permcycle$/);
 

@@ -19,7 +19,7 @@ test('Copy-on-write lab: sharing, write faults, exec, exit, mistakes and practic
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('read-only after a fork');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 573');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 574');
   await page.getByTestId('lab-copy-on-write').click();
   await expect(page).toHaveURL(/\/lab\/cowfork$/);
 

@@ -19,7 +19,7 @@ test("Fisher's linear discriminant lab: direction, threshold, misclassification,
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('fisher');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 573');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 574');
   await page.getByTestId('lab-fisher’s').click();
   await expect(page).toHaveURL(/\/lab\/fisherlda$/);
 
