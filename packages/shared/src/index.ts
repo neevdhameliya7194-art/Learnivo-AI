@@ -676,3 +676,4 @@ export * from './colstore';
 export * from './sigmadelta';
 export * from './idmt';
 export * from './raftlog';
+export * from './quadres';
