@@ -19,7 +19,7 @@ test('Bilinear transform lab: textbook H(z), poles, warping, mistakes and practi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('warping');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 585');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 586');
   await page.getByTestId('lab-bilinear').click();
   await expect(page).toHaveURL(/\/lab\/bilinear$/);
 
