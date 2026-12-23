@@ -19,7 +19,7 @@ test('Chomsky hierarchy lab: the four types, making a word, mistakes and practic
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('chomsky unrestricted');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 570');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 571');
   await page.getByTestId('lab-chomsky').click();
   await expect(page).toHaveURL(/\/lab\/chomsky$/);
 
