@@ -706,3 +706,4 @@ export * from './byzantine';
 export * from './gradboost';
 export * from './descfn';
 export * from './hfrag';
+export * from './dsm';

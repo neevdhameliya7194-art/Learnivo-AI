@@ -19,7 +19,7 @@ test('LMS filter lab: learning, small and too large steps, a blind input, mistak
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('lms');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 651');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 652');
   await page.getByTestId('lab-lms').click();
   await expect(page).toHaveURL(/\/lab\/lmsfilter$/);
 

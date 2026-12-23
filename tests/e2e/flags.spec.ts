@@ -18,7 +18,7 @@ test('adder flags lab: signed overflow, unsigned carry, subtraction, widths, mis
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('overflow flag');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 651');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 652');
   await page.getByTestId('lab-adder').click();
   await expect(page).toHaveURL(/\/lab\/flags$/);
 

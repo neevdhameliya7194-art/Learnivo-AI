@@ -21,7 +21,7 @@ test('Red–black tree lab: insertions, recolouring, rotations, mistakes and pra
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('uncle');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 651');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 652');
   await page.getByTestId('lab-red–black').click();
   await expect(page).toHaveURL(/\/lab\/rbtree$/);
 
