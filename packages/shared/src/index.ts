@@ -674,3 +674,4 @@ export * from './gitbisect';
 export * from './dcf';
 export * from './colstore';
 export * from './sigmadelta';
+export * from './idmt';
