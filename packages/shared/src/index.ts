@@ -646,3 +646,4 @@ export * from './ssaform';
 export * from './eyeisi';
 export * from './asyncrace';
 export * from './postclass';
+export * from './snapshot';
