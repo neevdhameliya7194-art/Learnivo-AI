@@ -18556,15 +18556,17 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
   },
   asyncrace(r) {
     const kind = pick(r, ['kind', 'ends', 'state', 'stable'] as const);
+    // Critical races come up far more often by chance, so the kind is chosen first.
+    const want = pick(r, ['critical', 'noncritical'] as const);
     const show = (v: number) => v.toString(2).padStart(2, '0');
     for (;;) {
       const text = [0, 1, 3, 2].map((s) => `${show(s)}: ${[0, 1].map(() => show(r() < 0.35 ? s : int(r, 0, 3))).join(' ')}`);
       const table = parseAsync(text.join('\n')).values;
       if (!table) continue;
       const out = solveAsync(table);
-      const races = out.cases.filter((c) => c.kind === 'critical' || c.kind === 'noncritical');
-      if (!races.length || (kind === 'state' && !races.some((c) => c.kind === 'noncritical'))) continue;
-      const k = kind === 'state' ? races.find((c) => c.kind === 'noncritical')! : pick(r, races);
+      const races = out.cases.filter((c) => c.kind === (kind === 'state' ? 'noncritical' : want));
+      if (!races.length) continue;
+      const k = pick(r, races);
       const nm = (s: number) => asyncState(table, s);
       const prompt = ['An asynchronous circuit has the state y1 y2 and one input x. The next state for x = 0 and for x = 1:', ...text.map((t) => t.replace(/: (\d+) (\d+)/, ': $1 for x = 0, $2 for x = 1'))];
       if (kind === 'stable') {
