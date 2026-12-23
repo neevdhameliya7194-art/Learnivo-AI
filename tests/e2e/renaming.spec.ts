@@ -20,7 +20,7 @@ test('Register renaming lab: RAW, WAR and WAW, renamed code, chains, mistakes an
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('renaming');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 577');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 578');
   await page.getByTestId('lab-data').click();
   await expect(page).toHaveURL(/\/lab\/renaming$/);
 
