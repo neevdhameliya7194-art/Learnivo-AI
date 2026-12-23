@@ -665,3 +665,4 @@ export * from './bsgs';
 export * from './semverlab';
 export * from './closestpair';
 export * from './gccollect';
+export * from './bezier';
