@@ -19,7 +19,7 @@ test('Elliptic curve lab: points, double-and-add, ECDH, mistakes and practice', 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('elliptic');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 568');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 569');
   await page.getByTestId('lab-elliptic').click();
   await expect(page).toHaveURL(/\/lab\/ecc$/);
 

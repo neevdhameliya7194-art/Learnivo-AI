@@ -19,7 +19,7 @@ test('Siphon lab: speed, crest pressure, losses, a siphon that fails, mistakes a
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('siphon');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 568');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 569');
   await page.getByTestId('lab-siphon').click();
   await expect(page).toHaveURL(/\/lab\/siphon$/);
 
