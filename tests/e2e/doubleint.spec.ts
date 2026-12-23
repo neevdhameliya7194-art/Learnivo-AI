@@ -19,7 +19,7 @@ test('Double integrals lab: strips, change of order, area and centroid, mistakes
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('double integrals');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 581');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 582');
   await page.getByTestId('lab-double').click();
   await expect(page).toHaveURL(/\/lab\/doubleint$/);
 

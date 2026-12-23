@@ -19,7 +19,7 @@ test('Arithmetic coding lab: narrowing intervals, the shortest safe code, decodi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('arithmetic coding');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 581');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 582');
   await page.getByTestId('lab-arithmetic').click();
   await expect(page).toHaveURL(/\/lab\/arithcode$/);
 

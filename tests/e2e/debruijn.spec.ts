@@ -19,7 +19,7 @@ test('De Bruijn lab: ring, graph walk, own ring, mistakes and practice', async (
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('bruijn doubled');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 581');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 582');
   await page.getByTestId('lab-de').click();
   await expect(page).toHaveURL(/\/lab\/debruijn$/);
 
