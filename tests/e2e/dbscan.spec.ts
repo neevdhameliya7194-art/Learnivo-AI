@@ -19,7 +19,7 @@ test('DBSCAN lab: core, border and noise points, steps, Manhattan, mistakes and 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('dbscan');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 641');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 642');
   await page.getByTestId('lab-dbscan').click();
   await expect(page).toHaveURL(/\/lab\/dbscan$/);
 
