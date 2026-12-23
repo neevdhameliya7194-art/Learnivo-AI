@@ -19,7 +19,7 @@ test('Matched filter lab: output, peak, SNR, another filter, mistakes and practi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('barker');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 636');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 637');
   await page.getByTestId('lab-matched').click();
   await expect(page).toHaveURL(/\/lab\/matchfilt$/);
 
