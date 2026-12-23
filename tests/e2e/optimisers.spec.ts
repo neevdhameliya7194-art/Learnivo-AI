@@ -19,7 +19,7 @@ test('Optimisers lab: four paths, divergence, first steps, mistakes and practice
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('rmsprop');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 572');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 573');
   await page.getByTestId('lab-optimisers').click();
   await expect(page).toHaveURL(/\/lab\/optimisers$/);
 
