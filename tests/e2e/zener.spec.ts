@@ -19,7 +19,7 @@ test('Zener regulator lab: currents, drop-out, overload, mistakes and practice',
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('zener');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 647');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 648');
   await page.getByTestId('lab-zener').click();
   await expect(page).toHaveURL(/\/lab\/zener$/);
 

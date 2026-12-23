@@ -19,7 +19,7 @@ test('Fourier series lab: coefficients, partial sums, Parseval, Gibbs, mistakes 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('fourier');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 647');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 648');
   await page.getByTestId('lab-fourier').click();
   await expect(page).toHaveURL(/\/lab\/fourier$/);
 

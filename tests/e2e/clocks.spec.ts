@@ -19,7 +19,7 @@ test('Lamport and vector clock lab: timestamps, happened-before, concurrency, mi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('lamport');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 647');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 648');
   await page.getByTestId('lab-lamport').click();
   await expect(page).toHaveURL(/\/lab\/clocks$/);
 

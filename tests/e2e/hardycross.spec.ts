@@ -19,7 +19,7 @@ test('Hardy Cross lab: loops, corrections, exponent, mistakes and practice', asy
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('water splits');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 647');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 648');
   await page.getByTestId('lab-water').click();
   await expect(page).toHaveURL(/\/lab\/hardycross$/);
 
