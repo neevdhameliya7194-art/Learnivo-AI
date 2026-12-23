@@ -19,7 +19,7 @@ test('Gaussian mixture lab: shares, rounds, three groups, mistakes and practice'
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('expectation–maximisation');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 578');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 579');
   await page.getByTestId('lab-gaussian').click();
   await expect(page).toHaveURL(/\/lab\/mixture$/);
 

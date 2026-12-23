@@ -19,7 +19,7 @@ test('Count to infinity lab: plain and poisoned reverse, a loop of three, mistak
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('poisoned');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 578');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 579');
   await page.getByTestId('lab-count').click();
   await expect(page).toHaveURL(/\/lab\/countinf$/);
 
