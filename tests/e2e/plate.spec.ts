@@ -19,7 +19,7 @@ test('Laplace equation on a plate lab: sweeps, heat map, best factor, mistakes a
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('over-relaxation');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 582');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 583');
   await page.getByTestId('lab-laplace').click();
   await expect(page).toHaveURL(/\/lab\/plate$/);
 
