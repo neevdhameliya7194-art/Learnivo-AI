@@ -19,7 +19,7 @@ test('Fault tree lab: cut sets, chances, shared causes, mistakes and practice', 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('fault tree');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 569');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 570');
   await page.getByTestId('lab-fault').click();
   await expect(page).toHaveURL(/\/lab\/faulttree$/);
 

@@ -19,7 +19,7 @@ test('File permissions lab: chmod letters and octal, sticky bit, umask, who deci
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('chmod');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 569');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 570');
   await page.getByTestId('lab-unix').click();
   await expect(page).toHaveURL(/\/lab\/fileperm$/);
 
