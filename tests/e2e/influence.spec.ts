@@ -19,7 +19,7 @@ test('Influence lines lab: worst train position, shear, absolute maximum moment,
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('influence');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 569');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 570');
   await page.getByTestId('lab-influence').click();
   await expect(page).toHaveURL(/\/lab\/influence$/);
 

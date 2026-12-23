@@ -19,7 +19,7 @@ test('Available energy lab: heat flowing downhill, the Gouy–Stodola loss, a co
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('stodola');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 569');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 570');
   await page.getByTestId('lab-available').click();
   await expect(page).toHaveURL(/\/lab\/exergy$/);
 

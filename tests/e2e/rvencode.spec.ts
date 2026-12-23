@@ -19,7 +19,7 @@ test('RISC-V encoding lab: fields, immediates, decoding, mistakes and practice',
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('rv32i');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 569');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 570');
   await page.getByTestId('lab-risc-v').click();
   await expect(page).toHaveURL(/\/lab\/rvencode$/);
 

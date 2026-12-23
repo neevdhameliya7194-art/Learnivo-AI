@@ -19,7 +19,7 @@ test('Wilcoxon lab: zeros dropped, tied ranks, exact and normal p, one sample, m
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('wilcoxon');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 569');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 570');
   await page.getByTestId('lab-wilcoxon').click();
   await expect(page).toHaveURL(/\/lab\/wilcoxon$/);
 
