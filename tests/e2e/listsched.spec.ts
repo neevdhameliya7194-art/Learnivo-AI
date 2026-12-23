@@ -19,7 +19,7 @@ test('List scheduling lab: dependences, priorities, timeline, mistakes and pract
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('reorders the instructions');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 560');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 561');
   await page.getByTestId('lab-list').click();
   await expect(page).toHaveURL(/\/lab\/listsched$/);
 
