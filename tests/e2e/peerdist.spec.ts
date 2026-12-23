@@ -19,7 +19,7 @@ test('Peer-to-peer lab: both times, free riders, limits, mistakes and practice',
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('bittorrent');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 587');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 588');
   await page.getByTestId('lab-peer-to-peer').click();
   await expect(page).toHaveURL(/\/lab\/peerdist$/);
 

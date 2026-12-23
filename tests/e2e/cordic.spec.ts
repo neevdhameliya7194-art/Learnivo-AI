@@ -19,7 +19,7 @@ test('CORDIC lab: rotation, vectoring, steps, mistakes and practice', async ({ p
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('cordic');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 587');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 588');
   await page.getByTestId('lab-cordic').click();
   await expect(page).toHaveURL(/\/lab\/cordic$/);
 

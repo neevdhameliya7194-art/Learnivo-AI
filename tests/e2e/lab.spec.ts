@@ -15,10 +15,10 @@ test('visual lab: hub, sorting, binary search and graph traversal step correctly
   await audit(page, '/lab', 'light', findings);
 
   // The list is grouped by subject and can be searched and filtered.
-  await expect(page.getByTestId('labs-count')).toHaveText('587 simulations in 16 subjects');
+  await expect(page.getByTestId('labs-count')).toHaveText('588 simulations in 16 subjects');
   await expect(page.getByRole('heading', { name: 'Operating systems', exact: true })).toBeVisible();
   await page.getByTestId('labs-search').fill('karnaugh');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 587');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 588');
   await expect(page.getByTestId('lab-boolean')).toBeVisible();
   await expect(page.getByTestId('lab-sorting')).toHaveCount(0);
   await page.getByTestId('labs-search').fill('quantum teleport');
@@ -26,7 +26,7 @@ test('visual lab: hub, sorting, binary search and graph traversal step correctly
   await audit(page, '/lab (no match)', 'light', findings);
   await page.getByTestId('labs-search').fill('');
   await page.getByTestId('labs-tag-operating-systems').click();
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 36 of 587');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 36 of 588');
   await expect(page.getByTestId('lab-cpu')).toBeVisible();
   await expect(page.getByTestId('lab-sorting')).toHaveCount(0);
   await page.getByTestId('labs-tag-all').click();
