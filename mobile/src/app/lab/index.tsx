@@ -615,6 +615,7 @@ export const SIMS: { title: string; desc: string; icon: LucideIcon; href: Href; 
   { title: 'Crashing a project: time–cost trade-off', desc: 'Shorten a project day by day at the least extra cost: cost slopes, which critical activities to cut, several critical paths at once, a day given back, and the length with the lowest direct plus indirect cost', icon: TrendingDown, href: '/lab/crashing', tags: 'Software engineering' },
   { title: 'Petri nets', desc: 'Tokens, places and transitions for work that runs side by side: fire your own sequence, see what can fire next, and find every reachable marking, whether a place can fill without end, and the quickest way into a deadlock', icon: Workflow, href: '/lab/petri', tags: 'Software engineering' },
   { title: 'Cost of delay: what to build first', desc: 'Put a backlog in order with WSJF, weighted shortest job first: the money lost each week by every unfinished feature, the total for four ways of ordering, and why swapping two neighbours shows that no order is cheaper', icon: Timer, href: '/lab/delaycost', tags: 'Software engineering' },
+  { title: 'Semantic versioning and dependencies', desc: 'What MAJOR.MINOR.PATCH promises, which versions ^1.2.0, ~1.2.0 and 1.x allow, the highest one that every library accepts, version conflicts, and why pre-releases and versions below 1.0 are special', icon: Layers, href: '/lab/semverlab', tags: 'Software engineering' },
 ];
 
 // Subjects in the order they first appear; simulations of one subject are shown together.
