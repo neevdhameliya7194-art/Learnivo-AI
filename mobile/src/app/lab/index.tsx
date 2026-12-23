@@ -635,6 +635,7 @@ export const SIMS: { title: string; desc: string; icon: LucideIcon; href: Href; 
   { title: 'Cost of delay: what to build first', desc: 'Put a backlog in order with WSJF, weighted shortest job first: the money lost each week by every unfinished feature, the total for four ways of ordering, and why swapping two neighbours shows that no order is cheaper', icon: Timer, href: '/lab/delaycost', tags: 'Software engineering' },
   { title: 'Semantic versioning and dependencies', desc: 'What MAJOR.MINOR.PATCH promises, which versions ^1.2.0, ~1.2.0 and 1.x allow, the highest one that every library accepts, version conflicts, and why pre-releases and versions below 1.0 are special', icon: Layers, href: '/lab/semverlab', tags: 'Software engineering' },
   { title: 'Git bisect: which commit broke it?', desc: 'Find the first bad commit by halving the suspects: how many commits each test clears, straight histories and merged branches, the best commit to test next, and the most tests a history can need', icon: GitBranch, href: '/lab/gitbisect', tags: 'Software engineering' },
+  { title: 'SLO and error budget', desc: 'How much may a service fail? Service level objectives such as 99.9%, the minutes of failure they allow, what every incident uses, burn rates, when an alert should wake somebody, and the day on which nothing is left', icon: Gauge, href: '/lab/errbudget', tags: 'Software engineering' },
 ];
 
 // Subjects in the order they first appear; simulations of one subject are shown together.

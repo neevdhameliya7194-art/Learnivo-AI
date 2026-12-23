@@ -19,7 +19,7 @@ test('FIFO depth lab: bursts, late pointers, overflow, mistakes and practice', a
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('asynchronous fifo');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 627');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 628');
   await page.getByTestId('lab-fifo').click();
   await expect(page).toHaveURL(/\/lab\/fifodepth$/);
 
