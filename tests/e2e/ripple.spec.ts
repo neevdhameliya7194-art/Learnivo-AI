@@ -18,7 +18,7 @@ test('ripple counter lab: flip-flops, reset gate, fmax, divided output, mistakes
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('asynchronous');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 601');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 602');
   await page.getByTestId('lab-ripple').click();
   await expect(page).toHaveURL(/\/lab\/ripple$/);
 
