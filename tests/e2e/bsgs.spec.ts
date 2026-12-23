@@ -20,7 +20,7 @@ test('Discrete logarithm lab: table, giant steps, no answer, mistakes and practi
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('discrete logarithm');
   await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 608');
-  await page.getByTestId('lab-discrete').click();
+  await page.getByTestId('lab-baby-step').click();
   await expect(page).toHaveURL(/\/lab\/bsgs$/);
 
   await expect(page.getByTestId('bg-answer')).toHaveText('x = 6: 5^6 ≡ 8 (mod 23). Found after 5 table entries and 1 giant step.');
