@@ -19,7 +19,7 @@ test('Matrix-tree lab: Laplacian, cofactor, every tree, parallel edges, a discon
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('matrix-tree');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 559');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 560');
   await page.getByTestId('lab-kirchhoff').click();
   await expect(page).toHaveURL(/\/lab\/spantree$/);
 

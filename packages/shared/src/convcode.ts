@@ -172,7 +172,7 @@ export function solveConvCode(input: ConvCodeInput): ConvCodeResult {
     corrects,
     notes,
     lines: [
-      `K = ${K}: each group of ${n} sent bits depends on the newest bit and the ${K - 1} before ${K === 2 ? 'it' : 'them'}, so there are 2^${K - 1} = ${states} states.`,
+      `K = ${K}: each group of ${n} sent bits depends on the newest bit and the ${K - 1} before it, so there are 2^${K - 1} = ${states} states.`,
       ...gens.map((g, i) => `Generator ${g.toString(8)} is ${g.toString(2).padStart(K, '0')} in binary. Sent bit ${i + 1} of each group is the XOR of ${Array.from({ length: K }, (_, k) => k).filter((k) => (g >> (K - 1 - k)) & 1).map((k) => (k === 0 ? 'the newest bit' : k === 1 ? 'the one before' : `the one ${k} before`)).join(', ')}.`),
       `Message ${message.join('')} plus ${plural(K - 1, 'zero')} to empty the register: sent ${sent.join(' ')}.`,
       `Received ${received.join(' ')}, with ${plural(flips.length, 'wrong bit')}.`,
