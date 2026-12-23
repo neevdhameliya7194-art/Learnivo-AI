@@ -19,7 +19,7 @@ test('Cayley–Hamilton lab: the check, inverse, powers, mistakes and practice',
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('cayley–hamilton');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 583');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 584');
   await page.getByTestId('lab-cayley–hamilton').click();
   await expect(page).toHaveURL(/\/lab\/cayley$/);
 

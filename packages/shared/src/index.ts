@@ -638,3 +638,4 @@ export * from './greens';
 export * from './dnscache';
 export * from './capillary';
 export * from './cordic';
+export * from './recursql';
