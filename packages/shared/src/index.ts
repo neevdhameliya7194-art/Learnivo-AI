@@ -687,3 +687,4 @@ export * from './testpower';
 export * from './redqueue';
 export * from './fatigue';
 export * from './unify';
+export * from './shamir';
