@@ -658,3 +658,4 @@ export * from './syncmotor';
 export * from './rankine';
 export * from './reedmuller';
 export * from './mobius';
+export * from './nagle';
