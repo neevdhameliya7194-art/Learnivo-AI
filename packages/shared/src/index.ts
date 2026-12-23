@@ -641,3 +641,4 @@ export * from './cordic';
 export * from './recursql';
 export * from './runstest';
 export * from './faultlevel';
+export * from './delaycost';
