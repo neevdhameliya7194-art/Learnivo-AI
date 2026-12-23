@@ -19,7 +19,7 @@ test('Link budget lab: free-space loss, received power, margin, a failing link, 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('friis');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 561');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 562');
   await page.getByTestId('lab-wireless').click();
   await expect(page).toHaveURL(/\/lab\/linkbudget$/);
 
