@@ -19,7 +19,7 @@ test('Symmetrical components lab: unbalanced, balanced, faults, mistakes and pra
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('fortescue');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 579');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 580');
   await page.getByTestId('lab-symmetrical').click();
   await expect(page).toHaveURL(/\/lab\/symcomp$/);
 

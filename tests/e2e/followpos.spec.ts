@@ -19,7 +19,7 @@ test('Regular expression straight to a DFA lab: tree steps, followpos, states, m
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('followpos');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 579');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 580');
   await page.getByTestId('lab-regular').click();
   await expect(page).toHaveURL(/\/lab\/followpos$/);
 
