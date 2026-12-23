@@ -644,3 +644,4 @@ export * from './faultlevel';
 export * from './delaycost';
 export * from './ssaform';
 export * from './eyeisi';
+export * from './asyncrace';
