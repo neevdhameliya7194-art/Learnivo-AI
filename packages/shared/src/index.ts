@@ -679,3 +679,4 @@ export * from './raftlog';
 export * from './quadres';
 export * from './pelton';
 export * from './hwthreads';
+export * from './fifodepth';
