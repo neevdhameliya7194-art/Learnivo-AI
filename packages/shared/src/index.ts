@@ -650,3 +650,4 @@ export * from './snapshot';
 export * from './bandit';
 export * from './manacher';
 export * from './suzuki';
+export * from './kapmeier';
