@@ -19,7 +19,7 @@ test('Bayesian updating lab: batches, priors, mistakes and practice', async ({ p
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('credible');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 586');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 587');
   await page.getByTestId('lab-bayesian').click();
   await expect(page).toHaveURL(/\/lab\/betaprior$/);
 

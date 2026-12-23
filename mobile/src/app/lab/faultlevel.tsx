@@ -58,7 +58,7 @@ function OneLine({ r, width }: { r: FaultResult; width: number }) {
               {`${showPlate(b.mva)} MVA`}
             </SvgText>
             <Line x1={x - 34} y1={bus} x2={x + 34} y2={bus} stroke={c.accent} strokeWidth={5} />
-            <SvgText x={x - 34} y={bus - 6} fontSize={11} fill={c.text}>
+            <SvgText x={x - 5} y={bus - 6} textAnchor="end" fontSize={11} fill={c.text}>
               {`${showPlate(b.kv)} kV`}
             </SvgText>
             {i === end ? <Path d={`M${x + 4},${bus + 3}l-9,12h9l-5,12`} fill="none" stroke={c.danger} strokeWidth={3} /> : null}
