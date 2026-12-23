@@ -631,3 +631,4 @@ export * from './mvto';
 export * from './hanoi';
 export * from './dct';
 export * from './earley';
+export * from './bpe';

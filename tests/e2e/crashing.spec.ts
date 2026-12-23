@@ -19,7 +19,7 @@ test('Crashing a project lab: cost slopes, day by day, a day given back, mistake
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('crashing slopes');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 576');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 577');
   await page.getByTestId('lab-crashing').click();
   await expect(page).toHaveURL(/\/lab\/crashing$/);
 

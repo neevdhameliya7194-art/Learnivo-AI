@@ -19,7 +19,7 @@ test('Coupon collector lab: averages, chances, repeatable runs, mistakes and pra
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('sticker');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 576');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 577');
   await page.getByTestId('lab-coupon').click();
   await expect(page).toHaveURL(/\/lab\/coupon$/);
 

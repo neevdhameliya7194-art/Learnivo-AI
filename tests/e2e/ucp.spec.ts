@@ -18,7 +18,7 @@ test('use case points lab: weights, factors, UCP and effort, mistakes and practi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('karner');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 576');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 577');
   await page.getByTestId('lab-use').click();
   await expect(page).toHaveURL(/\/lab\/ucp$/);
 
