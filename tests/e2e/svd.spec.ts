@@ -19,7 +19,7 @@ test('SVD lab: singular values, U and V, circle to ellipse, rank 1, mistakes and
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('singular');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 576');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 577');
   await page.getByTestId('lab-singular').click();
   await expect(page).toHaveURL(/\/lab\/svd$/);
 
