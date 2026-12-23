@@ -18,7 +18,7 @@ test('line coding lab: five line codes, bit stuffing both ways, mistakes and pra
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('manchester');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 565');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 566');
   await page.getByTestId('lab-line').click();
   await expect(page).toHaveURL(/\/lab\/linecode$/);
 

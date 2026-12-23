@@ -19,7 +19,7 @@ test('Bayesian network lab: burglar alarm, facts, explaining away, blocked paths
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('explaining away');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 565');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 566');
   await page.getByTestId('lab-bayesian').click();
   await expect(page).toHaveURL(/\/lab\/bayesnet$/);
 
