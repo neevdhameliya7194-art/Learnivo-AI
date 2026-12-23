@@ -629,3 +629,4 @@ export * from './mixture';
 export * from './misskinds';
 export * from './mvto';
 export * from './hanoi';
+export * from './dct';

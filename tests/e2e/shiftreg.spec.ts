@@ -19,7 +19,7 @@ test('Shift-register lab: LFSR, ring and Johnson counters, stepping, mistakes an
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('johnson');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 574');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 575');
   await page.getByTestId('lab-shift-register').click();
   await expect(page).toHaveURL(/\/lab\/shiftreg$/);
 

@@ -18,7 +18,7 @@ test('metrics lab: counts, the accuracy trap, labels, mistakes and practice', as
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('confusion');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 574');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 575');
   await page.getByTestId('lab-classification').click();
   await expect(page).toHaveURL(/\/lab\/metrics$/);
 
