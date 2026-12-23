@@ -714,3 +714,4 @@ export * from './numdiff';
 export * from './sparsetab';
 export * from './goertzel';
 export * from './gasmix';
+export * from './bakery';

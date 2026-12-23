@@ -19,7 +19,7 @@ test('Horizontal fragmentation lab: minterms, contradictions, query, mistakes an
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('horizontal fragmentation');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 659');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 660');
   await page.getByTestId('lab-horizontal').click();
   await expect(page).toHaveURL(/\/lab\/hfrag$/);
 
