@@ -263,6 +263,15 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-23 — Six visual labs: causes, chips, heat and deadlines (local, waiting for approval)**
+- AI / ML: Bayesian network. How a few facts change the chance of everything else.
+- Computer organisation: systolic array. How AI chips multiply matrices with a grid of small cells.
+- Maths: Laplace equation on a plate. How warm a plate settles when its sides are held at fixed temperatures.
+- Software engineering: crashing a project. What it costs to finish earlier, and when to stop paying.
+- Digital logic: dual-slope ADC. How a multimeter turns a voltage into a number.
+- Discrete maths: continued fractions. The best simple fractions for any number, found by cutting squares.
+- 557 labs and 553 practice topics in all. Committed locally; not yet on the website.
+
 **2026-12-23 — Six visual labs: engines, copies, stickers and siphons (local, waiting for approval)**
 - Mechanics and structures: slider-crank mechanism. How a piston moves and how its push turns the crank.
 - DBMS: quorum replication. How many copies must answer before a read is sure to be up to date.
