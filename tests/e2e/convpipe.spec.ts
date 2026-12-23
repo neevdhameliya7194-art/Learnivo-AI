@@ -19,7 +19,7 @@ test('forced convection lab: Dittus–Boelter heating and cooling, laminar flow,
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('dittus');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 563');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 564');
   await page.getByTestId('lab-forced').click();
   await expect(page).toHaveURL(/\/lab\/convpipe$/);
 

@@ -19,7 +19,7 @@ test('wave equation lab: harmonics, moments of a period, mistakes and practice',
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('plucked');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 563');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 564');
   await page.getByTestId('lab-wave').click();
   await expect(page).toHaveURL(/\/lab\/wavestring$/);
 
