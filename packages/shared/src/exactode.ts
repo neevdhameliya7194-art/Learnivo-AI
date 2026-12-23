@@ -104,7 +104,8 @@ export function evalExact(terms: ExactTerm[], x: number, y: number): number {
   return terms.reduce((s, t) => s + t.coef * (Math.abs(t.px) < EPS ? 1 : x ** t.px) * (Math.abs(t.py) < EPS ? 1 : y ** t.py) * (t.log ? Math.log(Math.abs(t.log === 'x' ? x : y)) : 1), 0);
 }
 
-function parsePoly(name: string, text: string): { terms?: ExactTerm[]; error?: string } {
+/** Reads a sum of terms in x and y. The name is used in the messages. */
+export function parseExactPoly(name: string, text: string): { terms?: ExactTerm[]; error?: string } {
   const src = text
     .replace(/\s+/g, '')
     .replace(/[−–]/g, '-')
@@ -134,7 +135,7 @@ function parsePoly(name: string, text: string): { terms?: ExactTerm[]; error?: s
 }
 
 export function parseExact(f: { m: string; n: string; x0: string; y0: string }): { values?: ExactInput; error?: string } {
-  const [m, n] = [parsePoly('M', f.m), parsePoly('N', f.n)];
+  const [m, n] = [parseExactPoly('M', f.m), parseExactPoly('N', f.n)];
   if (!m.terms) return { error: m.error };
   if (!n.terms) return { error: n.error };
   const [x0, y0] = [f.x0, f.y0].map((t) => Number(t.trim().replace('−', '-') || NaN)) as [number, number];
