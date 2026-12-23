@@ -648,3 +648,4 @@ export * from './asyncrace';
 export * from './postclass';
 export * from './snapshot';
 export * from './bandit';
+export * from './manacher';
