@@ -44,7 +44,11 @@ test('Brzozowski lab: five stages, sets of states, a test word, mistakes and pra
   await page.getByTestId('bz-word').fill('01x');
   await expect(page.getByTestId('bz-error')).toHaveText('"x" in the test word is not an input symbol of the machine. Showing the last answer that worked.');
   await expect(page.getByTestId('bz-answer')).toContainText('5 states');
-  await page.getByTestId('bz-word').fill('');
+  // Playwright empties a field with a separate Delete key, which can get lost on a busy computer.
+  await expect(async () => {
+    await page.getByTestId('bz-word').fill('');
+    await expect(page.getByTestId('bz-word')).toHaveValue('', { timeout: 1000 });
+  }).toPass();
   await expect(page.getByTestId('bz-error')).toHaveCount(0);
   await expect(page.getByTestId('bz-wordline')).toContainText('ε goes A in the smallest DFA: rejected.');
 
