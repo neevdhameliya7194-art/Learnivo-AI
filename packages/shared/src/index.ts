@@ -619,3 +619,4 @@ export * from './insulators';
 export * from './tsp';
 export * from './hookejoint';
 export * from './petri';
+export * from './betaprior';
