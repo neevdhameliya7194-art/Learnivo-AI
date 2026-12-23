@@ -19,7 +19,7 @@ test('Suzuki–Kasami lab: the token, its queue, messages, mistakes and practice
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('suzuki');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 631');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 632');
   await page.getByTestId('lab-suzuki–kasami').click();
   await expect(page).toHaveURL(/\/lab\/suzuki$/);
 
