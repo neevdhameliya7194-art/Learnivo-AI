@@ -44,7 +44,7 @@ test('Free resources, study paths and why Learnivo', async ({ page }) => {
   await expect(page.getByTestId('practice-score')).toHaveText('5 of 5 correct');
   await page.goto('/path/cn');
   await expect(page.getByTestId('path-progress')).toContainText('Estimated mastery');
-  await expect(page.getByTestId('path-progress')).toContainText('1 of 37 topics measured');
+  await expect(page.getByTestId('path-progress')).toContainText('1 of 39 topics measured');
 
   // The full library: count, search, a study path link, and "Add to planner".
   await page.getByTestId('path-all-resources').click();
