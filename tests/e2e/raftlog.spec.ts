@@ -19,7 +19,7 @@ test('Raft lab: commits, the old-entry trap, votes, mistakes and practice', asyn
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('raft consensus');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 653');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 654');
   await page.getByTestId('lab-raft').click();
   await expect(page).toHaveURL(/\/lab\/raftlog$/);
 
