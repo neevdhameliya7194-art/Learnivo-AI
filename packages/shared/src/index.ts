@@ -684,3 +684,4 @@ export * from './ahocorasick';
 export * from './kohonen';
 export * from './errbudget';
 export * from './testpower';
+export * from './redqueue';
