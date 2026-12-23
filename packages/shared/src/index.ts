@@ -633,3 +633,4 @@ export * from './dct';
 export * from './earley';
 export * from './bpe';
 export * from './cuckoo';
+export * from './cable';
