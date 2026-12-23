@@ -680,3 +680,4 @@ export * from './quadres';
 export * from './pelton';
 export * from './hwthreads';
 export * from './fifodepth';
+export * from './ahocorasick';
