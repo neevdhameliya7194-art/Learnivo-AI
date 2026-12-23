@@ -19,7 +19,7 @@ test('Byte-pair encoding lab: merges, a new word, unknown letters, mistakes and 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('byte-pair');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 581');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 582');
   await page.getByTestId('lab-byte-pair').click();
   await expect(page).toHaveURL(/\/lab\/bpe$/);
 

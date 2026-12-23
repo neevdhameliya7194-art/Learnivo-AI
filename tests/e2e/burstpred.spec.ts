@@ -19,7 +19,7 @@ test('CPU burst prediction lab: exponential averaging, weights, best α, mistake
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('exponential averaging');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 581');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 582');
   await page.getByTestId('lab-burst').click();
   await expect(page).toHaveURL(/\/lab\/burstpred$/);
 

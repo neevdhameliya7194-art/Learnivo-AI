@@ -19,7 +19,7 @@ test('Economic load dispatch lab: equal incremental cost, limits, mistakes and p
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('dispatch');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 581');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 582');
   await page.getByTestId('lab-economic').click();
   await expect(page).toHaveURL(/\/lab\/dispatch$/);
 
