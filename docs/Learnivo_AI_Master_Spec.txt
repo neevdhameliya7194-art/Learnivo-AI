@@ -263,6 +263,15 @@ Still blocked or limited, and why:
 
 ### 14.2 Change log
 
+**2026-12-23 — Six visual labs: sharing, repairing, reordering and round trips (local, waiting for approval)**
+- Computer networks: peer-to-peer file sharing. Why a crowd that shares gets a big file sooner.
+- Signals and control: convolutional code. How a receiver repairs wrong bits by finding the most likely path.
+- Automata and compilers: list scheduling. How a compiler reorders instructions so the processor waits less.
+- Circuits: insulator string. Why the disc next to a high-voltage line works harder than the others.
+- DSA: travelling salesman problem. The shortest round trip through your own cities, without trying them all.
+- Mechanics and structures: universal joint. Why the second shaft never turns quite evenly, and how a second joint cures it.
+- 563 labs and 559 practice topics in all. Committed locally; not yet on the website.
+
 **2026-12-23 — Six visual labs: causes, chips, heat and deadlines (local, waiting for approval)**
 - AI / ML: Bayesian network. How a few facts change the chance of everything else.
 - Computer organisation: systolic array. How AI chips multiply matrices with a grid of small cells.
