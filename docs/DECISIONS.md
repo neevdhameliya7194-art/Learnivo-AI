@@ -160,6 +160,27 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Implementation note (React Compiler):** screens pass the data they subscribed to into helpers (`prereqLinks(topics, keys)`, `dueCards(now, data, tz)`, `streak(data, tz)`, `documentChunks(id, chunks)`). The compiler memoizes on a function's arguments, so a no-argument call that reads the store inside a compiled component keeps its first value. The first version of the Learning order list had exactly this bug (found by the browser test). Components with suppressed hook warnings were skipped by the compiler, which had hidden the same pattern in Planner, Document and Progress; those suppressions are removed. Dates: `useToday()` (re-checked every minute and when the app returns to the foreground) replaces direct `todayKey()` calls in screens, because tabs stay mounted for days on a phone.
 
 - **Update 2026-12-09:** the list grew from 47 to 87 orderings (more DSA, OOP, OS, DBMS, networks, maths, circuits and ML) with more short forms (BFS, DFS, CNN, ER diagrams, TCP/IP, Big O, Thevenin, hash tables). Still original, still loop-free (tested), still only between the student's own topics in one subject.
+## ADR-339 · Byte-pair encoding, cuckoo hashing, hanging cable, line integral, DNS and capillary rise labs (2026-12-23)
+- **Context:** scheduled run. It found the lock of a run that had stopped more than two hours earlier; that run had committed seven labs but not described them (now ADR-338). Every subject had 36 labs, so the six new ones went to six different subjects. Each topic was checked against the lab list.
+- **Byte-pair encoding (576 → 577, AI / ML):** `bpe.ts` works on letters, not bytes, so a letter can be unknown; the page says that real tokenisers cannot have this. Of equal pairs, the first in the text is joined. Learning stops when no pair is seen twice.
+- **Cuckoo hashing (577 → 578, DSA):** `cuckoo.ts` finds an endless circle by noticing that the same tables and the same key in hand have come back, not by a limit on the number of moves. So "cannot be inserted" is always true for these two hash functions.
+- **Hanging cable (578 → 579, Mechanics and structures):** `cable.ts` has the parabola (load along the span) and the catenary (own weight), with supports at different heights. The two are never mixed. The page says it is a learning aid, not a design tool.
+- **Line integrals and Green's theorem (579 → 580, Maths):** `greens.ts` integrates polynomials exactly along straight pieces and works out the double integral separately, so the two sides really check each other. Closed paths that cross themselves are refused. It shares the term reader of the exact-equation lab, now exported as `parseExactPoly`.
+- **DNS lookups (580 → 581, Computer networks):** `dnscache.ts` has one resolver with a cache. The domain is taken as the last two parts of a name, which shortens names under .co.in; the page says so. Addresses come from the range reserved for examples.
+- **Capillary rise (581 → 582, Thermodynamics and fluids):** `capillary.ts` covers a tube, two plates and a rod in a tube, and warns when the opening is too wide for the formula.
+- **Consequences:** 582 labs, 578 practice topics. Same offline, no-AI pattern as ADR-185. Committed locally, waiting for the owner's approval to go live.
+
+## ADR-338 · Chord, Gaussian mixture, cache miss kinds, multiversion ordering, Tower of Hanoi, cosine transform and Earley labs (2026-12-23)
+- **Context:** built by a scheduled run that stopped before it wrote its documents. This entry was written by the next run from the code and the commits.
+- **Chord lookup (569 → 570, Computer networks):** `chorddht.ts` keeps the ring still: no node joins, leaves or fails during a lookup. The answer sent back is not counted as a hop.
+- **Gaussian mixture (570 → 571, AI / ML):** `mixture.ts` runs EM on numbers on one line. A spread never goes below a hundredth of the range, so a group cannot shrink onto one point.
+- **Three kinds of cache miss (571 → 572, Computer organisation):** `misskinds.ts` judges capacity against a fully associative LRU cache of the same size, as most textbooks do.
+- **Multiversion timestamp ordering (572 → 573, DBMS):** `mvto.ts` commits nothing before the end of the schedule, so a rollback can reach every reader.
+- **Tower of Hanoi (573 → 574, Discrete maths):** `hanoi.ts` starts from any legal position. The goal is always one peg, because only then is the shortest way the only one.
+- **Discrete cosine transform (574 → 575, Signals and control):** `dct.ts` takes one row of up to 8 samples and one step size.
+- **Earley parsing (575 → 576, Automata and compilers):** `earley.ts` says yes or no and what could have come next. It does not build the parse trees.
+- **Consequences:** 576 labs, 572 practice topics.
+
 ## ADR-337 · Petri nets, Bayesian updating, spinning tank, phase portrait, logical effort and journaling labs (2026-12-23)
 - **Context:** scheduled run (no lock was present). Thirteen subjects had 35 labs and three had 36; these six went to six of the thirteen. Each topic was checked against the lab list.
 - **Petri nets (563 → 564, Software engineering):** `petri.ts` lists reachable markings breadth first, up to 500. A net is called unbounded only when a marking has grown past an earlier one on the same path. The page draws every place twice, before and after the step, so arrows never run both ways.
