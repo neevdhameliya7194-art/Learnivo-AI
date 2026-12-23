@@ -19,7 +19,7 @@ test('MVTO lab: old versions, late writes, cascades, mistakes and practice', asy
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('multiversion');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 584');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 585');
   await page.getByTestId('lab-multiversion').click();
   await expect(page).toHaveURL(/\/lab\/mvto$/);
 

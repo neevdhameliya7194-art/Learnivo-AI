@@ -639,3 +639,4 @@ export * from './dnscache';
 export * from './capillary';
 export * from './cordic';
 export * from './recursql';
+export * from './runstest';
