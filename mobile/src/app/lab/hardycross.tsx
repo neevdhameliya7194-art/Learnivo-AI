@@ -86,7 +86,7 @@ export default function HardyCrossLab() {
   const note = `${s.index === 0 ? 'Assumed flows' : `Flows after round ${s.index}`}. ${round.loops.map((l, j) => `Loop ${r.loops[j]!.nodes.join('')}: Σh = ${showHc(l.sumH)}, ΔQ = −(${showHc(l.sumH)}) ÷ ${showHc(l.sumD)} = ${showHc(l.dq)}`).join('. ')}.${last && r.settled ? ' Small enough: stop.' : ''}`;
 
   return (
-    <Screen title="Water network: Hardy Cross" subtitle="How does water split in a network with loops? Guess, then correct." back>
+    <Screen title="Pipe network: Hardy Cross" subtitle="How does water split in a network with loops? Guess, then correct." back>
       <Stack gap={space.md}>
         <Card>
           <Stack gap={space.sm}>

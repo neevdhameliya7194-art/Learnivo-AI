@@ -19,7 +19,7 @@ test('Catalan numbers lab: three routes to Cₙ, mountain paths, mistakes and pr
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('dyck');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 648');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 649');
   await page.getByTestId('lab-catalan').click();
   await expect(page).toHaveURL(/\/lab\/catalan$/);
 

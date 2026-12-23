@@ -703,3 +703,4 @@ export * from './mcint';
 export * from './equalarea';
 export * from './hardycross';
 export * from './byzantine';
+export * from './gradboost';
