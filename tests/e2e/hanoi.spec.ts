@@ -19,7 +19,7 @@ test('Tower of Hanoi lab: whole tower, mixed positions, mistakes and practice', 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('hanoi');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 575');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 576');
   await page.getByTestId('lab-tower').click();
   await expect(page).toHaveURL(/\/lab\/hanoi$/);
 
