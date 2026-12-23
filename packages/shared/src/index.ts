@@ -693,3 +693,4 @@ export * from './stiffode';
 export * from './solarcell';
 export * from './loopcache';
 export * from './slaballoc';
+export * from './slotpage';

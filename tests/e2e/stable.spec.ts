@@ -19,7 +19,7 @@ test('Stable matching lab: proposals, swaps, every stable matching, mistakes and
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('deferred-acceptance');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 638');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 639');
   await page.getByTestId('lab-stable').click();
   await expect(page).toHaveURL(/\/lab\/stable$/);
 
