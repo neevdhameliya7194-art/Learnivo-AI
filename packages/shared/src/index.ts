@@ -690,3 +690,4 @@ export * from './unify';
 export * from './shamir';
 export * from './npsh';
 export * from './stiffode';
+export * from './solarcell';
