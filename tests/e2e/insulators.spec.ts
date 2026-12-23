@@ -19,7 +19,7 @@ test('Insulator string lab: shares, guard ring, even string, mistakes and practi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('suspension discs');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 566');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 567');
   await page.getByTestId('lab-insulator').click();
   await expect(page).toHaveURL(/\/lab\/insulators$/);
 
