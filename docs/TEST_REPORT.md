@@ -1688,6 +1688,15 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3og. Radix sort and Pitot tube labs (2026-12-24, ADR-357)
+- Scheduled run (no lock was present). Solver tests, all passing: `radixsort` 5, `pitot` 5.
+- Search-rule script: 644 assertions, 0 mismatches after correction. Totals went 688 → 690; the subject counts in `dslab`, `fluid` and `thermo` went 43 → 44.
+- `npm run check`: typecheck clean; lint 0 errors and 10 old warnings in files this run did not touch; backend 135 + 4 skipped, app 290. **The shared tests failed inside `npm run check`, so it exited 1:** 7 failed of 4,794. Six were the 5-second time limit in old test files that this run did not touch (`boardGen`, `earley`, `firing`, `kohonen`, `lsmtree`, `momentdist`), as in §3of. One was a real fault of this run: the new radix sort practice topic had a subject name the study-resources test does not know. After that fix, `npx vitest run --maxWorkers=3` in `packages/shared`: 748 files, 4,794 tests, all passed. `npm run check` as a whole was not run again.
+- `npm run export:web`, then `radixsort`, `pitot`, `practice`, `lab`, `dslab`, `fluid` and `thermo` (`--workers=3`): 13 passed. Both colour modes went through the automatic contrast and layout audit in each new spec.
+- Phone-size screenshots of both pages were looked at; nothing was changed. The Pitot curve is drawn from 41 points, so it is slightly angular close to zero.
+- Practice sweep (temporary test): 2,000 questions for each of the two new topics; every shown answer was marked right and no text had “undefined”, “NaN”, “Infinity” or a template left in it.
+- **Not run:** the full browser suite at 690 labs (last full run: 688 labs, §3of).
+
 ## 3of. BLEU, directory coherence, canonical signed digits, Legendre polynomials, sampling-rate change and DORA metrics labs; full browser suite at 688 labs (2026-12-24, ADR-356)
 - Scheduled run (no lock was present). Solver tests, all passing: `bleu` 7, `dircoh` 5, `csdmul` 5, `legendrepoly` 6, `resample` 6, `dorametrics` 4.
 - Independent checks are listed lab by lab in ADR-356.
