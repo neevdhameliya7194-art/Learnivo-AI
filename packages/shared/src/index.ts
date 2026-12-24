@@ -743,3 +743,5 @@ export * from './csdmul';
 export * from './legendrepoly';
 export * from './resample';
 export * from './dorametrics';
+export * from './radixsort';
+export * from './pitot';
