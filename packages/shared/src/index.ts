@@ -747,3 +747,4 @@ export * from './radixsort';
 export * from './pitot';
 export * from './checkdigit';
 export * from './vigenere';
+export * from './dirderiv';
