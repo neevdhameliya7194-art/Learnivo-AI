@@ -19,7 +19,7 @@ test('Maximum flow lab: augmenting paths, undoing flow, minimum cut, mistakes an
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('fulkerson');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 694');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 695');
   await page.getByTestId('lab-maximum').click();
   await expect(page).toHaveURL(/\/lab\/maxflow$/);
 

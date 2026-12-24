@@ -702,6 +702,7 @@ export const SIMS: { title: string; desc: string; icon: LucideIcon; href: Href; 
   { title: 'SLO and error budget', desc: 'How much may a service fail? Service level objectives such as 99.9%, the minutes of failure they allow, what every incident uses, burn rates, when an alert should wake somebody, and the day on which nothing is left', icon: Gauge, href: '/lab/errbudget', tags: 'Software engineering' },
   { title: 'Design structure matrix: which task first?', desc: 'Order tasks or modules that depend on each other: the DSM with its feedback marks, partitioning into blocks that must be solved together, the order with the least rework and the steps that can run side by side', icon: Grid3x3, href: '/lab/dsm', tags: 'Software engineering' },
   { title: 'DORA metrics: how well a team ships', desc: 'Four measures from a deployment log: deployment frequency, lead time for changes, change failure rate and time to restore, with a timeline and medians beside means', icon: Gauge, href: '/lab/dorametrics', tags: 'Software engineering' },
+  { title: 'Team communication paths: Brooks’s law', desc: 'Why adding people to a late project can make it later: n(n − 1)/2 communication paths in a team of n, output lost on every path, the team’s output before and after newcomers join, the output each newcomer needs to break even, and the team size at which output peaks', icon: Network, href: '/lab/brooks', tags: 'Software engineering' },
 ];
 
 // Subjects in the order they first appear; simulations of one subject are shown together.
