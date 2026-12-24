@@ -19,7 +19,7 @@ test('Collision lab: velocities after an impact, energy lost, impulse, mistakes 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('restitution');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 676');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 682');
   await page.getByTestId('lab-collision').click();
   await expect(page).toHaveURL(/\/lab\/restitution$/);
 
