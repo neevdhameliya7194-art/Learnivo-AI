@@ -756,3 +756,4 @@ export * from './quantiser';
 export * from './loadcurve';
 export * from './parity';
 export * from './rowbounds';
+export * from './multicore';
