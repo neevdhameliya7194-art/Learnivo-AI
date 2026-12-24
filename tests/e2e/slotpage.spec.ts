@@ -19,7 +19,7 @@ test('Slotted page lab: directory, holes, compaction, mistakes and practice', as
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('slot directory');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 664');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 665');
   await page.getByTestId('lab-slotted').click();
   await expect(page).toHaveURL(/\/lab\/slotpage$/);
 

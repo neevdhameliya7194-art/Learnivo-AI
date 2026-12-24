@@ -719,3 +719,4 @@ export * from './ampclass';
 export * from './collabf';
 export * from './castig';
 export * from './poissonproc';
+export * from './playout';

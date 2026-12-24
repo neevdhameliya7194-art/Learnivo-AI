@@ -19,7 +19,7 @@ test('Stiff equations lab: four methods, stable steps, mistakes and practice', a
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('backward euler');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 664');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 665');
   await page.getByTestId('lab-stiff').click();
   await expect(page).toHaveURL(/\/lab\/stiffode$/);
 
