@@ -1688,6 +1688,14 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3ok. Resultant of concurrent forces lab (2026-12-24, ADR-361)
+- Same scheduled run as §3oj. Solver tests: `resultant` 6, all passing on the first run.
+- Search-rule script: 648 assertions, 0 mismatches (no older count changed apart from the totals, 693 → 694).
+- `npm run check`: passed on the first run: typecheck, lint (0 errors, 10 old warnings), shared 4822 tests in 752 files, backend 135 + 4 skipped, app 290.
+- `npm run export:web` (865 files, 21.8 MB precached), then `npx playwright test` on `resultant`, `practice`, `lab`, `friction` and `balancing`: 9 passed. The new spec runs the automatic contrast and layout audit in light and dark mode on three states.
+- Phone-size screenshots (390 px wide, light and dark) were looked at by eye; nothing was changed afterwards. In the space diagram a force label can sit close to the dashed resultant when the two nearly line up; it stays readable.
+- **Not run:** the full browser suite at 694 labs (last full run: 688 labs, §3of). No practice sweep beyond the five browser questions.
+
 ## 3oj. Directional derivative and gradient lab (2026-12-24, ADR-360)
 - Scheduled run (no lock was present). Solver tests: `dirderiv` 6, all passing on the first run.
 - Search-rule script: 647 assertions. One search count changed (“gradient” 4 → 5 in `gradient.spec.ts`) and was updated; 0 mismatches after that. Totals went 692 → 693.
