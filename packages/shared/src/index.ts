@@ -753,3 +753,4 @@ export * from './brooks';
 export * from './anneal';
 export * from './forecast';
 export * from './quantiser';
+export * from './loadcurve';
