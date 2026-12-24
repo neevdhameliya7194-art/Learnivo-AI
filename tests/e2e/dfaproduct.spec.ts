@@ -19,7 +19,7 @@ test('DFA product lab: intersection, equivalence, difference, missing moves, mis
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('cross-product');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 704');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 705');
   await page.getByTestId('lab-product').click();
   await expect(page).toHaveURL(/\/lab\/dfaproduct$/);
 

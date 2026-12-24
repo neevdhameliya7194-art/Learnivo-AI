@@ -19,7 +19,7 @@ test('Design structure matrix lab: order, blocks, feedback, mistakes and practic
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('structure matrix');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 704');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 705');
   await page.getByTestId('lab-design').click();
   await expect(page).toHaveURL(/\/lab\/dsm$/);
 

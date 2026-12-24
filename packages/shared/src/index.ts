@@ -759,3 +759,4 @@ export * from './rowbounds';
 export * from './multicore';
 export * from './demandpg';
 export * from './reggram';
+export * from './quickselect';
