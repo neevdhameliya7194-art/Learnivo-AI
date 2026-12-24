@@ -721,3 +721,4 @@ export * from './castig';
 export * from './poissonproc';
 export * from './playout';
 export * from './merkle';
+export * from './stateenc';
