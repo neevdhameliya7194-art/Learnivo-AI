@@ -760,3 +760,4 @@ export * from './multicore';
 export * from './demandpg';
 export * from './reggram';
 export * from './quickselect';
+export * from './horner';

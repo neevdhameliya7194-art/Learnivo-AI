@@ -19,7 +19,7 @@ test('Byzantine generals lab: traitors, votes, bound, mistakes and practice', as
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('traitors');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 705');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 706');
   await page.getByTestId('lab-byzantine').click();
   await expect(page).toHaveURL(/\/lab\/byzantine$/);
 
