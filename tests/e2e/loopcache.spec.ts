@@ -19,7 +19,7 @@ test('Loops and cache lab: orders, blocks, cache size, mistakes and practice', a
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('small tiles');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 691');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 692');
   await page.getByTestId('lab-cache-friendly').click();
   await expect(page).toHaveURL(/\/lab\/loopcache$/);
 

@@ -19,7 +19,7 @@ test('LALR lab: LR(1) sets, merging by core, both tables, conflicts, mistakes an
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('lalr');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 691');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 692');
   await page.getByTestId('lab-clr(1)').click();
   await expect(page).toHaveURL(/\/lab\/lalr$/);
 
