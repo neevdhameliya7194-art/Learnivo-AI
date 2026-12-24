@@ -750,3 +750,4 @@ export * from './vigenere';
 export * from './dirderiv';
 export * from './resultant';
 export * from './brooks';
+export * from './anneal';
