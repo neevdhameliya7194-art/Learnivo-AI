@@ -1688,6 +1688,14 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3oh. Check digits lab (2026-12-24, ADR-358)
+- Scheduled run (no lock was present). Solver tests: `checkdigit` 9, all passing (one expected value in the test itself was wrong on the first run, 10900 has two 0–9 swaps, not one; the test was corrected, not the solver).
+- Search-rule script: 645 assertions, 0 mismatches. Totals went 690 → 691; no subject-filter test changed.
+- `npm run check`: passed. Shared 4,803 tests in 749 files, backend 135 + 4 skipped, app 290. No time-limit failures this time.
+- `npm run export:web` (862 files, 21.8 MB precached), then `npx playwright test` on `checkdigit`, `practice` and `lab`: 7 passed. The new spec runs the automatic contrast and layout audit in light and dark mode on two states.
+- Practice sweep (temporary test, deleted): 2,000 questions for the new topic; every shown answer equals its value and no text had “undefined”, “NaN”, “Infinity” or a template left in it.
+- **Not run:** the full browser suite at 691 labs (last full run: 688 labs, §3of). No phone-size screenshot was looked at by eye for this page.
+
 ## 3og. Radix sort and Pitot tube labs (2026-12-24, ADR-357)
 - Scheduled run (no lock was present). Solver tests, all passing: `radixsort` 5, `pitot` 5.
 - Search-rule script: 644 assertions, 0 mismatches after correction. Totals went 688 → 690; the subject counts in `dslab`, `fluid` and `thermo` went 43 → 44.
