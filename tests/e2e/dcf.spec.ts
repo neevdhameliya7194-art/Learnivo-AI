@@ -19,7 +19,7 @@ test('Wi-Fi backoff lab: counters, freezing, collisions, mistakes and practice',
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('802.11');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 707');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 708');
   await page.getByTestId('lab-wi-fi').click();
   await expect(page).toHaveURL(/\/lab\/dcf$/);
 

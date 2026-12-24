@@ -762,3 +762,4 @@ export * from './reggram';
 export * from './quickselect';
 export * from './horner';
 export * from './millman';
+export * from './regularise';
