@@ -19,7 +19,7 @@ test('Resultant of forces lab: components, quadrant, parallelogram law, Lami, mi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('equilibrant');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 697');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 698');
   await page.getByTestId('lab-resultant').click();
   await expect(page).toHaveURL(/\/lab\/resultant$/);
 
