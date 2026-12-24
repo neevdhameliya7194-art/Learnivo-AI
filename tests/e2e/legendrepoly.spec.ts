@@ -19,7 +19,7 @@ test('Legendre polynomials lab: recurrence, series, mistakes and practice', asyn
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('legendre polynomials');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 699');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 700');
   await page.getByTestId('lab-legendre').click();
   await expect(page).toHaveURL(/\/lab\/legendrepoly$/);
 
