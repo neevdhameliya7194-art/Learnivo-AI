@@ -748,3 +748,4 @@ export * from './pitot';
 export * from './checkdigit';
 export * from './vigenere';
 export * from './dirderiv';
+export * from './resultant';
