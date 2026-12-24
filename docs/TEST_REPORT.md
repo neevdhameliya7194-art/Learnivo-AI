@@ -1688,6 +1688,14 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3oj. Directional derivative and gradient lab (2026-12-24, ADR-360)
+- Scheduled run (no lock was present). Solver tests: `dirderiv` 6, all passing on the first run.
+- Search-rule script: 647 assertions. One search count changed (“gradient” 4 → 5 in `gradient.spec.ts`) and was updated; 0 mismatches after that. Totals went 692 → 693.
+- `npm run check`: the first run failed on one app test unrelated to this lab (`motion.test.tsx`, the celebration animation, 289 of 290); that file passed alone (7 of 7) and the whole check then passed on a second run: typecheck, lint (0 errors, 10 old warnings), shared 4816 tests in 751 files, backend 135 + 4 skipped, app 290. The failure looks like a timing flake while the machine was busy; it was not investigated further.
+- `npm run export:web` (864 files, 21.8 MB precached), then `npx playwright test` on `dirderiv`, `practice`, `lab`, `gradient`, `extrema` and `legendrepoly`: 10 passed. The new spec runs the automatic contrast and layout audit in light and dark mode on three states.
+- Phone-size screenshots (390 px wide, light and dark) were looked at by eye. Two things were changed after that: the ∇f and û labels now sit on opposite sides so they do not overlap when the arrows are close, and a dashed line shows û continued backwards when the derivative is negative. After the last change typecheck and lint passed, the site was exported again and the `dirderiv` spec passed again (1 passed); the other five specs were not re-run after it.
+- **Not run:** the full browser suite at 693 labs (last full run: 688 labs, §3of). No practice sweep beyond the five browser questions.
+
 ## 3oi. Vigenère cipher lab (2026-12-24, ADR-359)
 - Scheduled run (no lock was present). Solver tests: `vigenere` 7, all passing on the first run.
 - Search-rule script: 646 assertions. One subject-filter count changed (Computer networks 43 → 44 in `netflow.spec.ts`) and was updated; 0 mismatches after that. Totals went 691 → 692.
