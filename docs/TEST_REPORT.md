@@ -1688,6 +1688,17 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3oe. Simplified DES, linear-scan, shear stress, reciprocating pump, HRRN and Dilworth labs; full browser suite at 682 labs (2026-12-24, ADR-355)
+- Scheduled run (no lock was present). Solver tests, all passing: `sdes` 6, `linscan` 5, `shearsec` 6, `recippump` 6, `hrrn` 5, `dilworth` 5.
+- Independent checks are listed lab by lab in ADR-355 (published vectors, every subset, thin-strip sums, a sweep of the stroke, a tick-by-tick simulation).
+- Search-rule script: 630 assertions, 0 mismatches after correction. Totals went 676 → 682; the subject counts in `fluid`, `thermo`, `lab` and `netflow` went 42 → 43, `resources` now counts 45 network topics, and `aircomp` searches for “reciprocating compressor”.
+- `npm run check`: exit 0; lint 0 errors and 10 old warnings in files this run did not touch; shared 4,751 tests, backend 135 + 4 skipped, app 290.
+- `npm run export:web`, then the six new specs with `practice`, `lab`, `aircomp`, `fluid`, `thermo`, `netflow` and `resources`: 33 passed (some filters also matched other specs). Both colour modes went through the automatic contrast and layout audit in each new spec.
+- The audit found one real fault, now fixed: the scrolling Hasse diagram had a label but no role a screen reader accepts. Two expected numbers in the first browser tests were wrong and the app right (HRRN mean wait 5, pump power 1.2 kW; both checked by hand).
+- Phone-size screenshots of all six pages were looked at. Changed: the pump chart now marks 0 when the pressure line goes below it.
+- Practice sweep (temporary test): 2,000 questions for each of the six new topics; every shown answer was marked right and no text had “undefined”, “NaN”, “Infinity” or a template left in it.
+- **Full browser suite at 682 labs** (`npx playwright test --workers=3`, 2.0 h including about an hour in which Windows was in standby): 793 passed, 3 skipped, 4 failed by timeout (`eccload`, `eigen`, `engine`, `sthazard`). The first three were running together when the laptop went into standby (Windows event log); the cause of the `sthazard` timeout, later in the run, was not established. All four passed when run again on their own, with no code change. There has been no single run with every test green at 682 labs.
+
 ## 3od. Interconnection networks, nonlinear systems, differential amplifier, activity selection, MapReduce and secretary problem labs; full browser suite at 676 labs (2026-12-24, ADR-354)
 - Scheduled run (no lock was present). Solver tests, all passing: `icnet` 6, `newtsys` 7, `diffamp` 6, `actsel` 5, `mapreduce` 3, `secretary` 5.
 - Independent checks are listed lab by lab in ADR-354 (breadth-first search and brute-force bisection, central differences, node equations, every subset, a plain word count, every ordering).
