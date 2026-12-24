@@ -758,3 +758,4 @@ export * from './parity';
 export * from './rowbounds';
 export * from './multicore';
 export * from './demandpg';
+export * from './reggram';
