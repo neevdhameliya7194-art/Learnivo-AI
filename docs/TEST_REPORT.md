@@ -1688,6 +1688,14 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3om. Simulated annealing lab (2026-12-24, ADR-363)
+- Same scheduled run as §3ol. Solver tests: `anneal` 6. Two failed on the first run because the expectations were wrong, not the solver (see ADR-363); after correcting them all 6 pass.
+- Search-rule check: two counts changed (“AI / ML” 43 → 44 in `dtree.spec.ts`, “hill” 2 → 3 in `hill.spec.ts`, because the new description mentions hill climbing) and were updated. Totals went 695 → 696.
+- `npm run check`: **failed on the shared tests under load**: typecheck passed, lint 0 errors, backend 135 + 4 skipped and app 290 passed, but 13 old shared tests failed, 12 by the 5-second timeout and `markdownSpeed` by its time limit (2070 ms against 1500 ms). None is in the new lab. Run again as `npx vitest run --maxWorkers=3` in `packages/shared`: 4835 passed in 754 files. The same thing happened at 688 labs (§3of); the cause is taken to be a busy processor, which was not measured in this run.
+- `npm run export:web` (867 files, 21.8 MB precached), then `npx playwright test` on `anneal`, `practice`, `lab`, `hill` and `dtree`: 9 passed. The new spec runs the automatic contrast and layout audit in light and dark mode on three states.
+- Phone-size screenshots (390 px wide, light and dark) of the chart, steps and table were looked at by eye; nothing was changed afterwards.
+- **Not run:** the full browser suite at 696 labs (last full run: 688 labs, §3of). No practice sweep beyond the five browser questions.
+
 ## 3ol. Brooks’s law lab (2026-12-24, ADR-362)
 - Scheduled run (no lock was present). Solver tests: `brooks` 7. One failed on the first run (`brooksPaths(0)` gave −0, not 0); the formula was changed to (n² − n)/2 and all 7 pass.
 - Search-rule check: the new lab’s text was matched against every search in the browser tests. Two counts changed (“Software engineering” 43 → 44 in `fpoints.spec.ts` and `swmetrics.spec.ts`) and were updated. Totals went 694 → 695.
