@@ -1688,6 +1688,13 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3oi. Vigenère cipher lab (2026-12-24, ADR-359)
+- Scheduled run (no lock was present). Solver tests: `vigenere` 7, all passing on the first run.
+- Search-rule script: 646 assertions. One subject-filter count changed (Computer networks 43 → 44 in `netflow.spec.ts`) and was updated; 0 mismatches after that. Totals went 691 → 692.
+- `npm run check`: passed (typecheck, lint, then shared tests in 750 files, backend 135 + 4 skipped, app 290). The shared pass count was not captured this time; the command chain stops at the first failure and it ran to the end.
+- `npm run export:web` (863 files, 21.8 MB precached), then `npx playwright test` on `vigenere`, `practice`, `lab`, `netflow`, `hill` and `playfair`: 10 passed. The new spec runs the automatic contrast and layout audit in light and dark mode on two states.
+- **Not run:** the full browser suite at 692 labs (last full run: 688 labs, §3of). No practice sweep beyond the five browser questions and no phone-size screenshot looked at by eye for this page.
+
 ## 3oh. Check digits lab (2026-12-24, ADR-358)
 - Scheduled run (no lock was present). Solver tests: `checkdigit` 9, all passing (one expected value in the test itself was wrong on the first run, 10900 has two 0–9 swaps, not one; the test was corrected, not the solver).
 - Search-rule script: 645 assertions, 0 mismatches. Totals went 690 → 691; no subject-filter test changed.
