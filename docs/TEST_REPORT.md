@@ -1688,6 +1688,14 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3op. Load curve and load factor lab (2026-12-24, ADR-366)
+- Same scheduled run as §3on and §3oo. Solver tests: `loadcurve` 5, all passed on the first run.
+- Search-rule check (653 lines): no count changed apart from the totals, 698 → 699.
+- The parts of `npm run check` were run one at a time because the machine was busy (§3oo): `npm run typecheck` passed; `npm run lint` **failed once** with 1 error in the new page (“Cannot reassign variable after render completes”), which was fixed (ADR-366), then passed with 0 errors and the 10 old warnings; shared `npx vitest run --maxWorkers=3`: 4855 passed in 757 files; backend 135 + 4 skipped; app 290. Typecheck was run again after the fix and passed.
+- `npm run export:web` (870 files, 21.9 MB precached), then `npx playwright test` on `loadcurve`, `practice` and `lab`: 7 passed. The new spec runs the automatic contrast and layout audit in light and dark mode on three states.
+- A phone-size screenshot (390 px wide, dark mode) of both curves was looked at by eye; nothing was changed afterwards.
+- **Not run:** the full browser suite at 699 labs (last full run: 688 labs, §3of). No practice sweep beyond the five browser questions.
+
 ## 3oo. PCM uniform quantiser lab (2026-12-24, ADR-365)
 - Same scheduled run as §3on. Solver tests: `quantiser` 7, all passed on the first run.
 - Search-rule check (a script that applies the app’s search rule to every “Showing k of N” line in the browser tests, 652 lines): one count changed (“Signals and control” 43 → 44 in `signals.spec.ts`) and was updated. Totals went 697 → 698.
