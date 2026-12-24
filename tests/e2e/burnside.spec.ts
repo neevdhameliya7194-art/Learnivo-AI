@@ -19,7 +19,7 @@ test('Burnside lab: necklaces, bracelets, the symmetry table, a brute-force list
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('bracelets');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 706');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 707');
   await page.getByTestId('lab-necklaces').click();
   await expect(page).toHaveURL(/\/lab\/burnside$/);
 
