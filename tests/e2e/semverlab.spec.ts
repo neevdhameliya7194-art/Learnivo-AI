@@ -19,7 +19,7 @@ test('Semantic versioning lab: ranges, conflicts, pre-releases, mistakes and pra
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('semantic versioning');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 702');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 703');
   await page.getByTestId('lab-semantic').click();
   await expect(page).toHaveURL(/\/lab\/semverlab$/);
 
