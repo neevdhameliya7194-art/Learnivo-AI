@@ -1688,12 +1688,12 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
-## 3oc. VoIP playout delay and Merkle tree labs (2026-12-24, ADR-353)
-- Scheduled run (took over a lock more than 4 hours old). Solver tests, all passing: `playout` 5, `merkle` 7.
-- Independent checks: the playout estimator recomputed separately on 60 random inputs, with bounds and monotonicity in K and q; Merkle comparisons against a block-by-block comparison and a shape-only count on 300 random replica pairs, known FNV-1a values, and the proof always reaching the root.
-- Search-rule script after each lab: 0 mismatches (no older search or subject count changed; only the totals 664 → 665 → 666).
-- For each lab: `npm run check` (exit 0; lint 0 errors and 10 old warnings in files this run did not touch; shared 4,660 → 4,667 tests; backend 135 + 4 skipped; app 290), `npm run export:web`, then the new spec, `practice` and `lab`. All passed: 7 and 7 browser tests. Both colour modes went through the automatic contrast and layout audit in each new spec.
-- Practice sweep (temporary test): 2,000 questions for each of the two new topics; every shown answer was marked right and no text had “undefined”, “NaN”, “Infinity” or a template left in it.
+## 3oc. VoIP playout delay, Merkle tree, state encoding and release planning labs (2026-12-24, ADR-353)
+- Scheduled run (took over a lock more than 4 hours old). Solver tests, all passing: `playout` 5, `merkle` 7, `stateenc` 6, `relplan` 5.
+- Independent checks: the playout estimator recomputed separately on 60 random inputs, with bounds and monotonicity in K and q; Merkle comparisons against a block-by-block comparison and a shape-only count on 300 random replica pairs, known FNV-1a values, and the proof always reaching the root; every minimised state-encoding equation evaluated against the state table (120 random machines); release groups against a direct running-total count (150 random backlogs).
+- Search-rule script after each lab: 0 mismatches after correction. Totals went 664 → 668; the only other change was `fpoints` and `swmetrics` (Software engineering 41 → 42).
+- For each lab: `npm run check` (exit 0; lint 0 errors and 10 old warnings in files this run did not touch; shared 4,660 → 4,678 tests; backend 135 + 4 skipped; app 290), `npm run export:web`, then the new spec, `practice` and `lab`, plus `fpoints` and `swmetrics` for release planning. All passed: 7, 7, 7 and 9 browser tests. Phone-size screenshots of the Merkle, state-encoding and release pages were looked at; crossing edge labels in the state diagram were moved apart after the first look. Both colour modes went through the automatic contrast and layout audit in each new spec.
+- Practice sweep (temporary test): 2,000 questions for each of the four new topics; every shown answer was marked right and no text had “undefined”, “NaN”, “Infinity” or a template left in it.
 - Full browser suite not run yet in this run; the last full run was at 652 labs (§3ny).
 
 ## 3ob. Amplifier efficiency, collaborative filtering, Castigliano's theorem and Poisson process labs (2026-12-24, ADR-352)
