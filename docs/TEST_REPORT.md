@@ -1688,6 +1688,22 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3oo. PCM uniform quantiser lab (2026-12-24, ADR-365)
+- Same scheduled run as §3on. Solver tests: `quantiser` 7, all passed on the first run.
+- Search-rule check (a script that applies the app’s search rule to every “Showing k of N” line in the browser tests, 652 lines): one count changed (“Signals and control” 43 → 44 in `signals.spec.ts`) and was updated. Totals went 697 → 698.
+- `npm run check`: **failed on the shared tests under load**: typecheck passed, lint 0 errors (10 old warnings, none in the new files), backend 135 + 4 skipped and app 290 passed, but 28 old shared tests failed by timeout. None is in the new labs. Run again as `npx vitest run --maxWorkers=3` in `packages/shared`: 4850 passed in 756 files (342 s). The same thing happened at 688 and 696 labs (§3of, §3om); the cause is taken to be a busy processor, which was not measured.
+- `npm run export:web` (869 files, 21.9 MB precached), then `npx playwright test` on `quantiser`, `practice`, `lab`, `signals` and `dft`: 10 passed. The new spec runs the automatic contrast and layout audit in light and dark mode on three states.
+- A phone-size screenshot (390 px wide, light mode) of the chart and working was looked at by eye; nothing was changed afterwards. With small errors the red error line is hidden behind the sample dot.
+- **Not run:** the full browser suite at 698 labs (last full run: 688 labs, §3of). No practice sweep beyond the five browser questions.
+
+## 3on. Forecasting lab (2026-12-24, ADR-364)
+- Scheduled run (no lock was present). Solver tests: `forecast` 8. Two failed on the first run because the expected sentences were wrong, not the solver (see ADR-364); after correcting them all 8 pass.
+- Search-rule check: no count changed apart from the totals, 696 → 697.
+- `npm run check`: passed: typecheck, lint (0 errors, 10 old warnings, none in the new files), shared 4843 tests in 755 files, backend 135 + 4 skipped, app 290.
+- `npm run export:web` (868 files, 21.9 MB precached), then `npx playwright test` on `forecast`, `practice` and `lab`: 7 passed. The new spec runs the automatic contrast and layout audit in light and dark mode on three states.
+- A phone-size screenshot (390 px wide, dark mode) of the chart and working was looked at by eye; nothing was changed afterwards.
+- **Not run:** the full browser suite at 697 labs (last full run: 688 labs, §3of). No practice sweep beyond the five browser questions.
+
 ## 3om. Simulated annealing lab (2026-12-24, ADR-363)
 - Same scheduled run as §3ol. Solver tests: `anneal` 6. Two failed on the first run because the expectations were wrong, not the solver (see ADR-363); after correcting them all 6 pass.
 - Search-rule check: two counts changed (“AI / ML” 43 → 44 in `dtree.spec.ts`, “hill” 2 → 3 in `hill.spec.ts`, because the new description mentions hill climbing) and were updated. Totals went 695 → 696.
