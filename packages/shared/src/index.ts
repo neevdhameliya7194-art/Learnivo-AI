@@ -764,3 +764,4 @@ export * from './horner';
 export * from './millman';
 export * from './regularise';
 export * from './arch';
+export * from './francis';

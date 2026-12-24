@@ -19,7 +19,7 @@ test('PID lab: P, PD, PID, an unstable loop, mistakes and practice', async ({ pa
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('pid');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 709');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 710');
   await page.getByTestId('lab-pid').click();
   await expect(page).toHaveURL(/\/lab\/pid$/);
 

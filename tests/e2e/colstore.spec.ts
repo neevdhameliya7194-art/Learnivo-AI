@@ -19,7 +19,7 @@ test('Column compression lab: dictionary, runs, offsets, differences, mistakes a
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('frame of reference');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 709');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 710');
   await page.getByTestId('lab-column').click();
   await expect(page).toHaveURL(/\/lab\/colstore$/);
 
