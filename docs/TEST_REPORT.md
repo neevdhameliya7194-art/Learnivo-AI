@@ -1688,6 +1688,14 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3oc. VoIP playout delay and Merkle tree labs (2026-12-24, ADR-353)
+- Scheduled run (took over a lock more than 4 hours old). Solver tests, all passing: `playout` 5, `merkle` 7.
+- Independent checks: the playout estimator recomputed separately on 60 random inputs, with bounds and monotonicity in K and q; Merkle comparisons against a block-by-block comparison and a shape-only count on 300 random replica pairs, known FNV-1a values, and the proof always reaching the root.
+- Search-rule script after each lab: 0 mismatches (no older search or subject count changed; only the totals 664 → 665 → 666).
+- For each lab: `npm run check` (exit 0; lint 0 errors and 10 old warnings in files this run did not touch; shared 4,660 → 4,667 tests; backend 135 + 4 skipped; app 290), `npm run export:web`, then the new spec, `practice` and `lab`. All passed: 7 and 7 browser tests. Both colour modes went through the automatic contrast and layout audit in each new spec.
+- Practice sweep (temporary test): 2,000 questions for each of the two new topics; every shown answer was marked right and no text had “undefined”, “NaN”, “Infinity” or a template left in it.
+- Full browser suite not run yet in this run; the last full run was at 652 labs (§3ny).
+
 ## 3ob. Amplifier efficiency, collaborative filtering, Castigliano's theorem and Poisson process labs (2026-12-24, ADR-352)
 - Scheduled run (no lock was present). Solver tests, all passing: `ampclass` 7, `collabf` 5, `castig` 7, `poissonproc` 6.
 - Independent checks: amplifier powers against averaging instantaneous supply, load and transistor powers over a cycle (60 random amplifiers, three circuits); collaborative filtering against a separate vector calculation (200 random tables, both measures) and the classic five-user example; Castigliano deflections against fine-grid double integration of M/EI (40 random beams), Maxwell reciprocity and five standard formulas; Poisson probabilities against the direct formula, the integrated Erlang density, and the mean and variance of 3,000 seeded sample paths.
