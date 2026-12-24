@@ -720,3 +720,4 @@ export * from './collabf';
 export * from './castig';
 export * from './poissonproc';
 export * from './playout';
+export * from './merkle';

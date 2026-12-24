@@ -19,7 +19,7 @@ test('Synchronous motor lab: V-curve, power factor, phasors, mistakes and practi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('v-curves');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 665');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 666');
   await page.getByTestId('lab-synchronous').click();
   await expect(page).toHaveURL(/\/lab\/syncmotor$/);
 
