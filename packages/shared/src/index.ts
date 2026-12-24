@@ -745,3 +745,4 @@ export * from './resample';
 export * from './dorametrics';
 export * from './radixsort';
 export * from './pitot';
+export * from './checkdigit';

@@ -19,7 +19,7 @@ test('Relay grading lab: three curves, backup setting, mistakes and practice', a
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('idmt');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 690');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 691');
   await page.getByTestId('lab-overcurrent').click();
   await expect(page).toHaveURL(/\/lab\/idmt$/);
 
