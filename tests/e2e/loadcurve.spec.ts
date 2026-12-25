@@ -19,7 +19,7 @@ test('Load curve lab: energy, average, load, demand and capacity factors, durati
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('load-duration');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 714');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 715');
   await page.getByTestId('lab-load').click();
   await expect(page).toHaveURL(/\/lab\/loadcurve$/);
 

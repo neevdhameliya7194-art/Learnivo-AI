@@ -19,7 +19,7 @@ test('Floating-point multiplication lab: exponents, normalising, rounding, overf
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('48-bit');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 714');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 715');
   await page.getByTestId('lab-multiplying').click();
   await expect(page).toHaveURL(/\/lab\/fpmul$/);
 
