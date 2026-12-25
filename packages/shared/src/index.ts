@@ -766,3 +766,4 @@ export * from './regularise';
 export * from './arch';
 export * from './francis';
 export * from './invindex';
+export * from './tcpseq';

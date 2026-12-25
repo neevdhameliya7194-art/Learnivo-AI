@@ -19,7 +19,7 @@ test('Amplifier efficiency lab: class A and class B, heat, mistakes and practice
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('push-pull');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 711');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 712');
   await page.getByTestId('lab-amplifier').click();
   await expect(page).toHaveURL(/\/lab\/ampclass$/);
 

@@ -19,7 +19,7 @@ test('Right-linear grammar lab: NFA from productions, string test with derivatio
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('right-linear nfa');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 711');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 712');
   await page.getByTestId('lab-right-linear').click();
   await expect(page).toHaveURL(/\/lab\/reggram$/);
 
