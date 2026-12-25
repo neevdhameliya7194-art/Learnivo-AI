@@ -19,7 +19,7 @@ test('Table-filling lab: rounds of marks, equivalent states, minimal DFA, mistak
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('table-filling');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 713');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 714');
   await page.getByTestId('lab-dfa').click();
   await expect(page).toHaveURL(/\/lab\/tablefill$/);
 

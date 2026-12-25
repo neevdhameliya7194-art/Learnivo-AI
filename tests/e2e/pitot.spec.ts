@@ -19,7 +19,7 @@ test('Pitot tube lab: dynamic pressure, velocity, Mach check, mistakes and pract
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('pitot');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 713');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 714');
   await page.getByTestId('lab-pitot').click();
   await expect(page).toHaveURL(/\/lab\/pitot$/);
 
