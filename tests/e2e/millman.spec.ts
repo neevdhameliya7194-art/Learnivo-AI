@@ -19,7 +19,7 @@ test('Millman lab: common voltage, branch currents, charging, idle and reversed 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('millman');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 715');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 716');
   await page.getByTestId('lab-parallel').click();
   await expect(page).toHaveURL(/\/lab\/millman$/);
 

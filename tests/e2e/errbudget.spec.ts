@@ -19,7 +19,7 @@ test('Error budget lab: incidents, burn rate, alerts, mistakes and practice', as
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('objectives');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 715');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 716');
   await page.getByTestId('lab-slo').click();
   await expect(page).toHaveURL(/\/lab\/errbudget$/);
 

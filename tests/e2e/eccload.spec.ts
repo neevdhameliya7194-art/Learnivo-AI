@@ -19,7 +19,7 @@ test('Eccentric load lab: corner stresses, kern, soil pressure, mistakes and pra
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('kern footing');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 715');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 716');
   await page.getByTestId('lab-eccentric').click();
   await expect(page).toHaveURL(/\/lab\/eccload$/);
 
