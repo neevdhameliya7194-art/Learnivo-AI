@@ -19,7 +19,7 @@ test('Pelton wheel lab: sizes, power, best speed, jet ratio, mistakes and practi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('hydroelectric');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 720');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 723');
   await page.getByTestId('lab-pelton').click();
   await expect(page).toHaveURL(/\/lab\/pelton$/);
 
