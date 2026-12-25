@@ -19,7 +19,7 @@ test('Unification lab: terms, types, clash, occurs check, mistakes and practice'
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('occurs check');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 726');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 729');
   await page.getByTestId('lab-unification').click();
   await expect(page).toHaveURL(/\/lab\/unify$/);
 

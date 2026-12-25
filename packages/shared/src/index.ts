@@ -781,3 +781,6 @@ export * from './ntu';
 export * from './gyro';
 export * from './fisherexact';
 export * from './asmtwo';
+export * from './plru';
+export * from './tdm';
+export * from './candelim';
