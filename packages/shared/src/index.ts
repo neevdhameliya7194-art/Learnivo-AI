@@ -774,3 +774,4 @@ export * from './randwalk';
 export * from './movavg';
 export * from './flashadc';
 export * from './unroll';
+export * from './tracemat';
