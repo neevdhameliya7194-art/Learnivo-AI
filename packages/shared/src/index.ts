@@ -767,3 +767,4 @@ export * from './arch';
 export * from './francis';
 export * from './invindex';
 export * from './tcpseq';
+export * from './invpt';
