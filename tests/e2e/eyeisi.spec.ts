@@ -19,7 +19,7 @@ test('eye diagram lab: open and shut eyes, equaliser, mistakes and practice', as
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('eye diagram');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 718');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 719');
   await page.getByTestId('lab-eye').click();
   await expect(page).toHaveURL(/\/lab\/eyeisi$/);
 

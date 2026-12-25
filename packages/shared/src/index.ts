@@ -773,3 +773,4 @@ export * from './diophant';
 export * from './randwalk';
 export * from './movavg';
 export * from './flashadc';
+export * from './unroll';
