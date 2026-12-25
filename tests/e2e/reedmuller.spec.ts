@@ -19,7 +19,7 @@ test('Reed–Muller lab: butterfly, polarity, mistakes and practice', async ({ p
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('reed–muller');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 710');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 711');
   await page.getByTestId('lab-reed–muller').click();
   await expect(page).toHaveURL(/\/lab\/reedmuller$/);
 
