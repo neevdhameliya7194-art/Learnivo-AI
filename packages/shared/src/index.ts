@@ -778,3 +778,6 @@ export * from './tracemat';
 export * from './shellsort';
 export * from './curmirror';
 export * from './ntu';
+export * from './gyro';
+export * from './fisherexact';
+export * from './asmtwo';

@@ -19,7 +19,7 @@ test('Activity selection lab: greedy steps, other rules, rooms, mistakes and pra
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('interval scheduling');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 723');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 726');
   await page.getByTestId('lab-activity').click();
   await expect(page).toHaveURL(/\/lab\/actsel$/);
 
