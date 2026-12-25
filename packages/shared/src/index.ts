@@ -772,3 +772,4 @@ export * from './verybusy';
 export * from './diophant';
 export * from './randwalk';
 export * from './movavg';
+export * from './flashadc';

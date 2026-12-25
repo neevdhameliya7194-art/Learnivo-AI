@@ -19,7 +19,7 @@ test('Project selection lab: NPV, IRR, payback, two projects, several IRRs, mist
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('npv');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 717');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 718');
   await page.getByTestId('lab-project').click();
   await expect(page).toHaveURL(/\/lab\/npv$/);
 

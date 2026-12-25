@@ -19,7 +19,7 @@ test('Friction lab: pulls up and down, self-locking, a given pull, mistakes and 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('repose');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 717');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 718');
   await page.getByTestId('lab-friction').click();
   await expect(page).toHaveURL(/\/lab\/friction$/);
 

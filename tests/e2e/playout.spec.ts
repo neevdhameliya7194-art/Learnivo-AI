@@ -19,7 +19,7 @@ test('VoIP playout delay lab: fixed against adaptive, late packets, mistakes and
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('talkspurt');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 717');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 718');
   await page.getByTestId('lab-voip').click();
   await expect(page).toHaveURL(/\/lab\/playout$/);
 

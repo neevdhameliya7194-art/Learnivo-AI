@@ -19,7 +19,7 @@ test('canonical signed digit lab: recoding, terms, mistakes and practice', async
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('canonical signed');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 717');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 718');
   await page.getByTestId('lab-canonical').click();
   await expect(page).toHaveURL(/\/lab\/csdmul$/);
 

@@ -19,7 +19,7 @@ test('Self-organising map lab: winners, neighbours, mistakes and practice', asyn
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('kohonen');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 717');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 718');
   await page.getByTestId('lab-self-organising').click();
   await expect(page).toHaveURL(/\/lab\/kohonen$/);
 

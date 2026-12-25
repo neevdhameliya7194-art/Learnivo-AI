@@ -19,7 +19,7 @@ test('Brooks’s law lab: paths, output before and after, break-even, best team,
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('brooks');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 717');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 718');
   await page.getByTestId('lab-team').click();
   await expect(page).toHaveURL(/\/lab\/brooks$/);
 

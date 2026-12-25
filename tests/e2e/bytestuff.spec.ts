@@ -19,7 +19,7 @@ test('Byte stuffing lab: PPP and textbook escapes, the frame, the receiver, mist
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('ppp');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 717');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 718');
   await page.getByTestId('lab-byte').click();
   await expect(page).toHaveURL(/\/lab\/bytestuff$/);
 

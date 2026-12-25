@@ -19,7 +19,7 @@ test('Fatigue lab: safety lines, notch, finite life, mistakes and practice', asy
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('soderberg');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 717');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 718');
   await page.getByTestId('lab-fatigue').click();
   await expect(page).toHaveURL(/\/lab\/fatigue$/);
 

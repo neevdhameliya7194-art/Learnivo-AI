@@ -19,7 +19,7 @@ test('Epicyclic gear lab: reducer, reverse, overdrive, two inputs, assembly, mis
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('epicyclic');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 717');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 718');
   await page.getByTestId('lab-epicyclic').click();
   await expect(page).toHaveURL(/\/lab\/epicyclic$/);
 

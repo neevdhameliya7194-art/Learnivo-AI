@@ -19,7 +19,7 @@ test('Git bisect lab: halving suspects, merged branches, mistakes and practice',
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('git bisect');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 717');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 718');
   await page.getByTestId('lab-git').click();
   await expect(page).toHaveURL(/\/lab\/gitbisect$/);
 

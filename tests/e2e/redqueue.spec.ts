@@ -19,7 +19,7 @@ test('RED lab: average, thresholds, drops, mistakes and practice', async ({ page
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('early detection');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 717');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 718');
   await page.getByTestId('lab-red').click();
   await expect(page).toHaveURL(/\/lab\/redqueue$/);
 
