@@ -1688,6 +1688,15 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3pa. Binomial heap, threshold gate, AIMD, Simpson’s paradox, Dempster–Shafer and plastic moment labs (2026-12-31, ADR-377)
+- Scheduled run, started 01:42. No lock file was present and there were no unfinished lab files (only the owner’s untracked `docs/design/`, left alone).
+- Solver tests: `binomheap` 6, `threshgate` 6, `aimd` 6, `simpsonpara` 5, `dempster` 6 and `plasticmom` 5, 34 in all, passed. Example outputs and 84 practice questions were read with a temporary test, then deleted.
+- Search-rule check over every “Showing k of N” assertion: 5 mismatches, all fixed in the tests (the AIMD test’s own search word also found another lab; three subject counts 46 → 47; “section modulus” now also finds the plastic-moment lab, 2 → 3). 696 assertions at the end, 0 mismatches. Totals 736 → 742, practice topics 732 → 738, networks study path 48 → 49 topics.
+- `VITEST_MAX_WORKERS=4 npm run check`: the first run **failed** on one lint error in the binomial-heap page. After the fix everything passed: shared 5142 tests in 800 files, backend 135 + 4 skipped, app 290; lint 0 errors, 10 old warnings. After the caption fix, typecheck and lint were run again (0 errors).
+- `npm run export:web` (913 files, 22.7 MB precached), then `npx playwright test` on the six new specs, `practice`, `lab` and every spec with a changed count, with a screenshot helper: 20 passed (2.9 min). After the caption fix, export again, then `plasticmom` and the helper: 2 passed.
+- Each new spec runs the automatic contrast and layout audit in light and dark mode in three states. One phone-size picture of each lab was looked at by eye (binomial heap, AIMD and Dempster–Shafer dark, the others light).
+- Full browser suite at 742 labs, `npx playwright test --workers=3`: 857 passed, 3 skipped, 0 failed (1.1 h).
+
 ## 3oz. Bandpass sampling, curvature, Z-order, chip power, edge chasing, make or buy and rook polynomial labs (2026-12-31, ADR-376)
 - Scheduled run, started 23:42 on 2026-12-30. No lock file was present and the working tree had no unfinished lab files (only the owner’s untracked `docs/design/`, left alone).
 - Solver tests: `bandpass` 7, `curvature` 6, `zorder` 6, `cmospower` 6, `edgechase` 5, `makebuy` 5 and `rookpoly` 5 all passed on the first run. Example outputs and practice questions were probed with a temporary test, then deleted.
