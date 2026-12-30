@@ -18,8 +18,8 @@ test('snapshot lab: markers, money on its way, mistakes and practice', async ({ 
   const findings: Finding[] = [];
   await onboard(page);
   await page.goto('/lab');
-  await page.getByTestId('labs-search').fill('chandy');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 729');
+  await page.getByTestId('labs-search').fill('chandy–lamport');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 736');
   await page.getByTestId('lab-snapshot').click();
   await expect(page).toHaveURL(/\/lab\/snapshot$/);
 
