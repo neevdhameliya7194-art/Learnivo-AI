@@ -300,6 +300,13 @@ import { fmtAimd, jainTwo, solveAimd } from './aimd';
 import { fmtShare, solveSimpson } from './simpsonpara';
 import { dsInterval, dsName, fmtMass, solveDempster } from './dempster';
 import { fmtPlastic, solvePlastic } from './plasticmom';
+import { BETZ, fmtWind, fmtWindPower, solveWind, windCp } from './windturb';
+import { solveSkyline, type SkyWish } from './skyline';
+import { fmtMeter, solveMeter } from './meterext';
+import { ABA_EXAMPLES, parseAba, solveAba } from './abastack';
+import { fmtCauchy, solveCauchy } from './cauchyeuler';
+import { fmtCheb, solveChebFilt } from './chebyfilt';
+import { solveBreaker } from './circbreak';
 import { CE_ANY, ceCovers, ceSet, ceText, ceVote, solveCandElim } from './candelim';
 import { fisherChoose, fmtFisher, solveFisher } from './fisherexact';
 import { parseAsmTwo, solveAsmTwo } from './asmtwo';
@@ -720,7 +727,7 @@ import { solveFpMul } from './fpmul';
 import { parseRecDesc, solveRecDesc } from './recdesc';
 import { ramseyChoose3, ramseyGoodmanMin, solveRamsey } from './ramsey';
 
-export type PracticeTopic = 'binomheap' | 'threshgate' | 'aimd' | 'simpsonpara' | 'dempster' | 'plasticmom' | 'bandpass' | 'curvature' | 'zorder' | 'cmospower' | 'edgechase' | 'makebuy' | 'rookpoly' | 'candelim' | 'tdm' | 'plru' | 'asmtwo' | 'fisherexact' | 'gyro' | 'ntu' | 'curmirror' | 'shellsort' | 'tracemat' | 'unroll' | 'flashadc' | 'movavg' | 'randwalk' | 'diophant' | 'verybusy' | 'invpt' | 'tcpseq' | 'invindex' | 'francis' | 'arch' | 'regularise' | 'millman' | 'horner' | 'quickselect' | 'reggram' | 'demandpg' | 'multicore' | 'rowbounds' | 'parity' | 'loadcurve' | 'quantiser' | 'forecast' | 'anneal' | 'brooks' | 'resultant' | 'dirderiv' | 'vigenere' | 'checkdigit' | 'pitot' | 'radixsort' | 'bleu' | 'dircoh' | 'csdmul' | 'legendrepoly' | 'resample' | 'dorametrics' | 'sdes' | 'linscan' | 'shearsec' | 'recippump' | 'hrrn' | 'dilworth' | 'icnet' | 'newtsys' | 'diffamp' | 'actsel' | 'mapreduce' | 'secretary' | 'tablefill' | 'walks' | 'relplan' | 'stateenc' | 'merkle' | 'playout' | 'poissonproc' | 'castig' | 'collabf' | 'ampclass' | 'bakery' | 'gasmix' | 'goertzel' | 'sparsetab' | 'numdiff' | 'fpmul' | 'recdesc' | 'ramsey' | 'dsm' | 'hfrag' | 'descfn' | 'gradboost' | 'byzantine' | 'hardycross' | 'equalarea' | 'mcint' | 'prefixadd' | 'macswitch' | 'eccload' | 'lis' | 'blockconv' | 'slotpage' | 'slaballoc' | 'loopcache' | 'solarcell' | 'stiffode' | 'npsh' | 'shamir' | 'unify' | 'fatigue' | 'redqueue' | 'testpower' | 'errbudget' | 'kohonen' | 'ahocorasick' | 'fifodepth' | 'hwthreads' | 'pelton' | 'quadres' | 'raftlog' | 'idmt' | 'sigmadelta' | 'colstore' | 'dcf' | 'gitbisect' | 'lcg' | 'restitution' | 'lmsfilter' | 'lstm' | 'bezier' | 'gccollect' | 'closestpair' | 'semverlab' | 'bsgs' | 'rtree' | 'membuf' | 'nagle' | 'mobius' | 'reedmuller' | 'rankine' | 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6' | 'stable' | 'ode2' | 'moments' | 'friction' | 'mutual' | 'engine' | 'roc' | 'segmem' | 'prienc' | 'sigops' | 'mutation' | 'nat' | 'mesi' | 'spantree' | 'extsort' | 'mreg' | 'mealymoore' | 'quadform' | 'forktree' | 'clutch' | 'pagerank' | 'fftiming' | 'nodal' | 'nyquist' | 'cpump' | 'merge3' | 'contrv' | 'mvt' | 'switching' | 'fdequiv' | 'havel' | 'ambiguity' | 'bitpair' | 'rbtree' | 'balancing' | 'magcircuit' | 'sevenseg' | 'softmax' | 'xcorr' | 'ptlevels' | 'bplus' | 'codedist' | 'metacentre' | 'betagamma' | 'catalan' | 'wallace' | 'apfd' | 'reachdef' | 'contab' | 'skiplist' | 'thickcyl' | 'jury' | 'blayer' | 'genetic' | 'priinv' | 'timer555' | 'chebyshev' | 'magcomp' | 'genfunc' | 'countinf' | 'occ' | 'heateq' | 'availexpr' | 'sttest' | 'restable' | 'rabinkarp' | 'governor' | 'cyclic' | 'boyermoore' | 'poleplace' | 'tankdrain' | 'fisherlda' | 'lcom' | 'bully' | 'romberg' | 'birthday' | 'chrompoly' | 'schmitt' | 'pla' | 'renaming' | 'sethi' | 'nulls' | 'mosfet' | 'philosophers' | 'adaboost' | 'momentdist' | 'ammod' | 'mcdc' | 'shock' | 'mle' | 'gaussquad' | 'bytestuff' | 'decoderfn' | 'pigeonhole' | 'bitmapidx' | 'sdt' | 'basiccomp' | 'flywheel' | 'fmmod' | 'maxsub' | 'settling' | 'barber' | 'fuzzy' | 'mannwhitney' | 'recapture' | 'josephus' | 'fixedpt' | 'pathvec' | 'blockopt' | 'barrel' | 'wattmeter' | 'superkey' | 'interrupts' | 'bearing' | 'nqueens' | 'doubleint' | 'filealloc' | 'cutvertex' | 'lumped' | 'deltamod' | 'bilinear' | 'svm' | 'wilcoxon' | 'txline' | 'pcp' | 'mvd' | 'kanban' | 'tcpwin' | 'dram' | 'nandnor' | 'impactload' | 'predcorr' | 'burstpred' | 'hopfield' | 'histsel' | 'linkbudget' | 'burnside' | 'ruin' | 'exergy' | 'hull' | 'netgraph' | 'peephole' | 'dataflow' | 'omega' | 'fastadd' | 'optbst' | 'ac3' | 'hungarian' | 'openchannel' | 'digimod' | 'stride' | 'rivet' | 'kruskal' | 'hill' | 'acbridge' | 'scoreboard' | 'arden' | 'jmgo' | 'joinorder' | 'hall' | 'ffwave' | 'splay' | 'failtheory' | 'cfs' | 'residue' | 'qlearn' | 'syncgen' | 'playfair' | 'convpipe' | 'kalman' | 'dabble' | 'bootstrap' | 'semijoin' | 'busarb' | 'maintindex' | 'planar' | 'actrec' | 'ricart' | 'weld' | 'lzw' | 'overfit' | 'kstest' | 'waterhammer' | 'maxmin' | 'ceamp' | 'ckmetrics' | 'impinv' | 'revolve' | 'secded' | 'primality' | 'bcdadder' | 'lalr' | 'aries' | 'chaining' | 'rosette' | 'insulation' | 'ecc' | 'arithcode' | 'attention' | 'epicyclic' | 'npv' | 'isolation' | 'dcdc' | 'tomasulo' | 'bdd' | 'fileperm' | 'permcycle' | 'anova2' | 'compand' | 'backpatch' | 'spline' | 'maxflow' | 'cdma' | 'accsamp' | 'combust' | 'symcomp' | 'racecond' | 'svd' | 'winfn' | 'pkgmetrics' | 'rvencode' | 'cmosgate' | 'nim' | 'superhet' | 'greibach' | 'influence' | 'optimisers' | 'cellular' | 'weibull' | 'jobseq' | 'dispatch' | 'followpos' | 'datacube' | 'metastab' | 'vectorproc' | 'noisefig' | 'ahp' | 'vanderwaals' | 'debruijn' | 'ssdgc' | 'wavestring' | 'tfidf' | 'wfq' | 'karatsuba' | 'roofline' | 'faulttree' | 'partitions' | 'stuckat' | 'haar' | 'firing' | 'earthpress' | 'latinsq' | 'lsmtree' | 'clocksync' | 'chomsky' | 'exactode' | 'plateflow' | 'suffixarr' | 'slidercrank' | 'quorum' | 'cowfork' | 'coupon' | 'stepmotor' | 'siphon' | 'bayesnet' | 'systolic' | 'plate' | 'crashing' | 'dualslope' | 'contfrac' | 'peerdist' | 'convcode' | 'listsched' | 'insulators' | 'tsp' | 'hookejoint' | 'petri' | 'betaprior' | 'vortex' | 'phaseport' | 'logeffort' | 'fsjournal' | 'chorddht' | 'mixture' | 'misskinds' | 'mvto' | 'hanoi' | 'dct' | 'earley' | 'bpe' | 'cuckoo' | 'cable' | 'greens' | 'dnscache' | 'capillary' | 'cordic' | 'recursql' | 'runstest' | 'faultlevel' | 'delaycost' | 'ssaform' | 'eyeisi' | 'asyncrace' | 'postclass' | 'snapshot' | 'bandit' | 'manacher' | 'suzuki' | 'kapmeier' | 'bandbrake' | 'brzo' | 'matchfilt' | 'syncmotor';
+export type PracticeTopic = 'windturb' | 'skyline' | 'meterext' | 'abastack' | 'cauchyeuler' | 'chebyfilt' | 'circbreak' | 'binomheap' | 'threshgate' | 'aimd' | 'simpsonpara' | 'dempster' | 'plasticmom' | 'bandpass' | 'curvature' | 'zorder' | 'cmospower' | 'edgechase' | 'makebuy' | 'rookpoly' | 'candelim' | 'tdm' | 'plru' | 'asmtwo' | 'fisherexact' | 'gyro' | 'ntu' | 'curmirror' | 'shellsort' | 'tracemat' | 'unroll' | 'flashadc' | 'movavg' | 'randwalk' | 'diophant' | 'verybusy' | 'invpt' | 'tcpseq' | 'invindex' | 'francis' | 'arch' | 'regularise' | 'millman' | 'horner' | 'quickselect' | 'reggram' | 'demandpg' | 'multicore' | 'rowbounds' | 'parity' | 'loadcurve' | 'quantiser' | 'forecast' | 'anneal' | 'brooks' | 'resultant' | 'dirderiv' | 'vigenere' | 'checkdigit' | 'pitot' | 'radixsort' | 'bleu' | 'dircoh' | 'csdmul' | 'legendrepoly' | 'resample' | 'dorametrics' | 'sdes' | 'linscan' | 'shearsec' | 'recippump' | 'hrrn' | 'dilworth' | 'icnet' | 'newtsys' | 'diffamp' | 'actsel' | 'mapreduce' | 'secretary' | 'tablefill' | 'walks' | 'relplan' | 'stateenc' | 'merkle' | 'playout' | 'poissonproc' | 'castig' | 'collabf' | 'ampclass' | 'bakery' | 'gasmix' | 'goertzel' | 'sparsetab' | 'numdiff' | 'fpmul' | 'recdesc' | 'ramsey' | 'dsm' | 'hfrag' | 'descfn' | 'gradboost' | 'byzantine' | 'hardycross' | 'equalarea' | 'mcint' | 'prefixadd' | 'macswitch' | 'eccload' | 'lis' | 'blockconv' | 'slotpage' | 'slaballoc' | 'loopcache' | 'solarcell' | 'stiffode' | 'npsh' | 'shamir' | 'unify' | 'fatigue' | 'redqueue' | 'testpower' | 'errbudget' | 'kohonen' | 'ahocorasick' | 'fifodepth' | 'hwthreads' | 'pelton' | 'quadres' | 'raftlog' | 'idmt' | 'sigmadelta' | 'colstore' | 'dcf' | 'gitbisect' | 'lcg' | 'restitution' | 'lmsfilter' | 'lstm' | 'bezier' | 'gccollect' | 'closestpair' | 'semverlab' | 'bsgs' | 'rtree' | 'membuf' | 'nagle' | 'mobius' | 'reedmuller' | 'rankine' | 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6' | 'stable' | 'ode2' | 'moments' | 'friction' | 'mutual' | 'engine' | 'roc' | 'segmem' | 'prienc' | 'sigops' | 'mutation' | 'nat' | 'mesi' | 'spantree' | 'extsort' | 'mreg' | 'mealymoore' | 'quadform' | 'forktree' | 'clutch' | 'pagerank' | 'fftiming' | 'nodal' | 'nyquist' | 'cpump' | 'merge3' | 'contrv' | 'mvt' | 'switching' | 'fdequiv' | 'havel' | 'ambiguity' | 'bitpair' | 'rbtree' | 'balancing' | 'magcircuit' | 'sevenseg' | 'softmax' | 'xcorr' | 'ptlevels' | 'bplus' | 'codedist' | 'metacentre' | 'betagamma' | 'catalan' | 'wallace' | 'apfd' | 'reachdef' | 'contab' | 'skiplist' | 'thickcyl' | 'jury' | 'blayer' | 'genetic' | 'priinv' | 'timer555' | 'chebyshev' | 'magcomp' | 'genfunc' | 'countinf' | 'occ' | 'heateq' | 'availexpr' | 'sttest' | 'restable' | 'rabinkarp' | 'governor' | 'cyclic' | 'boyermoore' | 'poleplace' | 'tankdrain' | 'fisherlda' | 'lcom' | 'bully' | 'romberg' | 'birthday' | 'chrompoly' | 'schmitt' | 'pla' | 'renaming' | 'sethi' | 'nulls' | 'mosfet' | 'philosophers' | 'adaboost' | 'momentdist' | 'ammod' | 'mcdc' | 'shock' | 'mle' | 'gaussquad' | 'bytestuff' | 'decoderfn' | 'pigeonhole' | 'bitmapidx' | 'sdt' | 'basiccomp' | 'flywheel' | 'fmmod' | 'maxsub' | 'settling' | 'barber' | 'fuzzy' | 'mannwhitney' | 'recapture' | 'josephus' | 'fixedpt' | 'pathvec' | 'blockopt' | 'barrel' | 'wattmeter' | 'superkey' | 'interrupts' | 'bearing' | 'nqueens' | 'doubleint' | 'filealloc' | 'cutvertex' | 'lumped' | 'deltamod' | 'bilinear' | 'svm' | 'wilcoxon' | 'txline' | 'pcp' | 'mvd' | 'kanban' | 'tcpwin' | 'dram' | 'nandnor' | 'impactload' | 'predcorr' | 'burstpred' | 'hopfield' | 'histsel' | 'linkbudget' | 'burnside' | 'ruin' | 'exergy' | 'hull' | 'netgraph' | 'peephole' | 'dataflow' | 'omega' | 'fastadd' | 'optbst' | 'ac3' | 'hungarian' | 'openchannel' | 'digimod' | 'stride' | 'rivet' | 'kruskal' | 'hill' | 'acbridge' | 'scoreboard' | 'arden' | 'jmgo' | 'joinorder' | 'hall' | 'ffwave' | 'splay' | 'failtheory' | 'cfs' | 'residue' | 'qlearn' | 'syncgen' | 'playfair' | 'convpipe' | 'kalman' | 'dabble' | 'bootstrap' | 'semijoin' | 'busarb' | 'maintindex' | 'planar' | 'actrec' | 'ricart' | 'weld' | 'lzw' | 'overfit' | 'kstest' | 'waterhammer' | 'maxmin' | 'ceamp' | 'ckmetrics' | 'impinv' | 'revolve' | 'secded' | 'primality' | 'bcdadder' | 'lalr' | 'aries' | 'chaining' | 'rosette' | 'insulation' | 'ecc' | 'arithcode' | 'attention' | 'epicyclic' | 'npv' | 'isolation' | 'dcdc' | 'tomasulo' | 'bdd' | 'fileperm' | 'permcycle' | 'anova2' | 'compand' | 'backpatch' | 'spline' | 'maxflow' | 'cdma' | 'accsamp' | 'combust' | 'symcomp' | 'racecond' | 'svd' | 'winfn' | 'pkgmetrics' | 'rvencode' | 'cmosgate' | 'nim' | 'superhet' | 'greibach' | 'influence' | 'optimisers' | 'cellular' | 'weibull' | 'jobseq' | 'dispatch' | 'followpos' | 'datacube' | 'metastab' | 'vectorproc' | 'noisefig' | 'ahp' | 'vanderwaals' | 'debruijn' | 'ssdgc' | 'wavestring' | 'tfidf' | 'wfq' | 'karatsuba' | 'roofline' | 'faulttree' | 'partitions' | 'stuckat' | 'haar' | 'firing' | 'earthpress' | 'latinsq' | 'lsmtree' | 'clocksync' | 'chomsky' | 'exactode' | 'plateflow' | 'suffixarr' | 'slidercrank' | 'quorum' | 'cowfork' | 'coupon' | 'stepmotor' | 'siphon' | 'bayesnet' | 'systolic' | 'plate' | 'crashing' | 'dualslope' | 'contfrac' | 'peerdist' | 'convcode' | 'listsched' | 'insulators' | 'tsp' | 'hookejoint' | 'petri' | 'betaprior' | 'vortex' | 'phaseport' | 'logeffort' | 'fsjournal' | 'chorddht' | 'mixture' | 'misskinds' | 'mvto' | 'hanoi' | 'dct' | 'earley' | 'bpe' | 'cuckoo' | 'cable' | 'greens' | 'dnscache' | 'capillary' | 'cordic' | 'recursql' | 'runstest' | 'faultlevel' | 'delaycost' | 'ssaform' | 'eyeisi' | 'asyncrace' | 'postclass' | 'snapshot' | 'bandit' | 'manacher' | 'suzuki' | 'kapmeier' | 'bandbrake' | 'brzo' | 'matchfilt' | 'syncmotor';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -1461,6 +1468,13 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'simpsonpara', name: 'Simpson’s paradox', subject: 'Probability and Statistics', href: '/lab/simpsonpara', difficulty: 1 },
   { id: 'dempster', name: 'Dempster–Shafer evidence', subject: 'Machine Learning', href: '/lab/dempster', difficulty: 3 },
   { id: 'plasticmom', name: 'Plastic moment and shape factor', subject: 'Engineering Mechanics', href: '/lab/plasticmom', difficulty: 2 },
+  { id: 'windturb', name: 'Wind turbines and the Betz limit', subject: 'Thermodynamics', href: '/lab/windturb', difficulty: 2 },
+  { id: 'skyline', name: 'Skyline queries', subject: 'Database Management Systems', href: '/lab/skyline', difficulty: 1 },
+  { id: 'meterext', name: 'Shunts, multipliers and loading', subject: 'Basic Electrical Engineering', href: '/lab/meterext', difficulty: 2 },
+  { id: 'abastack', name: 'The ABA problem', subject: 'Operating Systems', href: '/lab/abastack', difficulty: 2 },
+  { id: 'cauchyeuler', name: 'Cauchy–Euler equations', subject: 'Engineering Mathematics', href: '/lab/cauchyeuler', difficulty: 3 },
+  { id: 'chebyfilt', name: 'Chebyshev filter order', subject: 'Signals and Systems', href: '/lab/chebyfilt', difficulty: 3 },
+  { id: 'circbreak', name: 'Circuit breaker pattern', subject: 'Software Engineering', href: '/lab/circbreak', difficulty: 1 },
 ];
 
 export interface PracticeQuestion {
@@ -22538,6 +22552,166 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
     const [w, d, tf, tw] = [10 * int(r, 8, 18), 50 * int(r, 4, 9), int(r, 8, 16), int(r, 5, 9)];
     const o = solvePlastic({ shape: 'i', dims: [w, d, tf, tw], fy });
     return num([`An I-section is ${w} mm wide and ${d} mm deep, with flanges ${tf} mm thick and a web ${tw} mm thick.`], 'Shape factor', o.shapeFactor, 'Find Z = I ÷ (d/2) and S = 2 × (area × distance) for one half, then divide S by Z.', [`I = ${f(o.inertia)} mm⁴, so Z = ${f(o.z)} mm³.`, `S = ${f(o.s)} mm³.`, `S ÷ Z = ${f(o.shapeFactor)}.`]);
+  },
+  windturb(r) {
+    const q = pick(r, ['power', 'cp', 'wake', 'thrust', 'tip', 'cube'] as const);
+    const num = (prompt: string[], ask: string, value: number, hint: string, working: string[]) => ({ prompt, ask, kind: 'number' as const, value, tolerance: 0.006 * Math.abs(value), answer: String(Number(value.toPrecision(6))), hint, working });
+    const f = fmtWind;
+    const [d, v, a] = [10 * int(r, 3, 12), int(r, 6, 14), int(r, 5, 40) / 100];
+    const o = solveWind({ d, v, rho: 1.225, a, rpm: 0 });
+    if (q === 'cp') return num([`A wind turbine slows the air at the rotor by the fraction a = ${a}.`], 'Power coefficient Cp', o.cp, 'Use Cp = 4a(1 − a)².', [`4 × ${a} × (1 − ${a})² = ${f(o.cp)}.`]);
+    if (q === 'wake') return num([`Wind of ${v} m/s meets a turbine with slowing factor a = ${a}.`], 'Wind speed far behind the rotor, in m/s', o.vWake, 'The air loses the fraction a before the rotor and the same amount again after it: v(1 − 2a).', [`${v} × (1 − ${f(2 * a)}) = ${f(o.vWake)} m/s.`]);
+    if (q === 'thrust') return num([`Rotor diameter ${d} m, wind ${v} m/s, air 1.225 kg/m³, slowing factor a = ${a}.`], 'Thrust on the rotor, in kN', o.thrust / 1000, 'Thrust = ½ρAv² × 4a(1 − a).', [`A = ${f(o.area)} m² and CT = ${f(o.ct)}.`, `Thrust = ${f(o.thrust / 1000)} kN.`]);
+    if (q === 'tip') {
+      const rpm = int(r, 8, 24);
+      const t = solveWind({ d, v, rho: 1.225, a, rpm });
+      return num([`A rotor of ${d} m diameter turns ${rpm} times a minute in wind of ${v} m/s.`], 'Tip-speed ratio', t.tipRatio, 'Tip speed = π × diameter × turns per second. Divide it by the wind speed.', [`Tip speed = π × ${d} × ${rpm} ÷ 60 = ${f(t.tipSpeed)} m/s.`, `${f(t.tipSpeed)} ÷ ${v} = ${f(t.tipRatio)}.`]);
+    }
+    if (q === 'cube') {
+      const [v1, v2] = [int(r, 5, 8), int(r, 9, 13)];
+      return num([`A turbine gives 100 kW in wind of ${v1} m/s. Its Cp stays the same.`], `Power in wind of ${v2} m/s, in kW`, 100 * (v2 / v1) ** 3, 'Wind power grows with the cube of the speed.', [`100 × (${v2} ÷ ${v1})³ = ${f(100 * (v2 / v1) ** 3)} kW.`]);
+    }
+    const best = r() < 0.5;
+    const cp = best ? BETZ : windCp(a);
+    return num([`Rotor diameter ${d} m, wind ${v} m/s, air 1.225 kg/m³.`, best ? 'The rotor works at the Betz limit.' : `The slowing factor is a = ${a}.`], 'Power taken from the wind, in kW', (o.windPower * cp) / 1000, best ? 'Power = Cp × ½ρAv³ with Cp = 16/27.' : 'Power = Cp × ½ρAv³ with Cp = 4a(1 − a)².', [`Wind power ½ × 1.225 × ${f(o.area)} × ${v}³ = ${fmtWindPower(o.windPower)}.`, `Cp = ${f(cp)}, so the rotor takes ${fmtWindPower(o.windPower * cp)}.`]);
+  },
+  skyline(r) {
+    const q = pick(r, ['size', 'names', 'comparisons', 'who'] as const);
+    const n = int(r, 5, 7);
+    const rows: { name: string; x: number; y: number }[] = [];
+    while (rows.length < n) {
+      const [x, y] = [int(r, 1, 9), int(r, 1, 9)];
+      if (!rows.some((p) => p.x === x && p.y === y)) rows.push({ name: 'ABCDEFG'[rows.length]!, x, y });
+    }
+    const wantY: SkyWish = r() < 0.6 ? 'low' : 'high';
+    const o = solveSkyline({ rows, wantX: 'low', wantY });
+    const prompt = [`Laptops as (price, ${wantY === 'low' ? 'weight' : 'rating'}): ${rows.map((p) => `${p.name}(${p.x}, ${p.y})`).join(', ')}.`, `A low price and a ${wantY === 'low' ? 'low weight' : 'high rating'} are better.`];
+    const out = Object.entries(o.dominators).map(([name, by]) => `${name} is beaten by ${by.join(', ')}.`);
+    const hint = 'Drop a row if another one is at least as good in both columns and better in one. The rows left are the skyline.';
+    const working = [...out, `Skyline: ${o.skyline.join(', ')}.`];
+    if (q === 'names') return { prompt, ask: 'Which rows are in the skyline? (letters in ABC order, no spaces)', kind: 'text' as const, answer: o.skyline.join(''), hint, working };
+    if (q === 'who') {
+      const t = pick(r, rows);
+      const by = o.dominators[t.name] ?? [];
+      return { prompt, ask: `How many rows beat (dominate) ${t.name}?`, kind: 'number' as const, value: by.length, tolerance: 0, answer: String(by.length), hint: 'Count the rows that are at least as good in both columns and better in one.', working: [by.length ? `${t.name} is beaten by ${by.join(', ')}.` : `No row beats ${t.name}, so it is in the skyline.`] };
+    }
+    if (q === 'comparisons') return { prompt: [...prompt, 'A block nested-loop scan reads the rows in this order. It compares each row with the window from its oldest row on, and stops as soon as the row is beaten.'], ask: 'How many comparisons are made?', kind: 'number' as const, value: o.comparisons, tolerance: 0, answer: String(o.comparisons), hint: 'Keep a list of the rows not beaten so far. A new row may also remove rows from the list.', working: o.steps.map((s) => s.note) };
+    return { prompt, ask: 'How many rows are in the skyline?', kind: 'number' as const, value: o.skyline.length, tolerance: 0, answer: String(o.skyline.length), hint, working };
+  },
+  meterext(r) {
+    const q = pick(r, ['shunt', 'multiplier', 'loading', 'sensitivity'] as const);
+    const num = (prompt: string[], ask: string, value: number, hint: string, working: string[]) => ({ prompt, ask, kind: 'number' as const, value, tolerance: 0.006 * Math.abs(value), answer: String(Number(value.toPrecision(6))), hint, working });
+    const f = fmtMeter;
+    const [igMa, rg] = [pick(r, [0.1, 0.5, 1, 2, 5]), pick(r, [20, 50, 100, 200])];
+    const coil = `A moving-coil meter has ${rg} Ω and reads full scale at ${igMa} mA.`;
+    if (q === 'shunt') {
+      const range = pick(r, [0.1, 0.5, 1, 2, 5, 10]);
+      const o = solveMeter({ kind: 'ammeter', igMa, rg, range, e: 1, r1: 1, r2: 1 });
+      return num([coil], `Shunt needed to read up to ${range} A, in Ω`, o.added, 'The coil and the shunt have the same voltage: Ig·Rg = (I − Ig)·Rsh.', [`Coil voltage at full scale: ${f((igMa * rg) / 1000)} V.`, `Shunt current: ${f(range - igMa / 1000)} A.`, `Rsh = ${f(o.added)} Ω.`]);
+    }
+    if (q === 'multiplier') {
+      const range = pick(r, [5, 10, 20, 50, 100]);
+      const o = solveMeter({ kind: 'voltmeter', igMa, rg, range, e: 1, r1: 1, r2: 1 });
+      return num([coil], `Series multiplier needed to read up to ${range} V, in Ω`, o.added, 'At full scale the whole voltage drives Ig through Rs + Rg.', [`Total resistance: ${range} V ÷ ${igMa} mA = ${f(o.meterR)} Ω.`, `Rs = ${f(o.meterR)} − ${rg} = ${f(o.added)} Ω.`]);
+    }
+    if (q === 'sensitivity') {
+      const range = pick(r, [5, 10, 20, 50, 100]);
+      return num([`A voltmeter has a sensitivity of ${f(1000 / igMa)} Ω/V and is set to its ${range} V range.`], 'Resistance of the voltmeter, in kΩ', range / igMa, 'Multiply the sensitivity by the range, not by the reading.', [`${f(1000 / igMa)} × ${range} = ${f((1000 * range) / igMa)} Ω.`]);
+    }
+    const [r1, r2, range] = [pick(r, [5, 10, 20]), pick(r, [5, 10, 20]), 10];
+    const o = solveMeter({ kind: 'voltmeter', igMa, rg, range, e: 9, r1: r1 * 1000, r2: r2 * 1000 });
+    const both = (r2 * o.meterR) / (r2 * 1000 + o.meterR);
+    return num([`R1 = ${r1} kΩ and R2 = ${r2} kΩ are in series across 9 V.`, `A voltmeter of ${f(o.meterR / 1000)} kΩ is connected across R2.`], 'What does it read, in V?', o.reading, 'The voltmeter is in parallel with R2. Find that resistance first, then divide the voltage.', [`R2 with the meter: ${f(both)} kΩ.`, `9 × ${f(both)} ÷ (${r1} + ${f(both)}) = ${f(o.reading)} V. Without the meter it is ${f(o.truth)} V.`]);
+  },
+  abastack(r) {
+    const q = pick(r, ['cas', 'top', 'tag', 'right'] as const);
+    const letters = pick(r, ['ABC', 'PQR', 'KLMN', 'WXYZ']);
+    const [t, n] = [letters[0]!, letters[1]!];
+    const extra = 'E';
+    const ops = pick(r, [`pop pop push ${t}`, `pop push ${extra} push ${t}`, `pop push ${t}`, `push ${extra}`, 'pop', `push ${extra} pop`, 'pop pop', `pop pop push ${extra} push ${t}`]);
+    const tagged = q === 'tag';
+    const input = parseAba([...letters].join(' '), ops, tagged).values ?? parseAba(ABA_EXAMPLES[0]!.stack, ABA_EXAMPLES[0]!.ops, tagged).values!;
+    const o = solveAba(input);
+    const said = ops.replace(/push (\w)/g, 'push $1,').replace(/pop/g, 'pop,').replace(/,$/, '');
+    const prompt = [`A lock-free stack holds ${[...letters].join(', ')} with ${t} on top.`, `Thread 1 starts a pop: it reads top = ${t} and next = ${n}, and is paused. Thread 2 then does: ${said}.`];
+    const t1 = o.steps[2 + input.ops.length]!;
+    if (q === 'cas') return { prompt: [...prompt, `Thread 1 wakes up and does CAS(top, ${t}, ${n}). There is no version tag.`], ask: 'Does the CAS succeed? (yes / no)', kind: 'text' as const, answer: o.outcome === 'retry' ? 'no' : 'yes', hint: `A plain CAS only checks whether the top is ${t} at that moment.`, working: [...o.steps.slice(2, -1).filter((s) => s.who === 'T2').map((s) => s.note), t1.note] };
+    if (q === 'tag') return { prompt: [...prompt, 'The top pointer carries a version tag that starts at 0 and grows by 1 with every pop or push.'], ask: 'What is the tag when thread 1 wakes up?', kind: 'number' as const, value: input.ops.length, tolerance: 0, answer: String(input.ops.length), hint: 'Count every operation of thread 2, even if the same node ends up on top.', working: [`Thread 2 made ${input.ops.length} change${input.ops.length === 1 ? '' : 's'}, so the tag is ${input.ops.length}. It differs from 0, so the CAS fails.`] };
+    if (q === 'right') return { prompt: [...prompt, 'Thread 1 then finishes one correct pop.'], ask: 'How many nodes should the stack hold?', kind: 'number' as const, value: o.expected.length, tolerance: 0, answer: String(o.expected.length), hint: 'Follow the operations of thread 2, then take one more node off the top.', working: [`After thread 2: ${o.steps[1 + input.ops.length]!.chain.join(', ')}.`, `After one more pop: ${o.expected.join(', ') || 'nothing'}.`] };
+    return { prompt: [...prompt, `Thread 1 wakes up and does CAS(top, ${t}, ${n}). There is no version tag. If the CAS fails, it reads again and retries.`], ask: 'Which node is on top in the end? (one letter, or none)', kind: 'text' as const, answer: o.steps.at(-1)!.chain[0] ?? 'none', hint: `If the CAS succeeds, the top becomes ${n}, whatever happened in between.`, working: o.steps.slice(2).map((s) => s.note) };
+  },
+  cauchyeuler(r) {
+    const q = pick(r, ['root', 'double', 'value', 'beta', 'kind'] as const);
+    const num = (prompt: string[], ask: string, value: number, tolerance: number, hint: string, working: string[]) => ({ prompt, ask, kind: 'number' as const, value, tolerance, answer: String(Number(value.toPrecision(6))), hint, working });
+    const f = fmtCauchy;
+    // x²y″ + axy′ + by = 0 written the way a book prints it.
+    const eq = (a: number, b: number) => {
+      const part = (k: number, t: string) => (k === 0 ? '' : ` ${k < 0 ? '−' : '+'} ${Math.abs(k) === 1 ? '' : f(Math.abs(k))}${t}`);
+      return `x²y″${part(a, 'xy′')}${part(b, 'y')} = 0, x > 0.`;
+    };
+    const quad = (a: number, b: number) => `m² + (${f(a)} − 1)m + (${f(b)}) = 0`;
+    const trial = 'Try y = x^m. That gives m² + (a − 1)m + b = 0.';
+    if (q === 'double') {
+      const m = int(r, 1, 4) * (r() < 0.7 ? 1 : -1);
+      const [a, b] = [1 - 2 * m, m * m];
+      const [c1, c2] = [int(r, 1, 3), int(r, 1, 3)];
+      return num([eq(a, b), `y(1) = ${c1} and y′(1) = ${f(c2 + m * c1)}.`, `The solution is y = x^m·(C₁ + C₂·ln x) with m = ${f(m)}.`], 'What is C₂?', c2, 0.001, 'y(1) = C₁, because ln 1 = 0. Differentiate and set x = 1: y′(1) = m·C₁ + C₂.', [`C₁ = ${c1}.`, `C₂ = ${f(c2 + m * c1)} − (${f(m)}) × ${c1} = ${c2}.`]);
+    }
+    if (q === 'beta') {
+      const [al, be] = [int(r, -2, 2), int(r, 1, 5)];
+      const [a, b] = [1 - 2 * al, al * al + be * be];
+      return num([eq(a, b), 'The roots are α ± βi with β > 0.'], 'What is β?', be, 0.001, trial, [`${quad(a, b)}.`, `m = ${f(al)} ± ${be}i.`]);
+    }
+    let [m1, m2] = [int(r, -3, 5), int(r, -4, 3)];
+    if (m1 === m2) m1 += 2;
+    if (m1 < m2) [m1, m2] = [m2, m1];
+    const [a, b] = [1 - m1 - m2, m1 * m2];
+    if (q === 'root') return num([eq(a, b)], 'The larger exponent m for which y = x^m is a solution', m1, 0.001, trial, [`${quad(a, b)}.`, `m = ${f(m1)} or ${f(m2)}.`]);
+    if (q === 'kind') {
+      const [ka, kb] = [int(r, -5, 5), int(r, 1, 9)];
+      const o = solveCauchy({ a: ka, b: kb, y0: 1, d0: 0, x: 2 });
+      return { prompt: [eq(ka, kb)], ask: 'Are the roots of its equation in m real, double or complex? (one word)', kind: 'text' as const, answer: o.kind, hint: 'Look at the sign of (a − 1)² − 4b.', working: [`(${f(ka)} − 1)² − 4 × ${kb} = ${f(o.disc)}, so the roots are ${o.kind === 'real' ? 'real and different' : o.kind}.`] };
+    }
+    const [c1, c2] = [int(r, 1, 3), int(r, 1, 3)];
+    const o = solveCauchy({ a, b, y0: c1 + c2, d0: c1 * m1 + c2 * m2, x: 2 });
+    return num([eq(a, b), `y(1) = ${c1 + c2} and y′(1) = ${f(c1 * m1 + c2 * m2)}.`], 'y(2)', o.value, 0.006 * Math.abs(o.value), `${trial} Then fit C₁ and C₂ at x = 1.`, [`m = ${f(m1)} and ${f(m2)}, C₁ = ${c1}, C₂ = ${c2}.`, `y(2) = ${c1} × 2^(${f(m1)}) + ${c2} × 2^(${f(m2)}) = ${f(o.value)}.`]);
+  },
+  chebyfilt(r) {
+    const q = pick(r, ['order', 'butter', 'epsilon', 'loss'] as const);
+    const f = fmtCheb;
+    const [ap, as, fp] = [pick(r, [0.5, 1, 2, 3]), pick(r, [20, 30, 40, 50]), pick(r, [1, 2, 4, 5])];
+    const fs = fp * pick(r, [1.5, 2, 2.5, 3]);
+    const o = solveChebFilt({ ap, as, fp, fs });
+    const spec = [`A low-pass filter may lose at most ${ap} dB up to ${fp} kHz and must lose at least ${as} dB from ${fs} kHz on.`];
+    if (q === 'epsilon') return { prompt: [`A Chebyshev filter has ${ap} dB of ripple in the passband.`], ask: 'Ripple factor ε', kind: 'number' as const, value: o.epsilon, tolerance: 0.006 * o.epsilon, answer: String(Number(o.epsilon.toPrecision(5))), hint: 'ε = √(10^(Ap/10) − 1).', working: [`√(10^${ap / 10} − 1) = ${f(o.epsilon)}.`] };
+    if (q === 'loss') {
+      const n = int(r, 2, 5);
+      const w = pick(r, [1.5, 2, 3]);
+      const t = Math.cosh(n * Math.acosh(w));
+      const v = 10 * Math.log10(1 + (o.epsilon * t) ** 2);
+      return { prompt: [`A Chebyshev low-pass filter of order ${n} has ripple factor ε = ${f(o.epsilon)}.`], ask: `Loss at ${w} times the passband edge, in dB`, kind: 'number' as const, value: v, tolerance: 0.006 * v, answer: String(Number(v.toPrecision(5))), hint: 'Outside the passband Tn(x) = cosh(n·acosh x). The loss is 10·log₁₀(1 + ε²Tn²).', working: [`T${'₀₁₂₃₄₅'[n]}(${w}) = ${f(t)}.`, `10·log₁₀(1 + (${f(o.epsilon)} × ${f(t)})²) = ${f(v)} dB.`] };
+    }
+    const cheb = q === 'order';
+    const ratio = Math.sqrt((10 ** (as / 10) - 1) / (10 ** (ap / 10) - 1));
+    const [n, raw, fn] = cheb ? [o.order, o.exactOrder, 'acosh'] : [o.butterOrder, o.butterExact, 'log'];
+    return { prompt: spec, ask: `Smallest order of a ${cheb ? 'Chebyshev (type I)' : 'Butterworth'} filter that does this`, kind: 'number' as const, value: n, tolerance: 0, answer: String(n), hint: `With M = √((10^(As/10) − 1) ÷ (10^(Ap/10) − 1)), n ≥ ${fn} M ÷ ${fn}(fs/fp). Round up.`, working: [`M = ${f(ratio)} and fs/fp = ${f(fs / fp)}.`, `n ≥ ${f(raw)}, so n = ${n}.`] };
+  },
+  circbreak(r) {
+    const q = pick(r, ['refused', 'waited', 'trial', 'worked'] as const);
+    const num = (prompt: string[], ask: string, value: number, hint: string, working: string[]) => ({ prompt, ask, kind: 'number' as const, value, tolerance: 0, answer: String(value), hint, working });
+    const [limit, rest, timeout] = [int(r, 2, 4), int(r, 3, 6), pick(r, [5, 10, 20])];
+    const [before, down, after] = [int(r, 1, 4), int(r, 4, 9), int(r, 5, 8)];
+    const o = solveBreaker({ up: [...Array<boolean>(before).fill(true), ...Array<boolean>(down).fill(false), ...Array<boolean>(after).fill(true)], limit, rest, trials: 1, timeout });
+    const rule = `A circuit breaker opens after ${limit} failures in a row. After ${rest} seconds one trial call is let through: success closes it, failure opens it for another ${rest} seconds.`;
+    if (q === 'trial') {
+      const t = int(r, 10, 60);
+      return num([rule, `The breaker opened at second ${t}, and the trial failed. One call is made every second.`], 'At which second is the next trial?', t + 2 * rest, 'The first trial comes one rest after opening. When it fails, a full rest starts again.', [`First trial at ${t} + ${rest} = ${t + rest}. Second trial at ${t + rest} + ${rest} = ${t + 2 * rest}.`]);
+    }
+    const prompt = [rule, `One call is made every second for ${before + down + after} seconds. The service works for ${before}, is down for the next ${down}, then works for ${after}.`];
+    const line = [`Second by second (+ worked, x failed, − refused): ${o.rows.map((x) => ({ ok: '+', failed: 'x', refused: '−' })[x.result]).join(' ')}`];
+    if (q === 'refused') return num(prompt, 'How many calls are refused without trying?', o.refused, 'Mark each second as worked, failed or refused. After opening at second t, the next try is at t + rest.', line);
+    if (q === 'worked') return num(prompt, 'How many calls work?', o.ok, 'Calls are refused while the breaker is open, even if the service is already back.', line);
+    return num([...prompt, `Each failed call waits ${timeout} s for a timeout. Refused calls do not wait.`], 'Total time spent waiting for timeouts, in seconds', o.waited, 'Count the calls that really reached the dead service.', [...line, `${o.failed} × ${timeout} = ${o.waited} s.`]);
   },
   conv(r) {
     const x = Array.from({ length: pick(r, [3, 4]) }, () => int(r, -2, 4));
