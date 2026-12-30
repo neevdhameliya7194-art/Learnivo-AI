@@ -19,7 +19,7 @@ test('Ridge and lasso lab: shrunk slopes, a feature switched off, falling lines,
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('lasso');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 736');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 742');
   await page.getByTestId('lab-ridge').click();
   await expect(page).toHaveURL(/\/lab\/regularise$/);
 

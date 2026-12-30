@@ -19,7 +19,7 @@ test('bandit lab: UCB1, greedy, explore then commit, mistakes and practice', asy
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('bandit');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 736');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 742');
   await page.getByTestId('lab-multi-armed').click();
   await expect(page).toHaveURL(/\/lab\/bandit$/);
 

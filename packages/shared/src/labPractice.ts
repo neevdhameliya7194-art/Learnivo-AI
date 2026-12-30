@@ -294,6 +294,12 @@ import { fmtPower, solveCmosPower } from './cmospower';
 import { solveEdgeChase } from './edgechase';
 import { fmtCost, solveMakeBuy } from './makebuy';
 import { solveRook } from './rookpoly';
+import { binomName, solveBinomHeap } from './binomheap';
+import { solveThreshGate } from './threshgate';
+import { fmtAimd, jainTwo, solveAimd } from './aimd';
+import { fmtShare, solveSimpson } from './simpsonpara';
+import { dsInterval, dsName, fmtMass, solveDempster } from './dempster';
+import { fmtPlastic, solvePlastic } from './plasticmom';
 import { CE_ANY, ceCovers, ceSet, ceText, ceVote, solveCandElim } from './candelim';
 import { fisherChoose, fmtFisher, solveFisher } from './fisherexact';
 import { parseAsmTwo, solveAsmTwo } from './asmtwo';
@@ -714,7 +720,7 @@ import { solveFpMul } from './fpmul';
 import { parseRecDesc, solveRecDesc } from './recdesc';
 import { ramseyChoose3, ramseyGoodmanMin, solveRamsey } from './ramsey';
 
-export type PracticeTopic = 'bandpass' | 'curvature' | 'zorder' | 'cmospower' | 'edgechase' | 'makebuy' | 'rookpoly' | 'candelim' | 'tdm' | 'plru' | 'asmtwo' | 'fisherexact' | 'gyro' | 'ntu' | 'curmirror' | 'shellsort' | 'tracemat' | 'unroll' | 'flashadc' | 'movavg' | 'randwalk' | 'diophant' | 'verybusy' | 'invpt' | 'tcpseq' | 'invindex' | 'francis' | 'arch' | 'regularise' | 'millman' | 'horner' | 'quickselect' | 'reggram' | 'demandpg' | 'multicore' | 'rowbounds' | 'parity' | 'loadcurve' | 'quantiser' | 'forecast' | 'anneal' | 'brooks' | 'resultant' | 'dirderiv' | 'vigenere' | 'checkdigit' | 'pitot' | 'radixsort' | 'bleu' | 'dircoh' | 'csdmul' | 'legendrepoly' | 'resample' | 'dorametrics' | 'sdes' | 'linscan' | 'shearsec' | 'recippump' | 'hrrn' | 'dilworth' | 'icnet' | 'newtsys' | 'diffamp' | 'actsel' | 'mapreduce' | 'secretary' | 'tablefill' | 'walks' | 'relplan' | 'stateenc' | 'merkle' | 'playout' | 'poissonproc' | 'castig' | 'collabf' | 'ampclass' | 'bakery' | 'gasmix' | 'goertzel' | 'sparsetab' | 'numdiff' | 'fpmul' | 'recdesc' | 'ramsey' | 'dsm' | 'hfrag' | 'descfn' | 'gradboost' | 'byzantine' | 'hardycross' | 'equalarea' | 'mcint' | 'prefixadd' | 'macswitch' | 'eccload' | 'lis' | 'blockconv' | 'slotpage' | 'slaballoc' | 'loopcache' | 'solarcell' | 'stiffode' | 'npsh' | 'shamir' | 'unify' | 'fatigue' | 'redqueue' | 'testpower' | 'errbudget' | 'kohonen' | 'ahocorasick' | 'fifodepth' | 'hwthreads' | 'pelton' | 'quadres' | 'raftlog' | 'idmt' | 'sigmadelta' | 'colstore' | 'dcf' | 'gitbisect' | 'lcg' | 'restitution' | 'lmsfilter' | 'lstm' | 'bezier' | 'gccollect' | 'closestpair' | 'semverlab' | 'bsgs' | 'rtree' | 'membuf' | 'nagle' | 'mobius' | 'reedmuller' | 'rankine' | 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6' | 'stable' | 'ode2' | 'moments' | 'friction' | 'mutual' | 'engine' | 'roc' | 'segmem' | 'prienc' | 'sigops' | 'mutation' | 'nat' | 'mesi' | 'spantree' | 'extsort' | 'mreg' | 'mealymoore' | 'quadform' | 'forktree' | 'clutch' | 'pagerank' | 'fftiming' | 'nodal' | 'nyquist' | 'cpump' | 'merge3' | 'contrv' | 'mvt' | 'switching' | 'fdequiv' | 'havel' | 'ambiguity' | 'bitpair' | 'rbtree' | 'balancing' | 'magcircuit' | 'sevenseg' | 'softmax' | 'xcorr' | 'ptlevels' | 'bplus' | 'codedist' | 'metacentre' | 'betagamma' | 'catalan' | 'wallace' | 'apfd' | 'reachdef' | 'contab' | 'skiplist' | 'thickcyl' | 'jury' | 'blayer' | 'genetic' | 'priinv' | 'timer555' | 'chebyshev' | 'magcomp' | 'genfunc' | 'countinf' | 'occ' | 'heateq' | 'availexpr' | 'sttest' | 'restable' | 'rabinkarp' | 'governor' | 'cyclic' | 'boyermoore' | 'poleplace' | 'tankdrain' | 'fisherlda' | 'lcom' | 'bully' | 'romberg' | 'birthday' | 'chrompoly' | 'schmitt' | 'pla' | 'renaming' | 'sethi' | 'nulls' | 'mosfet' | 'philosophers' | 'adaboost' | 'momentdist' | 'ammod' | 'mcdc' | 'shock' | 'mle' | 'gaussquad' | 'bytestuff' | 'decoderfn' | 'pigeonhole' | 'bitmapidx' | 'sdt' | 'basiccomp' | 'flywheel' | 'fmmod' | 'maxsub' | 'settling' | 'barber' | 'fuzzy' | 'mannwhitney' | 'recapture' | 'josephus' | 'fixedpt' | 'pathvec' | 'blockopt' | 'barrel' | 'wattmeter' | 'superkey' | 'interrupts' | 'bearing' | 'nqueens' | 'doubleint' | 'filealloc' | 'cutvertex' | 'lumped' | 'deltamod' | 'bilinear' | 'svm' | 'wilcoxon' | 'txline' | 'pcp' | 'mvd' | 'kanban' | 'tcpwin' | 'dram' | 'nandnor' | 'impactload' | 'predcorr' | 'burstpred' | 'hopfield' | 'histsel' | 'linkbudget' | 'burnside' | 'ruin' | 'exergy' | 'hull' | 'netgraph' | 'peephole' | 'dataflow' | 'omega' | 'fastadd' | 'optbst' | 'ac3' | 'hungarian' | 'openchannel' | 'digimod' | 'stride' | 'rivet' | 'kruskal' | 'hill' | 'acbridge' | 'scoreboard' | 'arden' | 'jmgo' | 'joinorder' | 'hall' | 'ffwave' | 'splay' | 'failtheory' | 'cfs' | 'residue' | 'qlearn' | 'syncgen' | 'playfair' | 'convpipe' | 'kalman' | 'dabble' | 'bootstrap' | 'semijoin' | 'busarb' | 'maintindex' | 'planar' | 'actrec' | 'ricart' | 'weld' | 'lzw' | 'overfit' | 'kstest' | 'waterhammer' | 'maxmin' | 'ceamp' | 'ckmetrics' | 'impinv' | 'revolve' | 'secded' | 'primality' | 'bcdadder' | 'lalr' | 'aries' | 'chaining' | 'rosette' | 'insulation' | 'ecc' | 'arithcode' | 'attention' | 'epicyclic' | 'npv' | 'isolation' | 'dcdc' | 'tomasulo' | 'bdd' | 'fileperm' | 'permcycle' | 'anova2' | 'compand' | 'backpatch' | 'spline' | 'maxflow' | 'cdma' | 'accsamp' | 'combust' | 'symcomp' | 'racecond' | 'svd' | 'winfn' | 'pkgmetrics' | 'rvencode' | 'cmosgate' | 'nim' | 'superhet' | 'greibach' | 'influence' | 'optimisers' | 'cellular' | 'weibull' | 'jobseq' | 'dispatch' | 'followpos' | 'datacube' | 'metastab' | 'vectorproc' | 'noisefig' | 'ahp' | 'vanderwaals' | 'debruijn' | 'ssdgc' | 'wavestring' | 'tfidf' | 'wfq' | 'karatsuba' | 'roofline' | 'faulttree' | 'partitions' | 'stuckat' | 'haar' | 'firing' | 'earthpress' | 'latinsq' | 'lsmtree' | 'clocksync' | 'chomsky' | 'exactode' | 'plateflow' | 'suffixarr' | 'slidercrank' | 'quorum' | 'cowfork' | 'coupon' | 'stepmotor' | 'siphon' | 'bayesnet' | 'systolic' | 'plate' | 'crashing' | 'dualslope' | 'contfrac' | 'peerdist' | 'convcode' | 'listsched' | 'insulators' | 'tsp' | 'hookejoint' | 'petri' | 'betaprior' | 'vortex' | 'phaseport' | 'logeffort' | 'fsjournal' | 'chorddht' | 'mixture' | 'misskinds' | 'mvto' | 'hanoi' | 'dct' | 'earley' | 'bpe' | 'cuckoo' | 'cable' | 'greens' | 'dnscache' | 'capillary' | 'cordic' | 'recursql' | 'runstest' | 'faultlevel' | 'delaycost' | 'ssaform' | 'eyeisi' | 'asyncrace' | 'postclass' | 'snapshot' | 'bandit' | 'manacher' | 'suzuki' | 'kapmeier' | 'bandbrake' | 'brzo' | 'matchfilt' | 'syncmotor';
+export type PracticeTopic = 'binomheap' | 'threshgate' | 'aimd' | 'simpsonpara' | 'dempster' | 'plasticmom' | 'bandpass' | 'curvature' | 'zorder' | 'cmospower' | 'edgechase' | 'makebuy' | 'rookpoly' | 'candelim' | 'tdm' | 'plru' | 'asmtwo' | 'fisherexact' | 'gyro' | 'ntu' | 'curmirror' | 'shellsort' | 'tracemat' | 'unroll' | 'flashadc' | 'movavg' | 'randwalk' | 'diophant' | 'verybusy' | 'invpt' | 'tcpseq' | 'invindex' | 'francis' | 'arch' | 'regularise' | 'millman' | 'horner' | 'quickselect' | 'reggram' | 'demandpg' | 'multicore' | 'rowbounds' | 'parity' | 'loadcurve' | 'quantiser' | 'forecast' | 'anneal' | 'brooks' | 'resultant' | 'dirderiv' | 'vigenere' | 'checkdigit' | 'pitot' | 'radixsort' | 'bleu' | 'dircoh' | 'csdmul' | 'legendrepoly' | 'resample' | 'dorametrics' | 'sdes' | 'linscan' | 'shearsec' | 'recippump' | 'hrrn' | 'dilworth' | 'icnet' | 'newtsys' | 'diffamp' | 'actsel' | 'mapreduce' | 'secretary' | 'tablefill' | 'walks' | 'relplan' | 'stateenc' | 'merkle' | 'playout' | 'poissonproc' | 'castig' | 'collabf' | 'ampclass' | 'bakery' | 'gasmix' | 'goertzel' | 'sparsetab' | 'numdiff' | 'fpmul' | 'recdesc' | 'ramsey' | 'dsm' | 'hfrag' | 'descfn' | 'gradboost' | 'byzantine' | 'hardycross' | 'equalarea' | 'mcint' | 'prefixadd' | 'macswitch' | 'eccload' | 'lis' | 'blockconv' | 'slotpage' | 'slaballoc' | 'loopcache' | 'solarcell' | 'stiffode' | 'npsh' | 'shamir' | 'unify' | 'fatigue' | 'redqueue' | 'testpower' | 'errbudget' | 'kohonen' | 'ahocorasick' | 'fifodepth' | 'hwthreads' | 'pelton' | 'quadres' | 'raftlog' | 'idmt' | 'sigmadelta' | 'colstore' | 'dcf' | 'gitbisect' | 'lcg' | 'restitution' | 'lmsfilter' | 'lstm' | 'bezier' | 'gccollect' | 'closestpair' | 'semverlab' | 'bsgs' | 'rtree' | 'membuf' | 'nagle' | 'mobius' | 'reedmuller' | 'rankine' | 'cpu' | 'page' | 'disk' | 'subnet' | 'crc' | 'booth' | 'cache_bits' | 'cache_misses' | 'twos' | 'base' | 'postfix' | 'binomial' | 'beam' | 'rlc' | 'mohr' | 'fit' | 'translate' | 'eat' | 'routh' | 'conv' | 'hash' | 'heap' | 'avl' | 'lcs' | 'knapsack' | 'edit' | 'mcm' | 'mst' | 'saw' | 'gaswork' | 'cycle' | 'reynolds' | 'bernoulli' | 'huffman' | 'floyd' | 'capacity' | 'rsa' | 'kmp' | 'pipeline' | 'btree' | 'tcp' | 'topo' | 'counter' | 'bellman' | 'dft' | 'mux' | 'eigen' | 'inode' | 'kmeans' | 'entropy' | 'bayes' | 'knn' | 'confusion' | 'gradient' | 'logic' | 'closure' | 'sets' | 'arrange' | 'gcd' | 'totient' | 'joins' | 'ipfrag' | 'cyk' | 'handshake' | 'lp' | 'interp' | 'turing' | 'queue' | 'exthash' | 'dsu' | 'opamp' | 'torsion' | 'heat' | 'fenwick' | 'second' | 'cpm' | 'cocomo' | 'cyclomatic' | 'raid' | 'trie' | 'threephase' | 'transport' | 'projectile' | 'cpuperf' | 'dbindex' | 'aloha' | 'csmacd' | 'flags' | 'linecode' | 'bitstuff' | 'bjt' | 'fp' | 'axial' | 'rectifier' | 'checksum' | 'ztest' | 'flexure' | 'lmtd' | 'availability' | 'division' | 'sserror' | 'markov' | 'chisq' | 'regex' | 'evm' | 'transient' | 'alphabeta' | 'bloom' | 'clocks' | 'astar' | 'fourier' | 'segtree' | 'thevenin' | 'consistent' | 'logistic' | 'semaphore' | 'brayton' | 'bva' | 'refrig' | 'seqdet' | 'addrmode' | 'gears' | 'bode' | 'shiftreg' | 'venturi' | 'belt' | 'twopl' | 'memchip' | 'halstead' | 'randvar' | 'tac' | 'linrec' | 'lu' | 'pid' | 'fin' | 'cla' | 'tso' | 'joint' | 'poset' | 'bblocks' | 'amat' | 'musa' | 'ztrans' | 'taylor' | 'buckling' | 'transformer' | 'aircomp' | 'ffconv' | 'ttest' | 'joincost' | 'pda' | 'zgroup' | 'opcodes' | 'icocomo' | 'thincyl' | 'recovery' | 'ucp' | 'aliasing' | 'stardelta' | 'ripple' | 'anova' | 'iterative' | 'jet' | 'iotransfer' | 'rtsched' | 'pca' | 'boxes' | 'slr' | 'shaper' | 'inertia' | 'twoport' | 'clt' | 'psychro' | 'rlocus' | 'bincodes' | 'curvefit' | 'pumping' | 'fpadd' | 'lossless' | 'putnam' | 'funcmap' | 'complexnum' | 'backprop' | 'waitfor' | 'vibration' | 'statespace' | 'adc' | 'pfc' | 'notch' | 'infoflow' | 'lpm' | 'deadprev' | 'distfit' | 'hazards' | 'lexer' | 'quant' | 'truss' | 'hydro' | 'buddy' | 'spearman' | 'mdp' | 'extrema' | 'induction' | 'seqana' | 'laplace' | 'arqsim' | 'mgl' | 'prufer' | 'opprec' | 'micro' | 'dre' | 'superposition' | 'workingset' | 'vecfield' | 'buckingham' | 'stp' | 'fourbar' | 'hclust' | 'sthazard' | 'proptest' | 'firwin' | 'linhash' | 'interleave' | 'liveness' | 'coverage' | 'isomorph' | 'dbscan' | 'peterson' | 'qm' | 'cam' | 'zener' | 'radiation' | 'butter' | 'ftest' | 'burndown' | 'writepol' | 'gram' | 'twopc' | 'linkstate' | 'tocnf' | 'nhrec' | 'mesh' | 'pipes' | 'leadlag' | 'mlfq' | 'screwjack' | 'dac' | 'apriori' | 'rtt' | 'bpred' | 'spc' | 'power' | 'risk' | 'qsize' | 'dfaprod' | 'argcheck' | 'deflect' | 'hmm' | 'statemin' | 'nozzle' | 'rw' | 'cayley' | 'mason' | 'dtable' | 'http' | 'moredist' | 'dcmachine' | 'incexc' | 'regalloc' | 'groupby' | 'memlayout' | 'cnn' | 'diskacc' | 'logicfam' | 'hydjump' | 'helspring' | 'circconv' | 'reldiv' | 'clipper' | 'stateelim' | 'addrcode' | 'pairwise' | 'ipv6' | 'stable' | 'ode2' | 'moments' | 'friction' | 'mutual' | 'engine' | 'roc' | 'segmem' | 'prienc' | 'sigops' | 'mutation' | 'nat' | 'mesi' | 'spantree' | 'extsort' | 'mreg' | 'mealymoore' | 'quadform' | 'forktree' | 'clutch' | 'pagerank' | 'fftiming' | 'nodal' | 'nyquist' | 'cpump' | 'merge3' | 'contrv' | 'mvt' | 'switching' | 'fdequiv' | 'havel' | 'ambiguity' | 'bitpair' | 'rbtree' | 'balancing' | 'magcircuit' | 'sevenseg' | 'softmax' | 'xcorr' | 'ptlevels' | 'bplus' | 'codedist' | 'metacentre' | 'betagamma' | 'catalan' | 'wallace' | 'apfd' | 'reachdef' | 'contab' | 'skiplist' | 'thickcyl' | 'jury' | 'blayer' | 'genetic' | 'priinv' | 'timer555' | 'chebyshev' | 'magcomp' | 'genfunc' | 'countinf' | 'occ' | 'heateq' | 'availexpr' | 'sttest' | 'restable' | 'rabinkarp' | 'governor' | 'cyclic' | 'boyermoore' | 'poleplace' | 'tankdrain' | 'fisherlda' | 'lcom' | 'bully' | 'romberg' | 'birthday' | 'chrompoly' | 'schmitt' | 'pla' | 'renaming' | 'sethi' | 'nulls' | 'mosfet' | 'philosophers' | 'adaboost' | 'momentdist' | 'ammod' | 'mcdc' | 'shock' | 'mle' | 'gaussquad' | 'bytestuff' | 'decoderfn' | 'pigeonhole' | 'bitmapidx' | 'sdt' | 'basiccomp' | 'flywheel' | 'fmmod' | 'maxsub' | 'settling' | 'barber' | 'fuzzy' | 'mannwhitney' | 'recapture' | 'josephus' | 'fixedpt' | 'pathvec' | 'blockopt' | 'barrel' | 'wattmeter' | 'superkey' | 'interrupts' | 'bearing' | 'nqueens' | 'doubleint' | 'filealloc' | 'cutvertex' | 'lumped' | 'deltamod' | 'bilinear' | 'svm' | 'wilcoxon' | 'txline' | 'pcp' | 'mvd' | 'kanban' | 'tcpwin' | 'dram' | 'nandnor' | 'impactload' | 'predcorr' | 'burstpred' | 'hopfield' | 'histsel' | 'linkbudget' | 'burnside' | 'ruin' | 'exergy' | 'hull' | 'netgraph' | 'peephole' | 'dataflow' | 'omega' | 'fastadd' | 'optbst' | 'ac3' | 'hungarian' | 'openchannel' | 'digimod' | 'stride' | 'rivet' | 'kruskal' | 'hill' | 'acbridge' | 'scoreboard' | 'arden' | 'jmgo' | 'joinorder' | 'hall' | 'ffwave' | 'splay' | 'failtheory' | 'cfs' | 'residue' | 'qlearn' | 'syncgen' | 'playfair' | 'convpipe' | 'kalman' | 'dabble' | 'bootstrap' | 'semijoin' | 'busarb' | 'maintindex' | 'planar' | 'actrec' | 'ricart' | 'weld' | 'lzw' | 'overfit' | 'kstest' | 'waterhammer' | 'maxmin' | 'ceamp' | 'ckmetrics' | 'impinv' | 'revolve' | 'secded' | 'primality' | 'bcdadder' | 'lalr' | 'aries' | 'chaining' | 'rosette' | 'insulation' | 'ecc' | 'arithcode' | 'attention' | 'epicyclic' | 'npv' | 'isolation' | 'dcdc' | 'tomasulo' | 'bdd' | 'fileperm' | 'permcycle' | 'anova2' | 'compand' | 'backpatch' | 'spline' | 'maxflow' | 'cdma' | 'accsamp' | 'combust' | 'symcomp' | 'racecond' | 'svd' | 'winfn' | 'pkgmetrics' | 'rvencode' | 'cmosgate' | 'nim' | 'superhet' | 'greibach' | 'influence' | 'optimisers' | 'cellular' | 'weibull' | 'jobseq' | 'dispatch' | 'followpos' | 'datacube' | 'metastab' | 'vectorproc' | 'noisefig' | 'ahp' | 'vanderwaals' | 'debruijn' | 'ssdgc' | 'wavestring' | 'tfidf' | 'wfq' | 'karatsuba' | 'roofline' | 'faulttree' | 'partitions' | 'stuckat' | 'haar' | 'firing' | 'earthpress' | 'latinsq' | 'lsmtree' | 'clocksync' | 'chomsky' | 'exactode' | 'plateflow' | 'suffixarr' | 'slidercrank' | 'quorum' | 'cowfork' | 'coupon' | 'stepmotor' | 'siphon' | 'bayesnet' | 'systolic' | 'plate' | 'crashing' | 'dualslope' | 'contfrac' | 'peerdist' | 'convcode' | 'listsched' | 'insulators' | 'tsp' | 'hookejoint' | 'petri' | 'betaprior' | 'vortex' | 'phaseport' | 'logeffort' | 'fsjournal' | 'chorddht' | 'mixture' | 'misskinds' | 'mvto' | 'hanoi' | 'dct' | 'earley' | 'bpe' | 'cuckoo' | 'cable' | 'greens' | 'dnscache' | 'capillary' | 'cordic' | 'recursql' | 'runstest' | 'faultlevel' | 'delaycost' | 'ssaform' | 'eyeisi' | 'asyncrace' | 'postclass' | 'snapshot' | 'bandit' | 'manacher' | 'suzuki' | 'kapmeier' | 'bandbrake' | 'brzo' | 'matchfilt' | 'syncmotor';
 
 export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string; href: string; difficulty: 1 | 2 | 3 }[] = [
   { id: 'cpu', name: 'CPU scheduling', subject: 'Operating Systems', href: '/lab/scheduling', difficulty: 3 },
@@ -1449,6 +1455,12 @@ export const PRACTICE_TOPICS: { id: PracticeTopic; name: string; subject: string
   { id: 'edgechase', name: 'Edge chasing for distributed deadlock', subject: 'Operating Systems', href: '/lab/edgechase', difficulty: 2 },
   { id: 'makebuy', name: 'Make-or-buy decision tree', subject: 'Software Engineering', href: '/lab/makebuy', difficulty: 1 },
   { id: 'rookpoly', name: 'Rook polynomials', subject: 'Discrete Mathematics', href: '/lab/rookpoly', difficulty: 3 },
+  { id: 'binomheap', name: 'Binomial heaps', subject: 'Data Structures', href: '/lab/binomheap', difficulty: 2 },
+  { id: 'threshgate', name: 'Threshold gates', subject: 'Digital Logic', href: '/lab/threshgate', difficulty: 2 },
+  { id: 'aimd', name: 'AIMD and fair shares', subject: 'Computer Networks', href: '/lab/aimd', difficulty: 2 },
+  { id: 'simpsonpara', name: 'Simpson’s paradox', subject: 'Probability and Statistics', href: '/lab/simpsonpara', difficulty: 1 },
+  { id: 'dempster', name: 'Dempster–Shafer evidence', subject: 'Machine Learning', href: '/lab/dempster', difficulty: 3 },
+  { id: 'plasticmom', name: 'Plastic moment and shape factor', subject: 'Engineering Mechanics', href: '/lab/plasticmom', difficulty: 2 },
 ];
 
 export interface PracticeQuestion {
@@ -22365,6 +22377,167 @@ const BUILDERS: Record<PracticeTopic, (r: Rng) => Body> = {
     if (q === 'r2') return num(board, 'What is r₂, the number of ways to put two rooks on X squares, not in one row or column?', o.r[2]!, 'Count all pairs of X squares, then take away the pairs that share a row or a column.', [`${o.squares} squares give ${pairs} pairs.`, `${pairs - o.r[2]!} share a row or column, which leaves ${o.r[2]}.`]);
     if (q === 'fromr') return num([`On a 4 × 4 board the forbidden squares have the rook polynomial ${o.polynomial}.`], 'How many of the 24 arrangements avoid every forbidden square?', o.allowed, 'Use 4! − r₁·3! + r₂·2! − r₃·1! + r₄·0!.', [`${sum} = ${o.allowed}.`]);
     return num([...board, 'Place one rook in every row and column, never on an X.'], 'Number of ways', o.allowed, 'Find r₁, r₂, … for the X squares, then use 4! − r₁·3! + r₂·2! − r₃·1! + r₄·0!.', [`Rook polynomial: ${o.polynomial}.`, `${sum} = ${o.allowed}.`]);
+  },
+  binomheap(r) {
+    const q = pick(r, ['trees', 'links', 'level', 'root', 'next'] as const);
+    const num = (prompt: string[], ask: string, value: number, hint: string, working: string[]) => ({ prompt, ask, kind: 'number' as const, value, tolerance: 0, answer: String(value), hint, working });
+    const ones = (n: number) => n.toString(2).replace(/0/g, '').length;
+    if (q === 'trees') {
+      const n = int(r, 9, 200);
+      return num([`A binomial heap holds ${n} keys.`], 'How many binomial trees does it have?', ones(n), 'Write the number of keys in binary. Each 1 is one tree.', [`${n} = ${n.toString(2)} in binary, which has ${ones(n)} ones.`]);
+    }
+    if (q === 'links') {
+      const [a, b] = [int(r, 5, 31), int(r, 5, 31)];
+      return num([`Two binomial heaps hold ${a} and ${b} keys. They are joined into one.`], 'How many links (pairs of equal trees joined) does this take?', ones(a) + ones(b) - ones(a + b), 'Add the two sizes in binary. Every carry is one link.', [`${a} = ${a.toString(2)}, ${b} = ${b.toString(2)} and ${a + b} = ${(a + b).toString(2)} in binary.`, `Trees go from ${ones(a)} + ${ones(b)} to ${ones(a + b)}, and each link removes one.`]);
+    }
+    if (q === 'level') {
+      const k = int(r, 3, 7);
+      const d = int(r, 1, k - 1);
+      let ways = 1;
+      for (let i = 1; i <= d; i++) ways = (ways * (k - i + 1)) / i;
+      return num([`A binomial tree ${binomName(k)} has ${2 ** k} keys. Its root is at depth 0.`], `How many keys are at depth ${d}?`, ways, 'The levels of a binomial tree hold the binomial coefficients: C(k, d) keys at depth d.', [`C(${k}, ${d}) = ${ways}.`]);
+    }
+    const pool: number[] = [];
+    while (pool.length < 10) {
+      const v = int(r, 1, 60);
+      if (!pool.includes(v)) pool.push(v);
+    }
+    if (q === 'root') {
+      const keys = pool.slice(0, int(r, 5, 8));
+      const o = solveBinomHeap({ op: 'union', a: keys.slice(0, -1), b: keys.slice(-1) });
+      const k = o.heap.length - 1;
+      return num([`These keys are inserted one by one into an empty binomial min-heap: ${keys.join(', ')}.`], `What is the root of ${binomName(k)}, the largest tree?`, o.heap[k]!.key, `The largest tree is made of the first ${2 ** k} keys, because later keys can only fill smaller trees.`, [`${keys.length} = ${keys.length.toString(2)} in binary.`, `The smallest of ${keys.slice(0, 2 ** k).join(', ')} is ${o.heap[k]!.key}.`]);
+    }
+    const n = int(r, 6, 60);
+    let low = 0;
+    while (((n - 1) >> low) & 1) low++;
+    return num([`A binomial heap has ${n - 1} keys, and one more key is inserted.`], 'How many links does the insertion make?', low, 'Inserting is adding 1 in binary: count the carries.', [`${n - 1} = ${(n - 1).toString(2)} in binary, which ends in ${low} one${low === 1 ? '' : 's'}.`]);
+  },
+  threshgate(r) {
+    const q = pick(r, ['count', 'possible', 'sum', 'threshold'] as const);
+    const num = (prompt: string[], ask: string, value: number, hint: string, working: string[]) => ({ prompt, ask, kind: 'number' as const, value, tolerance: 0, answer: String(value), hint, working });
+    const minus = (v: number) => String(v).replace('-', '−');
+    if (q === 'possible') {
+      const n = 3;
+      // About half of the drawn functions fit one gate.
+      const fits = r() < 0.5;
+      const on = fits
+        ? solveThreshGate({ mode: 'gate', n, weights: [int(r, 1, 3), int(r, -2, 2), int(r, 1, 2)], t: int(r, 1, 3), on: [] }).on
+        : pick(r, [[1, 2, 4, 7], [0, 3, 5, 6], [1, 2], [3, 5], [0, 7], [3, 4], [1, 6], [2, 5, 7], [0, 3, 7], [1, 2, 3, 4]]);
+      const o = solveThreshGate({ mode: 'find', n, weights: [], t: 0, on });
+      const bits = (v: number) => v.toString(2).padStart(n, '0');
+      return { prompt: [`A function of A, B, C has output 1 for these inputs only: ABC = ${on.map(bits).join(', ') || 'none'}.`], ask: 'Can a single threshold gate make it? (yes / no)', kind: 'text' as const, answer: o.gate ? 'yes' : 'no', hint: 'Look for two inputs with output 1 and two with output 0 whose columns add up to the same totals. If there are any, one gate cannot do it.', working: [o.gate ? `Yes: ${o.rule} works.` : `${bits(o.proof!.on[0])} + ${bits(o.proof!.on[1])} (output 1) and ${bits(o.proof!.off[0])} + ${bits(o.proof!.off[1])} (output 0) have the same column totals.`] };
+    }
+    if (q === 'threshold') {
+      const n = int(r, 3, 6);
+      const k = int(r, 1, n);
+      return num([`A threshold gate has ${n} inputs, and every weight is −1.`, `Its output must be 1 exactly when at least ${k} of the inputs ${k === 1 ? 'is' : 'are'} 0.`], 'What whole-number threshold T is needed? (out = 1 when sum ≥ T)', -(n - k), 'With weights −1 the sum is minus the number of 1s. At least k zeros means at most n − k ones.', [`At most ${n - k} one${n - k === 1 ? '' : 's'} means a sum of at least ${minus(-(n - k))}.`]);
+    }
+    const weights = [int(r, 1, 4), int(r, -3, 3), int(r, -2, 3)];
+    const o = solveThreshGate({ mode: 'gate', n: 3, weights, t: int(r, 0, 4), on: [] });
+    const gate = `A threshold gate has weights ${weights.map(minus).join(', ')} for A, B, C and fires when the sum is at least ${o.input.t}.`;
+    if (q === 'sum') return num([gate], 'Largest sum any input combination can give', Math.max(...o.rows.map((x) => x.sum)), 'Set every input with a positive weight to 1 and the others to 0.', [`The positive weights (${weights.filter((v) => v > 0).join(', ')}) add up to ${Math.max(...o.rows.map((x) => x.sum))}.`]);
+    return num([gate], 'For how many of the 8 input combinations is the output 1?', o.on.length, 'Work out the weighted sum for each of the 8 rows.', [`Sums for ABC = 000 to 111: ${o.rows.map((x) => minus(x.sum)).join(', ')}.`, `${o.on.length} of them reach ${o.input.t}.`]);
+  },
+  aimd(r) {
+    const q = pick(r, ['next', 'fairness', 'gap', 'loss'] as const);
+    const num = (prompt: string[], ask: string, value: number, tolerance: number, hint: string, working: string[]) => ({ prompt, ask, kind: 'number' as const, value, tolerance, answer: String(Number(value.toPrecision(6))), hint, working });
+    const f = fmtAimd;
+    const cap = 10 * int(r, 4, 10);
+    const [x, y] = [int(r, 2, 12), int(r, 15, 25)];
+    const up = int(r, 1, 3);
+    const down = pick(r, [0.5, 0.5, 0.7, 0.8]);
+    const setup = `Two flows share a ${cap} Mbps link. In each round both add ${up} Mbps, or both multiply their rate by ${down} if the total was above ${cap}.`;
+    if (q === 'fairness') return num([`Two flows send ${x} and ${y} Mbps.`], 'Jain’s fairness index', jainTwo(x, y), 0.0051, 'Use (x + y)² ÷ (2 × (x² + y²)).', [`(${x + y})² ÷ (2 × ${x * x + y * y}) = ${(x + y) ** 2} ÷ ${2 * (x * x + y * y)} = ${f(jainTwo(x, y))}.`]);
+    if (q === 'gap') {
+      const k = int(r, 2, 4);
+      return num([setup, `They start ${y - x} Mbps apart.`], `How far apart are they after ${k} losses, in Mbps?`, (y - x) * down ** k, 0.006 * (y - x) * down ** k, 'Adding does not change the gap. Each loss multiplies it.', [`${y - x} × ${down}^${k} = ${f((y - x) * down ** k)}.`]);
+    }
+    const o = solveAimd({ rule: 'aimd', capacity: cap, x, y, up, down });
+    if (q === 'loss') {
+      const good = o.firstLoss! - 1;
+      return num([setup, `They start at ${x} and ${y} Mbps.`], 'After how many rounds of adding is the total first above the capacity?', good, 0, 'The total grows by twice the amount added. It must go above the capacity, not just reach it.', [`The total starts at ${x + y} and grows by ${2 * up} each round.`, `After ${good} rounds it is ${x + y + 2 * up * good}, above ${cap}.`]);
+    }
+    const over = r() < 0.6;
+    const [a, b] = over ? [Math.round(cap * 0.3), cap - Math.round(cap * 0.3) + int(r, 1, 4)] : [x, Math.min(y, cap - x)];
+    const value = over ? b * down : b + up;
+    return num([setup, `Now they send ${a} and ${b} Mbps.`], 'Rate of the second flow in the next round, in Mbps', value, 0.006 * value, 'Compare the total with the capacity first, then add or multiply.', [`The total is ${a + b}, ${over ? 'above' : 'not above'} ${cap}.`, over ? `${b} × ${down} = ${f(value)}.` : `${b} + ${up} = ${f(value)}.`]);
+  },
+  simpsonpara(r) {
+    const q = pick(r, ['overall', 'adjusted', 'better', 'paradox'] as const);
+    const num = (prompt: string[], ask: string, value: number, hint: string, working: string[]) => ({ prompt, ask, kind: 'number' as const, value, tolerance: 0.051, answer: String(Number(value.toPrecision(5))), hint, working });
+    // A is tried mostly in the hard group and B mostly in the easy one, or both evenly.
+    const cell = (n: number, pct: number) => ({ won: Math.round((n * pct) / 100), n });
+    const even = r() < 0.35;
+    const [many, few] = [20 * int(r, 8, 12), 20 * int(r, 1, 3)];
+    const [hard, easy] = [5 * int(r, 4, 8), 5 * int(r, 15, 18)];
+    const lead = 5 * int(r, 1, 2);
+    const o = solveSimpson({ groups: [{ name: 'Easy', a: cell(even ? many : few, easy + lead), b: cell(many, easy) }, { name: 'Hard', a: cell(many, hard + lead), b: cell(even ? many : few, hard) }] });
+    const [g1, g2] = o.input.groups as [(typeof o.input.groups)[number], (typeof o.input.groups)[number]];
+    const data = [g1, g2].map((g) => `${g.name} cases: A worked in ${g.a.won} of ${g.a.n}, B in ${g.b.won} of ${g.b.n}.`);
+    const { a, b } = o.total;
+    const sums = [`A: ${a.won} of ${a.n} = ${fmtShare(o.total.rateA)}.`, `B: ${b.won} of ${b.n} = ${fmtShare(o.total.rateB)}.`];
+    if (q === 'overall') return num(data, 'Overall success rate of A, in %', o.total.rateA * 100, 'Add the successes and add the tries, then divide. Do not average the two percentages.', [sums[0]!]);
+    if (q === 'adjusted') return num(data, 'Success rate of A if it had the same mix of easy and hard cases as all cases together, in %', o.adjusted.a * 100, 'Find what share of all cases (A and B) is easy and what share is hard. Weight A’s two rates with them.', [`Easy: ${g1.a.n + g1.b.n} of ${a.n + b.n} cases, and A’s rate is ${fmtShare(o.rows[0]!.rateA)}.`, `Hard: ${g2.a.n + g2.b.n} of ${a.n + b.n} cases, and A’s rate is ${fmtShare(o.rows[1]!.rateA)}.`, `Weighted: ${fmtShare(o.adjusted.a)}.`]);
+    if (q === 'better') return { prompt: data, ask: 'Which option has the higher overall success rate? (A / B / same)', kind: 'text' as const, answer: o.total.better, hint: 'Add the successes and the tries of each option before dividing.', working: sums };
+    return { prompt: data, ask: 'Is this Simpson’s paradox? (yes / no)', kind: 'text' as const, answer: o.paradox ? 'yes' : 'no', hint: 'Compare A and B inside each group, then compare the totals. It is a paradox if the winner changes.', working: [`A is better in both groups.`, ...sums] };
+  },
+  dempster(r) {
+    const q = pick(r, ['conflict', 'mass', 'belief', 'plausible'] as const);
+    const num = (prompt: string[], ask: string, value: number, tolerance: number, hint: string, working: string[]) => ({ prompt, ask, kind: 'number' as const, value, tolerance, answer: String(Number(value.toPrecision(5))), hint, working });
+    const f = fmtMass;
+    const frame = ['A', 'B', 'C'];
+    const [p1, p2, q1, q2] = [int(r, 3, 6) / 10, int(r, 1, 3) / 10, int(r, 3, 6) / 10, int(r, 1, 3) / 10];
+    const rest = (x: number, y: number) => Math.round((1 - x - y) * 10) / 10;
+    const withTheta = (list: { set: number; m: number }[]) => list.filter((x) => x.m > 0);
+    const second = pick(r, [2, 4]);
+    const o = solveDempster({ frame, one: withTheta([{ set: 1, m: p1 }, { set: 3, m: p2 }, { set: 7, m: rest(p1, p2) }]), two: withTheta([{ set: 1, m: q1 }, { set: second, m: q2 }, { set: 7, m: rest(q1, q2) }]) });
+    const say = (list: { set: number; m: number }[]) => list.map((x) => `${dsName(x.set, frame)} ${f(x.m)}`).join(', ');
+    const prompt = ['The possible answers are A, B and C, and Θ is all three together.', `Source 1: ${say(o.input.one)}.`, `Source 2: ${say(o.input.two)}.`];
+    const clash = o.cells.filter((x) => !x.set).map((x) => `${f(o.input.one[x.row]!.m)} × ${f(o.input.two[x.col]!.m)}`);
+    const kLine = `K = ${clash.join(' + ')} = ${f(o.conflict)}.`;
+    if (q === 'conflict') return num(prompt, 'Conflict K', o.conflict, 0.0011, 'Add the products of sets that have no answer in common.', [kLine]);
+    if (q === 'mass') {
+      const parts = o.cells.filter((x) => x.set === 1);
+      return num(prompt, 'Combined mass of {A} by Dempster’s rule', o.masses.find((x) => x.set === 1)!.m, 0.0051, 'Add every product whose common part is exactly {A}, then divide by 1 − K.', [kLine, `Products on {A}: ${parts.map((x) => f(x.m)).join(' + ')} = ${f(parts.reduce((s, x) => s + x.m, 0))}.`, `Divided by ${f(1 - o.conflict)}: ${f(o.masses.find((x) => x.set === 1)!.m)}.`]);
+    }
+    // One source alone, for the two definitions.
+    const one = withTheta([{ set: 1, m: p1 }, { set: pick(r, [3, 5, 6]), m: p2 }, { set: 7, m: rest(p1, p2) }]);
+    const target = pick(r, [3, 5, 6, 1]);
+    const [bel, pl] = dsInterval(target, one);
+    const single = ['The possible answers are A, B and C, and Θ is all three together.', `A source gives these masses: ${say(one)}.`];
+    if (q === 'belief') return num(single, `Belief in ${dsName(target, frame)}`, bel, 0.0011, 'Add the masses of all sets that lie completely inside it.', [`Sets inside: ${one.filter((x) => (x.set & ~target) === 0).map((x) => `${dsName(x.set, frame)} ${f(x.m)}`).join(', ') || 'none'}. Total ${f(bel)}.`]);
+    return num(single, `Plausibility of ${dsName(target, frame)}`, pl, 0.0011, 'Add the masses of all sets that share at least one answer with it.', [`Sets that touch it: ${say(one.filter((x) => x.set & target))}. Total ${f(pl)}.`]);
+  },
+  plasticmom(r) {
+    const q = pick(r, ['rect', 'isf', 'taxis', 'round', 'reserve'] as const);
+    const num = (prompt: string[], ask: string, value: number, hint: string, working: string[]) => ({ prompt, ask, kind: 'number' as const, value, tolerance: 0.006 * Math.abs(value), answer: String(Number(value.toPrecision(6))), hint, working });
+    const f = fmtPlastic;
+    const fy = pick(r, [250, 275, 350]);
+    if (q === 'rect') {
+      const [b, d] = [10 * int(r, 4, 15), 20 * int(r, 5, 15)];
+      const o = solvePlastic({ shape: 'rect', dims: [b, d], fy });
+      return num([`A rectangular steel section is ${b} mm wide and ${d} mm deep. The yield stress is ${fy} N/mm².`], 'Plastic moment, in kN·m', o.plasticMoment, 'Use Mp = fy × bd² ÷ 4. Divide N·mm by 10⁶ to get kN·m.', [`S = ${b} × ${d}² ÷ 4 = ${f(o.s)} mm³.`, `Mp = ${fy} × ${f(o.s)} ÷ 10⁶ = ${f(o.plasticMoment)} kN·m.`]);
+    }
+    if (q === 'round') {
+      const D = 10 * int(r, 5, 15);
+      const o = solvePlastic({ shape: 'round', dims: [D, 0], fy });
+      return num([`A solid round steel bar is ${D} mm across. The yield stress is ${fy} N/mm².`], 'Plastic moment, in kN·m', o.plasticMoment, 'For a solid round bar S = D³ ÷ 6.', [`S = ${D}³ ÷ 6 = ${f(o.s)} mm³.`, `Mp = ${f(o.plasticMoment)} kN·m.`]);
+    }
+    if (q === 'taxis') {
+      const [w, tf, tw] = [10 * int(r, 8, 16), int(r, 10, 14), int(r, 8, 10)];
+      const web = 10 * int(r, 8, 25);
+      const o = solvePlastic({ shape: 't', dims: [w, web + tf, tf, tw], fy });
+      const inWeb = o.plasticAxis < web;
+      return num([`A T-section has a ${w} × ${tf} mm flange on top of a web ${web} mm high and ${tw} mm thick.`], 'Height of the plastic neutral axis above the bottom, in mm', o.plasticAxis, 'The plastic axis has half of the area on each side. It need not be the centroid.', [`Total area = ${w * tf} + ${web * tw} = ${o.area} mm², so half is ${o.area / 2} mm².`, inWeb ? `The web below the axis: ${o.area / 2} ÷ ${tw} = ${f(o.plasticAxis)} mm.` : `The web gives only ${web * tw}. The rest, ${o.area / 2 - web * tw}, takes ${f((o.area / 2 - web * tw) / w)} mm of the flange: ${f(o.plasticAxis)} mm.`]);
+    }
+    if (q === 'reserve') {
+      const [z, sf] = [10 * int(r, 20, 90), int(r, 111, 160) / 100];
+      return num([`A section has an elastic modulus of ${z} × 10³ mm³ and a shape factor of ${sf}. The yield stress is ${fy} N/mm².`], 'Plastic moment, in kN·m', (z * sf * fy) / 1000, 'The plastic modulus is the shape factor times the elastic modulus.', [`S = ${sf} × ${z} × 10³ = ${f(z * sf)} × 10³ mm³.`, `Mp = ${fy} × S = ${f((z * sf * fy) / 1000)} kN·m.`]);
+    }
+    const [w, d, tf, tw] = [10 * int(r, 8, 18), 50 * int(r, 4, 9), int(r, 8, 16), int(r, 5, 9)];
+    const o = solvePlastic({ shape: 'i', dims: [w, d, tf, tw], fy });
+    return num([`An I-section is ${w} mm wide and ${d} mm deep, with flanges ${tf} mm thick and a web ${tw} mm thick.`], 'Shape factor', o.shapeFactor, 'Find Z = I ÷ (d/2) and S = 2 × (area × distance) for one half, then divide S by Z.', [`I = ${f(o.inertia)} mm⁴, so Z = ${f(o.z)} mm³.`, `S = ${f(o.s)} mm³.`, `S ÷ Z = ${f(o.shapeFactor)}.`]);
   },
   conv(r) {
     const x = Array.from({ length: pick(r, [3, 4]) }, () => int(r, -2, 4));
