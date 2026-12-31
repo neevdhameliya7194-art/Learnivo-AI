@@ -19,7 +19,7 @@ test('Recursive-descent lab: calls, call stack, postfix, syntax errors, mistakes
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('recursive-descent');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 793');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 794');
   await page.getByTestId('lab-recursive-descent').click();
   await expect(page).toHaveURL(/\/lab\/recdesc$/);
 
