@@ -19,7 +19,7 @@ test('Chebyshev filter lab: order, ripple, Butterworth, mistakes and practice', 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('equiripple');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 761');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 768');
   await page.getByTestId('lab-equiripple').click();
   await expect(page).toHaveURL(/\/lab\/chebyfilt$/);
 
