@@ -19,7 +19,7 @@ test('Reciprocating air compressor lab: staged work, delivery temperature, effic
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('reciprocating compressor');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 768');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 774');
   await page.getByTestId('lab-reciprocating').click();
   await expect(page).toHaveURL(/\/lab\/aircomp$/);
 

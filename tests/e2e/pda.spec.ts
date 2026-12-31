@@ -19,7 +19,7 @@ test('pushdown automata lab: final state, empty stack, non-determinism, mistakes
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('pushdown');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 768');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 774');
   await page.getByTestId('lab-pushdown').click();
   await expect(page).toHaveURL(/\/lab\/pda$/);
 
