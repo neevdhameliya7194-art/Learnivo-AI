@@ -867,3 +867,4 @@ export * from './medianfilt';
 export * from './multtest';
 export * from './blplattice';
 export * from './zeckendorf';
+export * from './rungephen';

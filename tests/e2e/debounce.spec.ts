@@ -19,7 +19,7 @@ test('Debouncing lab: bounces, samples, mistakes and practice', async ({ page })
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('bounce equal samples');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 812');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 813');
   await page.getByTestId('lab-debouncing').click();
   await expect(page).toHaveURL(/\/lab\/debounce$/);
 

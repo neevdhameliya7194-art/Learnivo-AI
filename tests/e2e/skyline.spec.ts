@@ -19,7 +19,7 @@ test('Skyline lab: scan, dominated rows, directions, mistakes and practice', asy
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('pareto');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 812');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 813');
   await page.getByTestId('lab-skyline').click();
   await expect(page).toHaveURL(/\/lab\/skyline$/);
 
