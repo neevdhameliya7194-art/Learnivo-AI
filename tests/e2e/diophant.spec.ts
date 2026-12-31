@@ -19,7 +19,7 @@ test('Diophantine equations lab: Euclid, general solution, no solution, pack siz
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('diophantine');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 806');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 807');
   await page.getByTestId('lab-diophantine').click();
   await expect(page).toHaveURL(/\/lab\/diophant$/);
 

@@ -861,3 +861,4 @@ export * from './critspeed';
 export * from './burstilv';
 export * from './rankmet';
 export * from './recipdiv';
+export * from './matview';

@@ -19,7 +19,7 @@ test('Travelling salesman lab: exact trip, nearest-city trip, steps, mistakes an
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('salesman');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 806');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 807');
   await page.getByTestId('lab-travelling').click();
   await expect(page).toHaveURL(/\/lab\/tsp$/);
 
