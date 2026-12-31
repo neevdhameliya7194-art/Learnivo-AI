@@ -46,7 +46,7 @@ function Section({ r }: { r: RcbeamResult }) {
         <SvgText x={x0 + 20} y={Y(d) + 18} fontSize={12} textAnchor="middle" fill={c.text}>
           {`${steelStrain.toFixed(4)} in the steel`}
         </SvgText>
-        <SvgText x={296} y={Y(r.used) - 6} fontSize={12} textAnchor="end" fill={c.text}>
+        <SvgText x={296} y={Y(r.used) + 16} fontSize={12} textAnchor="end" fill={c.text}>
           {`${f(r.used)} mm`}
         </SvgText>
       </G>
