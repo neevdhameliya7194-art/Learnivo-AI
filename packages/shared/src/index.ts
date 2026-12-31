@@ -853,3 +853,4 @@ export * from './shadowpg';
 export * from './assocmem';
 export * from './lucasmod';
 export * from './levdur';
+export * from './suitemin';

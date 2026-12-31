@@ -806,6 +806,7 @@ export const SIMS: { title: string; desc: string; icon: LucideIcon; href: Href; 
   { title: 'Circuit breaker pattern', desc: 'Calls to a service that goes down and comes back: closed, open and half-open second by second, calls refused at once instead of waiting for a timeout, and the price of resting too long', icon: ShieldCheck, href: '/lab/circbreak', tags: 'Software engineering' },
   { title: 'Truck factor: who could stop the project?', desc: 'Also called the bus factor: the fewest people whose leaving loses too many files, a grid of who knows what where you take people away, files with a single owner, and where the quick method goes wrong', icon: ShieldCheck, href: '/lab/truckfac', tags: 'Software engineering' },
   { title: 'Deploying without downtime: rolling update', desc: 'Replace the running copies of a service a few at a time, as Kubernetes does with maxSurge and maxUnavailable: pods serving at every moment, the time it takes, and what a broken version does', icon: Repeat, href: '/lab/rollupd', tags: 'Software engineering' },
+  { title: 'Smaller test suite: what can go?', desc: 'Regression tests take too long, so keep only a set that still covers every requirement in the fewest minutes: a coverage grid where you switch tests off, the exact answer, the greedy method beside it, and what is lost', icon: ShieldCheck, href: '/lab/suitemin', tags: 'Software engineering' },
 ];
 
 // Subjects in the order they first appear; simulations of one subject are shown together.
