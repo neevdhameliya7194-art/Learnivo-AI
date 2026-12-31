@@ -19,7 +19,7 @@ test('Result sizes lab: set operations, joins with a key and a foreign key, divi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('knowing');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 808');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 809');
   await page.getByTestId('lab-result').click();
   await expect(page).toHaveURL(/\/lab\/rowbounds$/);
 

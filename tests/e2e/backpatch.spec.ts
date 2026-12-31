@@ -19,7 +19,7 @@ test('Backpatching lab: conditions, steps, loop with if–else, mistakes and pra
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('truelist');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 808');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 809');
   await page.getByTestId('lab-backpatching').click();
   await expect(page).toHaveURL(/\/lab\/backpatch$/);
 

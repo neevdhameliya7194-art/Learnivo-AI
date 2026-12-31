@@ -19,7 +19,7 @@ test('Forecasting lab: exponential smoothing, moving average, error measures, mi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('forecasting');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 808');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 809');
   await page.getByTestId('lab-forecasting').click();
   await expect(page).toHaveURL(/\/lab\/forecast$/);
 
