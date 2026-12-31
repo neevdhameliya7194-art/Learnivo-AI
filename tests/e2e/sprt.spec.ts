@@ -19,7 +19,7 @@ test('Sequential test lab: lines, stopping, mistakes and practice', async ({ pag
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('sprt');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 799');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 800');
   await page.getByTestId('lab-wald’s').click();
   await expect(page).toHaveURL(/\/lab\/sprt$/);
 

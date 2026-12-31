@@ -19,7 +19,7 @@ test('Multicore lab: Amdahl speedup and ceiling, efficiency, Gustafson, table, m
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('gustafson');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 799');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 800');
   await page.getByTestId('lab-multicore').click();
   await expect(page).toHaveURL(/\/lab\/multicore$/);
 

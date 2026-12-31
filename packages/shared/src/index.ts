@@ -854,3 +854,4 @@ export * from './assocmem';
 export * from './lucasmod';
 export * from './levdur';
 export * from './suitemin';
+export * from './switchcomp';
