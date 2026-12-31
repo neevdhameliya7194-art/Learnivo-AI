@@ -19,7 +19,7 @@ test('GCD test lab: dependences, arcs, bounds, mistakes and practice', async ({ 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('anti-dependence arc');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 813');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 814');
   await page.getByTestId('lab-gcd').click();
   await expect(page).toHaveURL(/\/lab\/gcdtest$/);
 

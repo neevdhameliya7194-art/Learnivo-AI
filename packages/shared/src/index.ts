@@ -868,3 +868,4 @@ export * from './multtest';
 export * from './blplattice';
 export * from './zeckendorf';
 export * from './rungephen';
+export * from './treetile';
