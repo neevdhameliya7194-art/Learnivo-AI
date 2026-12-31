@@ -19,7 +19,7 @@ test('Pigeonhole principle lab: guaranteed count, proof, items needed, mistakes 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('pigeonhole');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 809');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 810');
   await page.getByTestId('lab-pigeonhole').click();
   await expect(page).toHaveURL(/\/lab\/pigeonhole$/);
 

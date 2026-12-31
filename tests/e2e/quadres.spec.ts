@@ -19,7 +19,7 @@ test('Quadratic residues lab: squares, reciprocity steps, Euler, mistakes and pr
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('quadratic residues');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 809');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 810');
   await page.getByTestId('lab-squares').click();
   await expect(page).toHaveURL(/\/lab\/quadres$/);
 
