@@ -19,7 +19,7 @@ test('IC engine lab: indicated and brake power, efficiencies, two-stroke, mistak
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('bsfc');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 807');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 808');
   await page.getByTestId('lab-ic').click();
   await expect(page).toHaveURL(/\/lab\/engine$/);
 

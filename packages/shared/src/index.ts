@@ -862,3 +862,4 @@ export * from './burstilv';
 export * from './rankmet';
 export * from './recipdiv';
 export * from './matview';
+export * from './stirlingeng';
