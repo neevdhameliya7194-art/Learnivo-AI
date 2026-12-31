@@ -1688,6 +1688,15 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3pk. Median filter, many tests at once, security levels, Fibonacci coding, Runge’s phenomenon, instruction selection, keypad scanning and incremental build labs (2027-01-01, ADR-388)
+- Scheduled run, started 00:20. No lock file was present and there were no unfinished lab files (only the owner’s untracked `docs/design/`, left alone).
+- Solver tests: `medianfilt` 6, `multtest` 6, `blplattice` 7, `zeckendorf` 7, `rungephen` 7, `treetile` 6, `keymatrix` 5 and `makebuild` 5, 49 in all, all passed.
+- One lab at a time: `npm run check`, `npm run export:web`, then the new spec, `practice`, `lab` and every spec whose count changed. Last `npm run check`: shared 5519 tests in 874 files, backend 135 + 4 skipped, app 290; lint 0 errors, 10 old warnings.
+- Failures on the way: a test of the Fibonacci lab found a false claim on its page before the lab was built; claim and test were corrected. `npm run check` failed once on a lint error in the Runge page. The build lab stopped once because its search word was not unique.
+- Search-rule check over every “Showing k of N” assertion: subject counts in `signals`, `lab`, `fpoints` and `swmetrics` went from 50 to 51, and `chebyshev` now finds 3 labs. 770 assertions, 0 mismatches. Totals 808 → 816, practice topics 804 → 812.
+- Each new spec runs the automatic contrast and layout audit in light and dark mode in two states. Phone-size pictures of all eight labs were looked at by eye in both themes; small fixes followed on four pages, and their specs were run again.
+- Full browser suite at 816 labs (`npx playwright test --workers=3`): 931 passed, 3 skipped, 0 failed (53.0 min).
+
 ## 3pj. Linked-list loop, form factor, critical speed, interleaving, nDCG, Newton–Raphson division, materialised view and Stirling engine labs (2026-12-31, ADR-387)
 - Scheduled run, started 21:53. No lock file was present and there were no unfinished lab files (only the owner’s untracked `docs/design/`, left alone).
 - Solver tests: `floydcycle` 5, `crestfac` 5, `critspeed` 5, `burstilv` 4, `rankmet` 5, `recipdiv` 5, `matview` 5 and `stirlingeng` 4, 38 in all, all passed.
