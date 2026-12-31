@@ -1688,6 +1688,15 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3pi. Token ring, overlays, shadow paging, associative memory, Pascal’s triangle modulo a prime, Levinson–Durbin, smaller test suite and compiling a switch labs (2026-12-31, ADR-386)
+- Scheduled run, started 18:47. No lock file was present and there were no unfinished lab files (only the owner’s untracked `docs/design/`, left alone).
+- Solver tests: `tokenring` 5, `overlays` 5, `shadowpg` 6, `assocmem` 5, `lucasmod` 4, `levdur` 4, `suitemin` 5 and `switchcomp` 5, 39 in all, all passed.
+- One lab at a time: `npm run check`, `npm run export:web`, then the new spec, `practice`, `lab` and every spec whose count changed. Last `npm run check`: shared 5432 tests in 858 files, backend 135 + 4 skipped, app 290; lint 0 errors, 10 old warnings.
+- Failures on the way: in one check run four old, heavy tests (`boardGen`, `earley`, `firing`, `sprt`) went over their 5-second time limit while the laptop was busy; the shared suite was run again at once and all 5432 passed. The type check caught a clash of names in `switchcomp`. The accessibility audit caught scrolling pictures without a role in `overlays`, also corrected in the two labs that had not been built yet.
+- Search-rule check over every “Showing k of N” assertion: subject counts in `netflow`, `lab`, `coa`, `signals`, `fpoints` and `swmetrics` went from 49 to 50, and `xcorr` now finds 2 labs for “autocorrelation”. 754 assertions, 0 mismatches. Totals 792 → 800, practice topics 788 → 796.
+- Each new spec runs the automatic contrast and layout audit in light and dark mode in two states. Phone-size pictures of all eight labs were looked at by eye, each in at least one theme.
+- Full browser suite at 800 labs (`npx playwright test --workers=3`): 914 passed, 3 skipped, 1 failed (1.1 hours); the failure was the number of Computer Networks topics on the study path (51, now 52 with token ring) in `resources`. The number was corrected and that test then passed on its own; the full suite was not run a second time.
+
 ## 3ph. McCabe–Thiele distillation, reinforced concrete beam, Wald’s sequential test, beam search, switch debouncing and Picard’s method labs (2026-12-31, ADR-385)
 - Scheduled run, started 17:03. No lock file was present and there were no unfinished lab files (only the owner’s untracked `docs/design/`, left alone).
 - Solver tests: `mccabe` 5, `rcbeam` 6, `sprt` 5, `beamsrch` 4, `debounce` 5 and `picard` 7, 32 in all, all passed.
