@@ -19,7 +19,7 @@ test('Boosted trees lab: residuals, stumps, learning rate, mistakes and practice
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('xgboost');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 792');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 793');
   await page.getByTestId('lab-boosted').click();
   await expect(page).toHaveURL(/\/lab\/gradboost$/);
 

@@ -19,7 +19,7 @@ test('Directional derivative lab: gradient, unit vector, level curve, stationary
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('steepest');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 792');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 793');
   await page.getByTestId('lab-directional').click();
   await expect(page).toHaveURL(/\/lab\/dirderiv$/);
 
