@@ -67,7 +67,6 @@ function Tower({ r }: { r: LineGmdResult }) {
 const START = LINEGMD_EXAMPLES[0]!.fields;
 
 export default function LineGmdLab() {
-  const { c } = useTheme();
   const [t, setT] = useState<LineGmdFields>(START);
   const parsed = parseLineGmd(t);
   // The last valid answer stays on screen while a mistake is being corrected.
