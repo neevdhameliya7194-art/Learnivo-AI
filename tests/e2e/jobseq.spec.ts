@@ -19,7 +19,7 @@ test('Job sequencing lab: greedy slots step by step, dropped jobs, mistakes and 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('unit-time');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 796');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 797');
   await page.getByTestId('lab-job').click();
   await expect(page).toHaveURL(/\/lab\/jobseq$/);
 

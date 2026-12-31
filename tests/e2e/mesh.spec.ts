@@ -19,7 +19,7 @@ test('Mesh analysis lab: KVL, Cramer, power balance, mistakes and practice', asy
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('cramer');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 796');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 797');
   await page.getByTestId('lab-mesh').click();
   await expect(page).toHaveURL(/\/lab\/mesh$/);
 

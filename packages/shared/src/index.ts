@@ -851,3 +851,4 @@ export * from './tokenring';
 export * from './overlays';
 export * from './shadowpg';
 export * from './assocmem';
+export * from './lucasmod';

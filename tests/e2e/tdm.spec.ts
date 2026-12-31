@@ -19,7 +19,7 @@ test('Time-division multiplexing lab: frames, link rate, statistical slots, mist
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('tdm');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 796');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 797');
   await page.getByTestId('lab-time-division').click();
   await expect(page).toHaveURL(/\/lab\/tdm$/);
 

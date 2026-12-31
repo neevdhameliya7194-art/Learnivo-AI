@@ -19,7 +19,7 @@ test('Chip power lab: switching and leakage, energy for a job, mistakes and prac
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('dvfs');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 796');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 797');
   await page.getByTestId('lab-chip').click();
   await expect(page).toHaveURL(/\/lab\/cmospower$/);
 

@@ -19,7 +19,7 @@ test('Readers and writers lab: three policies, stepping, starvation, mistakes an
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('readers');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 796');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 797');
   await page.getByTestId('lab-readers').click();
   await expect(page).toHaveURL(/\/lab\/readwrite$/);
 

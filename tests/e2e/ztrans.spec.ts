@@ -19,7 +19,7 @@ test('z-transform lab: real and complex poles, FIR, unstable, mistakes and pract
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('z-plane');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 796');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 797');
   await page.getByTestId('lab-z-transform').click();
   await expect(page).toHaveURL(/\/lab\/ztrans$/);
 
