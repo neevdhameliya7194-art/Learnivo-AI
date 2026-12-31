@@ -19,7 +19,7 @@ test('Fault level lab: per-unit sums, busbars, base, mistakes and practice', asy
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('fault level');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 821');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 822');
   await page.getByTestId('lab-short-circuit').click();
   await expect(page).toHaveURL(/\/lab\/faultlevel$/);
 

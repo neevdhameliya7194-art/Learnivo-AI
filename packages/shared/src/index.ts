@@ -876,3 +876,4 @@ export * from './linegmd';
 export * from './transmiss';
 export * from './firewall';
 export * from './prefetch';
+export * from './trigram';

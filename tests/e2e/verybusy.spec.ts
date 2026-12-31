@@ -19,7 +19,7 @@ test('Very busy expressions lab: backward passes, hoisting, a loop, mistakes and
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('hoisting');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 821');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 822');
   await page.getByTestId('lab-very').click();
   await expect(page).toHaveURL(/\/lab\/verybusy$/);
 
