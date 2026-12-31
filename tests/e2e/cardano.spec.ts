@@ -19,7 +19,7 @@ test('Cardano lab: one, three and repeated roots, mistakes and practice', async 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('solve a cubic exactly');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 805');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 806');
   await page.getByTestId('lab-cardano’s').click();
   await expect(page).toHaveURL(/\/lab\/cardano$/);
 

@@ -19,7 +19,7 @@ test('Synthetic division lab: value, quotient and remainder, roots, decimals, mi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('horner');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 805');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 806');
   await page.getByTestId('lab-synthetic').click();
   await expect(page).toHaveURL(/\/lab\/horner$/);
 

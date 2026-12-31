@@ -19,7 +19,7 @@ test('Round-robin lab: ranking by insertion, kings, circles, flipping a game, mi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('rankings kings');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 805');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 806');
   await page.getByTestId('lab-round-robin').click();
   await expect(page).toHaveURL(/\/lab\/tourney$/);
 

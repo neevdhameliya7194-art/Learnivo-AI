@@ -19,7 +19,7 @@ test('Truck factor lab: one expert, shared work, quick method, mistakes and prac
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('truck');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 805');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 806');
   await page.getByTestId('lab-truck').click();
   await expect(page).toHaveURL(/\/lab\/truckfac$/);
 
