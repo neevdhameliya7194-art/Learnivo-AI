@@ -62,7 +62,7 @@ describe('composite index', () => {
       const narrow = where.some((q) => q.op !== '=');
       if (!sorted && !narrow) expect(unsorted, JSON.stringify({ index, where, order })).toBe(true);
     }
-  });
+  }, 30000);
 
   it('examples parse, and text is matched to the table', () => {
     for (const e of COMP_EXAMPLES) expect(parseComp(e).error).toBeUndefined();

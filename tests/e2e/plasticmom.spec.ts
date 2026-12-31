@@ -19,7 +19,7 @@ test('Plastic moment lab: rectangle, I-section, T-section, tube, mistakes and pr
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('shape factor');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 774');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 780');
   await page.getByTestId('lab-plastic').click();
   await expect(page).toHaveURL(/\/lab\/plasticmom$/);
 

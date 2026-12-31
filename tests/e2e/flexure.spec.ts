@@ -18,7 +18,7 @@ test('bending stress lab: rectangle both ways, round and hollow sections, mistak
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('section modulus');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 3 of 774');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 3 of 780');
   await page.getByTestId('lab-bending').click();
   await expect(page).toHaveURL(/\/lab\/flexure$/);
 
