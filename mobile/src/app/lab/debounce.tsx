@@ -90,7 +90,7 @@ export default function DebounceLab() {
             <Input label="The contact closes, opens, closes… at (ms)" value={t.changes} onChangeText={(v) => setT({ ...t, changes: v })} multiline autoCorrect={false} testID="dbn-changes" />
             <Row wrap gap={space.sm}>
               <View style={{ flexBasis: 130, flexGrow: 1 }}>
-                <Input label="Time between samples (ms)" value={t.period} onChangeText={(v) => setT({ ...t, period: v })} keyboardType="decimal-pad" testID="dbn-period" />
+                <Input label="Sample every (ms)" value={t.period} onChangeText={(v) => setT({ ...t, period: v })} keyboardType="decimal-pad" testID="dbn-period" />
               </View>
               <View style={{ flexBasis: 130, flexGrow: 1 }}>
                 <Input label="Equal samples needed" value={t.need} onChangeText={(v) => setT({ ...t, need: v })} keyboardType="number-pad" testID="dbn-need" />

@@ -846,3 +846,4 @@ export * from './rcbeam';
 export * from './sprt';
 export * from './beamsrch';
 export * from './debounce';
+export * from './picard';

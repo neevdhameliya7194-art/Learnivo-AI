@@ -19,7 +19,7 @@ test('Candidate elimination lab: borders S and G, version space, a vote, mistake
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('find-s');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 791');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 792');
   await page.getByTestId('lab-candidate').click();
   await expect(page).toHaveURL(/\/lab\/candelim$/);
 
