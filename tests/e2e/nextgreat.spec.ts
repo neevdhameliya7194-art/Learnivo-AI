@@ -12,7 +12,7 @@ test('Next greater element lab: temperatures, falling list, next smaller, mistak
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('next greater');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 818');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 819');
   await page.getByTestId('lab-monotonic').click();
   await expect(page).toHaveURL(/\/lab\/nextgreat$/);
 

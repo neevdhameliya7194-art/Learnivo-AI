@@ -12,7 +12,7 @@ test('Interleaving lab: both orders, lost codewords, delay, mistakes and practic
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('burst scratch');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 818');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 819');
   await page.getByTestId('lab-interleaving').click();
   await expect(page).toHaveURL(/\/lab\/burstilv$/);
 

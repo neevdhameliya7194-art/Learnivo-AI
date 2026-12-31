@@ -19,7 +19,7 @@ test('Putnam lab: software equation, Rayleigh curve, schedule trade-off, mistake
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('rayleigh');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 818');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 2 of 819');
   await page.getByTestId('lab-putnam').click();
   await expect(page).toHaveURL(/\/lab\/putnam$/);
 

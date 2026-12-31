@@ -19,7 +19,7 @@ test('induction variables lab: listings, rounds, a chain, mistakes and practice'
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('induction variables');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 818');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 819');
   await page.getByTestId('lab-strength').click();
   await expect(page).toHaveURL(/\/lab\/indvar$/);
 
