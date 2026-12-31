@@ -19,7 +19,7 @@ test('Foreign key lab: cascade, NULL, refusal, NOT NULL and practice', async ({ 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('cascade delete refuses');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 817');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 818');
   await page.getByTestId('lab-foreign').click();
   await expect(page).toHaveURL(/\/lab\/fkaction$/);
 

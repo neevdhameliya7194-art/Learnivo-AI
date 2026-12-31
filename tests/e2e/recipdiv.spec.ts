@@ -12,7 +12,7 @@ test('Newton–Raphson division lab: rounds, first guesses, cycles, mistakes and
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('dividing multiplier');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 817');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 818');
   await page.getByTestId('lab-dividing').click();
   await expect(page).toHaveURL(/\/lab\/recipdiv$/);
 

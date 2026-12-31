@@ -19,7 +19,7 @@ test('TCP sequence number lab: handshake, data, lost segment, fast retransmit, w
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('cumulative duplicate');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 817');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 818');
   await page.getByTestId('lab-sequence').click();
   await expect(page).toHaveURL(/\/lab\/tcpseq$/);
 
