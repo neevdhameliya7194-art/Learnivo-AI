@@ -19,7 +19,7 @@ test('Cooling tower lab: range, approach, water balance, mistakes and practice',
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('blowdown');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 811');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 812');
   await page.getByTestId('lab-cooling').click();
   await expect(page).toHaveURL(/\/lab\/cooltower$/);
 
