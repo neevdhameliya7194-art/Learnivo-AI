@@ -1688,6 +1688,15 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3pf. Links, foreign key, clock division, stratified sampling, flitched beam and notch filter labs (2026-12-31, ADR-383)
+- Scheduled run, started 14:21. No lock file was present and there were no unfinished lab files (only the owner’s untracked `docs/design/`, left alone).
+- Solver tests: `hardlink` 7, `fkaction` 6, `clkdiv` 4, `stratsamp` 6, `flitch` 5 and `notchfilt` 5, 33 in all, all passed. A temporary test, deleted afterwards, ran the same 378 deletes in SQLite (`node:sqlite`): 0 differences.
+- Search-rule check over every “Showing k of N” assertion: 3 mismatches after the new labs. `lab` and `signals` were updated, and the new `notchfilt` test got a more exact search word. 734 assertions at the end, 0 mismatches. Totals 774 → 780, practice topics 770 → 776.
+- `npm run check`: the first run failed on one older test, `compindex`, which took longer than 5 s while everything ran together. With a 30 s limit for that test the second run passed: shared 5337 tests in 838 files, backend 135 + 4 skipped, app 290; lint 0 errors, 10 old warnings. After a later fix to the flitched-beam drawing, typecheck, lint of that page and its browser test were run again and passed.
+- `npm run export:web` (951 files, 23.2 MB precached), then the new specs, `practice`, `lab`, `signals` and `proplogic`: 30 passed, 1 failed (`clkdiv`, a test ID used twice). After the fix it passed.
+- Each new spec runs the automatic contrast and layout audit in light and dark mode in two states. Phone-size pictures of part of all six labs were looked at by eye (clock and beam in dark mode, the others in light).
+- Full browser suite at 780 labs, on the final build (`npx playwright test --workers=3`): 895 passed, 3 skipped, 0 failed (49.8 min).
+
 ## 3pe. Count-min sketch, Kademlia, time warping, GCD test, Cardano and Peukert labs (2026-12-31, ADR-382)
 - Scheduled run, started 13:03. No lock file was present and there were no unfinished lab files (only the owner’s untracked `docs/design/`, left alone).
 - Solver tests: `cmsketch` 5, `kademlia` 6, `dtw` 5, `gcdtest` 6, `cardano` 5 and `peukert` 6, 33 in all. On the first run one failed because the test assumed something untrue about Kademlia (see ADR-382); after correcting the test, all passed. Example outputs and sample practice questions were read with a temporary test, then deleted.
