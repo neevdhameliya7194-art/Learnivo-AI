@@ -1688,6 +1688,15 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3pg. Victim cache, vertex cover, rolling update, cooling tower, treap and skin effect labs (2026-12-31, ADR-384)
+- Scheduled run, started 15:43. No lock file was present and there were no unfinished lab files (only the owner’s untracked `docs/design/`, left alone).
+- Solver tests: `victimcache` 4, `vcover` 3, `rollupd` 4, `cooltower` 4, `treap` 4 and `skineff` 5, 24 in all, all passed.
+- Search-rule check over every “Showing k of N” assertion: 6 subject counts were out of date after the new labs (`coa`, `dslab`, `fluid`, `fpoints`, `swmetrics`, `thermo`) and were updated. 740 assertions, 0 mismatches. Totals 780 → 786, practice topics 776 → 782.
+- `npm run check`: the first run failed on one test, `openResources`, because of a wrong subject name on the treap practice topic. After the fix it passed: shared 5361 tests in 844 files, backend 135 + 4 skipped, app 290; lint 0 errors, 10 old warnings.
+- `npm run export:web` (957 files, 23.3 MB precached), then the six new specs, `practice`, `lab` and the six specs above, with a temporary picture-taking test: 19 passed, 0 failed.
+- Each new spec runs the automatic contrast and layout audit in light and dark mode in two states. Phone-size pictures of all six labs were looked at by eye (vertex cover and skin effect in dark mode, the others in light). Known small flaw: faint ring lines remain in the wire drawing.
+- Full browser suite at 786 labs (`npx playwright test --workers=3`): 901 passed, 3 skipped, 0 failed (50.8 min).
+
 ## 3pf. Links, foreign key, clock division, stratified sampling, flitched beam and notch filter labs (2026-12-31, ADR-383)
 - Scheduled run, started 14:21. No lock file was present and there were no unfinished lab files (only the owner’s untracked `docs/design/`, left alone).
 - Solver tests: `hardlink` 7, `fkaction` 6, `clkdiv` 4, `stratsamp` 6, `flitch` 5 and `notchfilt` 5, 33 in all, all passed. A temporary test, deleted afterwards, ran the same 378 deletes in SQLite (`node:sqlite`): 0 differences.
