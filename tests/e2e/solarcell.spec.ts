@@ -19,7 +19,7 @@ test('Solar panel lab: curve, best point, sun and heat, mistakes and practice', 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('photovoltaic');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 804');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 805');
   await page.getByTestId('lab-solar').click();
   await expect(page).toHaveURL(/\/lab\/solarcell$/);
 

@@ -859,3 +859,4 @@ export * from './floydcycle';
 export * from './crestfac';
 export * from './critspeed';
 export * from './burstilv';
+export * from './rankmet';
