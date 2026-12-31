@@ -19,7 +19,7 @@ test('PCM quantiser lab: levels, step, codes, rebuilt values, SQNR, mistakes and
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('quantiser');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 795');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 796');
   await page.getByTestId('lab-pcm').click();
   await expect(page).toHaveURL(/\/lab\/quantiser$/);
 

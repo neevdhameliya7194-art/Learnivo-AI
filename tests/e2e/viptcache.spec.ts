@@ -19,7 +19,7 @@ test('VIPT cache lab: index bits, synonyms, safe sizes, mistakes and practice', 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('synonyms');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 795');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 796');
   await page.getByTestId('lab-vipt').click();
   await expect(page).toHaveURL(/\/lab\/viptcache$/);
 
