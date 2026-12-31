@@ -56,7 +56,7 @@ function Tree({ tree, plan, mark }: { tree: TreeTileNode; plan: TreeTilePlan; ma
                 {n.kind === 'reg' ? n.name : n.kind === 'const' ? n.value : n.kind === 'mem' ? 'M' : n.op}
               </SvgText>
               {i === undefined ? null : (
-                <SvgText x={x + 15} y={y - 11} fontSize={11} fontWeight="700" fill={c.text}>
+                <SvgText x={x + 19} y={y + 4} fontSize={11} fontWeight="700" fill={c.text}>
                   {i + 1}
                 </SvgText>
               )}

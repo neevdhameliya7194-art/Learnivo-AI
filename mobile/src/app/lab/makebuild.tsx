@@ -86,7 +86,7 @@ export default function MakeBuildLab() {
                 <Chip key={e.label} label={e.label} selected={JSON.stringify(t) === JSON.stringify(e.fields)} onPress={() => setT(e.fields)} testID={`mkb-example-${i}`} />
               ))}
             </Row>
-            <Input label="Rules: target: made from (seconds)" value={t.rules} onChangeText={(rules) => setT({ ...t, rules })} multiline numberOfLines={5} autoCorrect={false} autoCapitalize="none" testID="mkb-rules" />
+            <Input label="Rules: target: made from (seconds)" value={t.rules} onChangeText={(rules) => setT({ ...t, rules })} multiline numberOfLines={6} autoCorrect={false} autoCapitalize="none" testID="mkb-rules" />
             <Input label="Changed files" value={t.changed} onChangeText={(changed) => setT({ ...t, changed })} autoCorrect={false} autoCapitalize="none" testID="mkb-changed" />
             <Row wrap gap={space.xs}>
               <Chip label="Compare times" selected={t.by === 'time'} onPress={() => setT({ ...t, by: 'time' })} testID="mkb-by-time" />

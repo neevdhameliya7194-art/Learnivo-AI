@@ -128,7 +128,7 @@ export default function RungePhenLab() {
               {"equal:     x = −1 + 2j/(n − 1)\nChebyshev: x = cos((2j + 1)π/(2n))\nerror ≤ M/(n!·2ⁿ⁻¹) with Chebyshev points"}
             </T>
             <T variant="small">{"The polynomial passes through every point and can still be useless between them. The trouble starts near the ends."}</T>
-            <T variant="small">{"Chebyshev points are close together near the ends and wide apart in the middle. That keeps the swings equally small everywhere."}</T>
+            <T variant="small">{"Chebyshev points are close together near the ends and wide apart in the middle. That keeps the swings from growing near the ends."}</T>
             <T variant="small">{"For a very smooth curve such as eˣ both kinds work. For a corner, no choice of points makes one polynomial converge fast."}</T>
             <T variant="caption" tone="faint">
               {"If the points are already fixed, as in a table of measurements, use a cubic spline or a least-squares fit of low degree instead. The largest error is searched on 4001 places. M is the largest size of the n-th derivative on [−1, 1]."}

@@ -10,7 +10,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 
 const PITCH = 62;
-const LEFT = 48;
+const LEFT = 58;
 const TOP = 30;
 
 /** Rows and columns as wires, keys at the crossings, the current of this step in colour. */
