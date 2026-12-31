@@ -12,7 +12,7 @@ test('Instruction selection lab: best tiling, maximal munch, missing instruction
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('instruction selection');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 815');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 816');
   await page.getByTestId('lab-instruction').click();
   await expect(page).toHaveURL(/\/lab\/treetile$/);
 

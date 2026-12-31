@@ -19,7 +19,7 @@ test('Pick’s theorem lab: counting, shoelace check, mistakes and practice', as
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('lattice polygon');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 815');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 816');
   await page.getByTestId('lab-pick’s').click();
   await expect(page).toHaveURL(/\/lab\/pickarea$/);
 

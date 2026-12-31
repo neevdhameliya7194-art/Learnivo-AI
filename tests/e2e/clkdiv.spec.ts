@@ -19,7 +19,7 @@ test('Clock divider lab: odd and even ratios, short pulse, mistakes and practice
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('half-high odd ratio');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 815');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 816');
   await page.getByTestId('lab-dividing').click();
   await expect(page).toHaveURL(/\/lab\/clkdiv$/);
 
