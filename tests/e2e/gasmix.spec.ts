@@ -19,7 +19,7 @@ test('Gas mixtures lab: mass and mole basis, Dalton and Amagat, mistakes and pra
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('amagat');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 780');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 786');
   await page.getByTestId('lab-ideal-gas').click();
   await expect(page).toHaveURL(/\/lab\/gasmix$/);
 

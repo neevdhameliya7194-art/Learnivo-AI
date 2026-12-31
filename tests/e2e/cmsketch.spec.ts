@@ -19,7 +19,7 @@ test('Count-min sketch lab: counters, estimates, mistakes and practice', async (
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('heavy hitters');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 780');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 786');
   await page.getByTestId('lab-count-min').click();
   await expect(page).toHaveURL(/\/lab\/cmsketch$/);
 
