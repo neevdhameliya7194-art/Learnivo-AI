@@ -12,7 +12,7 @@ test('Fibonacci coding lab: greedy sum, code words, decoding, mistakes and pract
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('zeckendorf');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 819');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 820');
   await page.getByTestId('lab-fibonacci').click();
   await expect(page).toHaveURL(/\/lab\/zeckendorf$/);
 

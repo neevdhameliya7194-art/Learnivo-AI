@@ -19,7 +19,7 @@ test('Autotransformer lab: currents, copper, step up, mistakes and practice', as
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('autotransformer');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 819');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 820');
   await page.getByTestId('lab-autotransformer').click();
   await expect(page).toHaveURL(/\/lab\/autoxfmr$/);
 

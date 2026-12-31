@@ -19,7 +19,7 @@ test('Reinforced concrete beam lab: capacity, limits, mistakes and practice', as
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('under-reinforced');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 819');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 820');
   await page.getByTestId('lab-reinforced').click();
   await expect(page).toHaveURL(/\/lab\/rcbeam$/);
 
