@@ -19,7 +19,7 @@ test('Finite differences lab: forward, central, step-size sweep, mistakes and pr
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('differentiation');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 800');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 801');
   await page.getByTestId('lab-derivatives').click();
   await expect(page).toHaveURL(/\/lab\/numdiff$/);
 
