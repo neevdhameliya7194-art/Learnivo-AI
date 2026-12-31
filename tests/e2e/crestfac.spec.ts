@@ -12,7 +12,7 @@ test('Form factor lab: sine, pulses, dimmer, cheap meter, mistakes and practice'
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('crest dimmer');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 820');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 821');
   await page.getByTestId('lab-form').click();
   await expect(page).toHaveURL(/\/lab\/crestfac$/);
 

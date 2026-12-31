@@ -19,7 +19,7 @@ test('External sort lab: runs of my keys, a big file, passes, cost, mistakes and
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('external merge sort');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 820');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 821');
   await page.getByTestId('lab-external').click();
   await expect(page).toHaveURL(/\/lab\/extsort$/);
 

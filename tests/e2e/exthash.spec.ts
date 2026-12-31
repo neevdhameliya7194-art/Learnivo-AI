@@ -18,7 +18,7 @@ test('extendible hashing lab: doubling, a split without doubling, bucket sizes, 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('extendible');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 820');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 821');
   await page.getByTestId('lab-extendible').click();
   await expect(page).toHaveURL(/\/lab\/exthash$/);
 
