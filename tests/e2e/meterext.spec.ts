@@ -19,7 +19,7 @@ test('Meter range lab: shunt, multiplier, loading, mistakes and practice', async
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('galvanometer');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 749');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 755');
   await page.getByTestId('lab-meter').click();
   await expect(page).toHaveURL(/\/lab\/meterext$/);
 
