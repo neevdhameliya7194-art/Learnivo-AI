@@ -19,7 +19,7 @@ test('Residue number lab: channels, reading back, overflow, mistakes and practic
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('carry-free');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 786');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 787');
   await page.getByTestId('lab-carry-free').click();
   await expect(page).toHaveURL(/\/lab\/resnum$/);
 

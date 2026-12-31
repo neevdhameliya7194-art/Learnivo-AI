@@ -19,7 +19,7 @@ test('Flitched beam lab: safe moment, shorter plates, middle plate, mistakes and
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('modular ratio timber');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 786');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 787');
   await page.getByTestId('lab-flitched').click();
   await expect(page).toHaveURL(/\/lab\/flitch$/);
 

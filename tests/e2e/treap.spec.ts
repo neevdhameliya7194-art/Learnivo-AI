@@ -19,7 +19,7 @@ test('Treap lab: insertion, deletion, rotations, mistakes and practice', async (
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('treap');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 786');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 787');
   await page.getByTestId('lab-treap').click();
   await expect(page).toHaveURL(/\/lab\/treap$/);
 
