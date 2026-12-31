@@ -19,7 +19,7 @@ test('Circuit breaker lab: open, half-open, closed, mistakes and practice', asyn
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('half-open');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 797');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 798');
   await page.getByTestId('lab-circuit').click();
   await expect(page).toHaveURL(/\/lab\/circbreak$/);
 
