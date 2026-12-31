@@ -19,7 +19,7 @@ test('Loop unrolling lab: stalls, schedules, left-over elements, mistakes and pr
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('unrolling');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 814');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 815');
   await page.getByTestId('lab-loop').click();
   await expect(page).toHaveURL(/\/lab\/unroll$/);
 

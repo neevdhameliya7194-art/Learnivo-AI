@@ -869,3 +869,4 @@ export * from './blplattice';
 export * from './zeckendorf';
 export * from './rungephen';
 export * from './treetile';
+export * from './keymatrix';
