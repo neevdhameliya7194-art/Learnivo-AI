@@ -1688,6 +1688,15 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3pe. Count-min sketch, Kademlia, time warping, GCD test, Cardano and Peukert labs (2026-12-31, ADR-382)
+- Scheduled run, started 13:03. No lock file was present and there were no unfinished lab files (only the owner’s untracked `docs/design/`, left alone).
+- Solver tests: `cmsketch` 5, `kademlia` 6, `dtw` 5, `gcdtest` 6, `cardano` 5 and `peukert` 6, 33 in all. On the first run one failed because the test assumed something untrue about Kademlia (see ADR-382); after correcting the test, all passed. Example outputs and sample practice questions were read with a temporary test, then deleted.
+- Search-rule check over every “Showing k of N” assertion: 6 mismatches after the new labs. Five older tests were updated (`bilinear`, `dslab`, `dtree`, `netflow`, `peerdist`) and the new `kademlia` test got a more exact search word. 728 assertions at the end, 0 mismatches. Totals 768 → 774, practice topics 764 → 770, Computer Networks study path 50 → 51 topics.
+- `npm run check`: passed. Shared 5304 tests in 832 files, backend 135 + 4 skipped, app 290; lint 0 errors, 10 old warnings. After the later label and wording changes, the app typecheck and lint of the six pages were run again (0 errors).
+- `npm run export:web` (945 files, 23.1 MB precached), then the new specs, `practice`, `lab` and the specs with a changed count: 32 passed, 1 failed (`cmsketch`, a test ID used twice). After the fix it passed.
+- Each new spec runs the automatic contrast and layout audit in light and dark mode in two states. Phone-size pictures of the upper part of all six labs were looked at by eye (Kademlia, GCD test and Peukert in dark mode, the others in light).
+- Full browser suite at 774 labs, on the final build (`npx playwright test --workers=3`): 889 passed, 3 skipped, 0 failed (56.7 min).
+
 ## 3pd. Silhouette, induction variable, Erlang B, composite index, Pick’s theorem, orthogonal trajectory and I/O buffering labs (2026-12-31, ADR-381)
 - Scheduled run, started 11:43. No lock file was present and there were no unfinished lab files (only the owner’s untracked `docs/design/`, left alone).
 - Solver tests: `silhouette` 5, `indvar` 5, `erlangb` 5, `compindex` 6, `pickarea` 4, `orthotraj` 5 and `iobuffer` 5, 35 in all. On the first run 3 failed because of the tests themselves (a wrong count, tables that were too small, and −0 against 0); after correcting them, all passed. Example outputs and sample practice questions were read with a temporary test, then deleted.
