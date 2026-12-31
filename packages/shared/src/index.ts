@@ -844,3 +844,4 @@ export * from './skineff';
 export * from './mccabe';
 export * from './rcbeam';
 export * from './sprt';
+export * from './beamsrch';

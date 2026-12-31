@@ -19,7 +19,7 @@ test('Stratified sampling lab: shares, standard errors, mistakes and practice', 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('neyman allocation');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 789');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 790');
   await page.getByTestId('lab-stratified').click();
   await expect(page).toHaveURL(/\/lab\/stratsamp$/);
 
