@@ -1688,6 +1688,14 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3ph. McCabe–Thiele distillation, reinforced concrete beam, Wald’s sequential test, beam search, switch debouncing and Picard’s method labs (2026-12-31, ADR-385)
+- Scheduled run, started 17:03. No lock file was present and there were no unfinished lab files (only the owner’s untracked `docs/design/`, left alone).
+- Solver tests: `mccabe` 5, `rcbeam` 6, `sprt` 5, `beamsrch` 4, `debounce` 5 and `picard` 7, 32 in all, all passed.
+- One lab at a time: `npm run check`, `npm run export:web`, then the new spec, `practice`, `lab` and every spec whose count changed. `npm run check` failed twice on the way, once on the debouncing practice question and once on a wrong claim in the Picard test; both were fixed and the whole check was run again. Last run: shared 5393 tests in 850 files, backend 135 + 4 skipped, app passed; lint 0 errors, 10 old warnings.
+- Search-rule check over every “Showing k of N” assertion: `fluid`, `thermo` and `dtree` had an old subject count, and `adc` now finds 2 labs for “successive”. All were updated. 746 assertions, 0 mismatches. Totals 786 → 792, practice topics 782 → 788.
+- Each new spec runs the automatic contrast and layout audit in light and dark mode in two states. Phone-size pictures of all six labs were looked at by eye in both themes (beam search in light only).
+- Full browser suite at 792 labs (`npx playwright test --workers=3`): 907 passed, 3 skipped, 0 failed (52.2 min).
+
 ## 3pg. Victim cache, vertex cover, rolling update, cooling tower, treap and skin effect labs (2026-12-31, ADR-384)
 - Scheduled run, started 15:43. No lock file was present and there were no unfinished lab files (only the owner’s untracked `docs/design/`, left alone).
 - Solver tests: `victimcache` 4, `vcover` 3, `rollupd` 4, `cooltower` 4, `treap` 4 and `skineff` 5, 24 in all, all passed.
