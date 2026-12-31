@@ -19,7 +19,7 @@ test('Curved beam lab: neutral axis, stresses, three sections, mistakes and prac
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('winkler');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 794');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 795');
   await page.getByTestId('lab-curved').click();
   await expect(page).toHaveURL(/\/lab\/curvedbeam$/);
 

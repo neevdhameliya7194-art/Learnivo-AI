@@ -19,7 +19,7 @@ test('Inverted page table lab: bit fields, both table sizes, 64-bit, when it is 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('inverted frame');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 794');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 795');
   await page.getByTestId('lab-inverted').click();
   await expect(page).toHaveURL(/\/lab\/invpt$/);
 
