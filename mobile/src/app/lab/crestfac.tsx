@@ -43,7 +43,7 @@ function Plot({ r, squared }: { r: CrestResult; squared: boolean }) {
             <Line x1={LEFT} y1={y(r.average)} x2={W - LEFT} y2={y(r.average)} stroke={c.warning} strokeWidth={2.5} strokeDasharray="6 4" />
           </G>
         )}
-        <SvgText x={W - LEFT} y={zero + 12} fontSize={11} textAnchor="end" fill={c.text}>
+        <SvgText x={W - LEFT} y={height - 2} fontSize={11} textAnchor="end" fill={c.text}>
           2 cycles
         </SvgText>
       </G>

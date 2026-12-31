@@ -19,7 +19,7 @@ test('Shell sort lab: passes, gap sequences, unlucky gaps, mistakes and practice
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('hibbard');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 802');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 803');
   await page.getByTestId('lab-shell').click();
   await expect(page).toHaveURL(/\/lab\/shellsort$/);
 

@@ -19,7 +19,7 @@ test('Kademlia lab: XOR distance, buckets, hops, mistakes and practice', async (
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('k-buckets');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 802');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 803');
   await page.getByTestId('lab-kademlia').click();
   await expect(page).toHaveURL(/\/lab\/kademlia$/);
 

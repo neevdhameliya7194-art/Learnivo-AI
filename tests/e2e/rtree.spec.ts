@@ -19,7 +19,7 @@ test('R-tree lab: inserting, splitting, window search, mistakes and practice', a
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('r-tree');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 802');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 803');
   await page.getByTestId('lab-r-tree').click();
   await expect(page).toHaveURL(/\/lab\/rtree$/);
 

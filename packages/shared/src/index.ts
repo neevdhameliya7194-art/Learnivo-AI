@@ -857,3 +857,4 @@ export * from './suitemin';
 export * from './switchcomp';
 export * from './floydcycle';
 export * from './crestfac';
+export * from './critspeed';
