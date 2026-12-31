@@ -19,7 +19,7 @@ test('Tree pseudo-LRU lab: tree bits, a wrong guess, eight ways, mistakes and pr
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('plru');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 816');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 817');
   await page.getByTestId('lab-tree').click();
   await expect(page).toHaveURL(/\/lab\/plru$/);
 

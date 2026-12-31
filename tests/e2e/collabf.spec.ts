@@ -19,7 +19,7 @@ test('Collaborative filtering lab: Pearson and cosine neighbours, overlap, mista
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('recommending');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 816');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 817');
   await page.getByTestId('lab-collaborative').click();
   await expect(page).toHaveURL(/\/lab\/collabf$/);
 
