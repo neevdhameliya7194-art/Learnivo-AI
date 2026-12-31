@@ -858,3 +858,4 @@ export * from './switchcomp';
 export * from './floydcycle';
 export * from './crestfac';
 export * from './critspeed';
+export * from './burstilv';
