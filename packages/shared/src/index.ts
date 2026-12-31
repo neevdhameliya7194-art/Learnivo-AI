@@ -865,3 +865,4 @@ export * from './matview';
 export * from './stirlingeng';
 export * from './medianfilt';
 export * from './multtest';
+export * from './blplattice';
