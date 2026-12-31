@@ -19,7 +19,7 @@ test('Circle of curvature lab: parabola, ellipse, inflection, own curve, mistake
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('curvature');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 787');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 788');
   await page.getByTestId('lab-circle').click();
   await expect(page).toHaveURL(/\/lab\/curvature$/);
 

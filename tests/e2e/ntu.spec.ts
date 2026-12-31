@@ -19,7 +19,7 @@ test('Effectiveness–NTU lab: three arrangements, outlets, limits, mistakes and
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('ntu method');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 787');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 788');
   await page.getByTestId('lab-effectiveness–ntu').click();
   await expect(page).toHaveURL(/\/lab\/ntu$/);
 

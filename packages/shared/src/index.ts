@@ -842,3 +842,4 @@ export * from './cooltower';
 export * from './treap';
 export * from './skineff';
 export * from './mccabe';
+export * from './rcbeam';
