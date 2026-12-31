@@ -13,7 +13,7 @@ import { space } from '@/theme/tokens';
 function Tree({ r, at }: { r: BeamsrchResult; at: number }) {
   const { c } = useTheme();
   const wide = Math.min(70, 296 / r.steps.length);
-  const box = wide - 8;
+  const box = Math.min(wide - 8, 48);
   const rows = Math.max(...r.steps.map((s) => s.kept));
   const X = (s: number) => 2 + s * wide;
   const Y = (i: number) => 6 + i * 44;
