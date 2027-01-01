@@ -12,7 +12,7 @@ test('Multiple testing lab: three corrections, lines, mistakes and practice', as
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('bonferroni');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 823');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 824');
   await page.getByTestId('lab-many').click();
   await expect(page).toHaveURL(/\/lab\/multtest$/);
 
