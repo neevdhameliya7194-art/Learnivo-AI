@@ -12,7 +12,7 @@ test('Runge phenomenon lab: equal spacing, Chebyshev points, table, mistakes and
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('crowd ends');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 828');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 829');
   await page.getByTestId('lab-runge’s').click();
   await expect(page).toHaveURL(/\/lab\/rungephen$/);
 

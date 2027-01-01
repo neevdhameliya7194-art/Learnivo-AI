@@ -19,7 +19,7 @@ test('Skin effect lab: skin depth, AC resistance, mistakes and practice', async 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('litz');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 828');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 829');
   await page.getByTestId('lab-skin').click();
   await expect(page).toHaveURL(/\/lab\/skineff$/);
 

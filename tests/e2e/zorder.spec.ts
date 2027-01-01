@@ -19,7 +19,7 @@ test('Z-order index lab: keys, runs, pages against row order, mistakes and pract
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('morton');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 828');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 829');
   await page.getByTestId('lab-z-order').click();
   await expect(page).toHaveURL(/\/lab\/zorder$/);
 

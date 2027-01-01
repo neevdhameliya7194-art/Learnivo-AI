@@ -883,3 +883,4 @@ export * from './pwmtimer';
 export * from './cohenkap';
 export * from './condnum';
 export * from './specleak';
+export * from './macroproc';
