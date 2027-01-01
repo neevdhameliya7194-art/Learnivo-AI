@@ -12,7 +12,7 @@ test('Median filter lab: spike, edge, wide burst, mistakes and practice', async 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('spikes median');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 826');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 827');
   await page.getByTestId('lab-median').click();
   await expect(page).toHaveURL(/\/lab\/medianfilt$/);
 

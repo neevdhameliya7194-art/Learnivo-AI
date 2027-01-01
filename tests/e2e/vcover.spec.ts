@@ -19,7 +19,7 @@ test('Vertex cover lab: own choice, exact answer, quick method, mistakes and pra
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('fewest vertices');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 826');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 827');
   await page.getByTestId('lab-vertex').click();
   await expect(page).toHaveURL(/\/lab\/vcover$/);
 

@@ -881,3 +881,4 @@ export * from './ngramlm';
 export * from './chimney';
 export * from './pwmtimer';
 export * from './cohenkap';
+export * from './condnum';
