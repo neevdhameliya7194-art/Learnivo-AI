@@ -12,7 +12,7 @@ test('Token ring lab: latency, one round, three release rules, mistakes and prac
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('token release');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 831');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 832');
   await page.getByTestId('lab-token').click();
   await expect(page).toHaveURL(/\/lab\/tokenring$/);
 

@@ -886,3 +886,4 @@ export * from './specleak';
 export * from './macroproc';
 export * from './threadmap';
 export * from './edgecol';
+export * from './faultloc';

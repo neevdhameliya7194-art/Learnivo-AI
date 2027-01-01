@@ -19,7 +19,7 @@ test('reliability lab: one unit, series and parallel systems, mistakes and pract
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('mtbf');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 831');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 832');
   await page.getByTestId('lab-reliability').click();
   await expect(page).toHaveURL(/\/lab\/reliability$/);
 
