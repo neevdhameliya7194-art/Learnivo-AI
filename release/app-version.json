@@ -1,17 +1,18 @@
 {
   "android": {
-    "version": "0.2.18",
-    "versionCode": 20,
-    "url": "https://github.com/neevdhameliya7194-art/Learnivo-AI/releases/download/v0.2.18/Learnivo-AI.apk",
-    "sizeBytes": 30726984,
-    "sha256": "9e1337dfe9b9ab1dd77b2d8ac2720cecd273571dbd329d0bd7a8bd4936d6b425",
+    "version": "0.2.19",
+    "versionCode": 21,
+    "url": "https://github.com/neevdhameliya7194-art/Learnivo-AI/releases/download/v0.2.19/Learnivo-AI.apk",
+    "sizeBytes": 42340372,
+    "sha256": "1744ec4ae29f90c5a0e249427777d6831a80805f7753b4e8afee39bf4b8cd842",
     "notes": [
-      "New Aurora Glass design with glowing background and glass cards",
-      "Simpler Home, Tutor, Study and Profile screens",
-      "A new, cleaner sign-in page with code boxes",
-      "Header cards now look right on Android phones",
-      "New labs, including genetic algorithms and boundary layers"
+      "Visualizer: any topic as steps, charts, a mind map, videos and 3D, with numbers checked by a second AI",
+      "JEE Main chapter-wise PYQs with NTA's answer keys and students' solutions",
+      "Study packs for JEE and NEET chapters: notes, formula sheets, flashcards and mind maps",
+      "Set up for school (Class 8-12), JEE, NEET and college students",
+      "491 new visual labs (832 in all)",
+      "Cleaner Home and Study: your main tools first"
     ],
-    "publishedAt": "2026-12-17T14:42:09.450Z"
+    "publishedAt": "2027-01-01T06:49:56.672Z"
   }
 }
