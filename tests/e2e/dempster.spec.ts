@@ -19,7 +19,7 @@ test('Dempster–Shafer lab: two doctors, vague sources, conflict, mistakes and 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('zadeh');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 825');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 826');
   await page.getByTestId('lab-dempster–shafer').click();
   await expect(page).toHaveURL(/\/lab\/dempster$/);
 

@@ -12,7 +12,7 @@ test('Chimney lab: boiler chimney, temperature for the greatest flow, cooler gas
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('chimney');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 825');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 826');
   await page.getByTestId('lab-chimney').click();
   await expect(page).toHaveURL(/\/lab\/chimney$/);
 

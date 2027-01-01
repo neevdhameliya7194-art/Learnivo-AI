@@ -19,7 +19,7 @@ test('Erlang B lab: lost calls, lines needed, joined groups, mistakes and practi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('telephone trunks');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 825');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 826');
   await page.getByTestId('lab-erlang').click();
   await expect(page).toHaveURL(/\/lab\/erlangb$/);
 
