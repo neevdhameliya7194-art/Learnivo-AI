@@ -486,12 +486,16 @@ function ModelPanel({ models }: { models: VisualModel[] }) {
   const [pick, setPick] = useState(0);
   const [loaded, setLoaded] = useState(false);
   const m = models[Math.min(pick, models.length - 1)]!;
+  // Several models often share a name ("Chloroplast" four times): add the author, then a number, so each button differs.
+  const short = (t: string) => (t.length > 28 ? `${t.slice(0, 27)}…` : t);
+  const labels = models.map((x) => (models.filter((y) => y.name === x.name).length > 1 ? `${short(x.name)} · ${x.author}` : short(x.name)));
+  const chipLabels = labels.map((l, i) => (labels.filter((k) => k === l).length > 1 ? `${l} (${labels.slice(0, i + 1).filter((k) => k === l).length})` : l));
   return (
     <Panel icon={Box} title="3D model" testID="viz-model">
       {models.length > 1 ? (
         <Row gap={8} wrap>
           {models.map((x, i) => (
-            <Chip key={x.uid} label={x.name.length > 28 ? `${x.name.slice(0, 27)}…` : x.name} selected={i === pick} onPress={() => (setPick(i), setLoaded(false))} />
+            <Chip key={x.uid} label={chipLabels[i]!} selected={i === pick} onPress={() => (setPick(i), setLoaded(false))} />
           ))}
         </Row>
       ) : null}
