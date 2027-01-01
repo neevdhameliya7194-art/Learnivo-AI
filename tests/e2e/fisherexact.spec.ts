@@ -19,7 +19,7 @@ test('Fisher’s exact test lab: exact chances, one and two sides, mistakes and 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('lady tasting');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 827');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 828');
   await page.getByTestId('lab-fisher’s').click();
   await expect(page).toHaveURL(/\/lab\/fisherexact$/);
 

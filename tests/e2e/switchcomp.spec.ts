@@ -12,7 +12,7 @@ test('Switch translation lab: chain, search, jump table, groups, mistakes and pr
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('compiling switch');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 827');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 828');
   await page.getByTestId('lab-compiling').click();
   await expect(page).toHaveURL(/\/lab\/switchcomp$/);
 

@@ -19,7 +19,7 @@ test('Simpson’s paradox lab: kidney stones, branches, no paradox, mistakes and
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('kidney-stone');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 827');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 828');
   await page.getByTestId('lab-simpson’s').click();
   await expect(page).toHaveURL(/\/lab\/simpsonpara$/);
 

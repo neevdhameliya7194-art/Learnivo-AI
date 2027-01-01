@@ -12,7 +12,7 @@ test('Linked-list loop lab: meeting, entrance, length, no loop, mistakes and pra
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('tortoise');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 827');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 828');
   await page.getByTestId('lab-loop').click();
   await expect(page).toHaveURL(/\/lab\/floydcycle$/);
 
