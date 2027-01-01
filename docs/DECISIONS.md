@@ -2,7 +2,7 @@
 
 Each entry: context → decision → consequences. Newest decisions are appended at the end.
 
-## ADR-284 · Visualizer number check by a second AI (2027-01-01)
+## ADR-390 · Visualizer number check by a second AI (2027-01-01)
 - **Context:** on the owner's phone the Visualizer's worked example for photosynthesis said one mole of CO₂ gives 6 moles of O₂ and 1 mole of glucose (right: 1 and 1/6). The owner asked for checks.
 - **Decision:**
   - The writer prompt now tells the AI to recompute every worked example (equation ratios, units, arithmetic) before writing it.

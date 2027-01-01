@@ -15,7 +15,7 @@ const answer = {
     sections: [
       { kind: 'steps', title: 'The four strokes', steps: [{ label: 'Intake', detail: 'The piston moves down and draws in air and fuel.' }, { label: 'Compression', detail: 'The piston moves up and squeezes the mixture.' }, { label: 'Power', detail: 'The spark ignites the mixture and pushes the piston down.' }] },
       { kind: 'compare', title: 'Two-stroke vs four-stroke', columns: ['Two-stroke', 'Four-stroke'], rows: [{ label: 'Power strokes', cells: ['Every turn', 'Every second turn'] }, { label: 'Valves', cells: ['Ports', 'Poppet valves'] }] },
-      // A deliberately wrong worked example: the number check (ADR-284) must correct it.
+      // A deliberately wrong worked example: the number check (ADR-390) must correct it.
       { kind: 'formula', title: 'Power strokes per minute', formula: 'n = N / 2', symbols: [{ symbol: 'N', meaning: 'Crankshaft speed', unit: 'rpm' }], example: 'At 3000 rpm there are 3000 power strokes per minute.' },
     ],
     mindmap: { center: 'Four-stroke engine', branches: [{ label: 'Strokes', children: ['Intake', 'Power'] }, { label: 'Parts', children: ['Piston', 'Crankshaft'] }] },

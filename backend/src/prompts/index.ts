@@ -266,7 +266,7 @@ ${research}Return ONLY one JSON object shaped like this example (use only the se
   ];
 }
 
-/** Visualizer number check (ADR-284): a second AI recomputes worked examples and numbers and corrects any that are wrong. */
+/** Visualizer number check (ADR-390): a second AI recomputes worked examples and numbers and corrects any that are wrong. */
 export function buildVisualCheckMessages(req: VisualCheckRequest): LlmMessage[] {
   return [
     {

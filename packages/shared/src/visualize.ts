@@ -249,7 +249,7 @@ export function relatedByWords<T extends { title: string; desc: string }>(query:
 }
 
 /*
- * Number check (ADR-284): after the explanation is on screen, a second AI recomputes every worked
+ * Number check (ADR-390): after the explanation is on screen, a second AI recomputes every worked
  * example and every number-bearing step or key point. A wrong item is replaced by its correction and
  * marked; an item the checker cannot confirm is marked for the student to double-check. Nothing is
  * claimed as verified beyond "a second AI agreed".

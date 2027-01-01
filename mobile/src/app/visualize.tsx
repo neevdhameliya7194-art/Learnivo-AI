@@ -72,7 +72,7 @@ export default function Visualizer() {
   const [sources, setSources] = useState<VisualSource[] | null>(null);
   // Videos and 3D models load after the explanation is on screen.
   const [extrasLoading, setExtrasLoading] = useState(false);
-  // A second AI checks the numbers at the same time (ADR-284).
+  // A second AI checks the numbers at the same time (ADR-390).
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null);
@@ -330,7 +330,7 @@ function Panel({ icon: Icon, title, children, right, testID }: { icon: LucideIco
   );
 }
 
-/** What the second AI's number check found (ADR-284): an honest summary, with what was fixed and what to double-check. */
+/** What the second AI's number check found (ADR-390): an honest summary, with what was fixed and what to double-check. */
 function CheckNote({ v, checking }: { v: SavedVisual; checking: boolean }) {
   const { c } = useTheme();
   const st = v.check;

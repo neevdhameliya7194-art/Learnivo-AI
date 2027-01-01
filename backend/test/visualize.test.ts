@@ -139,7 +139,7 @@ describe('POST /api/ai/visualize', () => {
   });
 });
 
-describe('POST /api/ai/visualize/check (ADR-284)', () => {
+describe('POST /api/ai/visualize/check (ADR-390)', () => {
   const check = (body: unknown, e: Env) =>
     app.request('/api/ai/visualize/check', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Guest-Id': GUEST }, body: JSON.stringify(body) }, e);
   const items = [

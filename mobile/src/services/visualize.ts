@@ -22,7 +22,7 @@ export interface SavedVisual {
   /** 'ai' for a live answer; 'sample' for the built-in examples (not AI). */
   origin: 'ai' | 'sample';
   provider: string | null;
-  /** Step 4 (ADR-284): a second AI's check of the numbers; missing on older saved visuals. */
+  /** Step 4 (ADR-390): a second AI's check of the numbers; missing on older saved visuals. */
   check?: VisualCheckState;
 }
 

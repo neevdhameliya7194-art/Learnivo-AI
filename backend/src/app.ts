@@ -827,7 +827,7 @@ app.post('/api/visualize/extras', requireAuth, jsonLimit, async (c) => {
 });
 
 /**
- * Visualizer number check (ADR-284): a second AI recomputes the worked examples and number-bearing
+ * Visualizer number check (ADR-390): a second AI recomputes the worked examples and number-bearing
  * steps of an explanation already on screen. One request from the daily allowance; the app applies
  * the corrections and marks each item.
  */
