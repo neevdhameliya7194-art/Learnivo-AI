@@ -40,6 +40,8 @@ test('NEET student: practice shortcuts on Home, NEET chapters, a practice set an
   await page.goto('/');
   // (PYQ practice, used twice above, may now come first: most-used tools lead.)
   await expect(page.getByTestId('home-tools').getByRole('button', { name: /^Chapter PYQs/ })).toBeVisible();
+  // The Visualizer card is always on Home, for every kind of student.
+  await expect(page.getByTestId('home-visualize')).toBeVisible();
   await page.goto('/study');
   await expect(page.getByTestId('explore-lead')).toContainText('Chapter-wise PYQs and notes');
   await auditBoth(page, '/study (explore)', findings);
