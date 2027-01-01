@@ -884,3 +884,4 @@ export * from './cohenkap';
 export * from './condnum';
 export * from './specleak';
 export * from './macroproc';
+export * from './threadmap';

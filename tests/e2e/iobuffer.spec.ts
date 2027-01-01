@@ -19,7 +19,7 @@ test('I/O buffering lab: none, single, double and circular, mistakes and practic
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('circular buffer');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 829');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 830');
   await page.getByTestId('lab-buffering').click();
   await expect(page).toHaveURL(/\/lab\/iobuffer$/);
 

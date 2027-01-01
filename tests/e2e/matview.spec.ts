@@ -12,7 +12,7 @@ test('Materialised view lab: inserts, deleted largest, cost, mistakes and practi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('materialised');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 829');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 830');
   await page.getByTestId('lab-materialised').click();
   await expect(page).toHaveURL(/\/lab\/matview$/);
 

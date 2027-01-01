@@ -12,7 +12,7 @@ test('Security levels lab: Bell-LaPadula, Biba, leaks, mistakes and practice', a
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('lapadula');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 829');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 830');
   await page.getByTestId('lab-security').click();
   await expect(page).toHaveURL(/\/lab\/blplattice$/);
 
