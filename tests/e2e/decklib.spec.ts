@@ -14,6 +14,8 @@ test('school student adds a ready-made deck, reviews it from Study, and adding i
   await onboardAs(page, 'school', '10');
 
   await page.getByRole('tab', { name: 'Study' }).click();
+  // Study opens on Explore (ADR-283); the decks are under My library.
+  await page.getByRole('tab', { name: 'My library' }).click();
   await page.getByRole('button', { name: 'Flashcards' }).click();
   await page.getByTestId('open-deck-library').click();
   await expect(page).toHaveURL(/\/deck-library$/);

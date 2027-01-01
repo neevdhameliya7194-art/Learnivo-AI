@@ -18,8 +18,8 @@ test('Halstead lab: three programs, a mistake that keeps the answer, and practic
   const findings: Finding[] = [];
   await onboard(page);
   await page.goto('/lab');
-  await page.getByTestId('labs-search').fill('halstead');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 341');
+  await page.getByTestId('labs-search').fill('halstead effort');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 832');
   await page.getByTestId('lab-halstead').click();
   await expect(page).toHaveURL(/\/lab\/halstead$/);
 

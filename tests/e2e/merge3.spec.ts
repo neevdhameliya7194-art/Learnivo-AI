@@ -18,8 +18,8 @@ test('Three-way merge lab: clean merge, conflicts, mistakes and practice', async
   const findings: Finding[] = [];
   await onboard(page);
   await page.goto('/lab');
-  await page.getByTestId('labs-search').fill('ancestor');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 341');
+  await page.getByTestId('labs-search').fill('ancestor conflicts');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 832');
   await page.getByTestId('lab-three-way').click();
   await expect(page).toHaveURL(/\/lab\/merge3$/);
 

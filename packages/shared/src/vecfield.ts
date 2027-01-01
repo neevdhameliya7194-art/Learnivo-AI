@@ -75,7 +75,8 @@ function dx(e: Expr): Expr {
   return differentiate(e);
 }
 
-function dy(e: Expr): Expr {
+/** The partial derivative with respect to y. */
+export function vecFieldDy(e: Expr): Expr {
   return swapXY(differentiate(swapXY(e)));
 }
 
@@ -123,7 +124,7 @@ export function parseVecField(pText: string, qText: string, xText: string, yText
   if (!Number.isFinite(y0) || Math.abs(y0) > L.maxCoord) return { error: 'The point’s y must be a number between −100 and 100.' };
   const p = parseExpr(pText, true).expr!;
   const q = parseExpr(qText, true).expr!;
-  const vals = [evalExpr(p, x0, y0), evalExpr(q, x0, y0), evalExpr(dx(p), x0, y0), evalExpr(dy(p), x0, y0), evalExpr(dx(q), x0, y0), evalExpr(dy(q), x0, y0)];
+  const vals = [evalExpr(p, x0, y0), evalExpr(q, x0, y0), evalExpr(dx(p), x0, y0), evalExpr(vecFieldDy(p), x0, y0), evalExpr(dx(q), x0, y0), evalExpr(vecFieldDy(q), x0, y0)];
   if (!vals.every(Number.isFinite)) return { error: `The field or its derivatives are not defined at (${sig4(x0)}, ${sig4(y0)}): choose another point.` };
   return { values: { pText: pText.trim(), qText: qText.trim(), x0, y0 } };
 }
@@ -152,9 +153,9 @@ export function solveVecField(input: VecFieldInput): VecFieldResult {
   const p = parseExpr(input.pText, true).expr!;
   const q = parseExpr(input.qText, true).expr!;
   const px = dx(p);
-  const py = dy(p);
+  const py = vecFieldDy(p);
   const qx = dx(q);
-  const qy = dy(q);
+  const qy = vecFieldDy(q);
   const divE = simplify({ k: 'bin', op: '+', a: px, b: qy });
   const curlE = simplify({ k: 'bin', op: '-', a: qx, b: py });
   const f: [number, number] = [evalExpr(p, x0, y0), evalExpr(q, x0, y0)];
