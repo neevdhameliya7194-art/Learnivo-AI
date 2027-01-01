@@ -3,7 +3,7 @@
  * few on this device (offline re-reading), and turns one into a note or a mind map.
  * Every link shown comes from the server's searches (Wikipedia, Wikimedia Commons, Sketchfab).
  */
-import { mindNodesFromVisual, youtubeSearchUrl, type AiVisual, type VisualResearch, type VisualSource, type VisualizeRequest, type VisualizeResponse } from '@learnivo/shared';
+import { applyVisualChecks, mindNodesFromVisual, visualCheckItems, youtubeSearchUrl, type AiVisual, type AiVisualCheck, type VisualCheckState, type VisualResearch, type VisualSource, type VisualizeRequest, type VisualizeResponse } from '@learnivo/shared';
 import type { MindMapRec, Note } from '@/types/models';
 import { storage } from '@/storage/backend';
 import { getState } from '@/stores/db';
@@ -22,6 +22,8 @@ export interface SavedVisual {
   /** 'ai' for a live answer; 'sample' for the built-in examples (not AI). */
   origin: 'ai' | 'sample';
   provider: string | null;
+  /** Step 4 (ADR-284): a second AI's check of the numbers; missing on older saved visuals. */
+  check?: VisualCheckState;
 }
 
 const KEY = 'visualizer:recent';
@@ -41,6 +43,9 @@ async function remember(v: SavedVisual) {
   const list = (await loadRecentVisuals()).filter((x) => x.id !== v.id && x.topic.toLowerCase() !== v.topic.toLowerCase());
   await storage.setMeta(KEY, JSON.stringify([v, ...list].slice(0, MAX_RECENT)));
 }
+
+/** Saves the merged result once every step has landed (steps 3 and 4 run side by side). */
+export const rememberVisual = (v: SavedVisual) => remember(v);
 
 export async function forgetVisual(id: string) {
   await storage.setMeta(KEY, JSON.stringify((await loadRecentVisuals()).filter((x) => x.id !== id)));
@@ -88,6 +93,33 @@ export async function addVisualExtras(v: SavedVisual, signal?: AbortSignal): Pro
     // Searches that open YouTube need no server, so there is always something to watch.
     const q = v.data.videoQuery || v.topic;
     return { ...v, research: { ...v.research, videoSearches: v.research.videoSearches.length ? v.research.videoSearches : [{ label: `${q} explained`, url: youtubeSearchUrl(`${q} explained`) }] } };
+  }
+}
+
+/**
+ * Step 4 (one request from the daily allowance): a second AI recomputes the worked examples and the
+ * steps and key points with numbers. Wrong items are replaced by the correction (the original is kept
+ * in the mark). On failure the explanation stays as it is, marked "not checked".
+ */
+export async function checkVisual(v: SavedVisual, signal?: AbortSignal): Promise<SavedVisual> {
+  if (v.origin !== 'ai') return v;
+  const items = visualCheckItems(v.data);
+  if (!items.length) {
+    const next: SavedVisual = { ...v, check: { status: 'none' } };
+    await remember(next);
+    return next;
+  }
+  try {
+    const res = await postJson<{ data: AiVisualCheck }>('/api/ai/visualize/check', { requestId: uuid(), topic: v.topic, items }, signal, 90_000);
+    const { data, marks } = applyVisualChecks(v.data, items, res.data.checks);
+    const next: SavedVisual = { ...v, data, check: { status: 'checked', marks } };
+    await remember(next);
+    return next;
+  } catch (e) {
+    if (signal?.aborted) throw e;
+    const next: SavedVisual = { ...v, check: { status: 'failed' } };
+    await remember(next);
+    return next;
   }
 }
 

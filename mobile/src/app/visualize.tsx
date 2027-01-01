@@ -1,8 +1,9 @@
-import { mindNodesFromVisual, relatedByWords, sanitizeHref, type VisualizeRequest, type VisualModel, type VisualSection, type VisualSource } from '@learnivo/shared';
+import { mindNodesFromVisual, relatedByWords, sanitizeHref, visualCheckItems, type VisualCheckMark, type VisualizeRequest, type VisualModel, type VisualSection, type VisualSource } from '@learnivo/shared';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import {
   AlertTriangle,
+  ShieldCheck,
   ArrowRight,
   BarChart3,
   Box,
@@ -41,7 +42,7 @@ import { VisualChart } from '@/components/visualizer/VisualChart';
 import { ApiError } from '@/services/api';
 import { TryNext } from '@/components/TryNext';
 import { markTried } from '@/services/toolUsage';
-import { addVisualExtras, forgetVisual, loadRecentVisuals, SAMPLE_VISUALS, saveVisualAsNote, saveVisualMindMap, visualize, visualSources, type SavedVisual } from '@/services/visualize';
+import { addVisualExtras, checkVisual, forgetVisual, rememberVisual, loadRecentVisuals, SAMPLE_VISUALS, saveVisualAsNote, saveVisualMindMap, visualize, visualSources, type SavedVisual } from '@/services/visualize';
 import { useTheme } from '@/theme/ThemeProvider';
 import { GLASS_BLUR, radius, space, type } from '@/theme/tokens';
 import { SIMS } from './lab/index';
@@ -71,6 +72,8 @@ export default function Visualizer() {
   const [sources, setSources] = useState<VisualSource[] | null>(null);
   // Videos and 3D models load after the explanation is on screen.
   const [extrasLoading, setExtrasLoading] = useState(false);
+  // A second AI checks the numbers at the same time (ADR-284).
+  const [checking, setChecking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null);
 
@@ -87,6 +90,7 @@ export default function Visualizer() {
     setResult(null);
     setSources(null);
     setExtrasLoading(false);
+    setChecking(false);
     setBusy(true);
     const ctl = new AbortController();
     abort.current = ctl;
@@ -106,10 +110,27 @@ export default function Visualizer() {
     setBusy(false);
     markTried('visualize');
     setExtrasLoading(true);
-    const full = await addVisualExtras(v, ctl.signal);
+    setChecking(visualCheckItems(v.data).length > 0);
+    // Videos and 3D models, and the number check, run side by side; each updates the screen when it lands.
+    const extras = addVisualExtras(v, ctl.signal).then((full) => {
+      if (!ctl.signal.aborted) {
+        setResult((cur) => (cur?.id === v.id ? { ...cur, research: full.research } : cur));
+        setExtrasLoading(false);
+      }
+      return full;
+    });
+    const checked = checkVisual(v, ctl.signal)
+      .then((ch) => {
+        if (!ctl.signal.aborted) {
+          setResult((cur) => (cur?.id === v.id ? { ...cur, data: ch.data, check: ch.check } : cur));
+          setChecking(false);
+        }
+        return ch;
+      })
+      .catch(() => null);
+    const [full, ch] = await Promise.all([extras, checked]);
     if (ctl.signal.aborted) return;
-    setResult((cur) => (cur?.id === v.id ? full : cur));
-    setExtrasLoading(false);
+    await rememberVisual({ ...full, data: ch?.data ?? full.data, check: ch?.check });
     setRecent(await loadRecentVisuals());
   };
 
@@ -126,7 +147,7 @@ export default function Visualizer() {
             <View style={{ flex: 1 }}>
               <T variant="h3">See any topic explained</T>
               <T variant="small" tone="muted">
-                Steps, charts, a mind map, videos and 3D models, with real sources. Uses 3 AI credits.
+                Steps, charts, a mind map, videos and 3D models, with real sources. Uses 3 AI credits, plus 1 when a second AI checks the numbers.
               </T>
             </View>
           </Row>
@@ -229,7 +250,7 @@ export default function Visualizer() {
         </Stack>
       ) : null}
 
-      {result && !busy ? <Result v={result} extrasLoading={extrasLoading} onClose={() => (abort.current?.abort(), setExtrasLoading(false), setResult(null))} /> : null}
+      {result && !busy ? <Result v={result} extrasLoading={extrasLoading} checking={checking} onClose={() => (abort.current?.abort(), setExtrasLoading(false), setChecking(false), setResult(null))} /> : null}
       {result && !busy ? <TryNext feature="visualized" topic={result.data.title} /> : null}
     </Screen>
   );
@@ -309,7 +330,50 @@ function Panel({ icon: Icon, title, children, right, testID }: { icon: LucideIco
   );
 }
 
-function Result({ v, onClose, extrasLoading }: { v: SavedVisual; onClose: () => void; extrasLoading?: boolean }) {
+/** What the second AI's number check found (ADR-284): an honest summary, with what was fixed and what to double-check. */
+function CheckNote({ v, checking }: { v: SavedVisual; checking: boolean }) {
+  const { c } = useTheme();
+  const st = v.check;
+  if (checking) {
+    return (
+      <Row gap={10} testID="viz-checking" style={[styles.check, { borderColor: c.glassBorder, backgroundColor: c.glass }]}>
+        <ActivityIndicator size="small" color={c.accent} accessibilityLabel="Checking the numbers" />
+        <T variant="small" tone="muted" style={{ flex: 1 }}>
+          A second AI is checking the numbers and worked examples…
+        </T>
+      </Row>
+    );
+  }
+  if (!st || st.status === 'none') return null;
+  const marks: [string, VisualCheckMark][] = st.status === 'checked' ? Object.entries(st.marks) : [];
+  const fixed = marks.filter(([, m]) => m.verdict === 'wrong');
+  const unsure = marks.filter(([, m]) => m.verdict === 'unsure');
+  const ok = st.status === 'checked' && !fixed.length && !unsure.length;
+  const head =
+    st.status === 'failed'
+      ? 'The numbers couldn’t be checked this time. Double-check worked examples before relying on them.'
+      : ok
+        ? 'A second AI checked the numbers and worked examples and found no mistakes.'
+        : [fixed.length ? `A second AI corrected ${fixed.length} ${fixed.length === 1 ? 'item' : 'items'}` : '', unsure.length ? `couldn’t confirm ${unsure.length}` : ''].filter(Boolean).join(' and ') + '.';
+  const tone = ok ? c.accent : c.warning;
+  return (
+    <View testID="viz-check" style={[styles.check, { borderColor: c.glassBorder, backgroundColor: c.glass, flexDirection: 'column', alignItems: 'stretch' }]}>
+      <Row gap={10} style={{ alignItems: 'flex-start' }}>
+        {ok ? <ShieldCheck size={18} color={tone} /> : <AlertTriangle size={18} color={tone} />}
+        <T variant="small" style={{ flex: 1 }}>
+          {head.charAt(0).toUpperCase() + head.slice(1)}
+        </T>
+      </Row>
+      {[...fixed, ...unsure].map(([id, m]) => (
+        <T key={id} variant="caption" tone="muted" style={{ marginLeft: 28 }}>
+          {m.verdict === 'wrong' ? 'Fixed' : 'Double-check'}: {m.reason || (m.original ? `was “${m.original.slice(0, 120)}”` : 'the AI could not confirm this item')}
+        </T>
+      ))}
+    </View>
+  );
+}
+
+function Result({ v, onClose, extrasLoading, checking }: { v: SavedVisual; onClose: () => void; extrasLoading?: boolean; checking?: boolean }) {
   const { c } = useTheme();
   const d = v.data;
   const nodes = useMemo(() => mindNodesFromVisual(d), [d]);
@@ -352,6 +416,8 @@ function Result({ v, onClose, extrasLoading }: { v: SavedVisual; onClose: () => 
         </Row>
       </View>
 
+      {v.origin === 'ai' ? <CheckNote v={v} checking={!!checking} /> : null}
+
       <Panel icon={Sparkles} title="Key points">
         <Stack gap={8}>
           {d.keyPoints.map((p, i) => (
@@ -371,7 +437,7 @@ function Result({ v, onClose, extrasLoading }: { v: SavedVisual; onClose: () => 
 
       {d.sections.map((s, i) => (
         <Panel key={i} icon={KIND[s.kind]} title={s.title} testID={`viz-section-${s.kind}`}>
-          {s.kind === 'steps' ? <StepsPlayer s={s} testID={`viz-steps-${i}`} /> : s.kind === 'chart' ? <VisualChart s={s} /> : s.kind === 'compare' ? <CompareTable s={s} /> : <FormulaCard s={s} />}
+          {s.kind === 'steps' ? <StepsPlayer s={s} testID={`viz-steps-${i}`} /> : s.kind === 'chart' ? <VisualChart s={s} /> : s.kind === 'compare' ? <CompareTable s={s} /> : <FormulaCard s={s} mark={v.check?.status === 'checked' ? v.check.marks[`s${i}.ex`] : undefined} />}
         </Panel>
       ))}
 
@@ -524,6 +590,7 @@ function ModelPanel({ models }: { models: VisualModel[] }) {
 }
 
 const styles = StyleSheet.create({
+  check: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: space.md, borderRadius: radius.lg, borderWidth: 1 },
   composer: { borderRadius: 26, borderWidth: 1, padding: space.lg, gap: space.md, overflow: 'hidden' },
   wand: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   inputWrap: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 54, borderRadius: radius.lg, borderWidth: 1, paddingLeft: 14, paddingRight: 6 },

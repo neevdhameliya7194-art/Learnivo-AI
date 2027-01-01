@@ -43,6 +43,8 @@ import {
   AiVisualSchema,
   VisualizeRequestSchema,
   VisualExtrasRequestSchema,
+  VisualCheckRequestSchema,
+  AiVisualCheckSchema,
   VisualSourcesRequestSchema,
   AiQuizSchema,
   AiResearchSynthesisSchema,
@@ -75,7 +77,7 @@ import { requireAuth, type AppVars } from './middleware/auth';
 import { eligibleCandidates, loadProviders, type Candidate, type TaskKind } from './ai/providers';
 import { completeWithFallback, NoProviderError, streamWithFallback } from './ai/router';
 import type { LlmMessage } from './ai/client';
-import { buildAssignmentMessages, buildChatMessages, buildCodeMessages, buildDoubtMessages, buildMockInterviewMessages, buildPageScanMessages, buildPaperExtractMessages, buildGenerateMessages, buildPresentationMessages, buildResearchMessages, buildResumeReviewMessages, buildVisualizeMessages, buildWrittenMarkMessages } from './prompts';
+import { buildAssignmentMessages, buildChatMessages, buildCodeMessages, buildDoubtMessages, buildMockInterviewMessages, buildPageScanMessages, buildPaperExtractMessages, buildGenerateMessages, buildPresentationMessages, buildResearchMessages, buildResumeReviewMessages, buildVisualCheckMessages, buildVisualizeMessages, buildWrittenMarkMessages } from './prompts';
 import { applyAnswerLanguage, tokensForLanguage, withAnswerLanguage } from './prompts/language';
 import { limitsFor, nextResetIso, quotaDay, quotaStore } from './quota';
 import { extractPdfPages } from './documents';
@@ -822,6 +824,29 @@ app.post('/api/visualize/extras', requireAuth, jsonLimit, async (c) => {
   if (denied) return denied;
   const { topic, videoQuery, modelQuery } = body.data;
   return c.json(await visualExtras(topic, videoQuery, modelQuery, c.req.raw.signal));
+});
+
+/**
+ * Visualizer number check (ADR-284): a second AI recomputes the worked examples and number-bearing
+ * steps of an explanation already on screen. One request from the daily allowance; the app applies
+ * the corrections and marks each item.
+ */
+app.post('/api/ai/visualize/check', requireAuth, jsonLimit, async (c) => {
+  const body = await parseBody(c, VisualCheckRequestSchema);
+  if (!body.ok) return body.res;
+  const req = body.data;
+  const ids = new Set(req.items.map((x) => x.id));
+  return structured(c, {
+    requestId: req.requestId,
+    route: 'visualize_check',
+    task: 'reasoning',
+    schema: AiVisualCheckSchema,
+    // An answer that skips items is retried with the next model.
+    accept: (d) => [...ids].every((id) => d.checks.some((x) => x.id === id)),
+    messages: buildVisualCheckMessages(req),
+    maxTokens: 2000,
+    privateSource: false, // the AI's own explanation of a topic the student typed
+  });
 });
 
 /** Presentation draft: titles, bullets and speaker notes the student edits; the .pptx is built on the device. */

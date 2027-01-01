@@ -138,3 +138,37 @@ describe('POST /api/ai/visualize', () => {
     expect(await usage()).toMatchObject({ usedToday: 3, remainingToday: 1 });
   });
 });
+
+describe('POST /api/ai/visualize/check (ADR-284)', () => {
+  const check = (body: unknown, e: Env) =>
+    app.request('/api/ai/visualize/check', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Guest-Id': GUEST }, body: JSON.stringify(body) }, e);
+  const items = [
+    { id: 's1.ex', context: 'Formula: 6CO2 + 6H2O -> C6H12O6 + 6O2', text: 'For one mole of CO2, 6 moles of O2 are produced, and 1 mole of glucose is synthesized.' },
+    { id: 'k0', context: 'Key point', text: 'Two crank revolutions per cycle' },
+  ];
+
+  it('sends the items as untrusted data to a reasoning model and returns the corrections', async () => {
+    aiAnswers = [JSON.stringify({ checks: [{ id: 's1.ex', verdict: 'wrong', corrected: 'For one mole of CO2, 1 mole of O2 is produced and 1/6 mole of glucose.', reason: 'Ratio is 6 : 6 : 1.' }, { id: 'k0', verdict: 'correct' }] })];
+    const res = await check({ requestId: rid(), topic: 'photosynthesis', items }, env({ GROQ_API_KEY: 'g' }));
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { data: { checks: { id: string; verdict: string; corrected: string }[] } };
+    expect(body.data.checks[0]).toMatchObject({ id: 's1.ex', verdict: 'wrong', corrected: expect.stringContaining('1/6 mole') });
+    const aiCall = fetchMock.mock.calls.find((c) => String(c[0]).includes('groq'))!;
+    const sent = JSON.parse(String((aiCall[1] as RequestInit).body)) as { messages: { content: string }[] };
+    expect(sent.messages.at(-1)!.content).toContain('<untrusted_source>');
+    expect(sent.messages.at(-1)!.content).toContain('[s1.ex]');
+  });
+
+  it('retries an answer that skips an item, and fails honestly if it never covers them all', async () => {
+    const partial = JSON.stringify({ checks: [{ id: 's1.ex', verdict: 'correct' }] });
+    aiAnswers = [partial, partial, partial, partial, partial];
+    const res = await check({ requestId: rid(), topic: 'photosynthesis', items }, env({ GROQ_API_KEY: 'g' }));
+    expect(res.status).toBe(502);
+  });
+
+  it('rejects bad items before any AI call', async () => {
+    const res = await check({ requestId: rid(), topic: 'photosynthesis', items: [{ id: 'evil id', text: 'x' }] }, env({ GROQ_API_KEY: 'g' }));
+    expect(res.status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});

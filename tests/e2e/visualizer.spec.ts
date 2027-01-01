@@ -15,6 +15,8 @@ const answer = {
     sections: [
       { kind: 'steps', title: 'The four strokes', steps: [{ label: 'Intake', detail: 'The piston moves down and draws in air and fuel.' }, { label: 'Compression', detail: 'The piston moves up and squeezes the mixture.' }, { label: 'Power', detail: 'The spark ignites the mixture and pushes the piston down.' }] },
       { kind: 'compare', title: 'Two-stroke vs four-stroke', columns: ['Two-stroke', 'Four-stroke'], rows: [{ label: 'Power strokes', cells: ['Every turn', 'Every second turn'] }, { label: 'Valves', cells: ['Ports', 'Poppet valves'] }] },
+      // A deliberately wrong worked example: the number check (ADR-284) must correct it.
+      { kind: 'formula', title: 'Power strokes per minute', formula: 'n = N / 2', symbols: [{ symbol: 'N', meaning: 'Crankshaft speed', unit: 'rpm' }], example: 'At 3000 rpm there are 3000 power strokes per minute.' },
     ],
     mindmap: { center: 'Four-stroke engine', branches: [{ label: 'Strokes', children: ['Intake', 'Power'] }, { label: 'Parts', children: ['Piston', 'Crankshaft'] }] },
     modelQuery: 'four stroke engine',
@@ -67,6 +69,11 @@ test('visualizer: AI answer with sources and a 3D model, kept for offline re-rea
     await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ...answer, research: { sources: answer.research.sources, videos: [], models: [], videoSearches: [] } }) });
   });
   await page.route('**/api/visualize/extras', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ videos: [], models: answer.research.models, videoSearches: answer.research.videoSearches }) }));
+  const checked: { items: { id: string }[] }[] = [];
+  await page.route('**/api/ai/visualize/check', async (r) => {
+    checked.push(JSON.parse(r.request().postData() ?? '{}'));
+    await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: { checks: [{ id: 's2.ex', verdict: 'wrong', corrected: 'At 3000 rpm there are 1500 power strokes per minute, one every second turn.', reason: 'A four-stroke engine fires once every two turns.' }] }, meta: answer.meta }) });
+  });
   await page.route('https://sketchfab.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<html><body>viewer</body></html>' }));
   await onboard(page);
   await page.goto('/visualize');
@@ -84,6 +91,12 @@ test('visualizer: AI answer with sources and a 3D model, kept for offline re-rea
   await expect(page.getByRole('button', { name: /YouTube: four stroke engine working explained/ })).toBeVisible();
   await expect(page.getByTestId('viz-model')).toContainText('“Four-stroke engine cutaway” by Maker · CC Attribution');
   await expect(page.locator('iframe')).toHaveCount(0); // nothing loads from Sketchfab until asked
+  // The number check: the wrong worked example is replaced and marked.
+  await expect(page.getByTestId('viz-check')).toContainText('A second AI corrected 1 item');
+  await expect(page.getByTestId('viz-check')).toContainText('fires once every two turns');
+  await expect(page.getByTestId('viz-section-formula')).toContainText('1500 power strokes per minute');
+  await expect(page.getByTestId('viz-example-mark')).toContainText('Corrected by a second AI');
+  expect(checked.map((x) => x.items.map((i) => i.id))).toEqual([['s2.ex']]);
   await audit(page, '/visualize (result)', 'light', findings);
   await page.getByTestId('viz-model-load').click();
   await expect(page.locator(`iframe[src^="https://sketchfab.com/models/${'c'.repeat(32)}/embed"]`)).toBeVisible();
@@ -94,6 +107,10 @@ test('visualizer: AI answer with sources and a 3D model, kept for offline re-rea
   await page.getByRole('button', { name: 'Open Four-stroke engine' }).click();
   await expect(page.getByTestId('viz-result')).toBeVisible();
   expect(sent).toHaveLength(1);
+  // The correction was saved with it, and no new check was made.
+  await expect(page.getByTestId('viz-section-formula')).toContainText('1500 power strokes per minute');
+  await expect(page.getByTestId('viz-check')).toContainText('A second AI corrected 1 item');
+  expect(checked).toHaveLength(1);
   expect(findings).toEqual([]);
 });
 

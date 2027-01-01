@@ -1,4 +1,4 @@
-import { type MindNode, type VisualSection } from '@learnivo/shared';
+import { type MindNode, type VisualCheckMark, type VisualSection } from '@learnivo/shared';
 import { useMemo } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { T } from '@/components/ui/core';
@@ -45,7 +45,7 @@ export function CompareTable({ s }: { s: Compare }) {
 }
 
 /** A formula in large type with each symbol defined, and a worked example. */
-export function FormulaCard({ s }: { s: Formula }) {
+export function FormulaCard({ s, mark }: { s: Formula; mark?: VisualCheckMark }) {
   const { c } = useTheme();
   return (
     <View style={{ gap: 12 }}>
@@ -77,6 +77,11 @@ export function FormulaCard({ s }: { s: Formula }) {
           <T variant="small" tone="muted">
             {s.example}
           </T>
+          {mark ? (
+            <T variant="caption" testID="viz-example-mark" style={{ color: mark.verdict === 'correct' ? c.accent : c.warning }}>
+              {mark.verdict === 'correct' ? '✓ A second AI checked these numbers' : mark.verdict === 'wrong' ? `Corrected by a second AI${mark.reason ? `: ${mark.reason}` : ''}` : `Not confirmed by a second AI; double-check it${mark.reason ? ` (${mark.reason})` : ''}`}
+            </T>
+          ) : null}
         </View>
       ) : null}
     </View>

@@ -247,3 +247,102 @@ export function relatedByWords<T extends { title: string; desc: string }>(query:
     .slice(0, max)
     .map((x) => x.it);
 }
+
+/*
+ * Number check (ADR-284): after the explanation is on screen, a second AI recomputes every worked
+ * example and every number-bearing step or key point. A wrong item is replaced by its correction and
+ * marked; an item the checker cannot confirm is marked for the student to double-check. Nothing is
+ * claimed as verified beyond "a second AI agreed".
+ */
+const CHECK_ID = /^(s\d+\.(ex|\d+)|k\d+)$/;
+const HAS_NUMBER = /\d/;
+
+export const VisualCheckItemSchema = z.object({
+  id: z.string().regex(CHECK_ID),
+  /** What the item belongs to (the formula and its symbols, or the step's title). */
+  context: z.string().trim().max(VISUAL_LIMITS.text).default(''),
+  text: txt(VISUAL_LIMITS.text),
+});
+export type VisualCheckItem = z.infer<typeof VisualCheckItemSchema>;
+
+export const VisualCheckRequestSchema = z.object({
+  requestId: z.string().min(8).max(64),
+  topic: z.string().trim().min(3).max(VISUAL_LIMITS.topicChars),
+  items: z.array(VisualCheckItemSchema).min(1).max(8),
+});
+export type VisualCheckRequest = z.infer<typeof VisualCheckRequestSchema>;
+
+export const AiVisualCheckSchema = z.object({
+  checks: z
+    .array(
+      z
+        .object({
+          id: z.string().regex(CHECK_ID),
+          verdict: z.enum(['correct', 'wrong', 'unsure']),
+          corrected: z.string().trim().max(VISUAL_LIMITS.text).refine((s) => !NO_LINKS.test(s), 'no links').optional().default(''),
+          reason: z.string().trim().max(240).refine((s) => !NO_LINKS.test(s), 'no links').optional().default(''),
+        })
+        // A "wrong" without a correction is useless to the student: treat it as not confirmed.
+        .transform((x) => (x.verdict === 'wrong' && !x.corrected ? { ...x, verdict: 'unsure' as const } : x)),
+    )
+    .max(8),
+});
+export type AiVisualCheck = z.infer<typeof AiVisualCheckSchema>;
+
+export interface VisualCheckMark {
+  verdict: 'correct' | 'wrong' | 'unsure';
+  reason: string;
+  /** The AI's first version, kept when a correction replaced it. */
+  original?: string;
+}
+/** 'checked': a second AI looked (see marks); 'failed': the check could not run; 'none': nothing with numbers to check. */
+export type VisualCheckState = { status: 'checked'; marks: Record<string, VisualCheckMark> } | { status: 'failed' } | { status: 'none' };
+
+/** The items worth a second look: worked examples first, then steps and key points that contain numbers. At most 8. */
+export function visualCheckItems(d: AiVisual): VisualCheckItem[] {
+  const out: VisualCheckItem[] = [];
+  d.sections.forEach((s, i) => {
+    if (s.kind === 'formula' && s.example) {
+      const symbols = s.symbols.map((x) => `${x.symbol} = ${x.meaning}${x.unit ? ` (${x.unit})` : ''}`).join('; ');
+      out.push({ id: `s${i}.ex`, context: `Formula: ${s.formula}. Symbols: ${symbols}`.slice(0, VISUAL_LIMITS.text), text: s.example });
+    }
+  });
+  d.sections.forEach((s, i) => {
+    if (s.kind === 'steps') s.steps.forEach((st, j) => HAS_NUMBER.test(st.detail) && out.push({ id: `s${i}.${j}`, context: `${s.title}: ${st.label}`.slice(0, VISUAL_LIMITS.text), text: st.detail }));
+  });
+  d.keyPoints.forEach((p, j) => HAS_NUMBER.test(p) && out.push({ id: `k${j}`, context: 'Key point', text: p }));
+  return out.slice(0, 8);
+}
+
+/**
+ * Applies the checker's answers: corrections replace the text (within each field's length limit),
+ * every answered item gets a mark. Unknown ids and corrections that do not fit are ignored / marked unsure.
+ */
+export function applyVisualChecks(d: AiVisual, items: VisualCheckItem[], checks: AiVisualCheck['checks']): { data: AiVisual; marks: Record<string, VisualCheckMark> } {
+  const asked = new Set(items.map((x) => x.id));
+  const marks: Record<string, VisualCheckMark> = {};
+  const data: AiVisual = { ...d, keyPoints: [...d.keyPoints], sections: d.sections.map((s) => (s.kind === 'steps' ? { ...s, steps: s.steps.map((x) => ({ ...x })) } : { ...s })) as VisualSection[] };
+  for (const ch of checks) {
+    if (!asked.has(ch.id) || marks[ch.id]) continue;
+    let mark: VisualCheckMark = { verdict: ch.verdict, reason: ch.reason };
+    if (ch.verdict === 'wrong') {
+      const m = /^s(\d+)\.(ex|\d+)$/.exec(ch.id);
+      const k = /^k(\d+)$/.exec(ch.id);
+      let original: string | undefined;
+      if (m) {
+        const s = data.sections[Number(m[1])];
+        if (s?.kind === 'formula' && m[2] === 'ex') (original = s.example), (s.example = ch.corrected);
+        else if (s?.kind === 'steps' && m[2] !== 'ex') {
+          const st = s.steps[Number(m[2])];
+          if (st) (original = st.detail), (st.detail = ch.corrected);
+        }
+      } else if (k && ch.corrected.length <= 200 && data.keyPoints[Number(k[1])] !== undefined) {
+        original = data.keyPoints[Number(k[1])];
+        data.keyPoints[Number(k[1])] = ch.corrected;
+      }
+      mark = original === undefined ? { verdict: 'unsure', reason: ch.reason } : { verdict: 'wrong', reason: ch.reason, original };
+    }
+    marks[ch.id] = mark;
+  }
+  return { data, marks };
+}

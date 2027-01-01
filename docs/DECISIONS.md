@@ -2,6 +2,16 @@
 
 Each entry: context → decision → consequences. Newest decisions are appended at the end.
 
+## ADR-284 · Visualizer number check by a second AI (2027-01-01)
+- **Context:** on the owner's phone the Visualizer's worked example for photosynthesis said one mole of CO₂ gives 6 moles of O₂ and 1 mole of glucose (right: 1 and 1/6). The owner asked for checks.
+- **Decision:**
+  - The writer prompt now tells the AI to recompute every worked example (equation ratios, units, arithmetic) before writing it.
+  - After the explanation is on screen, the app sends up to 8 items to `POST /api/ai/visualize/check`: worked examples first, then steps and key points that contain a digit (`visualCheckItems`). A reasoning model recomputes each and answers correct / wrong (with a correction and a reason) / unsure. An answer that skips an item is retried with the next model; items are sent as untrusted data.
+  - `applyVisualChecks` replaces a wrong item with its correction (within that field's length limit; the original is kept in the mark). "Wrong" without a correction, unknown ids and corrections that do not fit count as unsure.
+  - The screen shows "A second AI is checking the numbers…" and then a summary: no mistakes found, N corrected (with the reason), N to double-check, or "couldn't be checked this time". The worked example carries its own mark. The result is saved with the check, so it reopens offline unchanged.
+  - The check costs 1 AI credit on top of the Visualizer's 3 (the screen says so). It runs alongside the video and 3D search, so the student does not wait longer for those.
+- **Limits:** a second AI agreeing is not proof; the wording never says "verified". Live test (2027-01-01, Groq gpt-oss-20b, 4 s): the photosynthesis example was marked wrong and corrected to 1 mole of O₂ and 1/6 mole of glucose; a correct key point was left unchanged.
+
 ## ADR-283 · Clearer structure (Study → Explore, grouped All tools) and a Visualizer that shows results as they arrive (2026-12-21)
 - **Context:** the owner asked for the most useful features to be clearly visible without overwhelming students, and reported the Visualizer felt slow and once showed "Cancelled". The Study tab opened on the student's own (often empty) library; All tools was one list of about 48 tools; Home's tool tiles sat below streaks and missions; JEE/NEET starting lists left out Chapter-wise PYQs. The Visualizer made one request that waited for Wikipedia, the AI and the video/3D searches together; an AI attempt can take 45 s and the router tried at most three models, often two from one rate-limited provider. Our own 150 s time limit was reported as "Cancelled".
 - **Decision:**
