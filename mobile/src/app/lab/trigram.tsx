@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import Svg, { G, Rect, Text as SvgText } from 'react-native-svg';
-import { TRIGRAM_EXAMPLES, fmtTrigram, parseTrigram, solveTrigram, type TrigramFields, type TrigramResult } from '@learnivo/shared';
+import { TRIGRAM_EXAMPLES, parseTrigram, solveTrigram, type TrigramFields, type TrigramResult } from '@learnivo/shared';
 import { LegendItem, StepControls, useStepper } from '@/components/lab/StepPlayer';
 import { MonoTable } from '@/components/lab/MonoTable';
 import { PractiseLink } from '@/components/lab/PractiseLink';

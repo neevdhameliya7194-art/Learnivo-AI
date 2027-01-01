@@ -877,3 +877,4 @@ export * from './transmiss';
 export * from './firewall';
 export * from './prefetch';
 export * from './trigram';
+export * from './ngramlm';

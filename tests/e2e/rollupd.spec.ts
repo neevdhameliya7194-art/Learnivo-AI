@@ -19,7 +19,7 @@ test('Rolling update lab: waves, a broken version, mistakes and practice', async
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('maxsurge');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 822');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 823');
   await page.getByTestId('lab-deploying').click();
   await expect(page).toHaveURL(/\/lab\/rollupd$/);
 
