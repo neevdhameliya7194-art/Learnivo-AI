@@ -19,7 +19,7 @@ test('Random walk lab: exact chances, parity, drift, spread, mistakes and practi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('walker');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 830');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 831');
   await page.getByTestId('lab-simple').click();
   await expect(page).toHaveURL(/\/lab\/randwalk$/);
 

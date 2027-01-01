@@ -12,7 +12,7 @@ test('Shaft critical speed lab: Dunkerley, Rayleigh, running speed, mistakes and
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('dunkerley shaft');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 830');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 831');
   await page.getByTestId('lab-critical').click();
   await expect(page).toHaveURL(/\/lab\/critspeed$/);
 

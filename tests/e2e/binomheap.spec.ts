@@ -19,7 +19,7 @@ test('Binomial heap lab: joining, no carry, taking out the minimum, mistakes and
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('mergeable');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 830');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 831');
   await page.getByTestId('lab-binomial').click();
   await expect(page).toHaveURL(/\/lab\/binomheap$/);
 

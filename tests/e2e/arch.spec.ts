@@ -19,7 +19,7 @@ test('Three-hinged arch lab: reactions, thrust, moments, half and full uniform l
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('hinged');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 830');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 831');
   await page.getByTestId('lab-three-hinged').click();
   await expect(page).toHaveURL(/\/lab\/arch$/);
 

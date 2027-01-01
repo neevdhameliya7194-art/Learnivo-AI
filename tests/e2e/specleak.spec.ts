@@ -12,7 +12,7 @@ test('Leakage lab: tones on a bin and between bins, windows, mistakes and practi
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('weak tone');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 830');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 831');
   await page.getByTestId('lab-leakage').click();
   await expect(page).toHaveURL(/\/lab\/specleak$/);
 
