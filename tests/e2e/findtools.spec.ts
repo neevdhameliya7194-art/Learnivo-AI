@@ -292,7 +292,7 @@ test('study calendar: empty at first, a finished task counts for today', async (
 
   await page.goto('/progress');
   await expect(page.getByTestId('study-calendar-summary')).toHaveText(/^Studied on 1 of the last 81 days · 30 min · longest run 1 day$/);
-  await page.getByTestId('study-calendar').screenshot({ path: 'test-results/shot.png' });
+  await page.getByTestId('study-calendar').screenshot({ path: 'test-results/calendar.png' });
   await both(page, '/progress (calendar)', findings);
   expect(findings).toEqual([]);
 });

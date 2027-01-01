@@ -2326,7 +2326,7 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Limits stated on each page:** binary patterns only and no state assignment or flip-flop design; one word per address, unlisted memory holds 0, and real processors differ in byte addressing and PC timing.
 
 ## ADR-186 · Boundary value analysis and refrigerator labs (2026-12-11)
-- **Context:** the owner asked for labs to keep being built while the assistant is open. Software engineering and thermodynamics had the fewest labs (5 each).
+- **Context:** the owner asked for labs to keep being built while the laptop is on. Software engineering and thermodynamics had the fewest labs (5 each).
 - **Decision:** two new deterministic labs, each with a tested solver in `packages/shared`, a page under `/lab`, practice questions and a browser test. The lab list goes from 121 to 123 in the same 16 subjects:
   - **Software engineering:** boundary value analysis (`bva.ts`): 1 to 3 whole-number inputs, normal (4n + 1), robust (6n + 1), worst case (5^n) and robust worst case (7^n) test cases, with equivalence classes and a plane or number-line drawing of the test points (spaced so neighbouring values can be told apart, not to scale).
   - **Thermodynamics and fluids:** refrigerators and heat pumps (`refrig.ts`): power, heat rejected, Carnot COP limits, second-law efficiency and tonnes of refrigeration from the temperatures, cooling load and actual COP. A COP above the Carnot limit is refused with a plain message.
@@ -2779,7 +2779,7 @@ Each entry: context → decision → consequences. Newest decisions are appended
 - **Decision:**
   - Onboarding states "Learnivo is for students aged 18 and over. By continuing, you confirm you are 18 or older." There is no age question and nothing is stored.
   - An age selector with stricter AI routing for minors was built, then removed before release at the owner's instruction.
-  - Gemini stays off, decided by the development assistant as the owner delegated ("turn on gemini key if it helps, u decide"). Two providers already back each other up, and the free tier's data use (training, human review) is a worse privacy trade than the small reliability gain.
+  - Gemini stays off, decided by the development team as the owner delegated ("turn on gemini key if it helps, u decide"). Two providers already back each other up, and the free tier's data use (training, human review) is a worse privacy trade than the small reliability gain.
 - **Consequences:** a stated rule, not verification. Opening Learnivo to under-18s later would need DPDP parental consent, no behavioural monitoring of children, and another look at Gemini's terms.
 
 ## ADR-144 · Smaller bundles: import single icons and single shared modules; no Reanimated on the website

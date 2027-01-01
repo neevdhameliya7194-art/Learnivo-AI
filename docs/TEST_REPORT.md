@@ -7,7 +7,7 @@
 - Windows 11, Node 26, npm 11
 - Expo SDK 58, React Native 0.88, React 19.3
 - wrangler 4.x
-- Run from the development assistant (desktop) with the built-in browser pane
+- Run on the development laptop with a built-in browser pane
 
 ## 1. Automated checks: `npm run check` (typecheck → lint → tests)
 
@@ -156,7 +156,7 @@ pgTAP tests: cannot run on this computer (no Docker). Since 2026-12-09 they run 
 
 ## 3d. PWA and accessibility (2026-12-06, `npm run test:e2e`)
 
-Playwright drives the Chrome installed on this laptop against the production build (`npm run preview:web`, port 4173). The built-in the assistant browser pane can't register service workers ("unknown error when fetching the script"), so it was not used for these tests.
+Playwright drives the Chrome installed on this laptop against the production build (`npm run preview:web`, port 4173). The built-in browser pane can't register service workers ("unknown error when fetching the script"), so it was not used for these tests.
 
 | Check | Result |
 |---|---|
@@ -4072,7 +4072,7 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 | Check | Result |
 |---|---|
 | Secret scan of `mobile/src`, `mobile/dist`, `backend/src` and `packages` for Groq, OpenRouter, Google and service-role key patterns | None found |
-| `.gitignore` covers `.env`, `.dev.vars`, keystores, native build folders and `local editor settings` | Yes |
+| `.gitignore` covers `.env`, `.dev.vars`, keystores, native build folders and local editor settings | Yes |
 | `npm audit --omit=dev` | 20 moderate, 0 high/critical. All in `glob`/`minimatch`, used by Expo's CLI/build tooling, not by app runtime code. `npm audit fix --force` would downgrade Expo, so it was not applied. Recheck on the next Expo update |
 | RLS pgTAP tests (`supabase/tests/rls_test.sql`) | **14/14 passed** in GitHub Actions (`Database rules`, throwaway database with every migration, 2026-12-09, §3ct). The same rules are also checked live by the `test:*` scripts |
 

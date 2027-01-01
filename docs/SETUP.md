@@ -108,8 +108,9 @@ This runs type-checking, linting and all automated tests. It should end without 
 | Home says "Offline mode" | Normal when no AI key is set or the API isn't running. Offline tools still work. |
 | `npm install` very slow or `EPERM` errors | OneDrive is syncing `node_modules`. See the OneDrive tip in section 2. |
 | Phone shows "Network request failed" | Same Wi-Fi? Firewall allowed for Private networks? Try a hotspot. |
-| Something else | Run `npm run doctor`, then ask the development assistant. Paste the error text, never your keys. |
+| Something else | Run `npm run doctor` and read what it reports. Never share your keys. |
 
-## Resuming work with the development assistant
+## Resuming work
 
-Open this folder in the development assistant and say "continue building Learnivo". the assistant reads the product spec, `docs/BUILD_STATE.md`, `docs/DECISIONS.md` and `docs/FEATURE_MATRIX.md`, then picks up where it left off.
+Read `docs/BUILD_STATE.md` (what is done and what is next), `docs/DECISIONS.md` and `docs/FEATURE_MATRIX.md` first.
+

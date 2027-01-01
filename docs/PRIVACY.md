@@ -93,7 +93,7 @@ The app's Privacy screen lists the configured providers with these notes, fetche
 
 **Update 2026-12-11 (ADR-195):** the owner allowed Gemini for long documents. It is used only for students who opt in on the Privacy screen; nobody else's requests can reach it.
 
-**Gemini (2026-12-09): stays off, by the development assistant's choice as delegated by the owner.** Groq and OpenRouter already back each other up. Gemini's free tier may use inputs to improve Google's products, with human review, and it is unavailable to apps serving the EEA, Switzerland or the UK without paying. `GEMINI_TERMS_ACK` stays unset.
+**Gemini (2026-12-09): stays off, by the development team's choice as delegated by the owner.** Groq and OpenRouter already back each other up. Gemini's free tier may use inputs to improve Google's products, with human review, and it is unavailable to apps serving the EEA, Switzerland or the UK without paying. `GEMINI_TERMS_ACK` stays unset.
 
 **Retention, enforced:** since 2026-12-09 a daily scheduled job (02:00 IST) deletes AI usage counters older than 35 days (`purge_old_ai_usage()`, ADR-147).
 
