@@ -113,7 +113,7 @@ export default function MacroProcLab() {
             <T variant="small">{"Pass 1 needs the whole program first, and then a macro may be used above its definition. A one-pass processor needs every definition before its first use."}</T>
             <T variant="small">{"The preprocessor of C works the same way with #define: it replaces text and knows nothing about types or values."}</T>
             <T variant="caption" tone="faint">
-              {"No labels, no conditions (AIF, AGO) and no definitions inside definitions. Here the MDT holds the bodies and MEND; some books store the line with the name as well, which makes every start one line later."}
+              {"No labels, no conditions (AIF, AGO) and no definitions inside definitions. Here the MDT holds the bodies and MEND; some books also store the line with the name, which makes the table one line longer for each macro."}
             </T>
           </Stack>
         </Card>
