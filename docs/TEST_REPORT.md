@@ -1688,6 +1688,15 @@ Maestro 2.13.0 (free, open source) was installed at the owner's request from the
 - **Published:** 0.2.6 (versionCode 8, 25,570,227 bytes, sha256 `10075470…6888d8`). The website advertises 0.2.6, and the live download has the same size and checksum. `assetlinks.json` is served as 200 application/json. On the emulator, 0.2.6 installed over 0.2.5, the App Link is still `verified`, and the sign-in screen shows Google, then email + "Continue with email", then "Sign in with a password". GitHub Release **v0.2.6** has `Learnivo-AI.apk`.
 - **Not yet verified:** a full Google sign-in on a real phone, and a real code email arriving in an inbox (no real address was emailed).
 
+## 3pl. Fourteen labs, next greater element to thread models (2027-01-01, ADR-389)
+- Scheduled run, started 08:10. The lock file of the 02:23 run was 276 minutes old, so that run had stopped. Its six finished labs were already committed; its bigram lab was complete in the folder but not checked. Its log ends with “fork: Resource temporarily unavailable”. The owner’s untracked `docs/design/` was left alone.
+- Solver tests: `nextgreat` 6, `linegmd` 7, `transmiss` 6, `firewall` 6, `prefetch` 7, `trigram` 6, `ngramlm` 7, `chimney` 6, `pwmtimer` 6, `cohenkap` 7, `condnum` 6, `specleak` 7, `macroproc` 6 and `threadmap` 6, 89 in all, all passed.
+- One lab at a time: `npm run check`, `npm run export:web`, then the new spec, `practice`, `lab` and every spec whose count changed. Last `npm run check`: passed. Shared 5608 tests in 888 files, backend 135 passed and 4 skipped, mobile 290 passed, lint 0 errors and 10 warnings.
+- Failures on the way: a PWM browser test expected an error for 9 MHz from a 16 MHz clock, but 1.78 counts round to a legal 2, so the test input was changed. A leakage test expected “hidden” where the right answer is “doubtful”; it now checks the leak itself, 20·log(0.04/0.42). The thread solver used `findLast`, which the project’s TypeScript target does not have, and was rewritten. A note on the macro page about what some books store was wrong and was corrected.
+- Search-rule check over every “Showing k of N” assertion: 784 assertions, 0 mismatches after the counts were updated. Totals 816 → 830, practice topics 812 → 826.
+- Each new spec runs the automatic contrast and layout audit in light and dark mode in two states. Screenshots at 400 px of the eight labs finished in this run were looked at, each in one colour mode: no overlaps or cut-off text.
+- Full browser suite at 830 labs (`npx playwright test --workers=3`): 945 passed, 3 skipped, 0 failed (1.2 hours).
+
 ## 3pk. Median filter, many tests at once, security levels, Fibonacci coding, Runge’s phenomenon, instruction selection, keypad scanning and incremental build labs (2027-01-01, ADR-388)
 - Scheduled run, started 00:20. No lock file was present and there were no unfinished lab files (only the owner’s untracked `docs/design/`, left alone).
 - Solver tests: `medianfilt` 6, `multtest` 6, `blplattice` 7, `zeckendorf` 7, `rungephen` 7, `treetile` 6, `keymatrix` 5 and `makebuild` 5, 49 in all, all passed.
