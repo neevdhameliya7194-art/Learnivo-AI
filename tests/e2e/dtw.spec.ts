@@ -19,7 +19,7 @@ test('Dynamic time warping lab: matches, table, window, mistakes and practice', 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('time warping');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 824');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 825');
   await page.getByTestId('lab-dtw').click();
   await expect(page).toHaveURL(/\/lab\/dtw$/);
 

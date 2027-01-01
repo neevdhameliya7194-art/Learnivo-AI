@@ -19,7 +19,7 @@ test('Store buffer lab: results, runs, fences, mistakes and practice', async ({ 
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('sequential consistency');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 824');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 825');
   await page.getByTestId('lab-store').click();
   await expect(page).toHaveURL(/\/lab\/membuf$/);
 

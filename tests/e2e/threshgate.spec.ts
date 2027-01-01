@@ -19,7 +19,7 @@ test('Threshold gate lab: majority, negative weight, finding weights, XOR, mista
   await onboard(page);
   await page.goto('/lab');
   await page.getByTestId('labs-search').fill('majority functions');
-  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 824');
+  await expect(page.getByTestId('labs-count')).toHaveText('Showing 1 of 825');
   await page.getByTestId('lab-threshold').click();
   await expect(page).toHaveURL(/\/lab\/threshgate$/);
 
